@@ -106,6 +106,9 @@
     $("storyLinkTile").hidden = surface !== "broken_shortcut";
     $("storyProperties").hidden = surface !== "properties";
     $("storyArchiveTile").hidden = !(data && data.fragments.some((f) => f.state === "solved"));
+    // На плитке в «Ещё» видно, ждёт ли файл ответа (зелёная точка и подпись).
+    $("storyArchiveTile").classList.toggle("has-file", Boolean(open));
+    $("storyArchiveSub").textContent = open ? "Файл ждёт ответа" : "все файлы и послание";
     renderFooter(surface === "icq" ? open : null);
     renderPlace(surface === "place" ? open : waitingPlace());
     if (surface === "error_window" && screen() === "schedule") popError(open);

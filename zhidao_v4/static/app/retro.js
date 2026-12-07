@@ -190,7 +190,7 @@
   // --- живые иконки --------------------------------------------------------------------------
 
   document.addEventListener("click", (event) => {
-    const host = event.target.closest(".hub-tile, .app-dock button, .desktop-shortcuts button, .admin-nav-btn");
+    const host = event.target.closest(".hub-tile, .more-tile, .app-dock button, .desktop-shortcuts button, .admin-nav-btn");
     if (!host || !motion()) return;
     host.classList.remove("is-poked");
     void host.offsetWidth; // перезапуск анимации при повторном касании
@@ -201,7 +201,7 @@
   // В «Ещё» время от времени одна из иконок оживает сама, как GIF на странице.
   setInterval(() => {
     if (!motion() || root.dataset.currentScreen !== "more") return;
-    const tiles = [...document.querySelectorAll('[data-screen="more"] .hub-tile:not([hidden])')];
+    const tiles = [...document.querySelectorAll('[data-screen="more"] :is(.hub-tile, .more-tile):not([hidden])')];
     const tile = tiles[Math.floor(Math.random() * tiles.length)];
     if (!tile) return;
     tile.classList.add("is-wiggle");

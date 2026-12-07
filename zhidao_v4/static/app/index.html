@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#bdefff">
   <meta name="color-scheme" content="light dark">
 <script src="./theme.js?v=103de18d47"></script>
-  <script src="./motion-kit.js?v=2040b6c9e7"></script>
+  <script src="./motion-kit.js?v=374025d6ec"></script>
   <script src="./intro-schedule.js?v=42f328c07e"></script>
   <script src="./intro-sound.js?v=c3de9ef02d"></script>
   <script src="./intro.js?v=4b6fb58707"></script>
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="./xp-home.css?v=3e5f967342">
   <link rel="stylesheet" href="./readability.css?v=7a6aa971e5">
   <link rel="stylesheet" href="./guide.css?v=bfcb9b167f">
-  <link rel="stylesheet" href="./retro.css?v=fe014cfa60">
+  <link rel="stylesheet" href="./retro.css?v=4fccd6fd60">
   <link rel="stylesheet" href="./campus-marks.css?v=6bf51bb428">
   <link rel="stylesheet" href="./story.css?v=6e9ee5e4c8">
   <link rel="stylesheet" href="./royale.css?v=9df13d9a18">
@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="./motion-polish.css?v=b818241cbc">
   <link rel="stylesheet" href="./game-shell.css?v=50315e9de9">
   <link rel="stylesheet" href="./beacon.css?v=b363b2cd9c">
+  <link rel="stylesheet" href="./more-hub.css?v=9973099fe8">
   <link rel="stylesheet" href="./events-archive.css?v=7bb0e3fd5f">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
   </head>
@@ -1097,85 +1098,98 @@
            ЕЩЁ — хаб настроек и второстепенных разделов
            ============================================================ -->
       <section class="screen placeholder-screen" data-screen="more" aria-labelledby="moreTitle" hidden>
-        <!-- «Ещё» — только разделы, кнопками 88×31 в цветах темы (решение
-             пользователя 2026-09-15). Вид, инструкция и «О приложении» — в профиле. -->
+        <!-- «Ещё» — только разделы (решение пользователя 2026-09-15); с 2026-12-07 —
+             плитки с иконками и группами, см. комментарий ниже. Вид, инструкция и
+             «О приложении» — в профиле. -->
         <div class="screen-intro">
           <div><h1 id="moreTitle" class="display-title">Ещё<span class="title-cn" lang="zh" aria-hidden="true">更多</span></h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> gèng duō <span class="screen-sub-sep">//</span> все разделы</p></div>
         </div>
 
+        <!-- Дизайн-проход 2026-12-07 (решение пользователя): профиль сверху, Коллекция
+             главная, под ней связка «дубли → обмен / мастерская / антивирус / встречи»,
+             Магазин отдельно, иконки 30 px. Названия, переходы и id прежние. -->
+        <button type="button" class="more-me" data-open-screen="profile">
+          <span class="more-me-av" aria-hidden="true"><img src="./assets/icons/desktop-person.svg" alt=""></span>
+          <span class="more-me-text"><strong data-account-name>Гость · просмотр оформления</strong><small>Вид, помощь, «О приложении»</small></span>
+          <span class="more-me-go" aria-hidden="true">›</span>
+        </button>
+
         <div class="cn-divider"><b>游戏</b><span>Игры и находки</span></div>
 
-        <div class="hub-grid">
-          <button type="button" class="hub-tile tone-violet" data-open-screen="meet" data-new="meet">
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-group.svg" alt=""></span>
-            <span class="hub-name">Встречи</span>
-            <span class="hub-cn">相遇<i>xiāng yù</i></span>
-            <span class="hub-sub">» пазлы</span>
+        <div class="more-loop">
+          <div class="more-grid">
+          <button type="button" class="more-tile wide big" data-open-screen="collection">
+            <img class="more-ic" src="./assets/icons/desktop-collection.svg" alt="">
+            <span class="more-name">Коллекция<i lang="zh" aria-hidden="true">收藏</i></span>
+            <small class="more-sub">предметы и импланты</small>
           </button>
-          <button type="button" class="hub-tile tone-aqua" data-open-screen="trade" data-new="trade">
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/nav-cases.png" alt=""></span>
-            <span class="hub-name">Обмен</span>
-            <span class="hub-cn">交换<i>jiāo huàn</i></span>
-            <span class="hub-sub">» дубли</span>
+          </div>
+          <p class="more-loop-tag">Дубли из кейсов: <b>обмен</b> · <b>улучшить</b> · <b>лечить</b></p>
+          <div class="more-grid">
+          <button type="button" class="more-tile" data-open-screen="trade" data-new="trade">
+            <img class="more-ic" src="./assets/icons/nav-cases.png" alt="">
+            <span class="more-name">Обмен</span>
+            <small class="more-sub"><span lang="zh" aria-hidden="true">交换</span> · дубли из рук в руки</small>
           </button>
-          <button type="button" class="hub-tile tone-red" data-open-screen="antivirus" data-new="antivirus">
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-shield.svg" alt=""></span>
-            <span class="hub-name">Антивирус</span>
-            <span class="hub-cn">杀毒<i>shā dú</i></span>
-            <span class="hub-sub">» лечение</span>
+          <button type="button" class="more-tile" data-open-screen="workshop" data-new="workshop">
+            <img class="more-ic" src="./assets/icons/desktop-forge.svg" alt="">
+            <span class="more-name">Мастерская</span>
+            <small class="more-sub"><span lang="zh" aria-hidden="true">工坊</span> · 4 одинаковых → новый</small>
           </button>
-          <button type="button" class="hub-tile tone-gold" data-open-screen="workshop" data-new="workshop">
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-forge.svg" alt=""></span>
-            <span class="hub-name">Мастерская</span>
-            <span class="hub-cn">工坊<i>gōng fáng</i></span>
-            <span class="hub-sub">» улучшить</span>
+          <button type="button" class="more-tile" data-open-screen="antivirus" data-new="antivirus">
+            <img class="more-ic" src="./assets/icons/desktop-shield.svg" alt="">
+            <span class="more-name">Антивирус</span>
+            <small class="more-sub"><span lang="zh" aria-hidden="true">杀毒</span> · лечение и защита</small>
           </button>
-          <button type="button" class="hub-tile tone-violet" data-open-screen="collection">
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-collection.svg" alt=""></span>
-            <span class="hub-name">Коллекция</span>
-            <span class="hub-cn">收藏<i>shōu c&aacute;ng</i></span>
-            <span class="hub-sub">» предметы</span>
+          <button type="button" class="more-tile" data-open-screen="meet" data-new="meet">
+            <img class="more-ic" src="./assets/icons/desktop-group.svg" alt="">
+            <span class="more-name">Встречи</span>
+            <small class="more-sub"><span lang="zh" aria-hidden="true">相遇</span> · пазл из встреч</small>
           </button>
-          <button type="button" class="hub-tile tone-steel story-tile" id="storyBinTile" hidden>
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-bin.svg" alt=""></span>
-            <span class="hub-name">Корзина</span>
-            <span class="hub-cn">回收站<i>huí shōu zhàn</i></span>
-            <span class="hub-sub">» удалённое</span>
+          </div>
+        </div>
+
+        <div class="more-grid more-secret">
+          <button type="button" class="more-tile wide story-tile" id="storyBinTile" hidden>
+            <img class="more-ic" src="./assets/icons/desktop-bin.svg" alt="">
+            <span class="more-name">Корзина<i lang="zh" aria-hidden="true">回收站</i></span>
+            <small class="more-sub">удалённое</small>
           </button>
-          <button type="button" class="hub-tile tone-steel story-tile" id="storyLinkTile" hidden>
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-map.svg" alt=""></span>
-            <span class="hub-name">legacy_pek.lnk</span>
-            <span class="hub-cn">快捷方式<i>kuài jié fāng shì</i></span>
-            <span class="hub-sub">» ярлык</span>
+          <button type="button" class="more-tile wide story-tile" id="storyLinkTile" hidden>
+            <img class="more-ic" src="./assets/icons/desktop-map.svg" alt="">
+            <span class="more-name">legacy_pek.lnk<i lang="zh" aria-hidden="true">快捷方式</i></span>
+            <small class="more-sub">ярлык</small>
           </button>
-          <button type="button" class="hub-tile tone-lime" id="storyArchiveTile" data-open-screen="story" hidden>
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-archive.svg" alt=""></span>
-            <span class="hub-name">Архив</span>
-            <span class="hub-cn">档案<i>dàng àn</i></span>
-            <span class="hub-sub">» файлы</span>
+          <button type="button" class="more-tile wide story-tile" id="storyArchiveTile" data-open-screen="story" hidden>
+            <img class="more-ic" src="./assets/icons/desktop-archive.svg" alt="">
+            <span class="more-name">Архив<i lang="zh" aria-hidden="true">档案</i></span>
+            <small class="more-sub" id="storyArchiveSub">все файлы и послание</small>
+            <span class="more-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="cn-divider"><b>商店</b><span>Потратить ★</span></div>
+
+        <div class="more-grid">
+          <button type="button" class="more-tile wide" data-open-screen="shop">
+            <img class="more-ic" src="./assets/icons/nav-shop.png" alt="">
+            <span class="more-name">Магазин</span>
+            <small class="more-sub">витрина дня · смена в 07:00</small>
           </button>
         </div>
 
         <div class="cn-divider"><b>校园</b><span>Кампус</span></div>
 
-        <div class="hub-grid">
-          <button type="button" class="hub-tile tone-aqua" data-open-screen="campus-map">
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-map.svg" alt=""></span>
-            <span class="hub-name">Карта</span>
-            <span class="hub-cn">地图<i>dì tú</i></span>
-            <span class="hub-sub">» туман и метки</span>
+        <div class="more-grid">
+          <button type="button" class="more-tile big" data-open-screen="campus-map">
+            <img class="more-ic" src="./assets/icons/desktop-map.svg" alt="">
+            <span class="more-name">Карта</span>
+            <small class="more-sub"><span lang="zh" aria-hidden="true">地图</span> · туман и метки</small>
           </button>
-          <button type="button" class="hub-tile tone-aqua" data-open-screen="campus-model">
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-map.svg" alt=""></span>
-            <span class="hub-name">Макет</span>
-            <span class="hub-cn">模型<i>mó xíng</i></span>
-            <span class="hub-sub">» кампус в 3D</span>
-          </button>
-          <button type="button" class="hub-tile tone-gold" data-open-screen="shop">
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/nav-shop.png" alt=""></span>
-            <span class="hub-name">Магазин</span>
-            <span class="hub-cn">商店</span>
-            <span class="hub-sub">» витрина дня</span>
+          <button type="button" class="more-tile big" data-open-screen="campus-model">
+            <img class="more-ic" src="./assets/icons/desktop-map.svg" alt="">
+            <span class="more-name">Макет</span>
+            <small class="more-sub"><span lang="zh" aria-hidden="true">模型</span> · кампус в 3D</small>
           </button>
         </div>
 
@@ -1185,11 +1199,10 @@
           <!-- Плитка служебного контура. Скрыта по умолчанию: её показывает
                admin.js тому, у кого есть служебная роль. Прятать кнопку — не
                способ ограничить доступ, права проверяет сервер. -->
-          <button type="button" class="hub-tile tone-red" id="adminHubTile" data-open-screen="admin" hidden>
-            <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-shield.svg" alt=""></span>
-            <span class="hub-name">Админка</span>
-            <span class="hub-cn">管理<i>guǎn lǐ</i></span>
-            <span class="hub-sub">» служебный контур</span>
+          <button type="button" class="more-tile wide" id="adminHubTile" data-open-screen="admin" hidden>
+            <img class="more-ic" src="./assets/icons/desktop-shield.svg" alt="">
+            <span class="more-name">Админка<i lang="zh" aria-hidden="true">管理</i></span>
+            <small class="more-sub">служебный контур</small>
           </button>
           <button type="button" class="hub-tile tone-lime" data-toast="Отряд появится после распределения участников по группам" hidden>
             <span class="hub-orb aero-object" aria-hidden="true"><img src="./assets/icons/desktop-group.svg" alt=""></span>
@@ -1222,12 +1235,6 @@
             <span class="hub-cn">通知<i>tōng zhī</i></span>
           </button>
         </div>
-
-        <button type="button" class="glass-card more-profile-hint" data-open-screen="profile">
-          <img src="./assets/icons/desktop-person.svg" alt="">
-          <span><b>Вид, помощь и «О приложении»</b> — в профиле: кнопка справа в шапке.</span>
-        </button>
-
       </section>
     </div>
 
@@ -1304,9 +1311,9 @@
   <script src="./aero-motion.js?v=7840a08380" defer></script>
   <script src="./motion-polish.js?v=dca0b3f03a" defer></script>
   <script src="./guide.js?v=2320488fbb" defer></script>
-  <script src="./retro.js?v=3c1878ed86" defer></script>
+  <script src="./retro.js?v=9f6ba5dc8d" defer></script>
   <script src="./campus-marks.js?v=0cb06daa30" defer></script>
-  <script src="./story.js?v=5cf440e663" defer></script>
+  <script src="./story.js?v=4f9b3a5cdd" defer></script>
   <div class="royale-stage" id="royaleStage" role="dialog" aria-label="Протокол 60 — большой экран" hidden></div>
   <script src="./royale.js?v=63682d1e4f" defer></script>
   <script src="./beacon.js?v=38599f0e61" defer></script>

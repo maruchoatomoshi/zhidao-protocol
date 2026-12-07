@@ -66,10 +66,12 @@
 /* --- живые иконки --------------------------------------------------------------- */
 .hub-orb { position: relative; }
 :root[data-motion="full"] .is-poked .hub-orb img,
+:root[data-motion="full"] .is-poked .more-ic,
 :root[data-motion="full"] .is-poked .dock-icon img,
 :root[data-motion="full"] .desktop-shortcuts .is-poked > img,
 :root[data-motion="full"] .is-poked .shortcut-map-orb { animation: zd-bounce .6s steps(6); }
-:root[data-motion="full"] .is-wiggle .hub-orb img { animation: zd-wiggle .9s steps(6); }
+:root[data-motion="full"] .is-wiggle .hub-orb img,
+:root[data-motion="full"] .is-wiggle .more-ic { animation: zd-wiggle .9s steps(6); }
 :root[data-motion="full"] .is-poked .hub-orb::after {
   content: ""; position: absolute; inset: 0; border-radius: 14px; pointer-events: none;
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .9) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat;
