@@ -12,7 +12,8 @@
    расписание по сезон-дням (подмена Date.now) выбирает «Штамп» 3–9 января
    и «Загрузку» с 10-го; уважаются «уменьшить движение» и выключенные
    анимации; один показ за сессию; пропуск касанием; сцена помещается на
-   320×568 и 1280×800. В outdir (по умолчанию .codex-tmp/intro-qa) пишутся
+   320×568 и 1280×800; звук (отрисовка сцен, тишина без разрешения и при
+   выключении). В outdir (по умолчанию .codex-tmp/intro-qa) пишутся
    кадры в замедлении. Код возврата 1, если что-то не так. */
 
 const http = require("http");
@@ -119,6 +120,55 @@ async function open(browser, { width = 390, height = 844, theme = "light", reduc
     });
     check(fit.left >= 0 && fit.right <= fit.vw && fit.top >= 0 && fit.helloBottom <= fit.vh && !fit.overflow, `${width}×${height}: сцена в кадре`, fit);
     await context.close();
+  }
+
+  // 6. Звук. Отрисовка каждой сцены в OfflineAudioContext: не тихо, не клиппит,
+  //    есть удар штампа на 1110 мс; без разрешения браузера заставка беззвучна
+  //    и не падает; ?introSound=off и флаг «выключено» — тишина.
+  {
+    const { context, page } = await open(browser);
+    await page.goto(`${base}?intro=stamp&introSound=off`);
+    for (const scene of ["stamp", "boot"]) {
+      const r = await page.evaluate(async (scene) => {
+        const rate = 44100, off = new OfflineAudioContext(1, rate * 3.4, rate);
+        const out = off.createGain(); out.gain.value = window.ZhidaoIntroSound.MASTER; out.connect(off.destination);
+        window.ZhidaoIntroSound.schedule(off, out, scene, { t0: 0.05, k: 1 });
+        const data = (await off.startRendering()).getChannelData(0);
+        let peak = 0, sum = 0; const win = rate * 0.05, rms = [];
+        for (let i = 0; i < data.length; i += win) { let e = 0; for (let j = i; j < Math.min(i + win, data.length); j++) { const v = data[j]; e += v * v; peak = Math.max(peak, Math.abs(v)); } rms.push(Math.sqrt(e / win)); sum += e; }
+        const loud = (ms) => rms[Math.floor((ms / 1000 + 0.05) / 0.05)] || 0;
+        return { peak, nan: data.some((v) => Number.isNaN(v)), loudAt: [0, 400, 1110, 1600, 3300].map(loud), total: Math.sqrt(sum / data.length) };
+      }, scene);
+      check(!r.nan && r.peak > 0.05 && r.peak < 0.99, `звук ${scene}: пик в разумных пределах`, r);
+      check(r.loudAt[1] > 0.0005, `звук ${scene}: слышно в середине сцены`, r);
+      check(r.loudAt[4] < 0.002, `звук ${scene}: к концу затихает`, r);
+      if (scene === "stamp") check(r.loudAt[2] > r.loudAt[1] * 1.5, "звук штампа: удар громче подготовки", r);
+    }
+    await context.close();
+
+    // Без разрешения браузера (suspended) — тишина, ошибок нет; с разрешением — голоса ставятся.
+    for (const [label, args, expectAudible] of [["без разрешения", [], false], ["с разрешением", ["--autoplay-policy=no-user-gesture-required"], true]]) {
+      const b2 = await chromium.launch({ args });
+      const c = await b2.newContext({ viewport: { width: 390, height: 844 } });
+      const p = await c.newPage(); const errs = [];
+      p.on("pageerror", (e) => errs.push(e.message));
+      await p.addInitScript(() => {
+        const Real = window.AudioContext; window.__voices = 0; window.__states = [];
+        window.AudioContext = function () { const x = new Real(); window.__states.push(x.state); const o = x.createOscillator.bind(x); x.createOscillator = () => { window.__voices++; return o(); }; return x; };
+      });
+      await p.goto(`${base}?intro=boot`); await running(p); await p.waitForTimeout(1500);
+      const got = await p.evaluate(() => ({ voices: window.__voices, states: window.__states }));
+      check(errs.length === 0, `звук ${label}: без ошибок`, errs);
+      check(expectAudible ? got.voices > 20 : got.voices === 0, `звук ${label}: голоса ${expectAudible ? "ставятся" : "не ставятся"}`, got);
+      await b2.close();
+    }
+    // Выключено в «Ещё → Звуки» — тишина.
+    const b3 = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+    const c3 = await b3.newContext({ viewport: { width: 390, height: 844 } });
+    await c3.addInitScript(() => { localStorage.setItem("zhidao.v4.sounds.muted", "1"); window.__ctx = 0; const R = window.AudioContext; window.AudioContext = function () { window.__ctx++; return new R(); }; });
+    const p3 = await c3.newPage(); await p3.goto(`${base}?intro=stamp`); await running(p3); await p3.waitForTimeout(600);
+    check((await p3.evaluate(() => window.__ctx)) === 0, "звук: флаг «выключено» не создаёт аудио вовсе");
+    await b3.close();
   }
 
   await browser.close();

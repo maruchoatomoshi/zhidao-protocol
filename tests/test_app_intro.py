@@ -44,6 +44,10 @@ class IntroMarkupTests(unittest.TestCase):
             self.assertIsNotNone(tag, name)
             self.assertNotIn("defer", tag.group(0), name)
         self.assertLess(self.head.index("intro-schedule.js"), self.head.index("intro.js"))
+        tag = re.search(r'<script src="\./intro-sound\.js\?v=\w+"[^>]*>', self.head)
+        self.assertIsNotNone(tag)
+        self.assertNotIn("defer", tag.group(0))
+        self.assertLess(self.head.index("intro-sound.js"), self.head.index("intro.js"))
         self.assertLess(self.head.index("intro.js"), self.head.index("intro.css"))
 
     def test_springs_load_before_the_intro(self):
@@ -74,6 +78,40 @@ class IntroMarkupTests(unittest.TestCase):
         self.assertIn("prefers-reduced-motion: reduce", self.js)
         self.assertIn("zhidao.v4.motion", self.js)
         self.assertIn("sessionStorage", self.js)
+
+
+@unittest.skipUnless(shutil.which("node"), "нужен Node")
+class IntroSoundTests(unittest.TestCase):
+    def load(self):
+        script = (
+            "const S=require(process.argv[1]);"
+            "console.log(JSON.stringify({cues:S.CUES,leave:S.LEAVE,voices:S.VOICES}));"
+        )
+        out = subprocess.run(["node", "-e", script, str(APP / "intro-sound.js")], capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+
+    def test_every_scene_has_its_own_sound_and_every_cue_has_a_voice(self):
+        data = self.load()
+        self.assertEqual(set(data["cues"]), {"stamp", "boot"})
+        self.assertNotEqual(data["cues"]["stamp"], data["cues"]["boot"])
+        for scene, cues in data["cues"].items():
+            self.assertTrue(cues, scene)
+            for ms, name, *_ in cues:
+                self.assertIn(name, data["voices"], f"{scene}: {name}")
+                self.assertGreaterEqual(ms, 0)
+            self.assertIn(data["leave"][scene], data["voices"])
+
+    def test_cues_end_before_the_scene_leaves(self):
+        # Метки intro.js: «Штамп» уходит на 2250 мс, «Загрузка» — на 2400.
+        data = self.load()
+        for scene, leave_at in (("stamp", 2250), ("boot", 2400)):
+            self.assertLessEqual(max(c[0] for c in data["cues"][scene]), leave_at, scene)
+
+    def test_sound_respects_mute_and_makes_no_recordings(self):
+        js = (APP / "intro-sound.js").read_text(encoding="utf-8")
+        self.assertIn("zhidao.v4.sounds.muted", js)
+        self.assertIn("introSound", js)
+        self.assertNotRegex(js, r"decodeAudioData|\.mp3|\.ogg|\.wav|new Audio\(")
 
 
 @unittest.skipUnless(shutil.which("node"), "нужен Node")

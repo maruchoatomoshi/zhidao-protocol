@@ -29,6 +29,7 @@
    Касание или клавиша пропускают. В конце логотип улетает туда, где он
    виден в приложении: в шапку или на экран входа. Хореография каждой
    сцены записана временем в миллисекундах от старта — читается сверху вниз.
+   Звуки сцен — intro-sound.js (синтез, молчат без разрешения браузера).
    Всё это только косметика: ни запроса, ни решения за сервер. */
 
 (function () {
@@ -37,6 +38,7 @@
   const root = document.documentElement;
   const Kit = window.ZhidaoKit;
   const Schedule = window.ZhidaoIntroSchedule;
+  const Sound = window.ZhidaoIntroSound;
   const query = new URLSearchParams(location.search);
   const forced = Schedule && Schedule.SCENES.includes(query.get("intro")) ? query.get("intro") : "";
   const K = 1 / (Math.min(Math.max(parseFloat(query.get("introSpeed")) || 1, 0.1), 1));
@@ -110,6 +112,8 @@
     const bg = add("ai-bg ai-bg-" + sceneName, intro);
     const stage = add("ai-stage", intro);
     let done = false, leaving = false, scene = null;
+    // Звук сцены (intro-sound.js): молчит, если выключен или не разрешён браузером.
+    const voice = Sound ? Sound.session({ scene: sceneName, k: K }) : null;
 
     function add(cls, parent, tag = "div", html = "") {
       const n = document.createElement(tag);
@@ -264,6 +268,7 @@
     function finish() {
       if (done) return;
       done = true;
+      if (voice) voice.end();
       cancelAll();
       intro.remove();
       delete root.dataset.intro;
@@ -283,6 +288,7 @@
     function leave(fast) {
       if (done || leaving || !scene) return;
       leaving = true;
+      if (voice) { if (fast) voice.stop(); else voice.leave(); }
       timers.forEach(clearTimeout); timers = [];
       if (fast) { anims.forEach((a) => a.cancel()); anims = []; cancelAnimationFrame(raf); }
       intro.classList.add("is-leaving");
@@ -314,6 +320,7 @@
     function run() {
       if (done || intro.classList.contains("is-running")) return;
       intro.classList.add("is-running");
+      if (voice) voice.play();
       scene = sceneName === "boot" ? sceneBoot() : sceneStamp();
       at(scene.leaveAt, () => leave(false));
     }
