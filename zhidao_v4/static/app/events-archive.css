@@ -1,0 +1,178 @@
+/* «Ивенты» и «Архив» — дизайн-проход 2026-12-07 (games-catalog.js, story.js).
+
+   Ивенты: главный блок над плитками («Сейчас тихо» с кольцом-таймером или
+   крупная карточка идущей игры) и временная шкала «Дальше сегодня».
+   Архив: терминал с посланием, карточка «Файл дня», лента файлов.
+
+   Только новые имена (ev-*, arc-*, catalog-time): прежние правила каталога и
+   архива живут в design-pass.css и design-system.css и не переписываются.
+   Анимации включены только при data-motion="full" (так же, как в motion-kit). */
+
+/* ——— Ивенты: главный блок ——— */
+.ev-hero[hidden] { display: none; }
+.ev-hero { margin: 0 0 2px; }
+.ev-hero-quiet, .ev-hero-live {
+  position: relative; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.78); border-radius: 20px;
+  background: rgba(242, 253, 255, 0.82); box-shadow: 0 14px 34px rgba(2, 78, 125, 0.17); color: var(--ink, #062e50);
+}
+.ev-hero-quiet { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px; }
+.ev-hero-quiet:not(:has(.ev-ring)) { grid-template-columns: minmax(0, 1fr); }
+.ev-hero-text { display: grid; gap: 4px; min-width: 0; }
+.ev-kicker { font: 700 11px/1 var(--font-system, "Courier New", monospace); letter-spacing: 0.14em; text-transform: uppercase; color: #35647d; }
+.ev-hero-quiet h2 { margin: 2px 0 0; font: 700 18px/1.2 var(--font-ui, sans-serif); }
+.ev-hero-quiet p { margin: 0; font-size: 13px; line-height: 1.4; color: #35647d; }
+.ev-hero-quiet p b { color: var(--ink, #062e50); }
+.ev-ring { position: relative; width: 96px; height: 96px; flex: none; }
+.ev-ring svg { width: 96px; height: 96px; transform: rotate(-90deg); }
+.ev-ring circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+.ev-ring-track { stroke: rgba(8, 126, 232, 0.16); }
+.ev-ring-arc { stroke: url(#evRingGrad); stroke-dasharray: 264; stroke-dashoffset: 264; }
+.ev-ring-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: 700 15px/1.15 var(--font-system, "Courier New", monospace); }
+.ev-ring-label small { font: 400 11px/1.2 var(--font-ui, sans-serif); color: #35647d; letter-spacing: 0.04em; }
+
+/* идёт игра: вся карточка — одна кнопка */
+.ev-hero-live {
+  display: block; width: 100%; min-height: 200px; padding: 0; text-align: left; color: #fff; cursor: pointer;
+  border-color: rgba(255, 255, 255, 0.6); font-family: inherit;
+}
+.ev-hero-live img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ev-hero-live::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(2, 22, 44, 0.05) 20%, rgba(2, 22, 44, 0.88)); }
+.ev-hero-live .ev-hero-text { position: relative; z-index: 2; min-height: 200px; padding: 14px; align-content: end; justify-items: start; gap: 6px; }
+.ev-hero-live b { font: 700 24px/1.1 var(--font-ui, sans-serif); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }
+.ev-hero-live b span { margin-left: 6px; font-size: 15px; font-weight: 400; opacity: 0.85; }
+.ev-hero-live small { font: 13px/1.35 var(--font-ui, sans-serif); opacity: 0.95; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+.ev-pulse {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid rgba(156, 233, 78, 0.65); border-radius: 999px;
+  background: rgba(156, 233, 78, 0.22); color: #e3ffc0; font: 700 11px/1 var(--font-system, "Courier New", monospace); letter-spacing: 0.12em;
+}
+.ev-pulse i { width: 8px; height: 8px; border-radius: 50%; background: #9ce94e; }
+.ev-go {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0 18px; border-radius: 999px; color: #fff;
+  font: 700 15px/1 var(--font-ui, sans-serif); background: linear-gradient(#5cc8ff, #087ee8 55%, #0a64c4);
+  box-shadow: 0 6px 16px rgba(8, 126, 232, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.ev-hero-live:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ——— Ивенты: «Дальше сегодня» — шкала со временем слева ——— */
+.catalog-time { display: none; }
+.catalog-group.is-soon .catalog-grid { gap: 0; }
+.catalog-group.is-soon .catalog-tile {
+  grid-template-columns: 52px 64px minmax(0, 1fr); align-items: center; gap: 10px; position: relative; margin-bottom: 8px;
+}
+.catalog-group.is-soon .catalog-time {
+  display: block; font: 700 14px/1.1 var(--font-system, "Courier New", monospace); color: var(--ink, #062e50); text-align: center;
+}
+.catalog-group.is-soon .catalog-tile-text b { font-size: 14px; }
+.catalog-group.is-soon .catalog-badge { display: none; }
+/* «Позже» остаётся бледным, но не серым до нечитаемости */
+.catalog-group.is-later .catalog-tile small { font-size: 12px; }
+
+/* ——— Архив: терминал с посланием ——— */
+/* Послание всегда на тёмном терминале — в любой теме и в любом оформлении. */
+.story-screen .arc-term .story-body {
+  position: relative; display: grid; gap: 10px; color: #cfefff;
+  background: radial-gradient(circle at 20% 0, #0a3c6c, #04203d 55%, #02101f);
+}
+.story-screen .arc-term .story-body::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px);
+}
+.story-screen .arc-term .story-message { gap: 8px 7px; margin: 2px 0 0; font: 700 16px/1 var(--font-system, "Courier New", monospace); }
+.story-screen .arc-term .story-word {
+  min-width: 46px; padding: 7px 9px; border: 1px dashed rgba(143, 227, 255, 0.5); border-radius: 7px;
+  background: transparent; color: rgba(143, 227, 255, 0.6); font: 700 16px/1 var(--font-system, "Courier New", monospace);
+  text-align: center; letter-spacing: 0.08em;
+}
+.story-screen .arc-term .story-word.is-found {
+  border: 1px solid rgba(156, 233, 78, 0.75); background: rgba(156, 233, 78, 0.12); color: #e9ffcc; letter-spacing: 0;
+  text-shadow: 0 0 12px rgba(156, 233, 78, 0.7);
+}
+.arc-meter { display: flex; gap: 3px; }
+.arc-meter i { flex: 1; height: 7px; border-radius: 2px; background: rgba(143, 227, 255, 0.18); }
+.arc-meter i.on { background: linear-gradient(#aef5ff, #0ccbd0 55%, #087ee8); box-shadow: 0 0 8px rgba(12, 203, 208, 0.7); }
+.arc-caption { display: flex; justify-content: space-between; gap: 8px; margin: 0; font: 12px/1.3 var(--font-system, "Courier New", monospace); color: #8fe3ff; }
+.story-screen .arc-term #storyFinale { text-align: center; }
+.story-screen .arc-term .story-architect { display: block; width: 150px; height: 150px; margin: 6px auto 10px; border: 3px solid #fff; border-radius: 50%; object-fit: cover; }
+.story-screen .arc-term .story-epilogue { margin: 6px 8px; font: italic 14px/1.45 var(--font-story, Georgia, serif); color: #e6f7ff; }
+.story-screen .arc-term .story-signature { margin: 4px 0 0; font: 12px/1.3 var(--font-ui, sans-serif); color: #8fe3ff; }
+.story-screen .arc-term .story-reward {
+  display: inline-block; margin: 10px 0 0; padding: 9px 14px; border: 1px solid #f1c24a; border-radius: 999px;
+  background: linear-gradient(#fff7d6, #ffe49a); color: #7a4d00; font: 700 13px/1.3 var(--font-ui, sans-serif);
+}
+.arc-star { position: fixed; z-index: 90; left: 0; top: 0; font-size: 20px; line-height: 1; color: #ffc933; text-shadow: 0 0 8px rgba(255, 201, 51, 0.9); pointer-events: none; }
+
+/* ——— Архив: «Файл дня» ——— */
+.arc-today[hidden] { display: none; }
+.arc-today-body { display: grid; gap: 10px; padding: 14px; }
+.arc-today-body h3 { margin: 0; font: 700 18px/1.25 var(--font-ui, sans-serif); }
+.arc-today-body p { margin: 0; font: 13px/1.4 var(--font-ui, sans-serif); color: #35647d; }
+.arc-today-body .btn { width: 100%; min-height: 44px; }
+.arc-countdown {
+  display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid rgba(26, 139, 204, 0.2); border-radius: 12px;
+  background: rgba(8, 126, 232, 0.09);
+}
+.arc-countdown b { font: 700 13px/1.2 var(--font-system, "Courier New", monospace); }
+.arc-countdown small { font: 12px/1.3 var(--font-ui, sans-serif); color: #35647d; }
+
+/* ——— Архив: лента файлов ——— */
+.arc-files { display: grid; margin: 0; padding: 0; list-style: none; }
+.arc-file { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 0 0 12px; }
+.arc-file:last-child { padding-bottom: 0; }
+.arc-file::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: -1px; width: 2px; background: rgba(26, 139, 204, 0.22); }
+.arc-file:last-child::before { display: none; }
+.arc-file.is-solved::before { background: linear-gradient(#9ce94e, #0ccbd0); }
+.arc-node {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid rgba(26, 139, 204, 0.3);
+  border-radius: 50%; background: #fff; color: #35647d; font: 700 12px/1 var(--font-system, "Courier New", monospace);
+}
+.arc-file.is-solved .arc-node { border-color: #fff; background: linear-gradient(#d6ff9a, #7bd63c); color: #144a06; box-shadow: 0 3px 10px rgba(83, 201, 107, 0.5); }
+.arc-file.is-open .arc-node, .arc-file.is-locked_place .arc-node { border-color: #fff; background: linear-gradient(#5cc8ff, #087ee8); color: #fff; }
+.arc-file.is-locked, .arc-file.is-locked_previous { opacity: 0.7; }
+.arc-file.is-locked .arc-node, .arc-file.is-locked_previous .arc-node { border-style: dashed; }
+.arc-file-info { display: grid; min-width: 0; gap: 1px; }
+.arc-file-info b { font: 700 14px/1.25 var(--font-ui, sans-serif); overflow-wrap: anywhere; }
+.arc-file-info small { font: 12px/1.35 var(--font-ui, sans-serif); color: #35647d; }
+.arc-file-info small.is-word { font-family: var(--font-system, "Courier New", monospace); font-weight: 700; color: #2d7d12; }
+.arc-file .btn { min-height: 44px; padding: 0 14px; font-size: 13px; }
+
+/* ——— тёмная тема ——— */
+:root[data-theme="dark"] .ev-hero-quiet { border-color: rgba(143, 227, 255, 0.28); background: rgba(8, 32, 56, 0.82); color: #dff6ff; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
+:root[data-theme="dark"] .ev-kicker, :root[data-theme="dark"] .ev-hero-quiet p, :root[data-theme="dark"] .ev-ring-label small { color: #a8cfe0; }
+:root[data-theme="dark"] .ev-hero-quiet p b, :root[data-theme="dark"] .catalog-group.is-soon .catalog-time { color: #dff6ff; }
+:root[data-theme="dark"] .ev-ring-track { stroke: rgba(143, 227, 255, 0.2); }
+:root[data-theme="dark"] .arc-today-body p, :root[data-theme="dark"] .arc-countdown small, :root[data-theme="dark"] .arc-file-info small { color: #a8cfe0; }
+:root[data-theme="dark"] .arc-file-info small.is-word { color: #9ce94e; }
+:root[data-theme="dark"] .arc-node { background: #0b2a47; border-color: rgba(143, 227, 255, 0.35); color: #a8cfe0; }
+:root[data-theme="dark"] .arc-file.is-solved .arc-node { background: linear-gradient(#d6ff9a, #7bd63c); color: #144a06; }
+:root[data-theme="dark"] .arc-file.is-open .arc-node, :root[data-theme="dark"] .arc-file.is-locked_place .arc-node { background: linear-gradient(#5cc8ff, #087ee8); color: #fff; }
+:root[data-theme="dark"] .arc-countdown { border-color: rgba(143, 227, 255, 0.28); background: rgba(8, 126, 232, 0.18); }
+:root[data-theme="dark"] .arc-file::before { background: rgba(143, 227, 255, 0.25); }
+
+/* ——— узкий экран ——— */
+@media (max-width: 340px) {
+  .ev-hero-quiet { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .catalog-group.is-soon .catalog-tile { grid-template-columns: 44px 56px minmax(0, 1fr); gap: 8px; }
+  .arc-file { grid-template-columns: 34px minmax(0, 1fr); }
+  .arc-file .btn { grid-column: 2; justify-self: start; }
+}
+
+/* ——— движение: только при включённых анимациях ——— */
+:root[data-motion="full"] .ev-hero-quiet::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.5) 50%, transparent 60%);
+  transform: translateX(-120%); animation: ev-sweep 5.5s ease-in-out 1s infinite;
+}
+@keyframes ev-sweep { 60%, 100% { transform: translateX(120%); } }
+:root[data-motion="full"] .ev-ring-arc { transition: stroke-dashoffset 1s linear; }
+:root[data-motion="full"] .ev-hero-live img { animation: ev-ken 14s ease-in-out infinite alternate; }
+@keyframes ev-ken { to { transform: scale(1.08) translateX(-1.5%); } }
+:root[data-motion="full"] .ev-pulse i { animation: ev-beat 1.4s ease-out infinite; }
+@keyframes ev-beat { 0% { box-shadow: 0 0 0 0 rgba(156, 233, 78, 0.8); } 100% { box-shadow: 0 0 0 10px rgba(156, 233, 78, 0); } }
+:root[data-motion="full"] .ev-hero-live { transition: transform var(--spring-press-ms, 300ms) var(--spring-press, cubic-bezier(.34, 1.56, .64, 1)); }
+:root[data-motion="full"] .ev-hero-live:active { transform: scale(0.98); }
+:root[data-motion="full"] .arc-file.is-open .arc-node { animation: arc-beat 1.8s ease-out infinite; }
+@keyframes arc-beat { 0% { box-shadow: 0 0 0 0 rgba(12, 203, 208, 0.7); } 100% { box-shadow: 0 0 0 9px rgba(12, 203, 208, 0); } }
+:root[data-motion="full"] .story-screen .arc-term .story-word.is-new { animation: arc-flash 1.1s ease-out; }
+@keyframes arc-flash { 0% { box-shadow: 0 0 0 0 rgba(156, 233, 78, 0.9); transform: scale(1.18); } 60% { transform: scale(1); } 100% { box-shadow: 0 0 0 14px rgba(156, 233, 78, 0); } }
+:root[data-motion="full"] .story-screen .arc-term .story-architect { animation: arc-glow 2.4s ease-in-out infinite; }
+@keyframes arc-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(12, 203, 208, 0.6); } 50% { box-shadow: 0 0 0 14px rgba(12, 203, 208, 0); } }

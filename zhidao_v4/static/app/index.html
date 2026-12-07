@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="./motion-polish.css?v=b818241cbc">
   <link rel="stylesheet" href="./game-shell.css?v=50315e9de9">
   <link rel="stylesheet" href="./beacon.css?v=b363b2cd9c">
+  <link rel="stylesheet" href="./events-archive.css?v=7bb0e3fd5f">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
   </head>
 <body>
@@ -815,12 +816,20 @@
           <button type="button" class="btn btn-secondary screen-guide" data-game-guide="story">Как играть?</button>
         </div>
 
-        <article class="case-window">
-          <div class="case-titlebar"><h2>Сообщение</h2><span aria-hidden="true">档案</span></div>
+        <article class="case-window arc-term">
+          <div class="case-titlebar"><h2>Послание Архитектора</h2><span aria-hidden="true">档案</span></div>
           <div class="story-body">
-            <p class="story-message" id="storyMessage"></p>
+            <p class="story-message" id="storyMessage" aria-live="polite"></p>
+            <div class="arc-meter" id="storyMeter" aria-hidden="true"></div>
+            <p class="arc-caption" id="storyCaption"></p>
             <div id="storyFinale" hidden></div>
           </div>
+        </article>
+
+        <!-- «Файл дня»: что делать сейчас и сколько ждать следующего. Наполняет story.js. -->
+        <article class="case-window arc-today" id="storyToday" aria-labelledby="storyTodayTitle" hidden>
+          <div class="case-titlebar"><h2 id="storyTodayTitle">Файл дня</h2><span aria-hidden="true">今日</span></div>
+          <div class="arc-today-body" id="storyTodayBody"></div>
         </article>
 
         <article class="case-window">
@@ -1297,7 +1306,7 @@
   <script src="./guide.js?v=2320488fbb" defer></script>
   <script src="./retro.js?v=3c1878ed86" defer></script>
   <script src="./campus-marks.js?v=0cb06daa30" defer></script>
-  <script src="./story.js?v=90f625f5fe" defer></script>
+  <script src="./story.js?v=5cf440e663" defer></script>
   <div class="royale-stage" id="royaleStage" role="dialog" aria-label="Протокол 60 — большой экран" hidden></div>
   <script src="./royale.js?v=63682d1e4f" defer></script>
   <script src="./beacon.js?v=38599f0e61" defer></script>
@@ -1309,7 +1318,7 @@
   <script src="./zombie.js?v=6f30a169c9" defer></script>
   <script src="./agent.js?v=7bfeabe126" defer></script>
   <script src="./game-shell.js?v=e099c7e3a4" defer></script>
-  <script src="./games-catalog.js?v=8ac23adfea" defer></script>
+  <script src="./games-catalog.js?v=fcde323104" defer></script>
   <script src="./home-now.js?v=c94f3db4e2" defer></script>
   <script src="./home-sky.js?v=0e3b76ee2e" defer></script>
 </body>
