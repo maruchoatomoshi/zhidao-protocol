@@ -4,7 +4,7 @@
    (common-pass.css и размеры шрифтов во всех стилях).
 
      python -m tools.preview_v4_cases --port 8784
-     node tools/check_v4_common_pass.cjs [http://127.0.0.1:8784]
+     node tools/check_v4_common_pass.cjs [http://127.0.0.1:8784] [xp]
 
    Для каждого экрана (data-screen), светлая и тёмная темы, 390 и 320 px:
    ни одной кнопки, ссылки, вкладки или summary меньше 44 px по высоте и ширине
@@ -16,6 +16,7 @@
 const { chromium } = require("playwright");
 
 const BASE = (process.argv[2] || "http://127.0.0.1:8784").replace(/\/$/, "");
+const DESIGN = process.argv[3] === "xp" ? "xp" : "aero";   // второй аргумент: xp — оформление XP
 const failures = [];
 const check = (ok, what, extra) => { if (!ok) failures.push(extra === undefined ? what : `${what}: ${JSON.stringify(extra)}`); };
 
@@ -27,7 +28,7 @@ const check = (ok, what, extra) => { if (!ok) failures.push(extra === undefined 
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(`${BASE}/app/`);
+    await page.goto(`${BASE}/app/${DESIGN === "xp" ? "?design=xp" : ""}`);
     await page.fill('[data-field="username"]', "case.student");
     await page.fill('[data-field="password"]', "preview-only-passphrase");
     await page.click('form[data-step="local"] button[type=submit]');
