@@ -284,8 +284,19 @@
     else parts.push(node("p", "market-meta", "Рынок закрыт до утра"));
     const me = data.me;
     if (!me) {
+      const isOpen = data.phase === "open";
+      parts.shift();
+      parts.unshift(...window.ZhidaoGameDoor.build({
+        state: isOpen ? "open" : "closed",
+        title: isOpen ? "Рынок открыт" : "Рынок закрыт",
+        sub: isOpen ? `Торгуют до ${data.close}` : data.phase === "before" ? `Откроется в ${data.open}` : "Откроется утром",
+        pitch: "Меняйся товарами с другими вживую — по коду",
+        facts: [`${data.open}–${data.close}`, "торг вживую по коду", `в ${data.close} — награда`],
+        steps: ["Утром — юани и товары", "Днём — торг вживую по коду", `В ${data.close} три самых богатых торговца получают ★`],
+        note: "Запрещённый товар дорогой, но патруль NetWatch может вскрыть сумку",
+      }));
       if (data.can_play && data.phase !== "closed") {
-        const bar = node("div", "game-actionbar");
+        const bar = node("div", "game-actionbar door-cta");
         bar.append(button("btn btn-primary", "Выйти на рынок", () => act("join")));
         parts.push(bar);
       }

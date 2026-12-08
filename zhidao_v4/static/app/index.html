@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="./campus-map-pass.css?v=bbd1a0d9d7">
   <link rel="stylesheet" href="./collection-pass.css?v=be21f00828">
   <link rel="stylesheet" href="./common-pass.css?v=8ea3492020">
+  <link rel="stylesheet" href="./game-door.css?v=54f7d3c349">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
   </head>
 <body>
@@ -1047,7 +1048,9 @@
         <article class="case-window" id="gameIntro" data-catalog="table">
           <div class="case-titlebar"><h2>Игры за столом</h2><span aria-hidden="true">游戏</span></div>
           <div class="spy-body">
-            <p class="spy-lead">Собирайтесь компанией: один создаёт комнату, остальные вводят её код. Телефон держит тайны и счёт, а играете вы голосом.</p>
+            <div class="door-state is-open" role="status"><span class="door-dot" aria-hidden="true">✓</span><span class="door-state-text"><b>Играть можно всегда</b><small>★ и REP — только вечером</small></span></div>
+            <p class="door-pitch">Собирайтесь компанией: один создаёт комнату, остальные вводят код.</p>
+            <section class="door-how"><h3>Как это работает</h3><ol class="door-steps"><li>Один создаёт комнату — появится код из четырёх цифр</li><li>Остальные вводят код и садятся за стол</li><li>Телефон хранит тайны и счёт, а играете вы — голосом</li></ol></section>
             <form class="spy-join" id="gameJoinForm">
               <label>Код комнаты <input id="gameJoinCode" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000"></label>
               <button type="submit" class="btn btn-secondary" id="gameJoinSubmit">Войти</button>
@@ -1318,12 +1321,13 @@
   <script src="./campus-marks.js?v=0cb06daa30" defer></script>
   <script src="./story.js?v=4f9b3a5cdd" defer></script>
   <div class="royale-stage" id="royaleStage" role="dialog" aria-label="Протокол 60 — большой экран" hidden></div>
-  <script src="./royale.js?v=63682d1e4f" defer></script>
+  <script src="./game-door.js?v=79e968f320" defer></script>
+  <script src="./royale.js?v=15e2ebb1ee" defer></script>
   <script src="./beacon.js?v=38599f0e61" defer></script>
   <script src="./capture-duel.js?v=a4be33861e" defer></script>
   <script src="./capture.js?v=cd4fa5fd75" defer></script>
   <script src="./beacon-admin.js?v=50407a36ed" defer></script>
-  <script src="./market.js?v=1fe8fd3921" defer></script>
+  <script src="./market.js?v=d54550c178" defer></script>
   <script src="./sabotage.js?v=29de2516f3" defer></script>
   <script src="./zombie.js?v=6f30a169c9" defer></script>
   <script src="./agent.js?v=7bfeabe126" defer></script>

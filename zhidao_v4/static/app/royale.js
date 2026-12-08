@@ -255,41 +255,31 @@
     return card;
   }
 
+  const DOOR = {
+    pitch: "Вся смена отвечает на китайские слова. Ошибся или не успел — выбыл.",
+    facts: ["вся смена вместе", "один неверный ответ — вылет", "побеждает последний"],
+    steps: ["Вся смена одновременно отвечает на китайские слова", "Ошибся или не успел — выбыл", "Последний выживший забирает главный приз"],
+  };
+
+  function door(state, title, sub) {
+    const prizes = state === "closed" ? (data.prizes || []) : [];
+    const note = prizes.length
+      ? `В играх от ${data.prize_min_players} человек, один приз в день.${data.revive_price ? ` Воскрешение — ${data.revive_price}★ до середины игры.` : ""}`
+      : "";
+    return window.ZhidaoGameDoor.build({ state, title, sub, pitch: DOOR.pitch, facts: DOOR.facts, steps: DOOR.steps, prizes, note });
+  }
+
   function drawIdle() {
-    const parts = [logo(false), node("p", "spy-lead", LEAD)];
-    const prizes = data.prizes || [];
-    if (prizes.length) {
-      // Призы таблицей, а не абзацем (решение пользователя 2026-09-15).
-      const table = node("div", "royale-prizes");
-      table.setAttribute("role", "table");
-      table.setAttribute("aria-label", "Призы");
-      const head = node("div", "royale-prize-row is-head");
-      head.setAttribute("role", "row");
-      ["Место", "★", "REP"].forEach((text) => { const cell = node("span", null, text); cell.setAttribute("role", "columnheader"); head.append(cell); });
-      table.append(head);
-      prizes.forEach((p, i) => {
-        const row = node("div", `royale-prize-row is-place-${i + 1}`);
-        row.setAttribute("role", "row");
-        [`${i + 1} место`, String(p.stars), String(p.rep)].forEach((text) => { const cell = node("span", null, text); cell.setAttribute("role", "cell"); row.append(cell); });
-        table.append(row);
-      });
-      const revive = data.revive_price ? ` Воскрешение — ${data.revive_price}★ до середины игры.` : "";
-      parts.push(table, node("p", "royale-meta", `В играх от ${data.prize_min_players} человек, один приз в день.${revive}`));
-    }
-    parts.push(node("p", "royale-meta", data.can_host ? "Откройте лобби, когда смена соберётся" : "Игру открывает вожатый — ждите объявления"));
+    const parts = [logo(false), ...door("closed", "Ждём вожатого", data.can_host ? "Откройте лобби, когда смена соберётся" : "Игру открывает вожатый — ждите объявления")];
     return parts;
   }
 
   function drawLobby(game) {
-    const parts = [logo(false), marquee(), node("b", "royale-count", `В лобби: ${game.players}`)];
+    const parts = [logo(false), ...door("open", "Игра открыта", game.me ? "Вы в игре. Ждём старта" : "Можно вступить"), marquee(), node("b", "royale-count", `В лобби: ${game.players}`)];
     if (data.can_play) {
-      const actions = node("div", "capture-actions game-actionbar");
-      if (game.me) {
-        parts.push(node("p", "royale-meta is-ok", "Вы в игре. Ждём старта"));
-        actions.append(button("btn btn-secondary", "Выйти из лобби", () => act("leave")));
-      } else {
-        actions.append(button("btn btn-primary", "Войти в игру", () => act("join")));
-      }
+      const actions = node("div", "capture-actions game-actionbar door-cta");
+      if (game.me) actions.append(button("btn btn-secondary", "Выйти из лобби", () => act("leave")));
+      else actions.append(button("btn btn-primary", "Войти в игру", () => act("join")));
       parts.push(actions);
     }
     return parts;

@@ -1,0 +1,25 @@
+/* Единый вход в игру (game-door.js). Цвета баннера держим в тёплой/зелёной паре,
+   как в утверждённом прототипе; в тёмной теме и XP — приглушённые варианты. */
+.door-state { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin: 0 0 12px; border: 1px solid rgba(0,0,0,.1); color: #3b2f00; }
+.door-state.is-closed { background: linear-gradient(180deg, #fff6d2, #ffeaa6); }
+.door-state.is-open { background: linear-gradient(180deg, #e2f8d9, #cdf0c0); color: #14400a; }
+.door-dot { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.7); font-size: 18px; }
+.door-state-text { display: flex; flex-direction: column; min-width: 0; }
+.door-state-text b { font-size: 16px; line-height: 1.25; }
+.door-state-text small { font-size: 13px; line-height: 1.3; opacity: .85; }
+.door-pitch { margin: 0 0 12px; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.door-facts { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.door-facts li { padding: 8px 6px; text-align: center; font-size: 12px; line-height: 1.25; border-radius: 10px; background: rgba(255,255,255,.55); border: 1px solid rgba(0,0,0,.08); }
+.door-how { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.6); border: 1px solid rgba(0,0,0,.08); }
+.door-how h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.door-steps { margin: 0; padding-left: 22px; font-size: 14px; line-height: 1.4; }
+.door-steps li + li { margin-top: 6px; }
+.door-prizes { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.door-prizes li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.7); font-size: 14px; }
+.door-note { margin: 10px 0 0; font-size: 13px; line-height: 1.35; opacity: .85; }
+:root[data-theme="dark"] .door-state.is-closed { background: #3d3412; color: #ffe9a0; border-color: rgba(255,255,255,.12); }
+:root[data-theme="dark"] .door-state.is-open { background: #17361a; color: #c9f0c0; border-color: rgba(255,255,255,.12); }
+:root[data-theme="dark"] .door-facts li, :root[data-theme="dark"] .door-how, :root[data-theme="dark"] .door-prizes li { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); }
+.door-cta { display: flex; margin: 0 0 12px; }
+.door-cta .btn { flex: 1; min-height: 48px; }
+.door-cta .btn[disabled] { background: #c9ccd1; color: #5b6068; border-color: transparent; }
