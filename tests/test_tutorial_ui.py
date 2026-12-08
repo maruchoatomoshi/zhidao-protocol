@@ -18,6 +18,14 @@ class TutorialTests(unittest.TestCase):
         self.assertIn("tutorial.css", html)
         self.assertIn('data-tutorial="spy"', html)
 
+    def test_cipher_scenario_wired(self):
+        html = read("index.html")
+        self.assertLess(html.index("tutorial.js"), html.index("tutorial-cipher.js"))
+        self.assertIn('data-tutorial="cipher"', html)
+        js = read("tutorial-cipher.js")
+        self.assertNotIn("style=", js)
+        self.assertEqual(re.findall(r"fetch\(\"([^\"]+)\"", js), ["./assets/games/cipher.json"])
+
     def test_games_js_hands_the_network_to_the_trainer(self):
         js = read("games.js")
         self.assertIn("ZhidaoTutorial.active()", js)
@@ -25,7 +33,7 @@ class TutorialTests(unittest.TestCase):
             self.assertIn(name, js)
 
     def test_trainer_never_calls_the_network_or_the_economy(self):
-        for name in ("tutorial.js", "tutorial-spy.js"):
+        for name in ("tutorial.js", "tutorial-spy.js", "tutorial-cipher.js"):
             js = read(name)
             self.assertNotIn("/api/v4/economy", js)
             self.assertNotIn("method: \"POST\"", js)
