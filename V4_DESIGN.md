@@ -541,3 +541,9 @@ asset versions. Реальный MAX, другие ширины и художе�
 иначе редкие). Эффекты не включены — плашка и шторка говорят это прямо.
 Стили — `collection-pass.css`, логика — `case-play.js` и `implants.js`.
 Живая проверка — `tools/check_v4_collection.cjs`.
+
+## Сквозное — дизайн-проход 2026-12-08
+
+- «Как играть?» везде одна кнопка: `.guide-btn` + `span.guide-q` (`common-pass.css`).
+- Минимум: цель касания 44px, шрифт 11px — на всех экранах, включая админ-вкладки и «Назад» карты. Править источники в `design/reference/`, затем `tools/build_design_system.py`.
+- Проверка: `node tools/check_v4_common_pass.cjs` (preview на 8784) и `tests/test_common_pass_ui.py`.

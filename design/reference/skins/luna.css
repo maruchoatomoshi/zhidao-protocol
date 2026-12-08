@@ -40,7 +40,7 @@
 [data-design="xp"] .zd-card-head h3{color:var(--xp-ink);font:bold 14px/1.3 var(--font-luna)}
 [data-design="xp"] .zd-card-head .zd-cn,[data-design="xp"] .zd-sub{color:var(--xp-muted)}
 [data-design="xp"] .zd-sub{font-family:var(--font-luna)}
-[data-design="xp"] .zd-label{color:var(--xp-muted);font:bold 10px/1.3 var(--font-luna);letter-spacing:.08em}
+[data-design="xp"] .zd-label{color:var(--xp-muted);font:bold 11px/1.3 var(--font-luna);letter-spacing:.08em}
 [data-design="xp"] .display-title{background:none;color:var(--xp-ink);-webkit-text-fill-color:var(--xp-ink);-webkit-text-stroke:0;text-shadow:none;filter:none;font:400 clamp(23px,6.5vw,32px)/1.18 var(--xp-heading-font);letter-spacing:0}
 
 /* --- кнопки: скос XP, излом на 49% -------------------------------------- */
@@ -76,10 +76,10 @@
 
 /* --- записка ------------------------------------------------------------ */
 [data-design="xp"] .zd-note{border:1px solid var(--xp-note-edge);border-radius:0;background:var(--xp-note);color:var(--xp-ink);font:12px/1.4 var(--font-luna);box-shadow:inset 1px 1px rgba(255,255,255,.5),2px 2px 0 rgba(16,44,107,.06)}
-[data-design="xp"] .zd-note span{color:var(--xp-note-ink);font:10px/1.2 var(--font-luna)}
+[data-design="xp"] .zd-note span{color:var(--xp-note-ink);font:11px/1.2 var(--font-luna)}
 
 /* --- чипы --------------------------------------------------------------- */
-[data-design="xp"] .chip{border:1px solid var(--xp-note-edge);border-radius:2px;background:var(--xp-note);color:var(--xp-note-ink);font:bold 9px/1.3 var(--font-luna);letter-spacing:.1em;box-shadow:none}
+[data-design="xp"] .chip{border:1px solid var(--xp-note-edge);border-radius:2px;background:var(--xp-note);color:var(--xp-note-ink);font:bold 11px/1.3 var(--font-luna);letter-spacing:.1em;box-shadow:none}
 [data-design="xp"] .chip-reward{border-color:#7fae6a;background:#eaf7e0;color:#2f5c1c}
 [data-design="xp"] .chip-dupe{border-color:#9a8fc4;background:#eeeafa;color:#3f3573}
 [data-design="xp"][data-theme="dark"] .chip,[data-theme="dark"] [data-design="xp"] .chip{color:var(--xp-note-ink)}
@@ -109,7 +109,7 @@
 
 /* --- строка состояния внизу --------------------------------------------- */
 [data-design="xp"] .system-rail{display:none}
-[data-design="xp"] .zd-statusbar{padding:4px 8px;border-top:1px solid var(--xp-edge);background:var(--xp-paper);color:var(--xp-muted);font:10px/1.3 var(--font-luna)}
+[data-design="xp"] .zd-statusbar{padding:4px 8px;border-top:1px solid var(--xp-edge);background:var(--xp-paper);color:var(--xp-muted);font:11px/1.3 var(--font-luna)}
 [data-design="xp"] .zd-statusbar span+span{border-left:1px solid var(--xp-edge)}
 
 /* --- пустое состояние --------------------------------------------------- */
@@ -128,7 +128,7 @@
 [data-design="xp"] .zd-dock button{min-height:56px;border-radius:3px;padding:3px 1px;color:#fff;background:none;box-shadow:none}
 [data-design="xp"] .zd-dock button.active{background:linear-gradient(#235dba,#124999);box-shadow:inset 1px 1px #073472,inset -1px -1px #9eceff}
 [data-design="xp"] .zd-dock img{width:31px;height:31px;filter:drop-shadow(0 1px 1px #002263)}
-[data-design="xp"] .zd-dock small{color:#fff;font:10px/1.2 var(--font-luna);text-shadow:0 1px #003782}
+[data-design="xp"] .zd-dock small{color:#fff;font:11px/1.2 var(--font-luna);text-shadow:0 1px #003782}
 [data-design="xp"] .zd-dock .zd-cn{display:none}
 
 [data-design="xp"] button:focus-visible,[data-design="xp"] a:focus-visible{outline:2px dashed var(--xp-ink);outline-offset:2px}

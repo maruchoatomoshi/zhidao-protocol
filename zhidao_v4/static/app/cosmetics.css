@@ -71,7 +71,7 @@ html[data-wallpaper="wp_night_market"] body, [data-wallpaper-preview="wp_night_m
   background: radial-gradient(circle at 35% 30%, #fff,
     hsl(var(--avatar-hue, 200) 75% 84%) 58%, hsl(var(--avatar-hue, 200) 50% 64%));
 }
-.spy-avatar[data-initials]::after { font-size: 10px; }
+.spy-avatar[data-initials]::after { font-size: 11px; }
 .podium-avatar[data-initials]::after { font-size: 17px; color: #1d3a52; }
 .podium-slot.first .podium-avatar[data-initials]::after { font-size: 21px; color: #5a3a00; text-shadow: 0 1px 0 rgba(255, 244, 200, .8); }
 .podium-slot.second .podium-avatar {

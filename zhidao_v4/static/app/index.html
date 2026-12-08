@@ -14,48 +14,49 @@
   <script src="./xp-home.js?v=f394e72dc3"></script>
   <title>ZHIDAO Hainan · Personal System</title>
   <link rel="stylesheet" href="./tokens.css?v=b7493e443e">
-  <link rel="stylesheet" href="./app.css?v=c0c1c07331">
-  <link rel="stylesheet" href="./aero.css?v=f5e652128e">
-  <link rel="stylesheet" href="./aero-grade.css?v=d13129874b">
-  <link rel="stylesheet" href="./case-workstation.css?v=8913a1de0c">
+  <link rel="stylesheet" href="./app.css?v=344107fdc7">
+  <link rel="stylesheet" href="./aero.css?v=d08eb67ebc">
+  <link rel="stylesheet" href="./aero-grade.css?v=074cbd363d">
+  <link rel="stylesheet" href="./case-workstation.css?v=4010aa12e0">
   <link rel="stylesheet" href="./smuggle.css?v=e1e0678314">
-  <link rel="stylesheet" href="./games.css?v=d393db0cfa">
-  <link rel="stylesheet" href="./diary.css?v=d01fa4acfe">
+  <link rel="stylesheet" href="./games.css?v=71b5f86e8c">
+  <link rel="stylesheet" href="./diary.css?v=662b9bb247">
   <link rel="stylesheet" href="./economy.css?v=a4d218897e">
-  <link rel="stylesheet" href="./shop.css?v=fc834f6778">
-  <link rel="stylesheet" href="./cosmetics.css?v=6383960310">
+  <link rel="stylesheet" href="./shop.css?v=526e058a62">
+  <link rel="stylesheet" href="./cosmetics.css?v=0fe5b7c468">
   <link rel="stylesheet" href="./meet.css?v=e396112639">
   <link rel="stylesheet" href="./trade.css?v=dbe9d9aca3">
   <link rel="stylesheet" href="./virus.css?v=1198560e6f">
   <link rel="stylesheet" href="./workshop.css?v=6f5a35a739">
-  <link rel="stylesheet" href="./aero-desktop.css?v=2bedca366a">
-  <link rel="stylesheet" href="./xp-home.css?v=3e5f967342">
+  <link rel="stylesheet" href="./aero-desktop.css?v=155673296b">
+  <link rel="stylesheet" href="./xp-home.css?v=7e4e0e250b">
   <link rel="stylesheet" href="./readability.css?v=7a6aa971e5">
   <link rel="stylesheet" href="./guide.css?v=bfcb9b167f">
-  <link rel="stylesheet" href="./retro.css?v=4fccd6fd60">
-  <link rel="stylesheet" href="./campus-marks.css?v=6bf51bb428">
-  <link rel="stylesheet" href="./story.css?v=6e9ee5e4c8">
+  <link rel="stylesheet" href="./retro.css?v=75cf30fb4b">
+  <link rel="stylesheet" href="./campus-marks.css?v=d723432a5a">
+  <link rel="stylesheet" href="./story.css?v=43a4df0a2d">
   <link rel="stylesheet" href="./royale.css?v=9df13d9a18">
-  <link rel="stylesheet" href="./capture.css?v=8e7b72ee26">
+  <link rel="stylesheet" href="./capture.css?v=578017c5a0">
   <link rel="stylesheet" href="./market.css?v=06573751bc">
   <link rel="stylesheet" href="./sabotage.css?v=e9d98cb9a1">
   <link rel="stylesheet" href="./zombie.css?v=b84d94bec2">
   <link rel="stylesheet" href="./agent.css?v=70d2ea3482">
-  <link rel="stylesheet" href="./campus-model.css?v=6cb924a293">
+  <link rel="stylesheet" href="./campus-model.css?v=5c6649ddc7">
   <link rel="stylesheet" href="./home-sky.css?v=a9e98a997f">
   <link rel="stylesheet" href="./rep-polish.css?v=80e75cf4ef">
   <link rel="stylesheet" href="./games-polish.css?v=5fef32ec53">
-  <link rel="stylesheet" href="./design-pass.css?v=0f42dd2e3f">
-  <link rel="stylesheet" href="./design-system.css?v=5c58c6f229">
+  <link rel="stylesheet" href="./design-pass.css?v=c8f2196ecb">
+  <link rel="stylesheet" href="./design-system.css?v=b3d1d3afb2">
   <link rel="stylesheet" href="./design-system-bridge.css?v=707707df76">
   <link rel="stylesheet" href="./motion-polish.css?v=b818241cbc">
   <link rel="stylesheet" href="./game-shell.css?v=50315e9de9">
   <link rel="stylesheet" href="./beacon.css?v=b363b2cd9c">
   <link rel="stylesheet" href="./more-hub.css?v=9973099fe8">
-  <link rel="stylesheet" href="./today-home.css?v=7c126ba78c">
+  <link rel="stylesheet" href="./today-home.css?v=2c5adceadd">
   <link rel="stylesheet" href="./events-archive.css?v=7bb0e3fd5f">
   <link rel="stylesheet" href="./campus-map-pass.css?v=bbd1a0d9d7">
-  <link rel="stylesheet" href="./collection-pass.css?v=c57cb50b0c">
+  <link rel="stylesheet" href="./collection-pass.css?v=0602b2f5f8">
+  <link rel="stylesheet" href="./common-pass.css?v=8ea3492020">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
   </head>
 <body>
@@ -420,7 +421,7 @@
         <div class="map-screen-head">
           <button class="map-back btn btn-icon btn-secondary" type="button" data-open-screen="more" aria-label="Назад">‹</button>
           <div><h1 id="campusMapTitle" class="display-title">Карта кампуса</h1><p class="screen-sub map-unverified"><i aria-hidden="true"></i> положение не сверено на местности</p></div>
-          <button type="button" class="btn btn-secondary screen-guide map-help" data-game-guide="map" aria-label="Как играть?">?</button>
+          <button type="button" class="btn btn-secondary screen-guide map-help guide-btn" data-game-guide="map" aria-label="Как играть?"><span class="guide-q" aria-hidden="true">?</span></button>
         </div>
 
         <!-- Захват и Дуэли свёрнуты в одну строку со счётом; панели рисуют capture.js и capture-duel.js. -->
@@ -829,7 +830,7 @@
         <div class="map-screen-head">
           <button class="map-back btn btn-icon btn-secondary" type="button" data-open-screen="more" aria-label="Назад">&lsaquo;</button>
           <div><h1 id="storyTitle" class="display-title">Архив</h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> dàng àn <span class="screen-sub-sep">//</span> скрытые файлы</p></div>
-          <button type="button" class="btn btn-secondary screen-guide" data-game-guide="story">Как играть?</button>
+          <button type="button" class="btn btn-secondary screen-guide guide-btn" data-game-guide="story"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button>
         </div>
 
         <article class="case-window arc-term">
@@ -863,7 +864,7 @@
         <div class="map-screen-head">
           <button class="map-back btn btn-icon btn-secondary" type="button" data-open-screen="more" aria-label="Назад">&lsaquo;</button>
           <div><h1 id="workshopTitle" class="display-title">Мастерская</h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> gōng fáng <span class="screen-sub-sep">//</span> четыре дубликата — новый имплант</p></div>
-          <button type="button" class="btn btn-secondary screen-guide" data-game-guide="workshop">Как играть?</button>
+          <button type="button" class="btn btn-secondary screen-guide guide-btn" data-game-guide="workshop"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button>
         </div>
 
         <article class="case-window">
@@ -887,7 +888,7 @@
         <div class="map-screen-head">
           <button class="map-back btn btn-icon btn-secondary" type="button" data-open-screen="more" aria-label="Назад">&lsaquo;</button>
           <div><h1 id="antivirusTitle" class="display-title">Антивирус</h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> shā dú <span class="screen-sub-sep">//</span> лечение и защита</p></div>
-          <button type="button" class="btn btn-secondary screen-guide" data-game-guide="virus">Как играть?</button>
+          <button type="button" class="btn btn-secondary screen-guide guide-btn" data-game-guide="virus"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button>
         </div>
 
         <article class="case-window">
@@ -915,7 +916,7 @@
         <div class="map-screen-head">
           <button class="map-back btn btn-icon btn-secondary" type="button" data-open-screen="more" aria-label="Назад">&lsaquo;</button>
           <div><h1 id="tradeTitle" class="display-title">Обмен</h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> jiāo huàn <span class="screen-sub-sep">//</span> дубликаты из рук в руки</p></div>
-          <button type="button" class="btn btn-secondary screen-guide" data-game-guide="trade">Как играть?</button>
+          <button type="button" class="btn btn-secondary screen-guide guide-btn" data-game-guide="trade"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button>
         </div>
 
         <article class="case-window" id="tradeStart">
@@ -951,7 +952,7 @@
         <div class="map-screen-head">
           <button class="map-back btn btn-icon btn-secondary" type="button" data-open-screen="more" aria-label="Назад">&lsaquo;</button>
           <div><h1 id="meetTitle" class="display-title">Встречи</h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> xiāng yù <span class="screen-sub-sep">//</span> пазл из встреч</p></div>
-          <button type="button" class="btn btn-secondary screen-guide" data-game-guide="meet">Как играть?</button>
+          <button type="button" class="btn btn-secondary screen-guide guide-btn" data-game-guide="meet"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button>
         </div>
 
         <article class="case-window">
@@ -1004,7 +1005,7 @@
         <article class="case-window royale-window" id="royaleWindow" data-catalog="royale">
           <div class="case-titlebar"><h2>Протокол 60</h2><span aria-hidden="true">大逃杀</span></div>
           <img class="game-banner" src="./assets/games/cover-royale.webp" alt="" width="960" height="360" loading="lazy" decoding="async">
-          <div class="game-help-row"><button type="button" class="btn btn-secondary" data-game-guide="royale">Как играть?</button></div>
+          <div class="game-help-row"><button type="button" class="btn btn-secondary guide-btn" data-game-guide="royale"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button></div>
           <div class="spy-body" id="royaleBody" aria-live="polite"></div>
           <div class="case-statusbar"><span id="royaleStatus">—</span></div>
         </article>
@@ -1012,7 +1013,7 @@
         <article class="case-window agent-window" id="agentWindow" data-catalog="agent">
           <div class="case-titlebar"><h2>Тайный агент</h2><span aria-hidden="true">特工</span></div>
           <img class="game-banner" src="./assets/games/cover-agent.webp" alt="" width="960" height="360" loading="lazy" decoding="async">
-          <div class="game-help-row"><button type="button" class="btn btn-secondary" data-game-guide="agent">Как играть?</button></div>
+          <div class="game-help-row"><button type="button" class="btn btn-secondary guide-btn" data-game-guide="agent"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button></div>
           <div class="spy-body" id="agentBody" aria-live="polite"></div>
           <div class="case-statusbar"><span id="agentStatus">—</span></div>
         </article>
@@ -1020,7 +1021,7 @@
         <article class="case-window zombie-window" id="zombieWindow" data-catalog="zombie">
           <div class="case-titlebar"><h2>Зомби-протокол</h2><span aria-hidden="true">丧尸</span></div>
           <img class="game-banner" src="./assets/games/cover-zombie.webp" alt="" width="960" height="360" loading="lazy" decoding="async">
-          <div class="game-help-row"><button type="button" class="btn btn-secondary" data-game-guide="zombie">Как играть?</button></div>
+          <div class="game-help-row"><button type="button" class="btn btn-secondary guide-btn" data-game-guide="zombie"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button></div>
           <div class="spy-body" id="zombieBody" aria-live="polite"></div>
           <div class="case-statusbar"><span id="zombieStatus">—</span></div>
         </article>
@@ -1028,7 +1029,7 @@
         <article class="case-window sabotage-window" id="sabotageWindow" data-catalog="sabotage">
           <div class="case-titlebar"><h2>Саботаж</h2><span aria-hidden="true">破坏</span></div>
           <img class="game-banner" src="./assets/games/cover-sabotage.webp" alt="" width="960" height="360" loading="lazy" decoding="async">
-          <div class="game-help-row"><button type="button" class="btn btn-secondary" data-game-guide="sabotage">Как играть?</button></div>
+          <div class="game-help-row"><button type="button" class="btn btn-secondary guide-btn" data-game-guide="sabotage"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button></div>
           <div class="spy-body" id="sabotageBody" aria-live="polite"></div>
           <div class="case-statusbar"><span id="sabotageStatus">—</span></div>
         </article>
@@ -1036,7 +1037,7 @@
         <article class="case-window market-window" id="marketWindow" data-catalog="market">
           <div class="case-titlebar"><h2>Рынок Контрабанды</h2><span aria-hidden="true">黑市</span></div>
           <img class="game-banner" src="./assets/games/cover-market.webp" alt="" width="960" height="360" loading="lazy" decoding="async">
-          <div class="game-help-row"><button type="button" class="btn btn-secondary" data-game-guide="market">Как играть?</button></div>
+          <div class="game-help-row"><button type="button" class="btn btn-secondary guide-btn" data-game-guide="market"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button></div>
           <div class="spy-body" id="marketBody" aria-live="polite"></div>
           <div class="case-statusbar"><span id="marketStatus">—</span></div>
         </article>
@@ -1044,7 +1045,7 @@
         <article class="case-window" id="captureIntro" data-catalog="capture">
           <div class="case-titlebar"><h2>Игры на кампусе</h2><span aria-hidden="true">校园</span></div>
           <img class="game-banner" src="./assets/games/cover-capture.webp" alt="" width="960" height="360" loading="lazy" decoding="async">
-          <div class="game-help-row"><button type="button" class="btn btn-secondary" data-game-guide="capture">Как играть?</button></div>
+          <div class="game-help-row"><button type="button" class="btn btn-secondary guide-btn" data-game-guide="capture"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button></div>
           <div class="spy-body">
             <section class="game-card" aria-labelledby="gameCaptureTitle">
               <h3 id="gameCaptureTitle">Захват кампуса <span aria-hidden="true">占领</span></h3>
@@ -1071,7 +1072,7 @@
               <p>Всем за столом приходит одно место и роль. Одному — «вы шпион». Задаёте друг другу вопросы и ищете того, кто не знает, где вы.</p>
               <ul class="spy-facts"><li>4–8 игроков</li><li>раунд 5–12 минут</li><li>места на китайском</li></ul>
               <button type="button" class="btn btn-primary" data-create-game="spy">Создать комнату</button>
-              <button type="button" class="btn btn-secondary" data-game-guide="spy">Как играть?</button>
+              <button type="button" class="btn btn-secondary guide-btn" data-game-guide="spy"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button>
             </section>
             <section class="game-card" aria-labelledby="gameCipherTitle">
               <span class="game-cover" aria-hidden="true"><img src="./assets/games/cover-cipher.webp" alt="" width="1200" height="450" decoding="async"></span>
@@ -1079,7 +1080,7 @@
               <p>Две команды и поле из 25 китайских слов. Капитан вслух даёт подсказку — одно слово и число, — а команда ищет свои слова и обходит вирус.</p>
               <ul class="spy-facts"><li>4–8 игроков</li><li>две команды</li><li>слова на китайском</li></ul>
               <button type="button" class="btn btn-primary" data-create-game="cipher">Создать комнату</button>
-              <button type="button" class="btn btn-secondary" data-game-guide="cipher">Как играть?</button>
+              <button type="button" class="btn btn-secondary guide-btn" data-game-guide="cipher"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button>
             </section>
             <section class="game-card" aria-labelledby="gameOutageTitle">
               <span class="game-cover" aria-hidden="true"><img src="./assets/games/cover-outage.webp" alt="" width="1200" height="450" decoding="async"></span>
@@ -1087,7 +1088,7 @@
               <p>Техник видит сломанные модули с китайскими знаками, эксперты — инструкцию. Починить систему можно, только договорившись вслух.</p>
               <ul class="spy-facts"><li>2–8 игроков</li><li>раунд 4–5 минут</li><li>знаки и числа</li></ul>
               <button type="button" class="btn btn-primary" data-create-game="outage">Создать комнату</button>
-              <button type="button" class="btn btn-secondary" data-game-guide="outage">Как играть?</button>
+              <button type="button" class="btn btn-secondary guide-btn" data-game-guide="outage"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button>
             </section>
             <section class="game-card" aria-labelledby="gameSmuggleTitle">
               <span class="game-cover" aria-hidden="true"><img src="./assets/games/cover-smuggle.webp" alt="" width="960" height="360" loading="lazy" decoding="async"></span>
@@ -1095,7 +1096,7 @@
               <p>Порт Хайнаня, таможня BlueJoy. Купцы тайно собирают сумки и блефуют, таможенник решает: пропустить за взятку или вскрыть. Во вскрытой сумке — только иероглифы.</p>
               <ul class="spy-facts"><li>3–6 игроков</li><li>юани только на партию</li><li>победителю 10★</li></ul>
               <button type="button" class="btn btn-primary" data-create-game="smuggle">Создать комнату</button>
-              <button type="button" class="btn btn-secondary" data-game-guide="smuggle">Как играть?</button>
+              <button type="button" class="btn btn-secondary guide-btn" data-game-guide="smuggle"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button>
             </section>
           </div>
           <div class="case-statusbar"><span>ОЧКИ ТОЛЬКО НА ВЕЧЕР</span></div>

@@ -64,15 +64,15 @@
 .diorama-controls { left: 12px; right: 12px; bottom: 12px; gap: 6px; }
 .diorama-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .diorama-row > .diorama-label {
-  flex: 0 0 auto; min-width: 74px; font: 700 10px/1.2 "Courier New", monospace;
+  flex: 0 0 auto; min-width: 74px; font: 700 11px/1.2 "Courier New", monospace;
   letter-spacing: .12em; text-transform: uppercase; opacity: .75;
 }
 .diorama-chip {
-  min-height: 40px; padding: 0 12px; border: 1px solid #8fb9d3; border-radius: 999px;
+  min-height: 44px; padding: 0 12px; border: 1px solid #8fb9d3; border-radius: 999px;
   background: linear-gradient(180deg, #fff, #dcecf6); color: #17384f;
   font: 700 12px/1 Tahoma, sans-serif; cursor: pointer;
 }
-.diorama-chip i { margin-left: 5px; font: 400 10px/1 "Noto Sans SC", sans-serif; opacity: .65; font-style: normal; }
+.diorama-chip i { margin-left: 5px; font: 400 11px/1 "Noto Sans SC", sans-serif; opacity: .65; font-style: normal; }
 .diorama-chip[aria-pressed="true"] {
   border-color: #0a6fb8; background: linear-gradient(180deg, #5fb9ec, #1d83c6); color: #fff;
   box-shadow: 0 0 0 2px #0a6fb833;
