@@ -99,6 +99,7 @@ Do not start work from this file alone. Read the document that owns the area:
 | V4 games: fog, rooms, handshake, portals, hidden files | `V4_GAMES.md` |
 | Season-1 mechanics, history, МЮ backlog, lore | `SEASON1_BEIJING_ARCHIVE.md` |
 | Learning MVP experiment | `WEB_MVP.md`, `COURSE_CONTENT.md` |
+| Promo videos about the app | `tools/promo_video/PLAYBOOK.md` (template: `tools/promo_video/v3/`) |
 | Running legacy code locally | `TRAVEL_LOCAL.md` |
 
 ## Hainan V4 — the active line
