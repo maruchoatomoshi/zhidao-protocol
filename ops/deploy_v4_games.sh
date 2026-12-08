@@ -12,7 +12,7 @@ target=390958755529bedeaef78256542278368a50bc85
 target="${1:-$target}"
 [[ "$target" =~ ^[0-9a-f]{40}$ ]] || { echo 'Expected a full reviewed commit SHA.'; exit 1; }
 # Public address behind nginx/TLS; override when the domain or port moves: PUBLIC_HEALTH_URL=https://host/api/v4/health
-public_health="${PUBLIC_HEALTH_URL:-https://china.marucho.icu:8443/api/v4/health}"
+public_health="${PUBLIC_HEALTH_URL:-https://zhidao.marucho.icu/api/v4/health}"
 # Deploy backups kept on this disk, newest first; older ones are removed after a
 # successful release. Each holds the database and the previous code.
 keep_backups=10
@@ -224,7 +224,7 @@ trap - ERR INT TERM
 printf 'LOCAL_OK %s\nBACKUP %s\n' "$target" "$backup"
 prune_backups || echo 'WARNING: could not prune old deploy backups; the release itself is fine.'
 
-# What people actually reach goes through nginx and TLS on 8443. A local green
+# What people actually reach goes through nginx and TLS (public_health above). A local green
 # with a public red is not a finished release: say so and exit non-zero. Code is
 # not rolled back — the cause is outside the app (nginx, certificate, network).
 public_ok=0
