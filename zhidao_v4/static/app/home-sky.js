@@ -4,7 +4,7 @@
 
    Часы Хайнаня -- это пояс Asia/Shanghai (UTC+8, без перехода на летнее время),
    не пояс телефона: человек в Москве или в самолёте видит тот день, который
-   сейчас за окном кампуса. Меняются только оформление (небо: утро, день, вечер,
+   сейчас за окном кампуса. Ещё в баннере — счётчик дня поездки (3–18 января 2027). Меняются только оформление (небо: утро, день, вечер,
    ночь), приветствие в заголовке и строка «координаты · время». Данных с сервера
    нет, ничего не выдумано. */
 
@@ -19,6 +19,12 @@
   sky.className = "journey-sky";
   sky.setAttribute("aria-hidden", "true");
   card.prepend(sky);
+
+  // Поездка 3–18 января 2027 (16 дней) — день считается по дате на Хайнане.
+  const TRIP_START = Date.UTC(2027, 0, 3), TRIP_DAYS = 16;
+  const dayChip = document.createElement("span");
+  dayChip.className = "journey-day";
+  if (index) index.after(dayChip);
 
   const HELLO = { dawn: "Доброе утро", day: "Добрый день", evening: "Добрый вечер", night: "Доброй ночи" };
 
@@ -40,6 +46,14 @@
     return "night";
   };
 
+  function paintDay() {
+    const hainan = new Date(Date.now() + 8 * 3600 * 1000);
+    const today = Date.UTC(hainan.getUTCFullYear(), hainan.getUTCMonth(), hainan.getUTCDate());
+    const n = Math.round((today - TRIP_START) / 86400000) + 1;
+    dayChip.hidden = n > TRIP_DAYS;
+    dayChip.textContent = n < 1 ? `ДО ПОЕЗДКИ ${1 - n} ДН.` : `ДЕНЬ ${n} / ${TRIP_DAYS}`;
+  }
+
   let lastPhase = "";
   function paint() {
     const { h, m } = hainanTime();
@@ -52,6 +66,7 @@
         title.replaceChildren(document.createTextNode(`${HELLO[phase]},`), br, document.createTextNode("путешественник"));
       }
     }
+    paintDay();
     if (index) index.textContent = `${COORDS} · ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} 海南`;
   }
 

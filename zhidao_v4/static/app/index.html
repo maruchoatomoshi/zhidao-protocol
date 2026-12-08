@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="./game-shell.css?v=50315e9de9">
   <link rel="stylesheet" href="./beacon.css?v=b363b2cd9c">
   <link rel="stylesheet" href="./more-hub.css?v=9973099fe8">
+  <link rel="stylesheet" href="./today-home.css?v=7c126ba78c">
   <link rel="stylesheet" href="./events-archive.css?v=7bb0e3fd5f">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
   </head>
@@ -245,11 +246,8 @@
 
         <article class="glass-card today-card">
           <div class="xp-only xp-titlebar"><img src="./assets/icons/nav-schedule.png" alt=""><h2>Мой день</h2><span lang="zh" aria-hidden="true">我的一天</span></div>
-          <div class="section-heading"><div><h3>Мой день <span lang="zh" aria-hidden="true">我的一天</span></h3></div><button type="button" class="btn btn-secondary" data-toast="Расписание появится после активации сезона">Все планы</button></div>
-          <div class="timeline-empty">
-            <span class="timeline-mark"><i></i></span>
-            <div><strong>Маршрут ещё не активирован</strong><p>Здесь появятся встречи, выезды и важные точки дня.</p></div>
-          </div>
+          <div class="section-heading"><div><h3>Мой день <span lang="zh" aria-hidden="true">我的一天</span></h3></div></div>
+          <ol class="day-tl" id="homeDay"><li class="day-empty">Расписание дня появится после входа.</li></ol>
         </article>
 
         <!-- «Что нового» с прошлого входа: строки журнала, которые с человеком
@@ -258,7 +256,8 @@
           <div class="xp-only xp-titlebar"><img src="./assets/icons/desktop-archive.svg" alt=""><h2>Что нового</h2><span lang="zh" aria-hidden="true">新动态</span></div>
           <h3 class="now-title feed-title" id="homeFeedTitle">Что нового <span lang="zh" aria-hidden="true">新动态</span></h3>
           <ul class="feed-list" id="homeFeedList"></ul>
-          <p class="feed-empty" id="homeFeedEmpty" hidden>Пока тихо. Новое появится здесь.</p>
+          <p class="feed-empty" id="homeFeedEmpty" hidden>Пока тихо. Сыграешь, ответишь на файл или обменяешься — здесь появится.</p>
+          <button type="button" class="feed-more" id="homeFeedMore" hidden></button>
         </article>
       </section>
 
@@ -1326,7 +1325,7 @@
   <script src="./agent.js?v=7bfeabe126" defer></script>
   <script src="./game-shell.js?v=e099c7e3a4" defer></script>
   <script src="./games-catalog.js?v=fcde323104" defer></script>
-  <script src="./home-now.js?v=c94f3db4e2" defer></script>
-  <script src="./home-sky.js?v=0e3b76ee2e" defer></script>
+  <script src="./home-now.js?v=d56a2522ad" defer></script>
+  <script src="./home-sky.js?v=ebc646fd77" defer></script>
 </body>
 </html>
