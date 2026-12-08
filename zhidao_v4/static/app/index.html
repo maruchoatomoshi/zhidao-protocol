@@ -54,6 +54,7 @@
   <link rel="stylesheet" href="./more-hub.css?v=9973099fe8">
   <link rel="stylesheet" href="./today-home.css?v=7c126ba78c">
   <link rel="stylesheet" href="./events-archive.css?v=7bb0e3fd5f">
+  <link rel="stylesheet" href="./campus-map-pass.css?v=bbd1a0d9d7">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
   </head>
 <body>
@@ -417,45 +418,54 @@
       <section class="screen campus-map-screen" data-screen="campus-map" aria-labelledby="campusMapTitle" hidden>
         <div class="map-screen-head">
           <button class="map-back btn btn-icon btn-secondary" type="button" data-open-screen="more" aria-label="Назад">‹</button>
-          <div><h1 id="campusMapTitle" class="display-title">Карта кампуса</h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> xiào yuán dì tú <span class="screen-sub-sep">//</span> навигация по кампусу</p></div>
-          <button type="button" class="btn btn-secondary screen-guide" data-game-guide="map">Как играть?</button>
-          <span class="map-status"><i></i> WGS-84</span>
+          <div><h1 id="campusMapTitle" class="display-title">Карта кампуса</h1><p class="screen-sub map-unverified"><i aria-hidden="true"></i> положение не сверено на местности</p></div>
+          <button type="button" class="btn btn-secondary screen-guide map-help" data-game-guide="map" aria-label="Как играть?">?</button>
         </div>
 
-        <div class="campus-toolbar">
-          <button id="campusLocate" class="campus-locate btn btn-primary" type="button">Где я</button>
-          <span id="campusStatus" class="campus-status">GPS не запрошен</span>
-          <button id="campusMarkOpen" class="btn btn-secondary campus-mark-open" type="button" hidden>✦ Оставить метку</button>
-          <button id="campusBeaconScan" class="btn btn-secondary campus-beacon-scan" type="button"><span aria-hidden="true">&#x1F4F7;</span> Метка</button>
-        </div>
-
-        <section class="glass-card capture-hud" id="captureHud" aria-label="Захват кампуса" aria-live="polite" hidden></section>
-        <section class="glass-card capture-duel" id="captureDuel" aria-label="Дуэли" aria-live="polite" hidden></section>
+        <!-- Захват и Дуэли свёрнуты в одну строку со счётом; панели рисуют capture.js и capture-duel.js. -->
+        <section class="map-game" id="mapGame" hidden>
+          <button type="button" class="map-game-toggle" id="mapGameToggle" aria-expanded="false" aria-controls="mapGameBody">
+            <span class="map-game-text"><b id="mapGameTitle">Захват кампуса</b><span id="mapGameScore"></span></span><span class="map-game-chev" aria-hidden="true">⌄</span>
+          </button>
+          <div class="map-game-body" id="mapGameBody"><div>
+            <section class="glass-card capture-hud" id="captureHud" aria-label="Захват кампуса" aria-live="polite" hidden></section>
+            <section class="glass-card capture-duel" id="captureDuel" aria-label="Дуэли" aria-live="polite" hidden></section>
+          </div></div>
+        </section>
         <section class="glass-card beacon-panel" id="beaconPanel" aria-label="Метки на кампусе" aria-live="polite" hidden></section>
 
         <article class="campus-map" aria-label="Векторная карта кампуса">
           <div id="campusCanvas" class="campus-canvas"></div>
           <span class="map-north">N<br>&uarr;</span>
+          <div class="map-zoom"><button type="button" class="map-zoom-btn" id="campusZoomIn" aria-label="Приблизить">+</button><button type="button" class="map-zoom-btn" id="campusZoomOut" aria-label="Отдалить">&minus;</button></div>
+          <button id="campusLocate" class="campus-locate btn btn-primary" type="button"><span aria-hidden="true">&#9678;</span> Где я</button>
+
+          <article class="map-point-card" id="campusInfo" aria-live="polite" hidden>
+            <button type="button" class="map-point-close" id="campusInfoClose" aria-label="Закрыть">&times;</button>
+            <div class="map-point-copy">
+              <span class="campus-badge" data-field="verified">НЕ СВЕРЕНО</span>
+              <h2 data-field="name-ru">&mdash;</h2>
+              <p data-field="name-zh">&mdash;</p>
+              <p class="campus-caveat" data-field="caveat" hidden></p>
+              <p class="campus-distance" data-field="distance" hidden></p>
+              <button id="campusRouteBtn" class="campus-route-btn btn btn-action" type="button" hidden>Маршрут</button>
+              <p class="campus-route-summary" data-field="route" hidden></p>
+            </div>
+          </article>
         </article>
 
-        <article class="glass-card map-point-card" id="campusInfo" aria-live="polite" hidden>
-          <div class="map-point-copy">
-            <span class="campus-badge" data-field="verified">НЕ СВЕРЕНО</span>
-            <h2 data-field="name-ru">&mdash;</h2>
-            <p data-field="name-zh">&mdash;</p>
-            <p class="campus-caveat" data-field="caveat" hidden></p>
-            <p class="campus-distance" data-field="distance" hidden></p>
-            <button id="campusRouteBtn" class="campus-route-btn btn btn-action" type="button" hidden>Маршрут</button>
-            <p class="campus-route-summary" data-field="route" hidden></p>
-          </div>
-        </article>
+        <p class="campus-status-line"><i aria-hidden="true"></i><span id="campusStatus" class="campus-status">GPS не запрошен</span></p>
+        <div class="campus-toolbar">
+          <button id="campusBeaconScan" class="btn btn-secondary campus-beacon-scan" type="button"><span aria-hidden="true">&#x1F4F7;</span> Метка (QR)</button>
+          <button id="campusMarkOpen" class="btn btn-secondary campus-mark-open" type="button" hidden>✦ Оставить метку</button>
+        </div>
 
         <article class="glass-card campus-mark-card" id="campusMarkCard" aria-live="polite" hidden></article>
         <section class="glass-card campus-mark-composer" id="campusMarkComposer" aria-label="Новая метка" hidden></section>
         <article class="glass-card story-place-card" id="storyPlaceCard" aria-live="polite" hidden></article>
         <article class="glass-card capture-card" id="capturePointCard" aria-live="polite" hidden></article>
 
-        <div id="campusLegend" class="campus-legend" aria-label="Условные обозначения"></div>
+        <details class="map-legend"><summary>Обозначения</summary><div id="campusLegend" class="campus-legend" aria-label="Условные обозначения"></div></details>
 
         <p class="map-disclaimer" id="campusSourceNote">Загрузка данных карты&hellip;</p>
       </section>
@@ -1275,7 +1285,7 @@
     <div class="virus-popup-body"><span class="virus-popup-icon" aria-hidden="true">!</span><p id="virusPopupText"></p></div>
     <div class="virus-popup-actions"><button type="button" class="btn btn-primary" id="virusPopupCure">Лечиться</button><button type="button" class="btn btn-secondary" id="virusPopupOk">ОК</button></div>
   </div>
-  <script src="./campus-map.js?v=2568e7ca3e" defer></script>
+  <script src="./campus-map.js?v=0d6d7f5d71" defer></script>
   <script src="./campus-model.js?v=259a545c56" defer></script>
   <dialog id="caseResultDialog" class="case-dialog" aria-labelledby="caseResultTitle">
     <div class="case-titlebar"><span>Сигнал получен</span><button type="button" data-case-close aria-label="Закрыть результат">×</button></div>
@@ -1317,7 +1327,7 @@
   <script src="./royale.js?v=63682d1e4f" defer></script>
   <script src="./beacon.js?v=38599f0e61" defer></script>
   <script src="./capture-duel.js?v=a4be33861e" defer></script>
-  <script src="./capture.js?v=b9d4d97c58" defer></script>
+  <script src="./capture.js?v=cd4fa5fd75" defer></script>
   <script src="./beacon-admin.js?v=50407a36ed" defer></script>
   <script src="./market.js?v=1fe8fd3921" defer></script>
   <script src="./sabotage.js?v=29de2516f3" defer></script>

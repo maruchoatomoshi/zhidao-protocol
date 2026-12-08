@@ -454,8 +454,10 @@
 
   function drawHud() {
     const hud = $("captureHud");
+    const wrap = $("mapGame");
     if (!state || !state.season_id || (!state.you && !state.can_manage)) {
       hud.hidden = true;
+      if (wrap) wrap.hidden = true;
       return;
     }
     const parts = [];
@@ -524,6 +526,17 @@
     parts.push(node("p", "case-message capture-hud-note", hudNote));
     hud.replaceChildren(...parts);
     hud.hidden = false;
+    // Свёрнутая строка над картой: название и счёт команд (панели лежат под ней).
+    if (wrap) {
+      wrap.hidden = false;
+      $("mapGameTitle").textContent = `Захват кампуса · война №${state.war.number}`;
+      const score = $("mapGameScore");
+      score.replaceChildren(...state.factions.map((f) => {
+        const span = node("span", "map-game-team", `${f.ru} ${f.score}`);
+        span.style.setProperty("--faction", f.color);
+        return span;
+      }));
+    }
   }
 
   async function staffAction(path, success, body) {
