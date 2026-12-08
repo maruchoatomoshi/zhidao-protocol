@@ -115,6 +115,8 @@
       return;
     }
     for (const role of roles) {
+      // Главная роль без сезона уже написана красной плашкой выше: повторять её чипом незачем.
+      if (role.code === code && role.season_id == null) continue;
       const chip = node("span", "admin-role-chip", ROLE_NAMES[role.code] || role.code);
       // Сезонная роль действует только внутри своего сезона, и это стоит
       // видеть до того, как упрёшься в 403 на общем разделе.
