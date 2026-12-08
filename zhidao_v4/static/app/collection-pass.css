@@ -114,3 +114,7 @@ button.case-owned-item:not([data-item-code]) { cursor: default; }
 :root[data-motion="full"] .implant-sheet[open] { animation: imp-sheet var(--spring-pop-ms, 420ms) var(--spring-pop, cubic-bezier(.34, 1.56, .64, 1)); }
 @keyframes imp-sheet { from { transform: translateY(60px); opacity: 0; } }
 :root[data-motion="full"] .coll-meter i { transition: width 0.9s var(--spring-glide, cubic-bezier(.2, .8, .2, 1)); }
+
+/* Заголовок каталога стоит сразу после «Назад», а не уезжает вправо (space-between у .screen-intro) */
+.implants-screen .screen-intro { justify-content: flex-start; gap: 12px; }
+.implants-screen .screen-intro > div { flex: 1; min-width: 0; text-align: left; }

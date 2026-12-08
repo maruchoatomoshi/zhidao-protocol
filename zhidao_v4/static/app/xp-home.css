@@ -293,6 +293,7 @@ html:not([data-design="xp"]) .xp-only { display: none !important; }
 :root[data-design="xp"] .placeholder-screen h3,
 :root[data-design="xp"] .module-status-body strong,
 :root[data-design="xp"] .mission-row strong { color: var(--xp-ink); font-family: Tahoma,sans-serif; }
+:root[data-design="xp"] .placeholder-screen .xp-titlebar h2 { color: #fff; }   /* заголовок окна белый, не «чернильный»: правило выше иначе красит его тёмно-синим на синем */
 :root[data-design="xp"] .placeholder-screen p,
 :root[data-design="xp"] .module-status-body p,
 :root[data-design="xp"] .mission-row small { color: var(--xp-muted); font-family: Tahoma,sans-serif; }
