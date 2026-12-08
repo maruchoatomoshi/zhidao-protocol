@@ -698,7 +698,7 @@
       if (!quiet && phaseKey !== null && renderer.finished && renderer.finished(data.game)) {
         const finale = finaleFor(data);
         if (window.ZhidaoSounds) window.ZhidaoSounds.play("win");
-        if (window.ZhidaoRetro) window.ZhidaoRetro.finale(finale);
+        if (window.ZhidaoRetro && !renderer.ownFinale) window.ZhidaoRetro.finale(finale);
         window.ZhidaoGameShell?.cue(finale.kind === "win" ? "win" : "lose", "table");
       }
       phaseKey = key;
@@ -934,6 +934,15 @@
     else if (off.length) $("gameIntroStatus").textContent = `Сейчас выключено организаторами: ${off.join(", ")}.`;
   }
 
+  function reconcile(body, nodes) {
+    const keep = new Set(nodes);
+    Array.from(body.childNodes).forEach((child) => { if (!keep.has(child)) child.remove(); });
+    nodes.forEach((n, i) => {
+      const at = body.childNodes[i];
+      if (at !== n) body.insertBefore(n, at || null);
+    });
+  }
+
   function draw() {
     if (holding) { pendingDraw = true; return; }
     pendingDraw = false;
@@ -948,8 +957,11 @@
     const oldScores = Array.from($("gameRoomBody").querySelectorAll(".cipher-chip b"), el => el.textContent);
     const oldBags = Array.from($("gameRoomBody").querySelectorAll(".smuggle-bag"), el => el.classList.contains("is-decided"));
     const oldSeats = Array.from($("gameRoomBody").querySelectorAll(".smuggle-seat"), el => el.classList.contains("is-decided"));
-    $("gameRoomBody").replaceChildren(...renderer.draw(c).filter(Boolean));
-    $("gameRoomBody").querySelectorAll(".game-actionbar").forEach((bar) => $("gameRoomBody").append(bar));
+    // Те же узлы остаются на месте: у уцелевшей карточки не обрывается
+    // переворот, у счёта — вспышка. Полосы действий уходят в конец окна.
+    const drawn = renderer.draw(c).filter(Boolean);
+    reconcile($("gameRoomBody"), [...drawn.filter((n) => !n.classList?.contains("game-actionbar")),
+      ...drawn.filter((n) => n.classList?.contains("game-actionbar"))]);
     if (!phaseEntrance && document.documentElement.dataset.motion === "full" && !motionQuery.matches) {
       // Пружины — из motion-kit.js; перелёт даёт сама пружина, поэтому
       // ключевых кадров два, а не три с нарисованным отскоком.
