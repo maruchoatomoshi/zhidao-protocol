@@ -658,6 +658,41 @@ function featureById(id) {
   return campusState.data.features.find((f) => f.properties.id === id) || null;
 }
 
+/* Плавный наезд на выбранный объект: он встаёт в верхнюю треть карты, потому что
+   нижнюю закрывает шторка с карточкой. При «уменьшении движения» — без анимации. */
+let focusFrame = 0;
+function focusOn(ui, feature) {
+  cancelAnimationFrame(focusFrame);
+  const c = centroidOf(feature);
+  const p = project(c.lon, c.lat, campusState.origin);
+  const vb = ui.svg.viewBox.baseVal;
+  const from = { ...campusState.view };
+  const scale = clampScale(Math.max(from.scale, 2.5));
+  const to = {
+    scale,
+    x: vb.x + vb.width / 2 - p.x * scale,
+    y: vb.y + vb.height * 0.3 - p.y * scale,
+  };
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    || document.documentElement.dataset.motion !== "full";
+  if (still) {
+    Object.assign(campusState.view, to);
+    applyView(ui);
+    return;
+  }
+  const t0 = performance.now();
+  const step = (now) => {
+    const u = Math.min(1, (now - t0) / 480);
+    const e = 1 - Math.pow(1 - u, 3);
+    campusState.view.scale = from.scale + (to.scale - from.scale) * e;
+    campusState.view.x = from.x + (to.x - from.x) * e;
+    campusState.view.y = from.y + (to.y - from.y) * e;
+    applyView(ui);
+    if (u < 1) focusFrame = requestAnimationFrame(step);
+  };
+  focusFrame = requestAnimationFrame(step);
+}
+
 function deselectFeature(ui) {
   if (campusState.selected === null) return;
   campusState.selected = null;
@@ -671,6 +706,7 @@ function selectFeature(id, ui, options = {}) {
   const f = featureById(id);
   if (!f || !featureIsExplored(f, campusState.origin, campusState.exploredRegion)) return;
   campusState.selected = id;
+  if (options.focus) focusOn(ui, f);
   const preserveRoute = options.preserveRoute === true;
   if (!preserveRoute) clearRoute(ui);
 
@@ -1082,7 +1118,7 @@ function attachGestures(ui) {
     const node = target.closest
       ? target.closest('.campus-feat[data-interactive="true"]')
       : null;
-    if (node && node.dataset.featureId) selectFeature(node.dataset.featureId, ui);
+    if (node && node.dataset.featureId) selectFeature(node.dataset.featureId, ui, { focus: true });
     else deselectFeature(ui);   // тап по пустому месту закрывает карточку
   };
   svg.addEventListener("click", (e) => {

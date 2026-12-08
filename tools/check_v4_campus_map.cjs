@@ -8,7 +8,7 @@
    Захват берётся из preview-сервера (живая война). Проверяется: карта
    начинается выше 340 px; «назад», «?», «Где я», «+/−», «Метка» и закрытие
    карточки не ниже 44 px; «Где я» и «+/−» лежат на карте; Захват свёрнут в
-   одну строку со счётом и раскрывается; тап по объекту открывает карточку
+   одну строку со счётом и раскрывается; тап по объекту наезжает на него и открывает карточку
    поверх карты, тап по пустому месту её закрывает; «+» меняет масштаб;
    подпись библиотеки без «?»; нет горизонтальной прокрутки, ошибок страницы
    и CSP (светлая, тёмная; 390 и 320 px). Кадры — в outdir (по умолчанию
@@ -78,6 +78,8 @@ const check = (ok, what, extra) => { if (!ok) failures.push(extra === undefined 
       await page.waitForTimeout(700);
       const card = await box("#campusInfo");
       check(card && mapBox && card.y >= mapBox.y && card.y + card.h <= mapBox.y + mapBox.h + 1, `${tag}: карточка точки поверх карты`, card);
+      const sel = await page.evaluate(() => { const n = document.querySelector(".campus-feat.is-selected"); if (!n) return null; const r = n.getBoundingClientRect(), m = document.querySelector(".campus-map").getBoundingClientRect(); return { cx: (r.x + r.width / 2 - m.x) / m.width, cy: (r.y + r.height / 2 - m.y) / m.height }; });
+      check(sel && Math.abs(sel.cx - 0.5) < 0.12 && sel.cy > 0.15 && sel.cy < 0.45, `${tag}: выбранный объект наехал в верхнюю треть карты`, sel);
       const close = await box("#campusInfoClose");
       check(close && close.h >= 43.5 && close.w >= 43.5, `${tag}: закрытие карточки не меньше 44 px`, close);
       await page.screenshot({ path: path.join(OUT, `map-${theme}-${width}-card.png`), fullPage: true });
