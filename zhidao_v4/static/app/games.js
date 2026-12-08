@@ -528,6 +528,9 @@
   function onScreen() { return document.documentElement.dataset.currentScreen === "games"; }
 
   async function api(path, options = {}) {
+    if (window.ZhidaoTutorial && window.ZhidaoTutorial.active() && path.startsWith("/api/v4/games/rooms")) {
+      return window.ZhidaoTutorial.handle(path, options.method || "GET", options.body);
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     const init = {
@@ -1023,6 +1026,10 @@
   // --- подключение ---------------------------------------------------------------
 
   window.ZhidaoGames = {
+    // Тренировка с ботами (tutorial.js): экран показывает ответ «тренера», а не сервера.
+    enterTutorial(data) { quietRefresh = true; apply(data); },
+    leaveTutorial() { apply({ room: null, switches }); },
+    poke() { if (!inFlight) refresh(); },
     register(game, renderer) {
       renderers[game] = renderer;
       if (view && view.room.game === game) redraw();
