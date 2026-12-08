@@ -174,7 +174,7 @@
   /* --- жест нажатия (whileTap) ----------------------------------------- */
 
   const PRESSABLE = [
-    "button:not(:disabled)", "a.btn", "[data-press]", ".catalog-tile", ".hub-tile",
+    "button:not(:disabled)", "a.btn", "[data-press]", ".catalog-tile", ".hub-tile", ".more-tile",
     ".game-card", ".podium-slot", ".implant-card", ".shop-item", ".case-item",
   ].join(",");
   const pressed = new Map();
@@ -220,7 +220,7 @@
      Только настоящая мышь: на телефоне «наведения» нет, а залипший подъём
      после касания выглядел бы как ошибка. Через Web Animations, а не CSS:
      у кнопок уже есть свои переходы цвета, и их нельзя перебить. */
-  const HOVERABLE = ".btn:not(:disabled), .catalog-tile, .hub-tile, .game-card, .podium-slot";
+  const HOVERABLE = ".btn:not(:disabled), .catalog-tile, .hub-tile, .more-tile, .game-card, .podium-slot";
   const lifted = new Map();
 
   function lift(el, up) {

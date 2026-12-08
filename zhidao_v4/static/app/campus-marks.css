@@ -16,7 +16,7 @@
 
 .campus-mark-card, .campus-mark-composer { display: grid; gap: 8px; padding: 14px; border-left: 4px solid #ffb341; }
 .campus-mark-card p, .campus-mark-composer p { margin: 0; }
-.campus-mark-label { font: 700 10px/1.2 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; color: #b86a00; }
+.campus-mark-label { font: 700 11px/1.2 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; color: #b86a00; }
 .campus-mark-text { font: 700 19px/1.3 Georgia, "Trebuchet MS", serif; color: var(--case-ink, #062e50); }
 .campus-mark-zh { font: 15px/1.4 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--case-muted, #4f6f82); }
 .campus-mark-meta { font: 12px/1.4 Tahoma, "Trebuchet MS", sans-serif; color: var(--case-muted, #4f6f82); }

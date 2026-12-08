@@ -264,6 +264,11 @@ file is generated:
   `tools/intro_layers.py` (needs OpenCV and scipy, which the app and CI do
   not). The choreography itself is hand-written in `intro.css`/`intro.js`.
   If the logo changes, rerun the generator; never retouch a layer by hand.
+  Since 2026-12-07 the intro plays two scenes by date (`intro-schedule.js`:
+  "stamp" 3–9 Jan 2027, "boot" from 10 Jan; see `V4_DESIGN.md`) and needs only
+  `assets/intro/logo.webp` — the other layers and `intro-layers.css` are kept
+  but unused. Scene markup is built in `intro.js`, because inline `style=` is
+  blocked by CSP.
 
 If manual work matters, save it to a new path or update the builder as the
 source of truth. Never rerun a builder that will erase it.

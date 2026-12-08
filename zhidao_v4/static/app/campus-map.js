@@ -13,7 +13,7 @@
    здесь, в одном месте, а не в данных.
    =========================================================================== */
 
-const CAMPUS_SOURCE = "./assets/maps/campus.geojson?v=2df8554359";
+const CAMPUS_SOURCE = "./assets/maps/campus.geojson?v=baf612c22c";
 
 /* Плоская проекция в метры. Для площадки 1.2 x 1.4 км искажение
    пренебрежимо, а читается она несравнимо проще Меркатора. */
@@ -581,7 +581,8 @@ function buildSvg(host, data) {
       lat += c.lat;
     });
     const q = project(lon / members.length, lat / members.length, origin);
-    const mark = group.approximate || group.verified === false ? " ?" : "";
+    // «?» — пока название объекта не опознано человеком; label_confirmed снимает его, а verified остаётся false.
+    const mark = group.label_confirmed ? "" : (group.approximate || group.verified === false ? " ?" : "");
     appendLabel(layer, NS, {
       className: "campus-label campus-label-group",
       x: q.x,
@@ -657,10 +658,55 @@ function featureById(id) {
   return campusState.data.features.find((f) => f.properties.id === id) || null;
 }
 
+/* Плавный наезд на выбранный объект: он встаёт в верхнюю треть карты, потому что
+   нижнюю закрывает шторка с карточкой. При «уменьшении движения» — без анимации. */
+let focusFrame = 0;
+function focusOn(ui, feature) {
+  cancelAnimationFrame(focusFrame);
+  const c = centroidOf(feature);
+  const p = project(c.lon, c.lat, campusState.origin);
+  const vb = ui.svg.viewBox.baseVal;
+  const from = { ...campusState.view };
+  const scale = clampScale(Math.max(from.scale, 2.5));
+  const to = {
+    scale,
+    x: vb.x + vb.width / 2 - p.x * scale,
+    y: vb.y + vb.height * 0.3 - p.y * scale,
+  };
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    || document.documentElement.dataset.motion !== "full";
+  if (still) {
+    Object.assign(campusState.view, to);
+    applyView(ui);
+    return;
+  }
+  const t0 = performance.now();
+  const step = (now) => {
+    const u = Math.min(1, (now - t0) / 480);
+    const e = 1 - Math.pow(1 - u, 3);
+    campusState.view.scale = from.scale + (to.scale - from.scale) * e;
+    campusState.view.x = from.x + (to.x - from.x) * e;
+    campusState.view.y = from.y + (to.y - from.y) * e;
+    applyView(ui);
+    if (u < 1) focusFrame = requestAnimationFrame(step);
+  };
+  focusFrame = requestAnimationFrame(step);
+}
+
+function deselectFeature(ui) {
+  if (campusState.selected === null) return;
+  campusState.selected = null;
+  clearRoute(ui);
+  ui.svg.querySelectorAll(".campus-feat.is-selected").forEach((n) => n.classList.remove("is-selected"));
+  const card = document.querySelector("#campusInfo");
+  if (card) card.hidden = true;
+}
+
 function selectFeature(id, ui, options = {}) {
   const f = featureById(id);
   if (!f || !featureIsExplored(f, campusState.origin, campusState.exploredRegion)) return;
   campusState.selected = id;
+  if (options.focus) focusOn(ui, f);
   const preserveRoute = options.preserveRoute === true;
   if (!preserveRoute) clearRoute(ui);
 
@@ -1072,7 +1118,8 @@ function attachGestures(ui) {
     const node = target.closest
       ? target.closest('.campus-feat[data-interactive="true"]')
       : null;
-    if (node && node.dataset.featureId) selectFeature(node.dataset.featureId, ui);
+    if (node && node.dataset.featureId) selectFeature(node.dataset.featureId, ui, { focus: true });
+    else deselectFeature(ui);   // тап по пустому месту закрывает карточку
   };
   svg.addEventListener("click", (e) => {
     if (performance.now() < suppressClickUntil) return;
@@ -1273,6 +1320,16 @@ async function initCampusMap() {
   if (locate && status) {
     locate.addEventListener("click", () => startLocating(ui, status));
   }
+  const zoomBy = (factor) => { campusState.view.scale = clampScale(campusState.view.scale * factor); applyView(ui); };
+  document.querySelector("#campusZoomIn")?.addEventListener("click", () => zoomBy(1.4));
+  document.querySelector("#campusZoomOut")?.addEventListener("click", () => zoomBy(1 / 1.4));
+  document.querySelector("#campusInfoClose")?.addEventListener("click", () => deselectFeature(ui));
+  const gameToggle = document.querySelector("#mapGameToggle");
+  const gameWrap = document.querySelector("#mapGame");
+  gameToggle?.addEventListener("click", () => {
+    const open = gameWrap.classList.toggle("is-open");
+    gameToggle.setAttribute("aria-expanded", String(open));
+  });
 
   /* Новая клетка открывается редко, поэтому карта пересобирается целиком:
      области, туман, маршруты и легенда считаются из одних и тех же данных, и

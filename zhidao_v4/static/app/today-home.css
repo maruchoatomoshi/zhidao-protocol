@@ -1,0 +1,115 @@
+/* «Сегодня» — дизайн-проход 2026-12-08 (решение пользователя: шапка сжата).
+
+   Шапка-остров всегда низкая (150 px): главное — «Сейчас», «Мой день», «Что
+   нового» — видно без прокрутки. Разметка острова прежняя (logo, h2, index),
+   меняется только её размер; счётчик дня поездки — span.journey-day из
+   home-sky.js. «Сейчас» — крупная карточка (игра идёт) либо кольцо до
+   ближайшего события; «Мой день» — лента по часам Хайнаня; в «Что нового»
+   одинаковые записи сложены в ×N. Новых шрифтов и цветов нет; движение — только
+   при data-motion="full", каскад входа даёт ZhidaoKit из home-now.js.
+   Оформление xp: плоские углы, остров не трогаем (его строит xp-home.css). */
+
+/* — остров — */
+:root:not([data-design="xp"]) [data-screen="schedule"][data-calm] .journey-card { height: 150px; min-height: 0; }
+:root:not([data-design="xp"]) [data-screen="schedule"][data-calm] .journey-card .journey-copy { top: auto; bottom: 14px; left: 16px; right: 96px; }
+:root:not([data-design="xp"]) [data-screen="schedule"][data-calm] .journey-copy > p,
+:root:not([data-design="xp"]) [data-screen="schedule"][data-calm] .journey-copy h2 br,
+:root:not([data-design="xp"]) [data-screen="schedule"][data-calm] .journey-bubbles { display: none; }
+:root:not([data-design="xp"]) [data-screen="schedule"][data-calm] .journey-copy h2 { max-width: none; font-size: 28px; line-height: 1; }
+:root:not([data-design="xp"]) [data-screen="schedule"][data-calm] .journey-card .journey-logo { top: 38px; right: 14px; width: 64px; max-width: 64px; }
+:root:not([data-design="xp"]) [data-screen="schedule"][data-calm] .journey-card .journey-index { display: flex; justify-content: flex-start; padding: 14px 16px 0; }
+.journey-day {
+  position: absolute; z-index: 1; top: 12px; right: 14px; display: inline-grid; place-items: center; min-height: 22px; padding: 0 9px;
+  border-radius: 999px; background: #9ce94e; color: #0a3a05; font: 700 11px/1 var(--font-system, "Courier New", monospace); letter-spacing: 0.06em; text-shadow: none;
+  box-shadow: 0 2px 8px rgba(2, 40, 70, 0.3);
+}
+.journey-day[hidden], :root[data-design="xp"] .journey-day { display: none; }
+
+/* — «Сейчас» — */
+.now-card { padding: 12px; }
+.now-list { gap: 8px; }
+.now-row.is-live {
+  grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; min-height: 76px; padding: 12px; border-radius: 20px; color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.7); background: linear-gradient(135deg, #0f9d58, #1fcf7a); box-shadow: 0 12px 26px rgba(15, 157, 88, 0.32);
+}
+.now-row.is-live.is-hot { background: linear-gradient(135deg, #c93a2a, #ff7a45); box-shadow: 0 12px 26px rgba(201, 58, 42, 0.38); }
+.now-row.is-live::before { content: none; }
+.now-row .now-ic { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: rgba(255, 255, 255, 0.9); box-shadow: inset 0 1px #fff; }
+.now-row .now-ic img { width: 34px; height: 34px; object-fit: contain; }
+.now-row.is-live .now-text b { font-size: 17px; line-height: 1.2; }
+.now-row.is-live .now-text small { color: rgba(255, 255, 255, 0.92); }
+.now-row.is-live .now-action {
+  display: grid; place-items: center; min-width: 56px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #fff; color: #0a6e3b;
+  font: 700 14px/1 var(--font-ui); box-shadow: 0 3px 10px rgba(0, 50, 40, 0.25);
+}
+.now-row.is-live.is-hot .now-action { color: #b0301f; }
+.now-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.now-chip {
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid var(--desk-edge, #9fc5d5);
+  border-radius: 999px; background: var(--desk-paper, #f0f9fc); color: inherit; font: 600 13px/1.2 var(--font-ui); cursor: pointer;
+}
+.now-chip img { width: 26px; height: 26px; object-fit: contain; }
+.now-calm { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 68px; padding: 4px 4px 4px 2px; }
+.now-calm .now-text b { font-size: 16px; }
+.now-ring { position: relative; display: block; width: 60px; height: 60px; }
+.now-ring svg { width: 60px; height: 60px; transform: rotate(-90deg); }
+.now-ring circle { fill: none; stroke-width: 6; }
+.now-ring-bg { stroke: rgba(26, 139, 204, 0.2); }
+.now-ring-arc { stroke: var(--aqua, #0ccbd0); stroke-linecap: round; stroke-dasharray: 157; }
+.now-ring-time { position: absolute; inset: 0; display: grid; place-items: center; font: 700 11px/1 var(--font-system, "Courier New", monospace); }
+.now-row:focus-visible, .now-chip:focus-visible { outline: 3px solid var(--aqua, #0ccbd0); outline-offset: 2px; }
+
+/* — «Мой день» — */
+.day-tl { margin: 0; padding: 0; list-style: none; }
+.day-row { display: grid; grid-template-columns: 46px 18px minmax(0, 1fr); gap: 8px; align-items: start; min-height: 48px; padding: 10px 0; }
+.day-row + .day-row { border-top: 1px dashed var(--desk-edge, #9fc5d5); }
+.day-row time { font: 700 13px/1.3 var(--font-system, "Courier New", monospace); color: var(--desk-muted, #46697d); }
+.day-dot { width: 12px; height: 12px; margin: 3px 0 0 3px; border-radius: 50%; border: 3px solid #9fc9de; background: #fff; }
+.day-text { display: grid; gap: 1px; min-width: 0; }
+.day-text b { font: 700 14px/1.25 var(--font-ui); overflow-wrap: anywhere; }
+.day-text small { font: 12px/1.3 var(--font-ui); color: var(--desk-muted, #46697d); }
+.day-row.is-past { opacity: 0.6; }
+.day-row.is-past .day-dot { background: #9fc9de; }
+.day-row.is-now .day-dot { border-color: #2fb344; background: #2fb344; }
+.day-row.is-now b { color: #1c8a34; }
+.day-row.is-next .day-dot { border-color: var(--sky, #087ee8); }
+.day-row.is-next time { color: var(--sky, #087ee8); }
+.day-tag { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 999px; background: #2fb344; color: #fff; font: 700 11px/1 var(--font-system, "Courier New", monospace); vertical-align: 2px; }
+.day-tag.is-next { background: var(--sky, #087ee8); }
+.day-empty { padding: 12px 0; font: 14px/1.4 var(--font-ui); color: var(--desk-muted, #46697d); }
+
+/* — «Что нового»: ×N и «Показать ещё» — */
+.feed-mult {
+  display: inline-grid; place-items: center; min-width: 26px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px;
+  background: #fff3c4; color: #8a5a00; font: 700 11px/1 var(--font-system, "Courier New", monospace); vertical-align: 1px;
+}
+.feed-more {
+  display: block; margin: 10px auto 0; min-height: 44px; padding: 0 18px; border: 1px solid var(--desk-edge, #9fc5d5); border-radius: 999px;
+  background: var(--desk-paper, #f0f9fc); color: inherit; font: 600 13px/1 var(--font-ui); cursor: pointer;
+}
+.feed-more[hidden] { display: none; }
+.feed-more:focus-visible { outline: 3px solid var(--aqua, #0ccbd0); outline-offset: 2px; }
+
+/* — тёмная тема — */
+:root[data-theme="dark"] .day-row time, :root[data-theme="dark"] .day-text small, :root[data-theme="dark"] .day-empty { color: #b5cbd9; }
+:root[data-theme="dark"] .day-row.is-now b { color: #6fe08a; }
+:root[data-theme="dark"] .day-row.is-next time { color: #5cc8ff; }
+:root[data-theme="dark"] .day-dot { background: #0a2038; border-color: #5b86a0; }
+:root[data-theme="dark"] .day-row.is-past .day-dot { background: #5b86a0; }
+:root[data-theme="dark"] .day-row.is-now .day-dot { background: #2fb344; border-color: #2fb344; }
+:root[data-theme="dark"] .feed-mult { background: #5a4510; color: #ffe08a; }
+:root[data-theme="dark"] .now-ring-bg { stroke: rgba(143, 227, 255, 0.25); }
+
+/* — оформление xp — */
+:root[data-design="xp"] .now-row.is-live, :root[data-design="xp"] .now-row .now-ic, :root[data-design="xp"] .now-chip { border-radius: 3px; box-shadow: none; }
+:root[data-design="xp"] .now-row.is-live .now-action, :root[data-design="xp"] .feed-more { border-radius: 3px; }
+:root[data-design="xp"] .day-tl { padding: 0 10px; }
+:root[data-design="xp"] .day-text b, :root[data-design="xp"] .day-text small, :root[data-design="xp"] .day-row time, :root[data-design="xp"] .day-empty,
+:root[data-design="xp"] .now-chip, :root[data-design="xp"] .feed-more { font-family: Tahoma, "Segoe UI", sans-serif; }
+
+/* — движение — */
+:root[data-motion="full"] .now-row.is-live .now-ic { animation: today-pulse 1.8s ease-out infinite; }
+@keyframes today-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); } 100% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); } }
+:root[data-motion="full"] .day-row.is-now .day-dot { animation: today-beat 1.6s ease-out infinite; }
+@keyframes today-beat { 0% { box-shadow: 0 0 0 0 rgba(47, 179, 68, 0.7); } 100% { box-shadow: 0 0 0 10px rgba(47, 179, 68, 0); } }
+:root[data-motion="full"] .now-ring-arc { transition: stroke-dashoffset 1.2s var(--spring-glide, cubic-bezier(.2, .8, .2, 1)); }

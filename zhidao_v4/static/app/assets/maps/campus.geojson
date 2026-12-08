@@ -47,7 +47,9 @@
    "verified": false,
    "approximate": false,
    "note": "User-identified library complex; the five individual OSM footprints are unnamed. Опознан по снимку Esri, тайл z17 105591/58717; geometry from OSM, verified on the ground: no.",
-   "identified_from": "Esri World Imagery"
+   "identified_from": "Esri World Imagery",
+   "label_confirmed": true,
+   "label_confirmed_note": "Пользователь опознал библиотечный комплекс (2026-12-08): подпись на карте без «?». Геометрия по-прежнему из OSM и не сверена на местности — verified остаётся false."
   }
  ],
  "features": [
@@ -3334,7 +3336,7 @@
    },
    "properties": {
     "id": "osm-way-1125998154",
-    "name_zh": "",
+    "name_zh": "图书馆",
     "name_ru": "Библиотека",
     "category": "library",
     "named": false,
@@ -3468,7 +3470,7 @@
    },
    "properties": {
     "id": "osm-way-1125998155",
-    "name_zh": "",
+    "name_zh": "图书馆",
     "name_ru": "Библиотека",
     "category": "library",
     "named": false,
@@ -3602,7 +3604,7 @@
    },
    "properties": {
     "id": "osm-way-1125998156",
-    "name_zh": "",
+    "name_zh": "图书馆",
     "name_ru": "Библиотека",
     "category": "library",
     "named": false,
@@ -3728,7 +3730,7 @@
    },
    "properties": {
     "id": "osm-way-1125998157",
-    "name_zh": "",
+    "name_zh": "图书馆",
     "name_ru": "Библиотека",
     "category": "library",
     "named": false,
@@ -3874,7 +3876,7 @@
    },
    "properties": {
     "id": "osm-way-1125998158",
-    "name_zh": "",
+    "name_zh": "图书馆",
     "name_ru": "Библиотека",
     "category": "library",
     "named": false,

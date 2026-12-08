@@ -88,7 +88,7 @@ dialog.story-dialog::backdrop { background: rgba(3, 20, 40, .55); }
 /* --- сигнал на карте --------------------------------------------------------------------- */
 .story-place-card { display: grid; gap: 6px; padding: 14px; border-left: 4px solid #2e8b57; }
 .story-place-card p { margin: 0; color: var(--case-muted, #4f6f82); }
-.story-place-label { font: 700 10px/1.2 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; color: #2e8b57; }
+.story-place-label { font: 700 11px/1.2 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; color: #2e8b57; }
 .story-place-card .btn { min-height: 44px; }
 
 :root[data-theme="dark"] .story-word.is-found { background: #1f1a10; color: #ffe6b8; }

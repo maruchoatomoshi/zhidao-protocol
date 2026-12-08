@@ -1,0 +1,40 @@
+/* Сквозное — дизайн-проход 2026-12-08 (последний пункт списка).
+
+   Три правила для всего приложения, чтобы экраны не расходились:
+   1. «Как играть?» везде одна кнопка — .guide-btn: кружок «?» (span.guide-q) и подпись,
+      не ниже 44 px; на карте, где в шапке мало места, — только кружок
+      (.guide-btn.map-help), подпись остаётся для скринридера;
+   2. «Назад» (.map-back) не уже и не ниже 44 px; вкладки, чипы и кнопки
+      действий в карточках — тоже не ниже 44 px;
+   3. текст не мельче 11 px: размеры 5–10 px подняты до 11 в самих файлах
+      стилей (и в design/reference для генерируемого design-system.css),
+      а не здесь.
+   Это только размеры и вид кнопок, поведение (guide.js, data-open-screen)
+   не менялось. Движение — только при data-motion="full". */
+
+/* — «Как играть?» — */
+.guide-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px;
+  font: 700 13px/1 var(--font-ui); white-space: nowrap; cursor: pointer;
+}
+.guide-q {
+  display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--aqua, #0ccbd0); color: #fff;
+  font: 700 15px/1 var(--font-ui); box-shadow: inset 0 1px rgba(255, 255, 255, 0.5);
+}
+.game-help-row .guide-btn { margin-left: auto; }
+.game-card .guide-btn { width: 100%; }
+.guide-btn.map-help { padding: 0; min-width: 44px; }
+.guide-btn.map-help .guide-q { width: 30px; height: 30px; }
+.guide-btn:focus-visible, .map-back:focus-visible, .tab:focus-visible, .diorama-chip:focus-visible { outline: 3px solid var(--aqua, #0ccbd0); outline-offset: 2px; }
+:root[data-design="xp"] .guide-btn { border-radius: 3px; }
+:root[data-design="xp"] .guide-q { border-radius: 3px; }
+
+/* — «Назад» — */
+.map-back { flex: none; min-width: 44px; min-height: 44px; }
+
+/* — вкладки и кнопки действий не ниже 44 px — */
+.screen .tabs .tab, .tabs .tab { min-height: 44px; }
+
+
+/* — движение — */
+:root[data-motion="full"] .guide-btn:active, :root[data-motion="full"] .map-back:active { transform: scale(0.95); }

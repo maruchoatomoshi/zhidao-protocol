@@ -18,8 +18,8 @@
 .diary-day { flex: none; display: grid; justify-items: center; gap: 2px; min-width: 84px; padding: 6px 8px; }
 .diary-day span { font: 600 11px/1.2 var(--font-system, sans-serif); color: var(--ink-soft, #4f6f82); }
 .diary-day b { font-size: 15px; letter-spacing: 1px; color: #b87800; }
-.diary-day i { font: normal 700 10px/1.2 var(--font-system, sans-serif); color: #2f8a5c; }
-.diary-day small { font: 10px/1.2 var(--font-system, sans-serif); color: var(--ink-soft, #4f6f82); white-space: nowrap; }
+.diary-day i { font: normal 700 11px/1.2 var(--font-system, sans-serif); color: #2f8a5c; }
+.diary-day small { font: 11px/1.2 var(--font-system, sans-serif); color: var(--ink-soft, #4f6f82); white-space: nowrap; }
 .diary-row .board-lines { gap: 2px; min-width: 0; }
 .diary-name { font: 700 14px/1.25 var(--font-system, sans-serif); color: var(--ink, #103a52); overflow-wrap: anywhere; }
 .diary-sub { font: 11px/1.3 var(--font-system, sans-serif); color: var(--ink-soft, #4f6f82); }

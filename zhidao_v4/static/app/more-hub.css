@@ -1,0 +1,101 @@
+/* Хаб «Ещё» — дизайн-проход 2026-12-07 (решение пользователя: с иконками).
+
+   Профиль сверху; «Коллекция» — главная плитка, под ней связка «дубли →
+   обмен / мастерская / антивирус / встречи» в одной рамке; «Магазин» отдельно
+   от кампуса; «Архив» показывает, ждёт ли файл ответа. Названия, переходы
+   (data-open-screen) и id прежние. Плитки — новый класс more-tile: прежние
+   правила .hub-tile из aero-grade.css и design-pass.css к ним не относятся.
+   Метка NEW! — тот же retro.js (.new-badge), здесь только её место. */
+
+.more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.more-grid[hidden] { display: none; }
+.more-grid + .more-grid { margin-top: 8px; }
+.more-secret:not(:has(.more-tile:not([hidden]))) { display: none; }
+
+/* — профиль — */
+.more-me {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin: 4px 0 0;
+  padding: 10px 12px; border: 1px solid rgba(255, 255, 255, 0.78); border-radius: 18px; background: rgba(242, 253, 255, 0.82);
+  box-shadow: 0 12px 30px rgba(2, 78, 125, 0.16); color: #062e50; text-align: left; font: inherit; cursor: pointer;
+}
+.more-me-av { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid #fff; border-radius: 50%; background: linear-gradient(#fff, #cfeefa); box-shadow: 0 2px 8px rgba(2, 78, 125, 0.25); }
+.more-me-av img { width: 28px; height: 28px; }
+.more-me-text { display: grid; min-width: 0; gap: 1px; }
+.more-me-text strong { font: 700 15px/1.25 var(--font-ui, sans-serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more-me-text small { font: 12px/1.3 var(--font-ui, sans-serif); color: #35647d; }
+.more-me-go { font-size: 22px; line-height: 1; color: #35647d; }
+.more-me:focus-visible, .more-tile:focus-visible { outline: 3px solid var(--aqua, #0ccbd0); outline-offset: 2px; }
+
+/* — связка «дубли» — */
+.more-loop { padding: 10px; border: 1px dashed rgba(26, 139, 204, 0.28); border-radius: 18px; background: rgba(255, 255, 255, 0.4); }
+.more-loop .more-grid { margin-top: 0; }
+.more-loop-tag { margin: 8px 4px 6px; font: 12px/1.3 var(--font-ui, sans-serif); color: #35647d; }
+.more-loop-tag b { font-family: var(--font-system, "Courier New", monospace); color: #087ee8; }
+
+/* — плитка: иконка слева, название, подпись — */
+.more-tile {
+  --tint: #dde8ef; --ink-t: #3d5a6c;
+  position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-content: center; align-items: center;
+  min-height: 62px; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 14px; text-align: left; font: inherit; cursor: pointer;
+  color: var(--ink-t); background: linear-gradient(#fff, var(--tint)); box-shadow: 0 5px 14px rgba(2, 78, 125, 0.14), inset 0 1px 0 #fff;
+}
+.more-tile[hidden] { display: none; }
+.more-tile.wide { grid-column: 1 / -1; }
+.more-tile.big { min-height: 78px; }
+.more-ic { grid-row: 1 / 3; width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 50, 74, 0.3)); }
+.more-tile.wide .more-ic, .more-tile.big .more-ic { width: 38px; height: 38px; margin-left: -2px; }
+.more-name { grid-column: 2; align-self: end; font: 700 15px/1.2 var(--font-ui, sans-serif); overflow-wrap: break-word; }
+.more-tile.big .more-name { font-size: 17px; }
+.more-name i { margin-left: 5px; font: 400 12px/1 var(--font-ui, sans-serif); font-style: normal; opacity: 0.75; }
+.more-sub { grid-column: 2; align-self: start; font: 12px/1.25 var(--font-ui, sans-serif); opacity: 0.85; }
+.more-tile > .new-badge { top: -8px; right: 10px; left: auto; bottom: auto; z-index: 2; transform: none; }
+
+.more-tile[data-open-screen="collection"] { --tint: #f6dbea; --ink-t: #a03a74; }
+.more-tile[data-open-screen="trade"] { --tint: #d9f1df; --ink-t: #2f7d3f; }
+.more-tile[data-open-screen="workshop"] { --tint: #f7e7bd; --ink-t: #946300; }
+.more-tile[data-open-screen="antivirus"], .more-tile[data-open-screen="admin"] { --tint: #f8dcd8; --ink-t: #b0392f; }
+.more-tile[data-open-screen="meet"] { --tint: #eadcfb; --ink-t: #6a3fb0; }
+.more-tile[data-open-screen="story"] { --tint: #d3eff5; --ink-t: #1c7c93; }
+.more-tile[data-open-screen="campus-map"] { --tint: #d6e9f8; --ink-t: #1f64a8; }
+.more-tile[data-open-screen="campus-model"] { --tint: #d0f0ee; --ink-t: #0f7a74; }
+.more-tile[data-open-screen="shop"] { --tint: #fbe3cc; --ink-t: #a8561c; }
+#storyLinkTile .more-name { text-decoration: line-through; text-decoration-color: #c0392b; font-family: var(--font-system, "Courier New", monospace); }
+
+/* Архив: точка и подпись, когда файл ждёт ответа */
+.more-dot { display: none; position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: #2fb344; }
+#storyArchiveTile.has-file .more-dot { display: block; }
+#storyArchiveTile.has-file .more-sub { font-weight: 700; opacity: 1; }
+
+/* — тёмная тема — */
+:root[data-theme="dark"] .more-me { border-color: rgba(143, 227, 255, 0.28); background: rgba(8, 32, 56, 0.82); color: #dff6ff; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); }
+:root[data-theme="dark"] .more-me-text small, :root[data-theme="dark"] .more-me-go, :root[data-theme="dark"] .more-loop-tag { color: #a8cfe0; }
+:root[data-theme="dark"] .more-loop { border-color: rgba(143, 227, 255, 0.25); background: rgba(255, 255, 255, 0.04); }
+:root[data-theme="dark"] .more-loop-tag b { color: #5cc8ff; }
+:root[data-theme="dark"] .more-tile {
+  border-color: rgba(143, 227, 255, 0.3); color: #dff6ff; background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* — оформление xp: плоские углы, как у остальных плиток — */
+:root[data-design="xp"] .more-me, :root[data-design="xp"] .more-tile, :root[data-design="xp"] .more-loop { border-radius: 4px; box-shadow: none; }
+:root[data-design="xp"] .more-me-av { border-radius: 4px; }
+
+@media (max-width: 340px) {
+  /* Две колонки по 130 px: рядом с иконкой название не помещается, поэтому у узких плиток иконки нет. */
+  .more-tile:not(.wide) { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; }
+  .more-tile:not(.wide) .more-ic { display: none; }
+  .more-tile:not(.wide) .more-name, .more-tile:not(.wide) .more-sub { grid-column: 1; }
+  .more-name { font-size: 14px; }
+}
+
+/* — движение: только при data-motion="full" — */
+:root[data-motion="full"] .screen.active .more-me,
+:root[data-motion="full"] .screen.active .more-loop,
+:root[data-motion="full"] .screen.active .more-tile { animation: more-rise var(--spring-pop-ms, 420ms) var(--spring-pop, cubic-bezier(.34, 1.56, .64, 1)) backwards; }
+:root[data-motion="full"] .screen.active .more-me { animation-delay: 0ms; }
+:root[data-motion="full"] .screen.active .more-loop { animation-delay: 60ms; }
+:root[data-motion="full"] .screen.active .more-grid .more-tile:nth-child(n+2) { animation-delay: 90ms; }
+:root[data-motion="full"] .screen.active .more-grid .more-tile:nth-child(n+4) { animation-delay: 150ms; }
+@keyframes more-rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+:root[data-motion="full"] #storyArchiveTile.has-file .more-dot { animation: more-beat 1.6s ease-out infinite; }
+@keyframes more-beat { 0% { box-shadow: 0 0 0 0 rgba(47, 179, 68, 0.7); } 100% { box-shadow: 0 0 0 10px rgba(47, 179, 68, 0); } }

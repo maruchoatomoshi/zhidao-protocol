@@ -272,7 +272,7 @@
     linear-gradient(to bottom, #0b2a20, var(--lcd-bg));
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
   color: var(--lcd-ink);
-  font: 700 10px/1.35 var(--font-system);
+  font: 700 11px/1.35 var(--font-system);
   letter-spacing: 0.08em;
   text-shadow: 0 0 6px rgba(125, 252, 180, 0.55);
   overflow: hidden;
@@ -292,7 +292,7 @@
 .media-lcd span {
   display: block;
   opacity: 0.72;
-  font-size: 9px;
+  font-size: 11px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -313,7 +313,7 @@
   place-items: center;
   border-radius: 5px;
   font-style: normal;
-  font-size: 9px;
+  font-size: 11px;
   color: #23425c;
   border: 1px solid #8fa8ba;
   background: linear-gradient(to bottom, #ffffff 0%, #dce8f0 48%, #bdd0de 49%, #d6e4ee 100%);
@@ -664,7 +664,7 @@
 .campus-locate:active { transform: translateY(1px); }
 
 .campus-status {
-  font: 700 9px/1.4 var(--font-system);
+  font: 700 11px/1.4 var(--font-system);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -744,7 +744,7 @@
   margin-bottom: 6px;
   padding: 3px 8px;
   border-radius: var(--radius-pill);
-  font: 700 8px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   color: var(--text-secondary);
   border: 1px solid var(--border-edge);
@@ -848,7 +848,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font: 700 10px/1 var(--font-ui);
+  font: 700 11px/1 var(--font-ui);
   color: #06405f;
   text-shadow: 0 1px 0 rgba(255, 255, 255, .9);
 }
@@ -1109,7 +1109,7 @@
   border: 1px solid rgba(8, 126, 232, 0.28);
   background: rgba(255, 255, 255, 0.72);
   color: #0754ae;   /* Deep sky из палитры V4_DESIGN; токена под него нет */
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: 0.14em;
   white-space: nowrap;
 }
@@ -1240,7 +1240,7 @@ h1.display-title,
 .stat-gauge-note {
   display: block;
   margin-top: 6px;
-  font: 700 9px/1.3 var(--font-system);
+  font: 700 11px/1.3 var(--font-system);
   letter-spacing: var(--tracking-label);
   color: var(--text-faint);
   text-transform: uppercase;
@@ -1250,7 +1250,7 @@ h1.display-title,
    На телефоне лента сжимается: засечки уже, координата уходит, название
    протокола остаётся. */
 @media (max-width: 420px) {
-  .system-rail { gap: var(--space-3); padding: 4px 12px 5px; font-size: 8px; }
+  .system-rail { gap: var(--space-3); padding: 4px 12px 5px; font-size: 11px; }
   .system-rail b:last-child { display: none; }
 }
 
@@ -1274,7 +1274,7 @@ h1.display-title,
 
 .screen-sub {
   margin: 5px 0 0;
-  font: 700 10px/1.35 var(--font-system);
+  font: 700 11px/1.35 var(--font-system);
   letter-spacing: 0.08em;
   color: var(--text-faint);
 }
@@ -1341,7 +1341,7 @@ h1.display-title,
      рассыпаются, а приглушение прозрачностью .62 доводило подпись до
      контраста 1.6. Приглушённость теперь даёт цвет (design-system.css). */
   font-family: var(--font-cn);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1;
   letter-spacing: 0.06em;
 }
@@ -1661,7 +1661,7 @@ h1.display-title,
    языковая, и слово, попадающееся на глаза сто раз за день, запоминается
    само. */
 .hub-cn {
-  font: 400 9px/1.35 var(--font-story, Georgia, serif);
+  font: 400 11px/1.35 var(--font-story, Georgia, serif);
   letter-spacing: 0.02em;
   color: var(--text-faint);
 }
@@ -1670,7 +1670,7 @@ h1.display-title,
   display: block;
   font-style: normal;
   font-family: var(--font-system);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   opacity: 0.8;
 }
@@ -1705,7 +1705,7 @@ h1.display-title,
   align-items: center;
   gap: var(--space-4);
   margin: var(--space-8) 0 var(--space-5);
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   color: var(--text-faint);
   text-transform: uppercase;
@@ -1871,7 +1871,7 @@ h1.display-title,
 }
 
 .auth-field > span {
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-faint);
@@ -1881,7 +1881,7 @@ h1.display-title,
    пиньиневый, а не сюжетный: у Georgia «mǎ» разваливается на «ma˘». */
 .auth-field > span small {
   font-family: var(--font-pinyin, Cambria, serif);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: .04em;
   text-transform: none;
   opacity: .85;
@@ -1940,7 +1940,7 @@ h1.display-title,
   border: 0;
   background: none;
   color: var(--text-faint);
-  font: 700 9px/1.3 var(--font-system);
+  font: 700 11px/1.3 var(--font-system);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   text-decoration: underline;
@@ -2004,7 +2004,7 @@ h1.display-title,
   align-items: center;
   gap: var(--space-3);
   margin: var(--space-4) 0 0;
-  font: 700 10px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-faint);
@@ -2018,7 +2018,7 @@ h1.display-title,
 }
 
 .implant-group small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--accent-aqua-deep); /* светлая аква на белом — 1.5:1 */
 }
 :root[data-theme="dark"] .implant-group small { color: var(--accent-aqua); }
@@ -2092,7 +2092,7 @@ h1.display-title,
 }
 
 .implant-rarity i {
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   font-style: normal;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -2101,7 +2101,7 @@ h1.display-title,
 
 .implant-rarity small {
   font-family: var(--font-pinyin, Cambria, serif);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -2211,7 +2211,7 @@ h1.display-title,
 
 .implant-protocol {
   margin: var(--space-3) 0 0;
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   color: #962b25;
 }
@@ -2231,7 +2231,7 @@ h1.display-title,
 }
 
 .implant-effect-label {
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   color: var(--text-faint);
 }
@@ -2269,7 +2269,7 @@ h1.display-title,
 }
 
 .implant-actions strong {
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   color: #962b25;
 }
@@ -2287,7 +2287,7 @@ h1.display-title,
   margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--border-edge);
-  font: 700 9px/1.3 var(--font-system);
+  font: 700 11px/1.3 var(--font-system);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-faint);
@@ -2440,7 +2440,7 @@ h1.display-title,
 }
 
 .scan-cost-label {
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   color: var(--text-faint);
 }
@@ -2449,7 +2449,7 @@ h1.display-title,
 
 .scan-cost-cap {
   margin-left: auto;
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   color: var(--text-faint);
 }
@@ -2489,7 +2489,7 @@ h1.display-title,
 
 .case-block-title {
   margin: 0 0 var(--space-3);
-  font: 700 10px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-faint);
@@ -2525,7 +2525,7 @@ h1.display-title,
 .case-modifier:first-of-type { border-top: 0; padding-top: 0; }
 
 .case-modifier strong {
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -2608,7 +2608,7 @@ h1.display-title,
 }
 
 .case-tier-share small {
-  font: 700 9px/1 var(--font-system);
+  font: 700 11px/1 var(--font-system);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-faint);
@@ -2654,7 +2654,7 @@ h1.display-title,
 }
 
 .case-drop-numbers b { font: 700 13px/1 var(--font-system); color: var(--text-primary); }
-.case-drop-numbers small { font: 500 10px/1 var(--font-system); color: var(--text-faint); }
+.case-drop-numbers small { font: 500 11px/1 var(--font-system); color: var(--text-faint); }
 
 /* Полоса — продавленный жёлоб с наполнением. Никаких масок: наполнение это
    вложенный блок с шириной в процентах. */
@@ -2732,7 +2732,7 @@ h1.display-title,
 .admin-console {
   --admin-alert: #a8302a;
   --admin-alert-lit: #e0574e;
-  --admin-stencil: 700 9px/1 var(--font-system);
+  --admin-stencil: 700 11px/1 var(--font-system);
 }
 
 /* --- шильдик роли ------------------------------------------------------- */
@@ -2817,11 +2817,11 @@ h1.display-title,
 }
 
 /* Кнопка обновления служебная, а не главная на экране: у неё свой размер,
-   меньше типовой кнопки кейсов, иначе табличка доступа читается как форма с
-   одним большим действием. */
+   уже типовой кнопки кейсов, иначе табличка доступа читается как форма с
+   одним большим действием. Высота не меньше 44 px (сквозное правило). */
 .admin-console .admin-plate .admin-refresh {
   flex-shrink: 0;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 12px;
   font: 600 11px/1 var(--font-ui);
 }
@@ -2843,7 +2843,7 @@ h1.display-title,
   border-radius: var(--radius-pill);
   border: 1px solid var(--case-border);
   background: var(--case-pane);
-  font: 600 10px/1.3 var(--font-ui);
+  font: 600 11px/1.3 var(--font-ui);
   color: var(--case-ink);
 }
 
@@ -2852,7 +2852,7 @@ h1.display-title,
    до нажатия, а не после. */
 .admin-role-chip i {
   font-style: normal;
-  font: 400 9px/1 var(--font-system);
+  font: 400 11px/1 var(--font-system);
   letter-spacing: .04em;
   color: var(--case-muted);
 }
@@ -2898,7 +2898,7 @@ h1.display-title,
 .admin-nav-btn .hub-icon { width: 17px; height: 17px; }
 
 .admin-nav-label {
-  font: 700 10px/1.2 var(--font-ui);
+  font: 700 11px/1.2 var(--font-ui);
   text-align: center;
   color: var(--case-ink);
 }
@@ -2937,7 +2937,7 @@ h1.display-title,
   position: absolute;
   top: 4px;
   right: 6px;
-  font: 400 8px/1 var(--font-story, Georgia, serif);
+  font: 400 11px/1 var(--font-story, Georgia, serif);
   color: var(--case-muted);
   opacity: .7;
 }
@@ -3006,7 +3006,7 @@ h1.display-title,
 .admin-log-row small {
   display: block;
   margin-top: 2px;
-  font: 400 10px/1.4 var(--font-system);
+  font: 400 11px/1.4 var(--font-system);
   color: var(--case-muted);
 }
 
@@ -3046,7 +3046,7 @@ h1.display-title,
 .admin-roster-copy small {
   display: block;
   margin-top: 3px;
-  font: 400 10px/1.4 var(--font-system);
+  font: 400 11px/1.4 var(--font-system);
   color: var(--case-muted);
 }
 
@@ -3058,7 +3058,7 @@ h1.display-title,
   border-radius: var(--radius-pill);
   border: 1px solid var(--case-border);
   background: var(--case-pane);
-  font: 500 10px/1.4 var(--font-system);
+  font: 500 11px/1.4 var(--font-system);
   color: var(--case-muted);
 }
 
@@ -3128,7 +3128,7 @@ h1.display-title,
 
 .admin-season-row small {
   flex-basis: 100%;
-  font: 400 10px/1.5 var(--font-system);
+  font: 400 11px/1.5 var(--font-system);
   color: var(--case-muted);
 }
 

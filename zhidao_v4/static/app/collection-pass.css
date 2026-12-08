@@ -1,0 +1,120 @@
+/* «Коллекция» и каталог имплантов — дизайн-проход 2026-12-08.
+
+   Коллекция: шкала «собрано N из 18», фильтры, группы по редкости, расходники
+   отдельно, силуэты ненайденного. Каталог: вкладки по редкости, поиск,
+   компактные строки. Подробности предмета — шторка (dialog#implantSheet).
+   Разметку строят case-play.js и implants.js; прежние классы карточек
+   (.case-owned-item, .case-item-chip, .implant-*) остаются: на них опираются
+   другие экраны и живые проверки. Движение — только при data-motion="full". */
+
+/* — коллекция — */
+[data-screen="collection"] .map-back, [data-screen="implants"] .map-back { width: 44px; height: 44px; min-height: 44px; }
+.coll-chip:disabled { opacity: 0.45; cursor: default; }
+.case-inventory { display: block; padding: 0 10px 8px; }
+.coll-progress { margin: 4px 10px 0; padding: 10px 12px; border: 1px solid var(--desk-edge, #9fc5d5); border-radius: 16px; background: var(--desk-paper, rgba(242, 253, 255, 0.9)); }
+.coll-progress[hidden], .coll-filters[hidden], .coll-missing[hidden] { display: none; }
+.coll-progress b { font: 700 15px/1.3 var(--font-ui); }
+.coll-progress small { font: 12px/1.3 var(--font-ui); color: var(--desk-muted, #46697d); }
+.coll-meter { display: block; height: 10px; margin-top: 8px; border-radius: 99px; background: rgba(26, 139, 204, 0.18); overflow: hidden; }
+.coll-meter i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--aqua, #0ccbd0), #9ce94e); }
+.coll-filters, .imp-tabs { display: flex; gap: 8px; margin: 10px 10px 0; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.imp-tabs { margin: 10px 0 0; }
+.coll-chip, .imp-tab {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--desk-edge, #9fc5d5); border-radius: 999px;
+  background: var(--desk-paper, rgba(242, 253, 255, 0.9)); color: inherit; font: 700 13px/1 var(--font-ui); cursor: pointer;
+}
+.coll-chip em, .imp-tab em { padding: 1px 6px; border-radius: 99px; background: rgba(26, 139, 204, 0.16); font: 700 11px/1.4 var(--font-system, "Courier New", monospace); font-style: normal; }
+.coll-chip[aria-pressed="true"], .imp-tab[aria-pressed="true"] { border-color: #fff; background: linear-gradient(#2d9bff, #0869d6); color: #fff; }
+.coll-chip[aria-pressed="true"] em, .imp-tab[aria-pressed="true"] em { background: rgba(255, 255, 255, 0.25); }
+.coll-hint { margin: 10px 2px 0; font: 12px/1.45 var(--font-ui); color: var(--desk-muted, #46697d); }
+.coll-sec { display: flex; align-items: center; gap: 10px; margin: 16px 2px 8px; font: 700 11px/1 var(--font-system, "Courier New", monospace); letter-spacing: 0.14em; text-transform: uppercase; color: #287795; }
+.coll-sec::after { content: ""; height: 1px; flex: 1; background: var(--desk-edge, #9fc5d5); }
+.coll-sec em { order: 3; font: 400 12px var(--font-ui); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--desk-muted, #46697d); }
+.coll-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+button.case-owned-item { font: inherit; color: inherit; cursor: pointer; }
+button.case-owned-item:not([data-item-code]) { cursor: default; }
+.case-owned-item.is-dup { box-shadow: 0 0 0 2px rgba(229, 161, 0, 0.55), 0 8px 18px rgba(229, 161, 0, 0.22); }
+.coll-missing { margin: 12px 10px 0; border: 1px solid var(--desk-edge, #9fc5d5); border-radius: 16px; background: var(--desk-paper, rgba(242, 253, 255, 0.9)); }
+.coll-missing summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; font: 700 13px/1 var(--font-ui); cursor: pointer; list-style: none; }
+.coll-missing summary::-webkit-details-marker { display: none; }
+.coll-missing summary::after { content: "⌄"; font-size: 18px; transition: transform 0.3s ease; }
+.coll-missing[open] summary::after { transform: rotate(180deg); }
+.coll-missing > div { padding: 0 12px 12px; }
+.coll-ghosts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.coll-ghost { display: grid; place-items: center; aspect-ratio: 1; min-width: 44px; min-height: 44px; padding: 0; border: 1px dashed var(--desk-edge, #9fc5d5); border-radius: 12px; background: rgba(255, 255, 255, 0.35); cursor: pointer; }
+.coll-ghost img { width: 70%; filter: brightness(0) opacity(0.28); }
+.coll-chip:focus-visible, .imp-tab:focus-visible, .coll-ghost:focus-visible, .imp-row:focus-visible, .case-owned-item:focus-visible, .coll-missing summary:focus-visible, .implant-sheet-x:focus-visible {
+  outline: 3px solid var(--aqua, #0ccbd0); outline-offset: 2px;
+}
+
+/* — каталог — */
+.imp-honest { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #e6cf7b; border-radius: 14px; background: #fff3c4; color: #6b4a00; font: 12px/1.45 var(--font-ui); }
+.imp-search { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 44px; padding: 0 14px; border: 1px solid var(--desk-edge, #9fc5d5); border-radius: 999px; background: var(--desk-paper, rgba(242, 253, 255, 0.9)); }
+.imp-search input { flex: 1; min-width: 0; min-height: 40px; border: 0; background: none; color: inherit; font: 15px var(--font-ui); }
+.imp-search input:focus-visible { outline: none; }
+.imp-search:focus-within { outline: 3px solid var(--aqua, #0ccbd0); outline-offset: 2px; }
+.imp-row {
+  display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 76px; margin-top: 8px; padding: 8px 12px 8px 8px;
+  border: 1px solid var(--desk-edge, #9fc5d5); border-radius: 18px; background: var(--desk-paper, rgba(242, 253, 255, 0.9)); color: inherit; text-align: left; font: inherit; cursor: pointer;
+}
+.imp-art { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 14px; background: radial-gradient(circle, rgba(12, 203, 208, 0.28), transparent 70%); }
+.imp-art img { width: 54px; height: 54px; object-fit: contain; }
+.imp-row:not(.is-owned) .imp-art img { filter: grayscale(0.9) opacity(0.55); }
+.imp-text { display: grid; gap: 2px; min-width: 0; }
+.imp-text b { font: 700 15px/1.2 var(--font-ui); overflow-wrap: anywhere; }
+.imp-zh { margin-left: 6px; font: 400 12px var(--font-ui); color: var(--desk-muted, #46697d); }
+.imp-text small { font: 12px/1.3 var(--font-ui); color: var(--desk-muted, #46697d); }
+.imp-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: #e5a100; }
+.imp-dot.is-legendary { background: #8a4bd8; }
+.imp-dot.is-upgraded { background: #1c9a8f; }
+.imp-empty { margin: 12px 0 0; padding: 18px 14px; border: 1px dashed var(--desk-edge, #9fc5d5); border-radius: 18px; text-align: center; font: 14px/1.45 var(--font-ui); color: var(--desk-muted, #46697d); }
+.own-tag { display: inline-block; padding: 3px 8px; border-radius: 99px; background: #e1f5e6; color: #26773a; font: 700 11px/1.3 var(--font-system, "Courier New", monospace); white-space: nowrap; }
+.own-tag.is-no { background: rgba(120, 140, 155, 0.18); color: var(--desk-muted, #46697d); }
+
+/* — шторка предмета — */
+.implant-sheet {
+  position: fixed; inset: auto 0 0 0; width: 100%; max-width: 430px; max-height: 82vh; margin: 0 auto; padding: 16px 16px 28px; overflow: auto; border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 26px 26px 0 0; background: rgba(242, 253, 255, 0.97); color: #062e50; box-shadow: 0 -14px 40px rgba(2, 50, 90, 0.4);
+}
+.implant-sheet:not([open]) { display: none; }
+.implant-sheet::backdrop { background: rgba(2, 24, 48, 0.5); }
+.implant-sheet-x { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 15px; background: none; color: inherit; font: 400 28px/1 var(--font-ui); cursor: pointer; }
+.implant-sheet-top { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; padding-right: 36px; }
+.implant-sheet-top img { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0, 50, 74, 0.35)); }
+.implant-sheet-head h2 { margin: 6px 0 0; font: 700 20px/1.15 var(--font-ui); }
+.implant-sheet-zh { margin: 2px 0 0; font: 13px/1.3 var(--font-ui); color: #35647d; }
+.implant-sheet-effect { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(12, 203, 208, 0.14); font: 13px/1.4 var(--font-ui); }
+.implant-sheet-effect b { display: block; font: 700 11px/1.4 var(--font-system, "Courier New", monospace); letter-spacing: 0.12em; color: #287795; }
+.implant-sheet-lore { margin: 10px 0 0; font: 14px/1.5 var(--font-ui); }
+.implant-sheet-actions { margin: 10px 0 0; padding-left: 18px; font: 13px/1.45 var(--font-ui); color: #35647d; }
+.implant-sheet-how { margin: 10px 0 0; font: 12px/1.4 var(--font-ui); color: #35647d; }
+.implant-sheet-go { width: 100%; min-height: 48px; margin-top: 12px; }
+
+/* — тёмная тема — */
+:root[data-theme="dark"] .imp-honest { border-color: #7a6320; background: #3a2f10; color: #ffe08a; }
+:root[data-theme="dark"] .coll-sec { color: #8fd3f0; }
+:root[data-theme="dark"] .coll-ghost img { filter: brightness(0) invert(1) opacity(0.25); }
+:root[data-theme="dark"] .own-tag { background: #1d4a2b; color: #8fe0a6; }
+:root[data-theme="dark"] .own-tag.is-no { background: rgba(143, 227, 255, 0.12); color: #b5cbd9; }
+:root[data-theme="dark"] .implant-sheet { background: rgba(8, 32, 56, 0.98); border-color: rgba(143, 227, 255, 0.28); color: #dff6ff; }
+:root[data-theme="dark"] .implant-sheet-zh, :root[data-theme="dark"] .implant-sheet-actions, :root[data-theme="dark"] .implant-sheet-how { color: #b5cbd9; }
+:root[data-theme="dark"] .implant-sheet-effect b { color: #8fd3f0; }
+
+/* — оформление xp — */
+:root[data-design="xp"] .coll-progress, :root[data-design="xp"] .coll-chip, :root[data-design="xp"] .imp-tab, :root[data-design="xp"] .imp-row, :root[data-design="xp"] .coll-missing,
+:root[data-design="xp"] .imp-search, :root[data-design="xp"] .imp-honest { border-radius: 4px; }
+:root[data-design="xp"] .implant-sheet { border-radius: 4px 4px 0 0; }
+
+@media (max-width: 340px) {
+  .coll-grid { gap: 6px; }
+  .coll-ghosts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* — движение — */
+:root[data-motion="full"] .implant-sheet[open] { animation: imp-sheet var(--spring-pop-ms, 420ms) var(--spring-pop, cubic-bezier(.34, 1.56, .64, 1)); }
+@keyframes imp-sheet { from { transform: translateY(60px); opacity: 0; } }
+:root[data-motion="full"] .coll-meter i { transition: width 0.9s var(--spring-glide, cubic-bezier(.2, .8, .2, 1)); }
+
+/* Заголовок каталога стоит сразу после «Назад», а не уезжает вправо (space-between у .screen-intro) */
+.implants-screen .screen-intro { justify-content: flex-start; gap: 12px; }
+.implants-screen .screen-intro > div { flex: 1; min-width: 0; text-align: left; }

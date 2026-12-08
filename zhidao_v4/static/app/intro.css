@@ -1,236 +1,166 @@
-/* Заставка при запуске — пара к intro.js.
+/* Заставка при запуске — пара к intro.js (расписание — intro-schedule.js).
 
-   Логотип собирается из слоёв (tools/intro_layers.py, положение слоёв — в
-   intro-layers.css): вспыхивает свет, рисуется обод, из глубины выходит шар,
-   снизу поднимается дракон, у него загорается глаз и жемчужина, влетают
-   стеклянные квадраты и пиксели, надпись падает сверху и встаёт на место,
-   по металлу проходит блик. Затем логотип улетает туда, где он живёт в
-   приложении (шапка или экран входа), а фон растворяется.
+   Две сцены, обе строит скрипт (inline-стили запрещены политикой
+   безопасности, поэтому разметка не лежит в index.html):
+   - «stamp» («В · Штамп») — светлая бумага в клетку, маршрут, штамп 到了!;
+     в ночной теме приложения бумага ночная, чернила — голубой неон;
+   - «boot» («Б · Загрузка») — тёмный терминал, всегда тёмный.
+   Время каждого шага записано в intro.js миллисекундами от старта.
 
    Около трёх секунд, один раз за запуск, касание пропускает. При
    выключенных анимациях и системном ограничении движения заставки нет
-   вовсе (решает intro.js до первой отрисовки). Время каждого шага —
-   переменные ниже: вся хореография читается в одном месте. */
+   вовсе (решает intro.js до первой отрисовки). Все классы с префиксом
+   ai- и живут только внутри .app-intro. Слои из intro-layers.css (шар,
+   дракон, надпись) этой заставкой не используются: нужен один logo.webp. */
 
 .app-intro { display: none; }
-/* Первый кадр до разбора <body> — уже цвета заставки, без вспышки светлого фона. */
-html[data-intro="play"] { background: #041a33; }
-html[data-intro="play"] .app-intro {
+
+/* Первый кадр до разбора <body> — уже цвет заставки, без вспышки чужого фона. */
+html[data-intro="boot"] { background: #02101f; }
+html[data-intro="stamp"] { background: #cdf3ff; }
+html[data-theme="dark"][data-intro="stamp"] { background: #04182e; }
+
+html[data-intro] .app-intro {
   position: fixed;
   z-index: 200;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: block;
   overflow: hidden;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  --t-ring: 60ms;
-  --t-plate: 240ms;
-  --t-dragon: 540ms;
-  --t-glass: 900ms;
-  --t-pix: 960ms;
-  --t-eye: 1020ms;
-  --t-text: 1120ms;
-  --t-sheen: 1640ms;
-  --t-swap: 1980ms;
+  --ai-ink: #0b4aa8;
+  --ai-ink-soft: #0754ae;
+  --ai-note: #2a5f88;
+  --ai-sky: linear-gradient(180deg, #8fdcff 0%, #cdf3ff 46%, #f2fcff 100%);
+  --ai-grid: rgba(7, 84, 174, .07);
+  --ai-cjk: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --ai-mono: "Courier New", "Lucida Console", monospace;
+  --ai-ui: "Trebuchet MS", Tahoma, Verdana, sans-serif;
 }
-/* Свет и обод не ждут картинок и начинаются сразу; слои логотипа стоят,
-   пока не загрузятся, — хореография не начинается с дыр. */
-.app-intro:not(.is-running) .intro-stage > :not(.intro-halo, .intro-ring),
-.app-intro:not(.is-running) .intro-stage > * > * { animation-play-state: paused !important; }
-.app-intro:not(.is-running) .intro-ring circle { animation-play-state: running !important; }
+html[data-theme="dark"][data-intro] .app-intro {
+  --ai-ink: #8fe3ff;
+  --ai-ink-soft: #8fe3ff;
+  --ai-note: #9fd8ee;
+  --ai-sky: linear-gradient(180deg, #06243f 0%, #04182e 60%, #031526 100%);
+  --ai-grid: rgba(143, 227, 255, .07);
+}
+.app-intro.is-leaving { pointer-events: none; }
+.app-intro .ai-bg, .app-intro .ai-stage { position: absolute; inset: 0; }
+.app-intro .ai-stage > * { position: absolute; pointer-events: none; user-select: none; }
 
-.intro-backdrop {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 44%, rgba(46, 194, 234, .42) 0, rgba(46, 194, 234, 0) 42%),
-    radial-gradient(circle at 50% 44%, #1566a6 0%, #0a3c6c 42%, #041a33 78%);
+/* ——— общее: логотип и приветствие ——— */
+.ai-logo {
+  width: var(--ai-s);
+  height: var(--ai-s);
+  left: 50%;
+  top: var(--ai-ly);
+  margin: calc(var(--ai-s) / -2) 0 0 calc(var(--ai-s) / -2);
+  z-index: 5;
 }
-/* Мелкие огоньки на фоне — «данные» вокруг шара. */
-.intro-backdrop::before {
-  content: "";
-  position: absolute;
-  inset: -10%;
-  background:
-    radial-gradient(1.5px 1.5px at 12% 22%, rgba(255, 255, 255, .8), transparent 60%),
-    radial-gradient(1px 1px at 78% 18%, rgba(255, 255, 255, .7), transparent 60%),
-    radial-gradient(1.5px 1.5px at 86% 64%, rgba(160, 230, 255, .8), transparent 60%),
-    radial-gradient(1px 1px at 22% 78%, rgba(255, 255, 255, .6), transparent 60%),
-    radial-gradient(1px 1px at 55% 88%, rgba(160, 230, 255, .7), transparent 60%),
-    radial-gradient(1.5px 1.5px at 40% 10%, rgba(255, 255, 255, .6), transparent 60%),
-    radial-gradient(1px 1px at 6% 52%, rgba(160, 230, 255, .7), transparent 60%),
-    radial-gradient(1px 1px at 94% 40%, rgba(255, 255, 255, .6), transparent 60%);
-  animation: intro-drift 2.8s linear both;
-}
-@keyframes intro-drift {
-  from { opacity: 0; transform: scale(1.12); }
-  25% { opacity: 1; }
-  to { opacity: 1; transform: scale(1); }
-}
-
-.intro-stage {
-  position: relative;
-  width: min(78vw, 46vh, 340px);
-  aspect-ratio: 1;
-}
-.intro-stage > * { position: absolute; pointer-events: none; user-select: none; }
-.intro-stage > img { display: block; max-width: none; }
-
-/* Свет за шаром: точка раскрывается в ореол. */
-.intro-halo {
-  inset: -30%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(190, 240, 255, .9) 0, rgba(46, 194, 234, .45) 18%, rgba(46, 194, 234, 0) 55%);
-  animation: intro-halo 1.4s cubic-bezier(.2, .75, .22, 1) both;
-}
-@keyframes intro-halo {
-  0% { opacity: 0; transform: scale(.05); }
-  30% { opacity: 1; transform: scale(.55); }
-  100% { opacity: .55; transform: scale(1); }
-}
-
-/* Обод рисуется одной линией, пока шар ещё в глубине. */
-.intro-ring { inset: 0; width: 100%; height: 100%; overflow: visible; }
-.intro-ring circle {
-  fill: none;
-  stroke: #dff6ff;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-dasharray: 305;
-  stroke-dashoffset: 305;
-  filter: drop-shadow(0 0 2px #8fe3ff);
-  transform-origin: 50% 50%;
-  transform: rotate(-100deg);
-  animation: intro-ring 760ms cubic-bezier(.45, .05, .2, 1) var(--t-ring) both;
-}
-@keyframes intro-ring {
-  0% { stroke-dashoffset: 305; opacity: 1; }
-  60% { stroke-dashoffset: 0; opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
-}
-
-/* Движение — пружиной (motion-kit.js), свет — отдельной плавной кривой:
-   у пружины перелёт, а яркость и прозрачность перелетать не должны. */
-.intro-plate {
-  animation:
-    intro-plate var(--spring-glide-ms, 640ms) var(--spring-glide, cubic-bezier(.2, .75, .22, 1)) var(--t-plate) both,
-    intro-light 520ms ease-out var(--t-plate) both;
-}
-@keyframes intro-plate {
-  from { scale: .72; rotate: -28deg; }
-  to { scale: 1; rotate: 0deg; }
-}
-@keyframes intro-light {
-  from { opacity: 0; filter: brightness(2.2); }
-  60% { opacity: 1; }
-  to { opacity: 1; filter: brightness(1); }
-}
-
-/* Дракон поднимается снизу, из-за шара, чуть перелетает и садится. */
-.intro-dragon {
-  transform-origin: 40% 90%;
-  animation:
-    intro-dragon var(--spring-pop-ms, 720ms) var(--spring-pop, cubic-bezier(.34, 1.56, .64, 1)) var(--t-dragon) both,
-    intro-light 420ms ease-out var(--t-dragon) both;
-}
-@keyframes intro-dragon {
-  from { transform: translate(6%, 26%) scale(.74) rotate(8deg); }
-  to { transform: none; }
-}
-
-.intro-glass {
-  animation:
-    intro-glass var(--spring-wobbly-ms, 480ms) var(--spring-wobbly, cubic-bezier(.34, 1.56, .64, 1)) var(--t-glass) both,
-    intro-light 240ms ease-out var(--t-glass) both;
-}
-@keyframes intro-glass {
-  from { transform: translate(40%, -30%) scale(.3) rotate(24deg); }
-  to { transform: none; }
-}
-
-/* Пиксели влетают рывками — как данные, а не как предметы. */
-.intro-pix { animation: intro-pix 420ms steps(5, end) var(--t-pix) both; }
-@keyframes intro-pix {
-  0% { opacity: 0; transform: translateX(-55%); }
-  30% { opacity: 1; }
-  100% { opacity: 1; transform: none; }
-}
-
-/* Надпись падает сверху крупнее, ударяется и встаёт на место. */
-.intro-text {
-  transform-origin: 50% 60%;
-  animation:
-    intro-text var(--spring-pop-ms, 520ms) var(--spring-pop, cubic-bezier(.34, 1.56, .64, 1)) var(--t-text) both,
-    intro-text-light 360ms ease-out var(--t-text) both;
-}
-@keyframes intro-text {
-  from { transform: translateY(-18%) scale(1.55); }
-  to { transform: none; }
-}
-@keyframes intro-text-light {
-  from { opacity: 0; filter: brightness(2.4) blur(2px); }
-  50% { opacity: 1; filter: brightness(1.5) blur(0); }
-  to { opacity: 1; filter: brightness(1) blur(0); }
-}
-/* Удар надписи — вспышка-полоса по её линии. */
-.intro-shock {
-  left: 8%;
-  right: 8%;
-  top: 73%;
-  height: 12%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(220, 248, 255, .95), rgba(46, 194, 234, .35) 55%, transparent);
-  mix-blend-mode: screen;
-  animation: intro-shock 520ms ease-out calc(var(--t-text) + 200ms) both;
-}
-@keyframes intro-shock {
-  0% { opacity: 0; transform: scaleX(.2); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: scaleX(1.25); }
-}
-
-/* Искры: глаз загорается, жемчужина вспыхивает. */
-.intro-flare {
-  width: 30%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background:
-    linear-gradient(90deg, transparent 0, rgba(255, 255, 255, .95) 50%, transparent 100%) center / 100% 3% no-repeat,
-    linear-gradient(0deg, transparent 0, rgba(255, 255, 255, .95) 50%, transparent 100%) center / 3% 100% no-repeat,
-    radial-gradient(circle, #fff 0, rgba(140, 225, 255, .9) 8%, rgba(46, 194, 234, 0) 34%);
-  mix-blend-mode: screen;
-}
-.intro-flare-eye { left: 43%; top: 38.5%; animation: intro-flare 620ms ease-out var(--t-eye) both; }
-.intro-flare-pearl { left: 33.5%; top: 52.5%; width: 44%; animation: intro-flare 760ms ease-out calc(var(--t-eye) + 140ms) both; }
-@keyframes intro-flare {
-  0% { opacity: 0; transform: scale(.1) rotate(0deg); }
-  35% { opacity: 1; transform: scale(1) rotate(20deg); }
-  100% { opacity: 0; transform: scale(.6) rotate(45deg); }
-}
-
-/* Итоговый логотип одним файлом: подменяет слои без шва. */
-.intro-logo { opacity: 0; animation: intro-swap 160ms linear var(--t-swap) forwards; }
-@keyframes intro-swap { to { opacity: 1; } }
-
-/* Блик по металлу — только по самому логотипу (маска по его альфе). */
-.intro-sheen {
-  inset: 0;
+.ai-logo > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
+.ai-sheen {
   -webkit-mask: url("./assets/intro/logo.webp") center / 100% 100% no-repeat;
   mask: url("./assets/intro/logo.webp") center / 100% 100% no-repeat;
-  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .75) 50%, transparent 62%) no-repeat;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .8) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%;
   background-position: 130% 0;
   mix-blend-mode: screen;
-  animation: intro-sheen 700ms cubic-bezier(.4, 0, .2, 1) var(--t-sheen) both;
 }
-@keyframes intro-sheen {
-  from { background-position: 130% 0; opacity: 1; }
-  to { background-position: -30% 0; opacity: 1; }
-}
+.ai-hello { left: 0; right: 0; text-align: center; z-index: 6; }
+.ai-zh { display: flex; justify-content: center; gap: .08em; font: 700 56px/1 var(--ai-cjk); letter-spacing: .06em; }
+.ai-zh span { display: inline-block; opacity: 0; }
+.ai-py { margin-top: 8px; font: 400 15px/1.2 var(--ai-ui); letter-spacing: .04em; opacity: 0; }
+.ai-tone-sky { color: #062e50; }
+.ai-tone-sky .ai-zh { text-shadow: 0 2px 0 rgba(255, 255, 255, .8), 0 0 22px rgba(255, 255, 255, .9); }
+html[data-theme="dark"] .ai-tone-sky { color: #dff6ff; }
+html[data-theme="dark"] .ai-tone-sky .ai-zh { text-shadow: 0 0 18px rgba(46, 194, 234, .9), 0 0 2px #fff; }
+.ai-tone-dark { color: #dff6ff; }
+.ai-tone-dark .ai-zh { text-shadow: 0 0 18px rgba(46, 194, 234, .9), 0 0 2px #fff; }
+.ai-tone-dark .ai-py { font-family: var(--ai-mono); font-size: 13px; letter-spacing: .08em; color: #8fe3ff; }
 
-/* Уход: фон растворяется, логотип улетает на своё место в приложении
-   (путь задаёт intro.js через Web Animations). */
-.app-intro.is-leaving { pointer-events: none; }
-.app-intro.is-leaving .intro-backdrop { animation: intro-out 460ms ease-in 60ms both; }
-@keyframes intro-out { to { opacity: 0; } }
+/* ——— В · Штамп ——— */
+.ai-bg-stamp { background: var(--ai-sky); }
+.ai-grid {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--ai-grid) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, var(--ai-grid) 1px, transparent 1px) 0 0 / 26px 26px;
+}
+.ai-route { inset: 0; width: 100%; height: 100%; opacity: 0; overflow: visible; }
+.ai-route-line { fill: none; stroke: var(--ai-ink-soft); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .004 .012; opacity: .8; }
+.ai-route-reveal { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ai-coord {
+  left: 0; right: 0;
+  top: calc(var(--ai-ly) - var(--ai-s) / 2 - 62px);
+  text-align: center;
+  font: 700 15px/1 var(--ai-mono);
+  letter-spacing: .22em;
+  color: var(--ai-ink-soft);
+  opacity: 0;
+}
+.ai-coord small { display: block; margin-top: 6px; font: 400 11px/1 var(--ai-ui); letter-spacing: .2em; color: var(--ai-note); }
+.ai-pin { width: 34px; height: 44px; left: 50%; top: var(--ai-ly); margin: -44px 0 0 -17px; opacity: 0; transform-origin: 50% 100%; }
+.ai-ring { width: 34px; height: 34px; left: 50%; top: var(--ai-ly); margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid var(--ai-ink-soft); opacity: 0; }
+.ai-stamp {
+  width: var(--ai-s); height: var(--ai-s);
+  left: 50%; top: var(--ai-ly);
+  margin: calc(var(--ai-s) / -2) 0 0 calc(var(--ai-s) / -2);
+  color: var(--ai-ink);
+  opacity: 0;
+  mix-blend-mode: multiply;
+  rotate: -9deg;
+}
+html[data-theme="dark"] .ai-stamp { mix-blend-mode: screen; }
+.ai-ink {
+  width: var(--ai-s); height: var(--ai-s);
+  left: 50%; top: var(--ai-ly);
+  margin: calc(var(--ai-s) / -2) 0 0 calc(var(--ai-s) / -2);
+  border-radius: 50%;
+  border: 3px solid var(--ai-ink);
+  opacity: 0;
+}
+.ai-fleck { border-radius: 50%; background: var(--ai-ink); opacity: 0; }
+
+/* ——— Б · Загрузка ——— */
+.ai-bg-boot { background: radial-gradient(circle at 50% 42%, #0a3c6c 0%, #04203d 52%, #02101f 100%); }
+.ai-bg-boot::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px 3px); }
+/* Круглое окно в приложение: радиус --ai-r задаёт intro.js (свойство
+   зарегистрировано там же; без регистрации класса нет, и сцена просто тает). */
+.ai-bg.ai-iris {
+  -webkit-mask-image: radial-gradient(circle at var(--ai-cx) var(--ai-cy), transparent var(--ai-r), #000 calc(var(--ai-r) + 1px));
+  mask-image: radial-gradient(circle at var(--ai-cx) var(--ai-cy), transparent var(--ai-r), #000 calc(var(--ai-r) + 1px));
+}
+.ai-crt { left: 22px; right: 22px; top: calc(var(--ai-ly) - 78px); opacity: 0; transform-origin: 50% 50%; }
+.ai-ln { display: block; width: max-content; font: 400 15px/1.85 var(--ai-mono); color: #8fe3ff; white-space: pre; clip-path: inset(0 100% 0 0); }
+.ai-ln.hd { font-weight: 700; color: #9ce94e; }
+.ai-ln em { font-style: normal; color: #9ce94e; }
+.ai-ln u { text-decoration: none; font-family: var(--ai-cjk); color: #dff6ff; }
+.ai-prog {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  margin-top: 14px;
+  padding: 4px;
+  border: 1px solid rgba(143, 227, 255, .5);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .35);
+}
+.ai-prog i { height: 14px; border-radius: 2px; opacity: 0; background: linear-gradient(#aef5ff, #0ccbd0 55%, #087ee8); box-shadow: 0 0 8px rgba(12, 203, 208, .7); }
+.ai-dot {
+  width: var(--ai-s); height: var(--ai-s);
+  left: 50%; top: var(--ai-ly);
+  margin: calc(var(--ai-s) / -2) 0 0 calc(var(--ai-s) / -2);
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, rgba(160, 235, 255, .8) 14%, rgba(46, 194, 234, 0) 55%);
+}
+.ai-tiles {
+  width: var(--ai-s); height: var(--ai-s);
+  left: 50%; top: var(--ai-ly);
+  margin: calc(var(--ai-s) / -2) 0 0 calc(var(--ai-s) / -2);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+}
+.ai-tiles i { background: url("./assets/intro/logo.webp"); background-size: 600% 600%; }

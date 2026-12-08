@@ -208,7 +208,7 @@ button {
   margin-top: 4px;
   color: #4c7991;
   font-family: var(--font-system);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.17em;
   white-space: nowrap;
 }
@@ -257,7 +257,7 @@ button {
   display: block;
   color: #2b7b9e;
   font-family: var(--font-system);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1.4;
@@ -289,7 +289,7 @@ p {
   border-radius: 5px;
   color: #076899;
   font-family: var(--font-system);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.08em;
@@ -341,7 +341,7 @@ p {
   justify-content: space-between;
   padding: 17px 18px 0;
   font-family: var(--font-system);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-shadow: 0 1px 5px rgba(0, 54, 96, 0.48);
 }
@@ -362,7 +362,7 @@ p {
   border: 1px solid rgba(255, 255, 255, 0.54);
   border-radius: 999px;
   font-family: var(--font-system);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   background: rgba(2, 61, 92, 0.34);
   backdrop-filter: blur(10px);
@@ -371,7 +371,7 @@ p {
 .journey-copy > p {
   margin: 17px 0 4px;
   font-family: var(--font-system);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.17em;
   text-shadow: 0 2px 5px rgba(0, 33, 62, 0.72);
 }
@@ -395,7 +395,7 @@ p {
   right: 0;
   bottom: 0;
   font-family: var(--font-system);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.16em;
 }
 
@@ -438,7 +438,7 @@ p {
 .weather-orb span {
   margin-top: 4px;
   font-family: var(--font-system);
-  font-size: 7px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -480,7 +480,7 @@ p {
 .status-module > span {
   color: #287795;
   font-family: var(--font-system);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -497,7 +497,7 @@ p {
 .status-module small {
   display: block;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.25;
 }
 
@@ -535,7 +535,7 @@ p {
   border: 1px solid rgba(11, 125, 177, 0.15);
   border-radius: 999px;
   color: #277897;
-  font-size: 9px;
+  font-size: 11px;
   background: rgba(255, 255, 255, 0.62);
   cursor: pointer;
 }
@@ -599,7 +599,7 @@ p {
   border-radius: 5px;
   color: #34728b;
   font-family: var(--font-system);
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   background: linear-gradient(#fff, #d8edf1);
 }
@@ -800,7 +800,7 @@ p {
   align-self: end;
   color: #34758e;
   font-family: var(--font-system);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.14em;
 }
 
@@ -813,7 +813,7 @@ p {
 .locked-window small {
   align-self: start;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .collection-preview {
@@ -835,7 +835,7 @@ p {
   grid-column: 1 / -1;
   color: #3b7a92;
   font-family: var(--font-system);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.13em;
   text-align: center;
 }
@@ -938,7 +938,7 @@ p {
   margin-top: -2px;
   overflow: hidden;
   color: #396c82;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.1;
   text-overflow: ellipsis;
@@ -1045,7 +1045,7 @@ p {
   }
 
   .app-dock small {
-    font-size: 7px;
+    font-size: 11px;
   }
 }
 
@@ -1109,7 +1109,7 @@ p {
 
 .map-screen-head h1 { margin: 2px 0 0; color: #0a5473; font-size: clamp(27px, 8vw, 39px); line-height: .95; }
 .map-back { width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.95); border-radius: 15px; color: #08759e; font-size: 31px; line-height: 1; background: rgba(255,255,255,.68); box-shadow: 0 8px 20px rgba(17,109,143,.12); cursor: pointer; }
-.map-status { display: flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.92); border-radius: 999px; color: #247089; font-size: 8px; font-weight: 800; background: rgba(255,255,255,.58); }
+.map-status { display: flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.92); border-radius: 999px; color: #247089; font-size: 11px; font-weight: 800; background: rgba(255,255,255,.58); }
 .map-status i { width: 6px; height: 6px; border-radius: 50%; background: #f0ab46; box-shadow: 0 0 0 3px rgba(240,171,70,.15); }
 
 .campus-map {
@@ -1137,22 +1137,22 @@ p {
 .map-pin { position: absolute; z-index: 8; display: grid; grid-template-columns: 31px auto; align-items: center; gap: 6px; padding: 4px 9px 4px 4px; border: 1px solid rgba(255,255,255,.95); border-radius: 999px; color: #0a5e79; background: rgba(255,255,255,.88); box-shadow: 0 9px 18px rgba(3,87,116,.19); transform: translate(-50%,-50%); cursor: pointer; transition: transform 180ms ease, box-shadow 180ms ease; }
 .map-pin[data-map-point="zone2"] { left: 66%; top: 53%; }
 .map-pin[data-map-point="zone1"] { left: 42%; top: 72%; }
-.map-pin span { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; color: white; font-size: 9px; background: linear-gradient(145deg,#12a9c8,#0b73ad); }
-.map-pin b { font-size: 10px; white-space: nowrap; }
+.map-pin span { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; color: white; font-size: 11px; background: linear-gradient(145deg,#12a9c8,#0b73ad); }
+.map-pin b { font-size: 11px; white-space: nowrap; }
 .map-pin.active { box-shadow: 0 0 0 5px rgba(44,199,216,.22),0 12px 22px rgba(3,87,116,.23); transform: translate(-50%,-50%) scale(1.06); }
-.map-north { position: absolute; z-index: 8; top: 19px; right: 18px; color: rgba(7,83,110,.72); font: 800 10px/1.05 sans-serif; text-align: center; }
-.map-scale { position: absolute; z-index: 8; left: 15px; bottom: 13px; padding: 5px 8px; border-radius: 999px; color: #397082; font-size: 7px; font-weight: 800; letter-spacing: .08em; background: rgba(255,255,255,.64); }
+.map-north { position: absolute; z-index: 8; top: 19px; right: 18px; color: rgba(7,83,110,.72); font: 800 11px/1.05 sans-serif; text-align: center; }
+.map-scale { position: absolute; z-index: 8; left: 15px; bottom: 13px; padding: 5px 8px; border-radius: 999px; color: #397082; font-size: 11px; font-weight: 800; letter-spacing: .08em; background: rgba(255,255,255,.64); }
 
 .map-point-card { display: grid; grid-template-columns: 42px 1fr; gap: 11px; margin-top: 13px; padding: 15px; }
 .map-point-card[hidden] { display: none; }
 .map-point-index { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: white; font-size: 11px; font-weight: 800; background: linear-gradient(145deg,#12b7c7,#137eaf); box-shadow: 0 8px 15px rgba(15,133,166,.18); }
-.map-point-copy span { color: #5590a2; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.map-point-copy span { color: #5590a2; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
 .map-point-copy h2 { margin: 3px 0 5px; color: #0b5873; font-size: 17px; line-height: 1.1; }
-.map-point-copy p { margin: 0; color: #537784; font-size: 10px; line-height: 1.45; }
+.map-point-copy p { margin: 0; color: #537784; font-size: 11px; line-height: 1.45; }
 .map-provider-links { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.map-provider-links a { padding: 10px; border: 1px solid rgba(38,164,194,.18); border-radius: 13px; color: #08749a; font-size: 10px; font-weight: 800; text-align: center; text-decoration: none; background: rgba(235,252,253,.72); }
-.map-disclaimer { margin: 10px 7px 0; color: #66818a; font-size: 8px; line-height: 1.45; text-align: center; }
-.settings-list small { margin-left: 5px; color: var(--text-faint); font-size: 9px; }
+.map-provider-links a { padding: 10px; border: 1px solid rgba(38,164,194,.18); border-radius: 13px; color: #08749a; font-size: 11px; font-weight: 800; text-align: center; text-decoration: none; background: rgba(235,252,253,.72); }
+.map-disclaimer { margin: 10px 7px 0; color: #66818a; font-size: 11px; line-height: 1.45; text-align: center; }
+.settings-list small { margin-left: 5px; color: var(--text-faint); font-size: 11px; }
 /* Название пункта не переносится: переносится значение справа («Системное
    ограничение»), а не «Анимации 动态» посередине слова и подписи. */
 .settings-list button > span:first-child { flex: none; white-space: nowrap; }
@@ -1161,7 +1161,7 @@ p {
 .campus-map { min-height: 470px; background: linear-gradient(155deg, #bfeecf, #dbf6d8); }
 .map-scope { position: absolute; z-index: 0; inset: 12% 12% 13% 14%; border-radius: 21px; background: linear-gradient(145deg, rgba(235,249,217,.92), rgba(175,229,187,.9)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.74); transform: rotate(-3deg); }
 .campus-road { position: absolute; z-index: 2; color: rgba(255,255,255,.92); background: #78a3aa; box-shadow: inset 0 0 0 4px #91b9b8, inset 0 0 0 5px rgba(255,255,255,.74); }
-.campus-road span { position: absolute; padding: 3px 6px; border-radius: 999px; color: #43717c; font-size: 8px; font-weight: 800; white-space: nowrap; background: rgba(255,255,255,.78); }
+.campus-road span { position: absolute; padding: 3px 6px; border-radius: 999px; color: #43717c; font-size: 11px; font-weight: 800; white-space: nowrap; background: rgba(255,255,255,.78); }
 .campus-road-north { left: -8%; right: -8%; top: 12%; height: 30px; transform: rotate(-5deg); }
 .campus-road-north span { left: 44%; top: -18px; }
 .campus-road-west { left: 12%; top: 4%; width: 28px; height: 106%; transform: rotate(13deg); }
