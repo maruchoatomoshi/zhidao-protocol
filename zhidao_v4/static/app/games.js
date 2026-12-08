@@ -1020,7 +1020,7 @@
       if (view.room.game === "smuggle") {
         // Документы въезжают по очереди, с мерцанием голограммы; по декларации
         // один раз проходит луч сканера (класс is-scan, smuggle.css).
-        $("gameRoomBody").querySelectorAll(".smuggle-bag, .smuggle-hand .smuggle-card, .smuggle-seat").forEach((el, index) => {
+        $("gameRoomBody").querySelectorAll(".smuggle-bag").forEach((el, index) => {
           el.animate([
             { opacity: 0, translate: "0 16px" },
             { opacity: .9, translate: "0 6px", offset: .35 },

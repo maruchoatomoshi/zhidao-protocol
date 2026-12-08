@@ -86,6 +86,20 @@
     return box;
   }
 
+  /* Весы: коромысло наклоняется к тому, чего больше. Наклон считает
+     только эта функция; плавный переход от прошлого угла — в smuggle-fx.js. */
+  function scaleEl(c, weight, expected) {
+    const diff = weight - expected;
+    const box = c.node("div", `smuggle-scale ${diff === 0 ? "is-ok" : "is-bad"}`);
+    box.setAttribute("aria-hidden", "true"); // то же самое сказано словами строкой выше
+    const beam = c.node("div", "smuggle-beam");
+    beam.dataset.tilt = String(Math.max(-22, Math.min(22, diff * 7)));
+    beam.style.setProperty("--tilt", `${beam.dataset.tilt}deg`);
+    beam.append(c.node("span", "smuggle-pan is-want", `${expected}`), c.node("span", "smuggle-pan is-got", `${weight}`));
+    box.append(beam, c.node("span", "smuggle-pivot"), c.node("span", "smuggle-scale-cap", "слева — по заявлению, справа — показали весы"));
+    return box;
+  }
+
   function stampPassed(d) {
     return d.kind === "hacked" || d.kind === "pass" || Boolean(d.honest);
   }
@@ -142,7 +156,12 @@
     const list = node("ol", "smuggle-scores");
     Object.entries(result.scores).sort((a, b) => b[1].total - a[1].total).forEach(([pid, s]) => {
       const item = node("li");
-      item.append(node("b", null, `${c.nameOf(pid)} — ${s.total}`),
+      const title = node("b", null, `${c.nameOf(pid)} — `);
+      const total = node("em", "smuggle-total", String(s.total));
+      total.dataset.total = String(s.total);
+      title.append(total);
+      if (result.winners.includes(Number(pid)) || result.winners.includes(pid)) item.classList.add("is-winner");
+      item.append(title,
         node("small", null, `юани ${s.money} · товары ${s.goods} · короли рынка ${s.king} · наборы ${s.sets} · запрещёнки ${s.contraband}`));
       if (result.prizes[pid] === "granted") item.append(node("span", "smuggle-prize", "+10★"));
       else if (result.prizes[pid] === "limited") item.append(node("span", "spy-hint", "приз сегодня уже был"));
@@ -183,14 +202,19 @@
     for (const id of game.order) {
       const info = game.table[String(id)];
       const seat = node("div", `smuggle-seat${id === game.officer ? " is-officer" : ""}`);
+      seat.dataset.pid = String(id);
       const head = node("div", "smuggle-seat-head");
       head.append(node("b", null, c.nameOf(id)), node("span", "smuggle-money", `${info.money} 元`));
+      head.lastChild.dataset.money = String(info.money);
       if (id === game.officer) head.append(node("small", "smuggle-badge", "таможня"));
       seat.append(head);
       const stall = node("div", "smuggle-stall");
       Object.entries(info.legal).forEach(([code, n]) => {
         const g = good(code);
-        stall.append(node("span", "smuggle-chip", `${g ? g.zh : code} ×${n}`));
+        const chip = node("span", "smuggle-chip", `${g ? g.zh : code} ×${n}`);
+        chip.dataset.code = code;
+        chip.dataset.n = String(n);
+        stall.append(chip);
       });
       if (info.hidden) stall.append(node("span", "smuggle-chip is-hidden", `🎁 ×${info.hidden}`));
       if (!stall.childElementCount) stall.append(node("span", "smuggle-chip is-empty", "прилавок пуст"));
@@ -274,6 +298,7 @@
       const preview = node("p", "smuggle-preview");
       preview.append(`⚖ Весы покажут ${weight} кг, по заявлению должно быть ${expected} кг${tare ? ` (тара ${tare})` : ""} `, verdictEl(c, weight, expected));
       wrap.insertBefore(preview, bribe);
+      wrap.insertBefore(scaleEl(c, weight, expected), bribe);
     }
     if (trick && !you.role_used) {
       const role = roleOf(you.role);
@@ -310,6 +335,7 @@
     local.marks = local.marks || {};
     for (const [pid, bag] of Object.entries(game.bags)) {
       const box = node("div", "smuggle-bag");
+      box.dataset.pid = String(pid);
       const head = node("div", "smuggle-seat-head");
       head.append(node("b", null, `${c.nameOf(pid)}: ${bag.count} × ${goodName(bag.declared)}`),
         node("span", "smuggle-money", `взятка ${(you.bribes && you.bribes[pid]) || 0} 元`));
@@ -388,6 +414,8 @@
       parts.push(drawLobby(c));
     }
     parts.push(c.playersList({ tags: (p) => (inRound(game) && p.account_id === game.officer ? ["таможенник"] : []) }));
+    // После вставки узлов: анимацию считаем по разнице с прошлым состоянием.
+    if (window.ZhidaoSmuggleFx) requestAnimationFrame(() => window.ZhidaoSmuggleFx.run(c));
     return parts;
   }
 
