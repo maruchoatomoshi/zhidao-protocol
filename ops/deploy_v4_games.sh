@@ -11,7 +11,8 @@ target=390958755529bedeaef78256542278368a50bc85
 # A reviewed full SHA may be passed explicitly; without it the pinned release above is deployed.
 target="${1:-$target}"
 [[ "$target" =~ ^[0-9a-f]{40}$ ]] || { echo 'Expected a full reviewed commit SHA.'; exit 1; }
-public_health=https://china.marucho.icu:8443/api/v4/health
+# Public address behind nginx/TLS; override when the domain or port moves: PUBLIC_HEALTH_URL=https://host/api/v4/health
+public_health="${PUBLIC_HEALTH_URL:-https://china.marucho.icu:8443/api/v4/health}"
 # Deploy backups kept on this disk, newest first; older ones are removed after a
 # successful release. Each holds the database and the previous code.
 keep_backups=10
