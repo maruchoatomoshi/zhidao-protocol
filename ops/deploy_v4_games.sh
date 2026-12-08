@@ -41,7 +41,11 @@ git merge-base --is-ancestor "$old" "$target" || {
 }
 systemctl is-active --quiet zhidao-v4
 systemctl is-active --quiet zhidao-v4-bot
-[[ $(systemctl show zhidao-v4 -p User --value) == www-data ]]
+# The service account is whatever the unit runs as (www-data on the first server,
+# zhidao-v4 on the current one) - never root, and it must own the database.
+svc_user=$(systemctl show zhidao-v4 -p User --value)
+[[ -n "$svc_user" && "$svc_user" != root ]] || { echo 'zhidao-v4 must run as a non-root user. Nothing changed.'; exit 1; }
+[[ $(stat -c %U "$db") == "$svc_user" ]] || { echo "Database is not owned by $svc_user. Nothing changed."; exit 1; }
 [[ $(systemctl show zhidao-v4 -p WorkingDirectory --value) == "$repo" ]]
 [[ $(df -Pk /var/lib/zhidao-v4 | awk 'END {print $4}') -gt 102400 ]]
 "$repo/.venv/bin/python" - "$(systemctl show zhidao-v4 -p MainPID --value)" "$db" <<'PY'
@@ -67,7 +71,7 @@ readable_code() {
 }
 # The database runs in WAL: SQLite keeps "$db-wal" and "$db-shm" beside it.
 # The checks in this script open the database as root; if one of them leaves
-# those files owned by root, the www-data service can no longer write. Hand
+# those files owned by root, the service user can no longer write. Hand
 # them back to the database owner before anything else opens the file.
 own_wal_files() {
   local file
@@ -149,8 +153,8 @@ own_wal_files
 changed=1
 git merge --ff-only "$target"
 readable_code
-sudo -u www-data "$repo/.venv/bin/python" -c 'import zhidao_v4.api, zhidao_v4.cases'
-sudo -u www-data "$repo/.venv/bin/python" -m zhidao_v4.migrations --db "$db"
+sudo -u "$svc_user" "$repo/.venv/bin/python" -c 'import zhidao_v4.api, zhidao_v4.cases'
+sudo -u "$svc_user" "$repo/.venv/bin/python" -m zhidao_v4.migrations --db "$db"
 # Check while both services are stopped, before legitimate user activity resumes.
 "$repo/.venv/bin/python" - "$db" "$backup/database.sqlite" <<'PY'
 import sqlite3
