@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="./today-home.css?v=7c126ba78c">
   <link rel="stylesheet" href="./events-archive.css?v=7bb0e3fd5f">
   <link rel="stylesheet" href="./campus-map-pass.css?v=bbd1a0d9d7">
+  <link rel="stylesheet" href="./collection-pass.css?v=c57cb50b0c">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
   </head>
 <body>
@@ -489,7 +490,10 @@
           <div class="case-folder-path">Участник / <span data-collection-season>—</span> / Предметы</div>
           <p id="collectionStatus" class="case-message" role="status">Войдите, чтобы открыть личную коллекцию.</p>
           <p id="collectionNote" class="case-collection-note" hidden>Эффекты имплантов подключат позже. Дубль можно обменять, четыре одинаковых — улучшить в Мастерской.</p>
+          <div id="collectionProgress" class="coll-progress" hidden></div>
+          <div id="collectionFilters" class="coll-filters" role="group" aria-label="Фильтр коллекции" hidden></div>
           <div id="caseInventory" class="case-inventory"></div>
+          <details id="collectionMissing" class="coll-missing" hidden><summary id="collectionMissingTitle">Ещё не найдено</summary><div id="collectionMissingBody"></div></details>
           <div class="case-statusbar"><span id="caseItemCount">0 предметов</span></div>
         </article>
 
@@ -512,6 +516,8 @@
           <p class="implant-loading">Загрузка каталога&hellip;</p>
         </div>
       </section>
+
+      <dialog id="implantSheet" class="implant-sheet" aria-label="Предмет"></dialog>
 
       <section class="screen placeholder-screen" data-screen="profile" aria-labelledby="profileTitle" hidden>
         <div class="map-screen-head">
@@ -1296,8 +1302,8 @@
     <div class="case-result-body"><p id="caseGrantSummary"></p><p>Запас каждого участника ограничен семью попытками. Фактическая выдача будет записана в журнал.</p><button type="button" class="btn btn-primary" id="caseGrantConfirm">Выдать</button><button type="button" class="btn btn-secondary" id="caseGrantCancel">Отмена</button></div>
   </dialog>
   <script src="./cases.js?v=4344700dac" defer></script>
-  <script src="./case-play.js?v=bde18a7176" defer></script>
-  <script src="./implants.js?v=28d05dae43" defer></script>
+  <script src="./case-play.js?v=52e707ceae" defer></script>
+  <script src="./implants.js?v=73ec2fe38d" defer></script>
   <script src="./admin.js?v=857dd96470" defer></script>
   <script src="./games.js?v=ee0fd81cc1" defer></script>
   <script src="./game-spy.js?v=113217f05f" defer></script>

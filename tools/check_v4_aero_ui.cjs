@@ -47,7 +47,7 @@ const OUT = path.resolve('.codex-tmp/aero-qa');
       for (const name of screens) {
         await open(name);
         if (name === 'collection') await page.locator('.case-owned-item').first().waitFor();
-        if (name === 'implants') await page.locator('.implant-card').first().waitFor();
+        if (name === 'implants') await page.locator('.imp-row').first().waitFor();
         for (const width of [320,360,390,768,1280]) {
           await page.setViewportSize({ width, height: 844 });
           const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);

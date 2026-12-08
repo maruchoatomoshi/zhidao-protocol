@@ -7,7 +7,7 @@
   const art = {
     implant_guanxi: "guanxi", implant_panda: "panda", implant_shaolin: "shaolin",
     implant_linguasoft: "linguasoft", implant_caishen: "caishen", implant_qilin: "qilin",
-    implant_terracota: "terracota", implant_red_dragon: "honglong",
+    implant_terracota: "terracota", implant_red_dragon: "honglong", implant_netwatch: "wangluoshouwei",
     implant_jade_warden: "jade_warden", implant_diplomat: "diplomat", implant_golden_nexus: "golden_nexus",
     implant_zhuque: "zhuque", implant_jinchan: "jinchan", implant_mianzi: "mianzi",
     implant_koi: "koi", implant_taiji: "taiji", implant_biancai: "biancai",
@@ -120,6 +120,11 @@
     $("caseHistoryToggle").hidden = true;
     $("collectionNote").hidden = true;
     $("collectionStatus").hidden = false;
+    lastItems = [];
+    $("collectionProgress").hidden = true;
+    $("collectionFilters").hidden = true;
+    $("collectionMissing").hidden = true;
+    window.ZhidaoImplants?.setOwned([]);
     $("caseInventory").replaceChildren();
     $("caseGrantMembers").replaceChildren();
     $("caseGrantGroup").replaceChildren();
@@ -197,31 +202,117 @@
     return null;
   }
 
+  /* «Коллекция» (дизайн-проход 2026-12-08): шкала «собрано N из 18», фильтры,
+     группы по редкости, расходники отдельно, силуэты ненайденного и шторка
+     предмета (implants.js). Какой предмет импланты, а какой расходник,
+     решает каталог implants.json; что с предметом можно сделать — прежний chipFor. */
+  const GROUPS = [["legendary", "Легендарные"], ["upgraded", "Улучшенные"], ["rare", "Редкие"]];
+  let collectionFilter = "all";
+  let lastItems = [];
+
+  function ownedCard(item, tier, catalogued) {
+    const card = node("button", `case-owned-item tier-${tier}`);
+    card.type = "button";
+    card.dataset.itemCode = item.item_code;
+    if (art[item.item_code]) {
+      const image = node("img"); image.src = `./assets/implants/${art[item.item_code]}.webp`; image.alt = ""; image.loading = "lazy";
+      card.append(image);
+    } else card.append(node("span", "case-item-glyph", glyphs[item.item_code] || "◷"));
+    const name = /^(.*?)\s+([㐀-鿿]+)$/.exec(item.name_ru);
+    card.append(node("h3", "", name ? name[1] : item.name_ru),
+      node("span", "case-item-sub", `${name ? `${name[2]} · ` : ""}×${item.quantity}`));
+    const chip = item.chip;
+    if (chip) card.append(node("span", `case-item-chip is-${chip[0]}`, chip[1]));
+    if (item.quantity >= 2 && chip && chip[0] === "trade") card.classList.add("is-dup");
+    if (catalogued) card.addEventListener("click", () => window.ZhidaoImplants?.openSheet(item.item_code));
+    return card;
+  }
+
   function drawInventory(items) {
+    lastItems = items;
     const host = $("caseInventory");
-    host.replaceChildren();
     if (!rarity) rarity = { tier: {}, tradeable: new Set(), notAccepted: new Set(), steps: new Set(), craft: Infinity };
-    $("collectionStatus").textContent = items.length ? "" : "Пока пусто. Первый предмет появится после выигрыша.";
+    items.forEach((item) => { item.chip = chipFor(item, rarity.tier[item.item_code] || "gold"); });
+    window.ZhidaoImplants?.setOwned(items);
+    const api = window.ZhidaoImplants;
+    (api ? api.load() : Promise.reject(new Error("no catalogue"))).then(
+      (catalogue) => paintInventory(host, items, catalogue.implants),
+      () => paintInventory(host, items, null));
+  }
+
+  function paintInventory(host, items, catalogue) {
+    if (items !== lastItems) return;      // пока грузился каталог, пришёл свежий снимок
+    const known = new Map((catalogue || []).map((i) => [i.code, i]));
+    const isImplant = (item) => known.has(item.item_code);
+    const rarityOf = (item) => (known.get(item.item_code) || {}).rarity;
+    const total = catalogue ? catalogue.length : 0;
+    const have = items.filter(isImplant).length;
+    const pieces = items.reduce((sum, item) => sum + item.quantity, 0);
+    $("collectionStatus").textContent = items.length ? "" : "Пока пусто. Первый имплант выпадет из кейса.";
     $("collectionStatus").hidden = items.length > 0;
     $("collectionNote").hidden = !items.some(item => item.effect_state !== "active" && item.item_code !== "walk");
-    let quantity = 0;
-    for (const item of items) {
-      quantity += item.quantity;
-      const tier = rarity.tier[item.item_code] || "gold";
-      const card = node("article", `case-owned-item tier-${tier}`);
-      card.dataset.itemCode = item.item_code;
-      if (art[item.item_code]) {
-        const image = node("img"); image.src = `./assets/implants/${art[item.item_code]}.webp`; image.alt = ""; image.loading = "lazy";
-        card.append(image);
-      } else card.append(node("span", "case-item-glyph", glyphs[item.item_code] || "◷"));
-      const name = /^(.*?)\s+([㐀-鿿]+)$/.exec(item.name_ru);
-      card.append(node("h3", "", name ? name[1] : item.name_ru),
-        node("span", "case-item-sub", `${name ? `${name[2]} · ` : ""}×${item.quantity}`));
-      const chip = chipFor(item, tier);
-      if (chip) card.append(node("span", `case-item-chip is-${chip[0]}`, chip[1]));
-      host.append(card);
+
+    // шкала
+    const progress = $("collectionProgress");
+    progress.hidden = !total;
+    if (total) {
+      const meter = node("span", "coll-meter"); const fill = node("i"); fill.style.width = `${Math.round((have / total) * 100)}%`; meter.append(fill);
+      progress.replaceChildren(node("b", "", `Собрано ${have} из ${total}`), node("small", "", ` · ${pieces} шт.`), meter);
     }
-    $("caseItemCount").textContent = `${items.length} видов · ${quantity} шт.`;
+
+    // фильтры
+    const dups = items.filter((i) => i.quantity >= 2);
+    const counts = { all: items.length, dup: dups.length, legendary: items.filter((i) => rarityOf(i) === "legendary").length, misc: items.filter((i) => !isImplant(i)).length };
+    const filters = $("collectionFilters");
+    filters.hidden = !items.length || !catalogue;
+    if (counts[collectionFilter] === 0 && collectionFilter !== "all") collectionFilter = "all";
+    filters.replaceChildren(...[["all", "Все"], ["dup", "Дубли"], ["legendary", "Легендарные"], ["misc", "Расходники"]].map(([key, label]) => {
+      const button = node("button", "coll-chip", label);
+      button.type = "button";
+      button.append(node("em", "", String(counts[key])));
+      button.setAttribute("aria-pressed", String(collectionFilter === key));
+      button.disabled = key !== "all" && counts[key] === 0;
+      button.addEventListener("click", () => { collectionFilter = key; paintInventory(host, items, catalogue); });
+      return button;
+    }));
+
+    // группы
+    const show = (item) => collectionFilter === "all" || (collectionFilter === "dup" && item.quantity >= 2)
+      || (collectionFilter === "legendary" && rarityOf(item) === "legendary") || (collectionFilter === "misc" && !isImplant(item));
+    const parts = [];
+    if (collectionFilter === "all" && dups.some((i) => i.chip)) {
+      parts.push(node("p", "coll-hint", "Дубли: два одинаковых можно обменять, четыре редких — улучшить в Мастерской."));
+    }
+    const section = (title, list, catalogued) => {
+      if (!list.length) return;
+      const head = node("h3", "coll-sec", title); head.append(node("em", "", String(list.length)));
+      const grid = node("div", "coll-grid");
+      list.forEach((item) => grid.append(ownedCard(item, rarity.tier[item.item_code] || "gold", catalogued)));
+      parts.push(head, grid);
+    };
+    if (!catalogue) section("Предметы", items.filter(show), false);
+    else {
+      GROUPS.forEach(([key, title]) => section(title, items.filter((i) => isImplant(i) && rarityOf(i) === key && show(i)), true));
+      section("Расходники", items.filter((i) => !isImplant(i) && show(i)), false);
+    }
+
+    // силуэты ненайденного
+    const missing = (catalogue || []).filter((i) => !items.some((it) => it.item_code === i.code));
+    $("collectionMissing").hidden = !(collectionFilter === "all" && missing.length);
+    const ghosts = node("div", "coll-ghosts");
+    missing.forEach((i) => {
+      const ghost = node("button", "coll-ghost"); ghost.type = "button"; ghost.setAttribute("aria-label", `${i.name_ru} — ещё не найден`);
+      const image = node("img"); image.src = `./assets/implants/${i.art}`; image.alt = ""; image.loading = "lazy";
+      ghost.append(image); ghost.addEventListener("click", () => window.ZhidaoImplants?.openSheet(i.code));
+      ghosts.append(ghost);
+    });
+    $("collectionMissingBody").replaceChildren(ghosts, node("p", "coll-hint", "Силуэты — импланты каталога, которых у вас ещё нет. Нажмите, чтобы узнать, как получить."));
+    $("collectionMissingTitle").textContent = `Ещё не найдено · ${missing.length}`;
+
+    host.replaceChildren(...parts);
+    $("caseItemCount").textContent = `${items.length} видов · ${pieces} шт.`;
+    const Kit = window.ZhidaoKit;
+    if (Kit && Kit.enter && document.documentElement.dataset.currentScreen === "collection") Kit.enter([...host.querySelectorAll(".case-owned-item")], "rise", { spring: "pop", step: 25 });
   }
 
   function drawGrants(data, append = false) {
