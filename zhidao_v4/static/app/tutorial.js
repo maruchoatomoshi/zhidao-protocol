@@ -79,6 +79,17 @@
       row.append(node("b", null, `${who}: `), document.createTextNode(`«${line}»`));
       coach.append(row);
     });
+    if (info.buttons && info.buttons.length) {
+      const row = node("div", "tutor-choices");
+      info.buttons.forEach((b) => {
+        const el = node("button", "btn btn-primary tutor-choice", b.label);
+        el.type = "button";
+        el.disabled = Boolean(b.disabled);
+        el.addEventListener("click", () => { scenarios[T.game].coachAct(T.s, b.id, T); changed(); poke(); });
+        row.append(el);
+      });
+      coach.append(row);
+    }
     const foot = node("div", "tutor-foot");
     foot.append(node("small", null, "★ и REP не меняются, на сервер ничего не уходит"));
     const quit = node("button", "btn btn-secondary tutor-quit", info.done ? "Закончить тренировку" : "Выйти");

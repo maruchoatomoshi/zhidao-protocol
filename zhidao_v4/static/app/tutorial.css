@@ -17,3 +17,5 @@
 :root[data-theme="dark"] .tutor-dots i { background: rgba(255,233,160,.25); }
 :root[data-theme="dark"] .tutor-dots i.is-now { background: #ffe9a0; }
 .game-card .tutor-start { margin-top: 0; }
+.tutor-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tutor-choice { min-height: 44px; flex: 1 1 70px; }

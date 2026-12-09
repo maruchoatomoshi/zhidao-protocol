@@ -26,6 +26,17 @@ class TutorialTests(unittest.TestCase):
         self.assertNotIn("style=", js)
         self.assertEqual(re.findall(r"fetch\(\"([^\"]+)\"", js), ["./assets/games/cipher.json"])
 
+    def test_outage_scenario_wired_and_keeps_the_real_manual_secret(self):
+        html = read("index.html")
+        self.assertLess(html.index("tutorial.js"), html.index("tutorial-outage.js"))
+        self.assertIn('data-tutorial="outage"', html)
+        js = read("tutorial-outage.js")
+        self.assertNotIn("style=", js)
+        self.assertNotIn("fetch(", js)
+        # настоящие правила проводов остаются на сервере
+        for real in ("первый и последний провод одного цвета", "Ровно один 黑", "Нет ни одного 白"):
+            self.assertNotIn(real, js)
+
     def test_games_js_hands_the_network_to_the_trainer(self):
         js = read("games.js")
         self.assertIn("ZhidaoTutorial.active()", js)
