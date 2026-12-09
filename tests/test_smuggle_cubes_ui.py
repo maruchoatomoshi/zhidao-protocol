@@ -63,3 +63,13 @@ def test_hooks_used_by_fx_and_games_js_survive() -> None:
 def test_no_network_or_inline_style_markup_added() -> None:
     js = read("game-smuggle.js")
     assert "innerHTML" not in js and 'setAttribute("style"' not in js
+
+
+def test_podium_is_decoration_and_keeps_the_score_list() -> None:
+    js = read("game-smuggle.js")
+    body = js[js.index("function podium("):js.index("function drawResult(")]
+    assert 'setAttribute("aria-hidden", "true")' in body
+    assert "smuggle-scores" in js and "smuggle-total" in js and "smuggle-prize" in js
+    css = read("smuggle-cubes.css")
+    for name in ("sm-podium", "sm-place", "sm-step", "sm-crown"):
+        assert f".{name}" in css

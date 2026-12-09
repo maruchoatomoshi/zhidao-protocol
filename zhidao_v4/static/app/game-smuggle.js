@@ -164,6 +164,30 @@
     return wrap;
   }
 
+  // Пьедестал: трое лучших, порядок 2-1-3, высота ступени по очкам. Картинка:
+  // точные очки и разбор -- в списке ниже.
+  function podium(c, ranked, result) {
+    const { node } = c;
+    const box = node("div", "sm-podium");
+    box.setAttribute("aria-hidden", "true");
+    const top = ranked.slice(0, 3);
+    const max = Math.max(1, ...top.map(([, s]) => s.total));
+    const order = top.length === 3 ? [1, 0, 2] : top.map((_, i) => i);
+    order.forEach((place) => {
+      const [pid, s] = top[place];
+      const winner = result.winners.some((id) => String(id) === String(pid));
+      const col = node("div", `sm-place is-${place + 1}${winner ? " is-winner" : ""}`);
+      const who = node("div", "sm-who");
+      if (winner) who.append(node("i", "sm-crown", "♛"));
+      who.append(stick(c, false), node("b", null, c.nameOf(pid)), node("em", null, `${s.total}`));
+      const step = node("div", "sm-step", String(place + 1));
+      step.style.setProperty("--h", `${44 + Math.round(76 * Math.max(0, s.total) / max)}px`);
+      col.append(who, step);
+      box.append(col);
+    });
+    return box;
+  }
+
   function drawResult(c) {
     const { node, game } = c;
     const result = game.result;
@@ -174,8 +198,10 @@
       return box;
     }
     box.append(node("h3", null, `Победа: ${result.winners.map((id) => c.nameOf(id)).join(", ")}`));
+    const ranked = Object.entries(result.scores).sort((a, b) => b[1].total - a[1].total);
+    box.append(podium(c, ranked, result));
     const list = node("ol", "smuggle-scores");
-    Object.entries(result.scores).sort((a, b) => b[1].total - a[1].total).forEach(([pid, s]) => {
+    ranked.forEach(([pid, s]) => {
       const item = node("li");
       const title = node("b", null, `${c.nameOf(pid)} — `);
       const total = node("em", "smuggle-total", String(s.total));
