@@ -37,6 +37,15 @@ class TutorialTests(unittest.TestCase):
         for real in ("первый и последний провод одного цвета", "Ровно один 黑", "Нет ни одного 白"):
             self.assertNotIn(real, js)
 
+    def test_smuggle_scenario_wired_and_offline(self):
+        html = read("index.html")
+        self.assertLess(html.index("tutorial.js"), html.index("tutorial-smuggle.js"))
+        self.assertIn('data-tutorial="smuggle"', html)
+        js = read("tutorial-smuggle.js")
+        self.assertNotIn("style=", js)
+        self.assertEqual(re.findall(r"fetch\(\"([^\"]+)\"", js), ["./assets/games/smuggle.json"])
+        self.assertNotIn("method: \"POST\"", js)
+
     def test_games_js_hands_the_network_to_the_trainer(self):
         js = read("games.js")
         self.assertIn("ZhidaoTutorial.active()", js)
