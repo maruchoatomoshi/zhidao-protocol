@@ -5,20 +5,16 @@
 
    У техника на экране модули, у экспертов — инструкция. Что кому рисовать,
    решает не этот файл, а ответ сервера: у техника в нём нет инструкции, у
-   экспертов нет модулей. Здесь только отрисовка того, что пришло. */
+   экспертов нет модулей. Здесь только отрисовка того, что пришло.
+   Табло и стойка модулей — в outage-stage.js; итог (победа, «синий экран»)
+   рисует сама игра (ownFinale), а не общий оверлей. */
 
 (function () {
   const PHASES = { lobby: "ЛОББИ", defuse: "СБОЙ", over: "ИТОГ" };
   const DIFFICULTY = [["easy", "Лёгкий"], ["normal", "Обычный"], ["hard", "Сложный"]];
   const DIFFICULTY_HINT = { easy: "2 модуля · 5 минут", normal: "3 модуля · 5 минут", hard: "4 модуля · 4 минуты" };
   const TYPE_NAMES = { wires: "Провода", keypad: "Замок", compass: "Навигация", number: "Счётчик" };
-  // Сервер шлёт только иероглиф (outage.py COLORS) -- красим провод по нему
-  // чисто на глаз, это не подсказка: цвет иероглифа и так читает любой,
-  // кто знает 红/蓝/黄/白/黑/绿.
-  const WIRE_COLORS = { "红": "red", "蓝": "blue", "黄": "yellow", "白": "white", "黑": "black", "绿": "green" };
   const ARROWS = { up: "↑", down: "↓", left: "←", right: "→" };
-  const ARROW_NAMES = { up: "вверх", down: "вниз", left: "влево", right: "вправо" };
-  const ORDINALS = ["первый", "второй", "третий", "четвёртый", "пятый", "шестой"];
   const REASONS = {
     defused: "Система восстановлена",
     strikes: "Три ошибки — система легла",
@@ -31,135 +27,14 @@
   function phaseName(game) { return PHASES[game.phase || "lobby"]; }
   function sync(c) { if (c.game.phase === "defuse") c.setTimer("outage", c.game.seconds_left); }
 
-  function strikes(c) {
-    const { node, game } = c;
-    const row = node("div", "outage-strikes");
-    row.setAttribute("aria-label", `Ошибок ${game.strikes} из ${game.max_strikes}`);
-    for (let i = 0; i < game.max_strikes; i += 1) {
-      const lamp = node("span", `outage-lamp${i < game.strikes ? " is-on" : ""}`, "✕");
-      lamp.setAttribute("aria-hidden", "true");
-      row.append(lamp);
-    }
-    return row;
-  }
-
-  function moduleShell(c, module, index) {
-    const { node } = c;
-    const box = node("section", `outage-module${module.solved ? " is-solved" : ""}`);
-    box.dataset.moduleType = module.type;
-    const head = node("div", "outage-module-head");
-    head.append(node("b", null, `${String(index + 1).padStart(2, "0")} · ${TYPE_NAMES[module.type]}`),
-      node("span", null, module.solved ? "ИСПРАВЛЕН" : "СБОЙ"));
-    box.append(head);
-    return box;
-  }
-
-  // --- модули техника -------------------------------------------------------------
-
-  function drawWires(c, module, index, live) {
-    const { node } = c;
-    const box = moduleShell(c, module, index);
-    const banner = live ? c.armedBanner(`cut:${index}:`) : null;
-    if (banner) box.append(banner);
-    const list = node("div", "outage-wires");
-    module.wires.forEach((wire, i) => {
-      const interactive = live && !module.solved && !wire.cut;
-      const row = node(interactive ? "button" : "div", `outage-wire${wire.cut ? " is-cut" : ""}`);
-      const key = `cut:${index}:${i}`;
-      if (interactive) {
-        row.type = "button";
-        if (c.armed() === key) row.classList.add("is-armed");
-        row.addEventListener("click", () =>
-          c.confirmTwice(key, `перерезать ${ORDINALS[i]} провод`, () => c.act("cut", { module: index, wire: i })));
-      }
-      if (module.answer === i) row.classList.add("is-answer");
-      if (WIRE_COLORS[wire.zh]) row.dataset.wireColor = WIRE_COLORS[wire.zh];
-      row.setAttribute("aria-label", `${ORDINALS[i]} провод, ${wire.zh}${wire.cut ? ", перерезан" : ""}`);
-      row.append(node("span", "outage-wire-no", String(i + 1)), node("span", "outage-wire-line"), node("b", null, wire.zh));
-      list.append(row);
-    });
-    box.append(list);
-    if (module.answer != null) box.append(node("p", "spy-hint", `Ответ: ${ORDINALS[module.answer]} провод.`));
-    return box;
-  }
-
-  function drawKeypad(c, module, index, live) {
-    const { node, button } = c;
-    const box = moduleShell(c, module, index);
-    const grid = node("div", "outage-keypad");
-    module.symbols.forEach((symbol, i) => {
-      const b = button(`outage-key${symbol.pressed ? " is-pressed" : ""}`, symbol.zh,
-        () => c.act("press", { module: index, symbol: i }));
-      b.disabled = !live || module.solved || symbol.pressed;
-      grid.append(b);
-    });
-    box.append(grid);
-    if (module.answer) box.append(node("p", "spy-hint", `Ответ: ${module.answer.join(" → ")}`));
-    return box;
-  }
-
-  function drawCompass(c, module, index, live) {
-    const { node, button } = c;
-    const box = moduleShell(c, module, index);
-    const sequence = node("div", "outage-sequence");
-    module.sequence.forEach((zh, i) => sequence.append(node("b", i < module.progress ? "is-done" : null, zh)));
-    box.append(sequence);
-    const pad = node("div", "outage-arrows");
-    for (const direction of ["up", "left", "right", "down"]) {
-      const b = button(`outage-arrow is-${direction}`, ARROWS[direction],
-        () => c.act("direction", { module: index, direction }));
-      b.setAttribute("aria-label", ARROW_NAMES[direction]);
-      b.disabled = !live || module.solved;
-      pad.append(b);
-    }
-    box.append(pad);
-    if (module.answer) box.append(node("p", "spy-hint", `Ответ: ${module.answer.map((d) => ARROWS[d]).join(" ")}`));
-    return box;
-  }
-
-  function drawNumber(c, module, index, live) {
-    const { node, button, local } = c;
-    const box = moduleShell(c, module, index);
-    box.append(node("b", "outage-number", module.zh));
-    if (live && !module.solved) {
-      const form = node("div", "outage-number-form");
-      const input = node("input");
-      input.type = "text";
-      input.inputMode = "numeric";
-      input.maxLength = 3;
-      input.placeholder = "00";
-      input.setAttribute("aria-label", "Число цифрами");
-      input.value = local[`number${index}`] || "";
-      input.addEventListener("input", () => {
-        input.value = input.value.replace(/\D/g, "").slice(0, 3);
-        local[`number${index}`] = input.value;
-      });
-      const submit = button("btn btn-primary", "Ввести", () => {
-        if (!input.value) return;
-        const value = Number(input.value);
-        local[`number${index}`] = "";
-        c.act("number", { module: index, value });
-      });
-      form.append(input, submit);
-      box.append(form);
-    }
-    if (module.answer != null) box.append(node("p", "spy-hint", `Ответ: ${module.answer}`));
-    return box;
-  }
-
-  const DRAWERS = { wires: drawWires, keypad: drawKeypad, compass: drawCompass, number: drawNumber };
-
-  function drawModules(c, live) {
-    const { node, game } = c;
-    const wrap = node("div", "outage-modules");
-    game.modules.forEach((module, index) => wrap.append(DRAWERS[module.type](c, module, index, live)));
-    return wrap;
-  }
-
   // --- инструкция экспертов ----------------------------------------------------------
 
+  // Раздел инструкции гаснет, когда все модули этого вида уже починены.
   function manualSection(c, title, open) {
     const details = c.node("details", "spy-places outage-manual");
+    const type = Object.keys(TYPE_NAMES).find((key) => TYPE_NAMES[key] === title);
+    const mine = (c.game.summary || []).filter((m) => m.type === type);
+    if (mine.length && mine.every((m) => m.solved)) details.classList.add("is-done");
     details.open = open;
     details.append(c.node("summary", null, title));
     return details;
@@ -224,16 +99,6 @@
     return wrap;
   }
 
-  function drawSummary(c) {
-    const { node, game } = c;
-    const row = node("div", "outage-summary");
-    game.summary.forEach((item) => {
-      row.append(node("span", `outage-chip${item.solved ? " is-solved" : ""}`,
-        `${String(item.index + 1).padStart(2, "0")} ${TYPE_NAMES[item.type]}${item.solved ? " ✓" : ""}`));
-    });
-    return row;
-  }
-
   // --- лобби и итог -------------------------------------------------------------------
 
   function drawLobby(c) {
@@ -258,38 +123,98 @@
     return wrap;
   }
 
-  function drawResult(c) {
-    const { node, game } = c;
-    const result = game.result;
-    const box = node("div", `spy-reveal${result.success === false ? " is-spy" : ""}`);
-    box.append(node("span", "spy-label", `Раунд ${game.round}`), node("h3", null, REASONS[result.reason] || "Раунд окончен"));
-    box.append(node("p", "spy-lead", `Техник: ${c.nameOf(game.technician)} · ошибок ${game.strikes} из ${game.max_strikes}`));
+  // --- итог: победа, «синий экран» или нейтральная плашка ------------------------------
+
+  const LOSE_TITLES = { strikes: "Три ошибки", time: "Время вышло" };
+  const LOSE_CODES = { strikes: "TOO_MANY_STRIKES", time: "TIME_IS_UP" };
+  const HANZI = "电脑系统修复成功重启";
+  let finCache = { key: "", node: null };
+
+  function finalePoints(c, result) {
     const entries = Object.entries(result.points || {});
-    if (entries.length) {
-      const list = node("ul", "spy-points");
-      for (const [id, amount] of entries) list.append(node("li", null, `+${amount} ${c.nameOf(id)}`));
-      box.append(list);
+    if (!entries.length) return null;
+    const list = c.node("ul", "out-pts");
+    for (const [id, amount] of entries) list.append(c.node("li", null, `+${amount} ${c.nameOf(id)}`));
+    return list;
+  }
+
+  function winFinale(c, result) {
+    const { node, game } = c;
+    const box = node("div", "out-fin is-win");
+    for (let i = 0; i < 12; i += 1) {
+      const zh = node("span", "out-hz", HANZI[i % HANZI.length]);
+      zh.setAttribute("aria-hidden", "true");
+      zh.style.setProperty("--x", `${6 + (i * 29) % 88}%`);
+      zh.style.setProperty("--t", `${5 + (i % 4)}s`);
+      zh.style.setProperty("--d", `${-(i * 0.7)}s`);
+      box.append(zh);
     }
-    box.append(node("p", "spy-hint", "Модули и ответы открыты ниже."));
+    const wave = node("div", "out-wave");
+    wave.setAttribute("aria-hidden", "true");
+    [0, 0.5].forEach((d) => { const ring = node("b"); ring.style.setProperty("--d", `${d}s`); wave.append(ring); });
+    [0, 0.15, 0.3].forEach((d) => { const lamp = node("i"); lamp.style.setProperty("--d", `${d}s`); wave.append(lamp); });
+    box.append(wave, node("h3", null, REASONS.defused), node("div", "out-stamp", "SYSTEM OK"),
+      node("p", "spy-lead", `Техник: ${c.nameOf(game.technician)} · ошибок ${game.strikes} из ${game.max_strikes}`));
+    const pts = finalePoints(c, result);
+    if (pts) box.append(pts);
     return box;
   }
 
+  function loseFinale(c, result) {
+    const { node, game } = c;
+    const box = node("div", "out-fin is-lose");
+    const sad = node("div", "out-sad", ":(");
+    sad.setAttribute("aria-hidden", "true");
+    const boot = node("div", "out-reboot");
+    boot.append(node("span", null, "ПЕРЕЗАПУСК…"), node("i"));
+    box.append(sad, node("h3", null, LOSE_TITLES[result.reason]),
+      node("p", null, "Раунд не удался. Модули и ответы открыты ниже."),
+      node("p", "out-code", `СБОЙ_СИСТЕМЫ: ${LOSE_CODES[result.reason]}`),
+      node("p", "out-code", `Техник: ${c.nameOf(game.technician)} · ошибок ${game.strikes} из ${game.max_strikes}`), boot);
+    const pts = finalePoints(c, result);
+    if (pts) box.append(pts);
+    return box;
+  }
+
+  function neutralFinale(c, result) {
+    const { node, game } = c;
+    const box = node("div", "out-fin is-void");
+    box.append(node("h3", null, REASONS[result.reason] || "Раунд окончен"),
+      node("p", "spy-lead", `Техник: ${c.nameOf(game.technician)}`));
+    return box;
+  }
+
+  function drawResult(c) {
+    const { game } = c;
+    const result = game.result;
+    const key = `${game.round}:${result.reason}`;
+    // Один и тот же узел, пока итог тот же: анимации не стартуют заново от опроса.
+    if (finCache.key !== key || !finCache.node) {
+      const make = result.reason === "defused" ? winFinale : LOSE_TITLES[result.reason] ? loseFinale : neutralFinale;
+      finCache = { key, node: make(c, result) };
+    }
+    return finCache.node;
+  }
+
   function draw(c) {
-    const { node, game, room } = c;
+    const { game, room } = c;
+    const stage = window.ZhidaoOutageStage;
     const parts = [];
     if (game.phase === "defuse") {
-      parts.push(c.timerEl("outage", game.seconds_left, "ДО СБОЯ"), strikes(c));
       if (game.you_technician) {
-        parts.push(c.banner("Вы техник. Описывайте экспертам, что видите на модулях, и делайте, что они скажут."));
-        parts.push(drawModules(c, true));
+        parts.push(...stage.draw(c, { rack: true }));
+        parts.splice(1, 0, c.banner("Вы техник. Описывайте экспертам, что видите на модулях, и делайте, что они скажут."));
       } else {
+        parts.push(...stage.draw(c, { rack: false }));
         parts.push(c.banner(`Техник: ${c.nameOf(game.technician)}. Модулей вы не видите — спрашивайте, что на них, и ищите ответ в инструкции.`));
-        parts.push(drawSummary(c), drawManual(c));
+        parts.push(drawManual(c));
       }
     } else {
-      if (game.phase === "over" && game.result) parts.push(drawResult(c));
+      if (game.phase === "over" && game.result) {
+        parts.push(drawResult(c));
+        if (game.modules) parts.push(...stage.draw(c, { rack: true }));
+      } else stage.drop();
       parts.push(drawLobby(c));
-      if (game.phase === "over" && game.modules) parts.push(drawModules(c, false));
     }
     const selecting = game.phase !== "defuse" && room.is_host;
     parts.push(c.playersList({
@@ -317,5 +242,5 @@
     }
     return null;
   }
-  window.ZhidaoGames.register("outage", { phaseKey, phaseName, sync, draw, finished, cue });
+  window.ZhidaoGames.register("outage", { phaseKey, phaseName, sync, draw, finished, cue, ownFinale: true });
 }());

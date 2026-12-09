@@ -606,6 +606,8 @@
         if (el.dataset.total) ring.style.setProperty("--p", String(Math.round(Math.max(0, Math.min(1, left / Number(el.dataset.total))) * 100)));
         ring.classList.toggle("sp-urgent", left <= 30);
       }
+      // Табло «Сбоя системы»: шкала времени и красная подсветка по краям.
+      if (el.classList.contains("out-clock") && window.ZhidaoOutageStage) window.ZhidaoOutageStage.pressure(el, left);
       // Последние пять секунд тикают — раз в секунду, тихо.
       const whole = Math.ceil(left);
       if (whole > 0 && whole <= 5 && ticked[key] !== whole) {
@@ -959,7 +961,6 @@
     $("gameRoomTitle").textContent = `${TITLES[view.room.game] || "Игра"} · ${view.room.code}`;
     $("gameRoomPhase").textContent = renderer.phaseName(c.game, c.room);
     const oldCards = Array.from($("gameRoomBody").querySelectorAll(".cipher-card"), el => el.classList.contains("is-revealed"));
-    const oldModules = Array.from($("gameRoomBody").querySelectorAll(".outage-module"), el => el.classList.contains("is-solved"));
     const oldScores = Array.from($("gameRoomBody").querySelectorAll(".cipher-chip b"), el => el.textContent);
     const oldBags = Array.from($("gameRoomBody").querySelectorAll(".smuggle-bag"), el => el.classList.contains("is-decided"));
     const oldSeats = Array.from($("gameRoomBody").querySelectorAll(".smuggle-seat"), el => el.classList.contains("is-decided"));
@@ -983,9 +984,6 @@
           // Открытая карточка переворачивается лицом, а не просто вспыхивает.
           [{ transform: "perspective(500px) rotateY(90deg)" }, { transform: "perspective(500px) rotateY(0deg)" }],
           springOf("pop", { duration: 480, easing: "cubic-bezier(.2,.8,.3,1.2)" })],
-        [".outage-module", oldModules, "is-solved", null,
-          [{ transform: "scale(.9)" }, { transform: "scale(1)" }],
-          springOf("wobbly", { duration: 260, easing: "ease-out" })],
         // Таможенный штамп: бьёт по .smuggle-stamp, а не по всей сумке/прилавку,
         // чтобы не дёргалось содержимое рядом.
         [".smuggle-bag", oldBags, "is-decided", ".smuggle-stamp", stampKeyframes, stampOptions],
