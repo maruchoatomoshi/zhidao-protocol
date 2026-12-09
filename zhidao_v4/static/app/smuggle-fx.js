@@ -26,6 +26,10 @@
     const g = c.game;
     const snap = {
       key: `${c.room.code}:${g.game || 0}:${g.round || 0}`,
+      game: g.game || 0,
+      round: g.round || 0,
+      tare: g.tare || 0,
+      officer: g.officer || (g.last_round && g.last_round.officer) || null,
       phase: g.phase,
       money: {},
       stall: {},
@@ -249,7 +253,24 @@
     if (mine) confetti();
   }
 
-  function run(c) {
+  // Решения, появившиеся с прошлой отрисовки. Последнее решение раунда уже
+  // лежит в last_round: новый раунд (или итоги партии) приходят вместе с ним.
+  function fresh(was, now, g) {
+    const out = [];
+    if (g.decisions && now.key === was.key) {
+      for (const [pid, d] of Object.entries(g.decisions)) {
+        if (!was.decided[pid] && g.bags && g.bags[pid]) out.push({ pid, d, declared: g.bags[pid] });
+      }
+    } else if (g.last_round && g.last_round.round === was.round && (g.game || 0) === was.game) {
+      for (const [pid, d] of Object.entries(g.last_round.decisions || {})) {
+        const declared = (g.last_round.declared || {})[pid];
+        if (!was.decided[pid] && declared) out.push({ pid, d, declared });
+      }
+    }
+    return out;
+  }
+
+  function run(c, extra) {
     const g = c.game;
     const now = snapshot(c);
     const was = prev;
@@ -257,6 +278,24 @@
       // Без движения (или фоновая вкладка) состояние просто запоминается.
       const pack = q(".smuggle-beam")[0];
       if (pack) now.tilt = Number(pack.dataset.tilt);
+      prev = now;
+      return;
+    }
+    // Решения таможни: каждое играется 3D-роликом (smuggle-scene.js).
+    const list = fresh(was, now, g);
+    const scene = window.ZhidaoSmuggleScene;
+    if (list.length && scene && scene.available() && extra && extra.good) {
+      const after = () => {
+        if (g.result && !was.over) results(c);
+        else if (g.table && now.key !== was.key) entrance();
+      };
+      list.forEach((item, i) => {
+        scene.enqueue({
+          good: extra.good, d: item.d, declared: item.declared, tare: was.tare,
+          merchantName: c.nameOf(item.pid), officerName: c.nameOf(now.officer),
+          money: { m: now.money[item.pid] === undefined ? 0 : now.money[item.pid], o: now.money[now.officer] === undefined ? 0 : now.money[now.officer] },
+        }, i === list.length - 1 ? after : null);
+      });
       prev = now;
       return;
     }

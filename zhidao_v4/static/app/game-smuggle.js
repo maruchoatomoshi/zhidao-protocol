@@ -415,7 +415,7 @@
     }
     parts.push(c.playersList({ tags: (p) => (inRound(game) && p.account_id === game.officer ? ["таможенник"] : []) }));
     // После вставки узлов: анимацию считаем по разнице с прошлым состоянием.
-    if (window.ZhidaoSmuggleFx) requestAnimationFrame(() => window.ZhidaoSmuggleFx.run(c));
+    if (window.ZhidaoSmuggleFx) requestAnimationFrame(() => window.ZhidaoSmuggleFx.run(c, { good }));
     return parts;
   }
 
