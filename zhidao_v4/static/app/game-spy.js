@@ -1,7 +1,9 @@
 "use strict";
 
 /* Шпион Протокола — экран партии (V4_GAMES.md §4.9). Каркас комнаты, опрос
-   и подтверждения — в games.js; здесь только то, что видно за столом. */
+   и подтверждения — в games.js; стол со стикменами — в spy-stage.js, наряды
+   по ролям — в spy-wardrobe.js. Здесь — панель под столом: карточка,
+   обвинение, голосование, места, итог. */
 
 (function () {
   const MODE_NAMES = { translated: "С переводом", hanzi: "Только иероглифы" };
@@ -9,7 +11,7 @@
     lobby: "ЛОББИ",
     discussion: "ОБСУЖДЕНИЕ",
     vote: "ГОЛОСОВАНИЕ",
-    final_vote: "ФИНАЛЬНОЕ ГОЛОСОВАНИЕ",
+    final_vote: "ФИНАЛ",
     reveal: "РАСКРЫТИЕ",
   };
   const REASONS = {
@@ -79,39 +81,43 @@
     return wrap;
   }
 
-  /* Карточка видна, только пока держишь палец. Пока держишь, опрос не
-     перерисовывает экран — иначе карточка захлопнулась бы посреди чтения. */
+  /* Карточка видна, только пока держишь палец: она переворачивается лицом,
+     отпустил — закрывается. Пока держишь, опрос не перерисовывает экран —
+     иначе карточка захлопнулась бы посреди чтения. */
   function drawCard(c, you) {
     const { node } = c;
-    const card = node("button", "spy-card");
+    const card = node("button", "spy-card sp-dossier");
     card.type = "button";
-    const cover = node("span", "spy-card-cover", "Удерживайте, чтобы увидеть свою карточку");
-    const face = node("span", "spy-card-face");
-    face.hidden = true;
+    const inner = node("span", "sp-dos");
+    const cover = node("span", "sp-dos-face sp-dos-cover");
+    cover.append(node("b", null, "ДОСЬЕ"), document.createTextNode("Удерживайте, чтобы увидеть свою карточку"));
+    const face = node("span", `sp-dos-face sp-dos-front${you.spy ? " is-spy" : ""}`);
+    face.setAttribute("aria-hidden", "true");
     if (you.spy) {
       face.append(node("b", "spy-verdict", "ВЫ ШПИОН"),
         node("span", "spy-role", "Места вы не знаете. Слушайте вопросы, не выдайте себя и попробуйте угадать, где все."));
     } else {
-      face.append(node("b", "spy-zh", you.location.zh));
+      face.append(node("span", "sp-stamp", "СЕКРЕТНО"), node("b", "spy-zh", you.location.zh));
       if (you.location.pinyin) face.append(node("span", "spy-pinyin", you.location.pinyin));
       if (you.location.ru) face.append(node("span", "spy-ru", you.location.ru));
       face.append(node("span", "spy-role", `Ваша роль: ${you.role}`));
     }
-    card.append(cover, face);
+    inner.append(cover, face);
+    card.append(inner);
 
     let open = false;
     const show = () => {
       open = true;
       c.setHolding(true);
-      cover.hidden = true;
-      face.hidden = false;
+      face.removeAttribute("aria-hidden");
+      cover.setAttribute("aria-hidden", "true");
       card.classList.add("is-open");
     };
     const hide = () => {
       if (!open) return;
       open = false;
-      cover.hidden = false;
-      face.hidden = true;
+      face.setAttribute("aria-hidden", "true");
+      cover.removeAttribute("aria-hidden");
       card.classList.remove("is-open");
       c.setHolding(false);
     };
@@ -143,7 +149,7 @@
 
   function drawDiscussion(c, round) {
     const { node, button, local } = c;
-    const items = [c.timerEl("round", round.seconds_left, "ДО КОНЦА РАУНДА")];
+    const items = [];
     if (!round.you) {
       items.push(node("p", "spy-lead", "Вы подсели между раундами — сыграете в следующем."));
       return items;
@@ -160,8 +166,10 @@
       actions.append(button(local.pick === "guess" ? "btn btn-primary" : "btn btn-action",
         local.pick === "guess" ? "Отмена" : "Я знаю место", () => togglePick(c, "guess")));
     }
-    if (local.pick === "accuse") actions.append(c.banner("Коснитесь игрока в списке «За столом». Голосуют все остальные: одно «нет» — и обвинение снято."));
+    if (local.pick === "accuse") actions.append(c.banner("Коснитесь игрока за столом. Голосуют все остальные: одно «нет» — и обвинение снято."));
     if (local.pick === "guess") actions.append(c.banner("Коснитесь места в списке «Возможные места». Ошибётесь — раунд за агентами."));
+    const armed = c.armedBanner("accuse:") || c.armedBanner("place:");
+    if (armed) actions.append(armed);
     items.push(actions);
     return items;
   }
@@ -169,9 +177,7 @@
   function drawVote(c, round) {
     const { node, button } = c;
     const vote = round.vote;
-    const paused = node("div", "spy-timer is-paused");
-    paused.append(document.createTextNode(c.format(round.seconds_left)), node("small", null, "ТАЙМЕР НА ПАУЗЕ"));
-    const items = [paused];
+    const items = [];
     items.push(c.banner(vote.target === c.you
       ? `${c.nameOf(vote.accuser)} обвиняет вас. Защищайтесь голосом.`
       : `${c.nameOf(vote.accuser)} обвиняет: ${c.nameOf(vote.target)}`));
@@ -185,6 +191,12 @@
     } else if (vote.your_vote != null) {
       items.push(node("p", "spy-lead", `Ваш голос: ${vote.your_vote ? "да" : "нет"}.`));
     }
+    // Лампы: сколько «да» из нужных. Кто именно как проголосовал, сервер не говорит.
+    const lamps = node("div", "sp-lamps");
+    lamps.setAttribute("role", "img");
+    lamps.setAttribute("aria-label", `За: ${vote.yes} из ${vote.required}`);
+    for (let i = 0; i < vote.required; i += 1) lamps.append(node("i", i < vote.yes ? "is-on" : null));
+    items.push(lamps);
     const progress = node("p", "spy-progress", `За: ${vote.yes} из ${vote.required} · не успевших ждём `);
     const clock = node("span", null);
     clock.dataset.timer = "vote";
@@ -197,9 +209,10 @@
   function drawFinal(c, round) {
     const { node } = c;
     const final = round.final_vote;
-    const items = [c.timerEl("final", final.seconds_left, "ФИНАЛЬНОЕ ГОЛОСОВАНИЕ")];
-    items.push(c.banner("Время вышло. Кто шпион? Голосуют все, решает большинство стола."));
-    if (round.you && final.your_vote == null) items.push(node("p", "spy-lead", "Выберите игрока в списке ниже."));
+    const items = [c.banner("Время вышло. Кто шпион? Голосуют все, решает большинство стола.")];
+    const armed = c.armedBanner("final:");
+    if (armed) items.push(armed);
+    if (round.you && final.your_vote == null) items.push(node("p", "spy-lead", "Коснитесь игрока за столом."));
     else if (final.your_vote != null) items.push(node("p", "spy-lead", `Ваш голос: ${c.nameOf(final.your_vote)}.`));
     items.push(node("p", "spy-progress", `Проголосовали ${final.voted} из ${final.expected}`));
     return items;
@@ -219,15 +232,31 @@
     }
   }
 
-  function drawPlayers(c, round) {
-    const live = round && round.phase !== "reveal";
+  /* Выбор игрока: касанием за столом или строкой списка — один и тот же
+     жест, одно и то же подтверждение вторым касанием. */
+  function selection(c, round) {
+    const live = Boolean(round) && round.phase !== "reveal";
     const inRound = live ? new Set(round.participants) : new Set();
     const selecting = Boolean(live && round.you && (
       (round.phase === "discussion" && c.local.pick === "accuse") ||
       (round.phase === "final_vote" && round.final_vote.your_vote == null)));
     const prefix = round && round.phase === "final_vote" ? "final:" : "accuse:";
+    return { live, inRound, selecting, prefix };
+  }
+
+  function drawStage(c, round) {
+    const sel = selection(c, round);
+    const armed = c.armed();
+    return window.ZhidaoSpyStage.draw(c, round, {
+      selectable: (id) => sel.selecting && id !== c.you && sel.inRound.has(id),
+      armedId: armed && armed.startsWith(sel.prefix) ? Number(armed.slice(sel.prefix.length)) : null,
+      onPick: (id) => choosePlayer(c, round, id),
+    });
+  }
+
+  function drawPlayers(c, round) {
+    const { live, inRound, selecting, prefix } = selection(c, round);
     return c.playersList({
-      armedPrefix: selecting ? prefix : null,
       selectable: (p) => selecting && p.account_id !== c.you && inRound.has(p.account_id),
       keyFor: (p) => `${prefix}${p.account_id}`,
       onPick: (p) => choosePlayer(c, round, p.account_id),
@@ -287,12 +316,24 @@
     } else {
       card.append(node("p", "spy-progress", "Очков в этом раунде никто не получил."));
     }
+    // Роли за столом: на стикменах подпись обрезается, здесь — целиком.
+    const roles = Object.entries(result.roles || {}).filter(([id]) => Number(id) !== result.spy);
+    if (roles.length) {
+      const list = node("ul", "spy-roles");
+      for (const [id, role] of roles) {
+        const row = node("li");
+        row.append(node("b", null, c.nameOf(id)), node("span", null, role));
+        list.append(row);
+      }
+      card.append(list);
+    }
     return card;
   }
 
   function draw(c) {
     const round = c.game.round;
     const parts = [];
+    if (round) parts.push(drawStage(c, round)); else window.ZhidaoSpyStage.drop();
     if (!round || round.phase === "reveal") {
       if (round && round.result) parts.push(drawResult(c, round));
       parts.push(drawLobby(c, round));
@@ -327,5 +368,5 @@
     if (b.phase === "final_vote") return { name: "turn", title: "Кто шпион?", sub: "Время вышло — голосует весь стол" };
     return null;
   }
-  window.ZhidaoGames.register("spy", { phaseKey, phaseName, sync, draw, finished, cue });
+  window.ZhidaoGames.register("spy", { phaseKey, phaseName, sync, draw, finished, cue, ownFinale: true });
 }());

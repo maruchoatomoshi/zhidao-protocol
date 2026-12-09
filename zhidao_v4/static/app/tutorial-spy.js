@@ -13,6 +13,13 @@
     const p = places.find((x) => x.id === id);
     return full ? { id: p.id, zh: p.zh, pinyin: p.pinyin, ru: p.ru } : { id: p.id, zh: p.zh, pinyin: p.pinyin, ru: p.ru };
   };
+  // Роли за столом на раскрытии: у агентов — по порядку из spy.json (по ним же одеваются стикмены).
+  const roleMap = (s) => {
+    const roles = places.find((x) => x.id === s.location).roles;
+    const out = {};
+    [YOU, 2, 3, 4].filter((id) => id !== s.spy).forEach((id, i) => { out[id] = roles[i + 1]; });
+    return out;
+  };
   const left = (until) => Math.max(0, Math.round((until - Date.now()) / 1000));
 
   function newRound(s, mode) {
@@ -112,7 +119,8 @@
       if (s.phase === "reveal") {
         body.result = {
           winner: s.result.winner, reason: s.result.reason, points: s.result.points, spy: s.spy,
-          location: place(s.location, true), guessed: s.guessed ? place(s.guessed, true) : null, roles: {},
+          location: place(s.location, true), guessed: s.guessed ? place(s.guessed, true) : null,
+          roles: roleMap(s),
         };
       }
       return { locations: listing, round: body };

@@ -600,6 +600,12 @@
       el.firstChild.textContent = format(left);
       el.classList.toggle("is-low", left <= 30);
       el.classList.toggle("is-critical", left > 0 && left <= 10);
+      // Кольцо таймера на столе «Шпиона»: заполнение и тревожный цвет.
+      const ring = el.closest(".sp-ring");
+      if (ring) {
+        if (el.dataset.total) ring.style.setProperty("--p", String(Math.round(Math.max(0, Math.min(1, left / Number(el.dataset.total))) * 100)));
+        ring.classList.toggle("sp-urgent", left <= 30);
+      }
       // Последние пять секунд тикают — раз в секунду, тихо.
       const whole = Math.ceil(left);
       if (whole > 0 && whole <= 5 && ticked[key] !== whole) {
