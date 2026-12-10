@@ -101,6 +101,7 @@ Do not start work from this file alone. Read the document that owns the area:
 | Learning MVP experiment | `WEB_MVP.md`, `COURSE_CONTENT.md` |
 | Promo videos about the app | `tools/promo_video/PLAYBOOK.md` (template: `tools/promo_video/v3/`) |
 | Running legacy code locally | `TRAVEL_LOCAL.md` |
+| Letting a real person try the app before the trip | `V4_TEST_SEASON.md` (`tools/test_season.py`) |
 
 ## Hainan V4 — the active line
 
