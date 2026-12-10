@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0028**. Таблиц: **72**, явных индексов: **32**, триггеров: **7**.
+Последняя миграция: **0029**. Таблиц: **74**, явных индексов: **32**, триггеров: **7**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -41,6 +41,7 @@
 | 0026 | `0026_drop_disabled_at_scope_rooms.sql` | Two small schema defects, found while auditing the games work: a dead |
 | 0027 | `0027_beacons.sql` | Метки на кампусе (V4_GAMES.md §3.7): QR-табличка у каждой точки Захвата. |
 | 0028 | `0028_campaign.sql` | Кампания поездки: Дома, Приказы штаба, серия (V4_CAMPAIGN.md). |
+| 0029 | `0029_finale.sql` | Финал поездки: аукцион Архитектора и Кубок поездки (V4_CAMPAIGN.md §3). |
 
 ## Таблицы
 
@@ -1398,3 +1399,29 @@ _создана в 0028_
 | `day` | TEXT | да |  | 2 |
 | `actor_account_id` | INTEGER | да |  |  |
 | `created_at` | TEXT | да |  |  |
+
+### Созданы в 0029 — `0029_finale.sql`
+
+#### `v4_auction_bids`
+
+_создана в 0029_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `lot_code` | TEXT | да |  | 3 |
+| `amount` | INTEGER | да |  |  |
+| `placed_at` | TEXT | да |  |  |
+| `status` | TEXT | да | `'held'` |  |
+
+#### `v4_auction_results`
+
+_создана в 0029_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER |  |  | 1 |
+| `settled_at` | TEXT | да |  |  |
+| `closed_early_by` | INTEGER |  |  |  |
+| `results_json` | TEXT | да |  |  |

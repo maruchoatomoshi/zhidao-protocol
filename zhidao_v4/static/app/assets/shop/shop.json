@@ -27,6 +27,8 @@
     {"code": "fr_agent", "kind": "award", "slot": "frame", "name_ru": "Тайный агент", "note_ru": "Рамка лучшего агента смены в «Тайном агенте». Не продаётся."},
     {"code": "fr_architect", "kind": "award", "slot": "frame", "name_ru": "Послание Архитектора", "note_ru": "Рамка всех участников сезона, когда собрано сообщение Архитектора в скрытых файлах. Не продаётся."},
     {"code": "fr_veteran", "kind": "award", "slot": "frame", "name_ru": "Ветеран штаба", "note_ru": "Рамка за серию из 7 дней с выполненными приказами штаба. Не продаётся."},
+    {"code": "fr_trip_cup", "kind": "award", "slot": "frame", "name_ru": "Кубок поездки", "note_ru": "Рамка всех участников Дома, победившего в кампании поездки. Не продаётся."},
+    {"code": "fr_aurora", "kind": "award", "slot": "frame", "name_ru": "Аврора", "note_ru": "Рамка из аукциона Архитектора. Не продаётся."},
 
     {"code": "snd_modem", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Модем»", "note_ru": "Писк и трель соединения на события приложения."},
     {"code": "snd_arcade", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Аркада»", "note_ru": "Восьмибитные сигналы на события приложения."},

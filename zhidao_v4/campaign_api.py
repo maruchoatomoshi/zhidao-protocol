@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import campaign, campus, shop
+from . import campaign, campus, finale, shop
 from .cases import CaseError
 from .db import connect_database, immediate_transaction
 
@@ -15,6 +15,12 @@ class SkipPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     day: str = Field(min_length=10, max_length=10)
     skip: bool = True
+
+
+class BidPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lot: str = Field(min_length=1, max_length=40)
+    amount: int = Field(ge=0, le=100000)
 
 
 def register_campaign(app, current_principal, csrf_principal):
@@ -76,3 +82,44 @@ def register_campaign(app, current_principal, csrf_principal):
                 raise HTTPException(409, "Нет активного сезона.")
             with immediate_transaction(conn):
                 return campaign.skip_day(conn, principal.account_id, season, payload.day, shop.utcnow(), skip=payload.skip)
+
+    @app.get("/api/v4/campaign/finale")
+    def finale_view(principal=Depends(current_principal)):
+        with database() as conn:
+            season = season_row(conn, principal.account_id)
+            if season is None:
+                return {"state": None}
+            now = shop.utcnow()
+            conn.execute("BEGIN")
+            try:
+                write = finale.needs_settle(conn, season, now)
+                if not write:
+                    result = finale.view(conn, season, principal.account_id, now)
+            finally:
+                conn.execute("ROLLBACK")
+            if not write:
+                return result
+            with immediate_transaction(conn):
+                finale.settle(conn, season, now)
+                return finale.view(conn, season, principal.account_id, now)
+
+    @app.put("/api/v4/campaign/auction/bid")
+    def auction_bid(payload: BidPayload, principal=Depends(csrf_principal)):
+        with database() as conn:
+            season = season_row(conn, principal.account_id)
+            if season is None:
+                raise HTTPException(409, "Нет активного сезона.")
+            with immediate_transaction(conn):
+                finale.bid(conn, season, principal.account_id, payload.lot, payload.amount, shop.utcnow())
+                return finale.view(conn, season, principal.account_id, shop.utcnow())
+
+    @app.post("/api/v4/campaign/auction/close")
+    def auction_close(principal=Depends(csrf_principal)):
+        with database() as conn:
+            season = season_row(conn, principal.account_id)
+            if season is None:
+                raise HTTPException(409, "Нет активного сезона.")
+            with immediate_transaction(conn):
+                now = shop.utcnow()
+                finale.force_close(conn, principal.account_id, season, now)
+                return finale.view(conn, season, principal.account_id, now)

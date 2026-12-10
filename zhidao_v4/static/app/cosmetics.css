@@ -92,4 +92,6 @@ html[data-wallpaper="wp_night_market"] body, [data-wallpaper-preview="wp_night_m
 [data-frame="fr_agent"] { box-shadow: 0 0 0 3px #111418, 0 0 0 5px #c9a227, 0 0 0 6px #111418, 0 0 12px rgba(201, 162, 39, .7) !important; }
 [data-frame="fr_architect"] { box-shadow: 0 0 0 3px #062e50, 0 0 0 5px #b86a00, 0 0 0 6px #fff3d6, 0 0 14px rgba(184, 106, 0, .75) !important; }
 [data-frame="fr_gold"] { box-shadow: 0 0 0 3px #f5c542, 0 0 0 5px #c2410c, 0 0 10px rgba(240, 180, 48, .8) !important; }
+[data-frame="fr_trip_cup"] { box-shadow: 0 0 0 3px #ffe066, 0 0 0 5px #b36b00, 0 0 0 7px #ffe066, 0 0 14px rgba(255, 194, 58, .85) !important; }
+[data-frame="fr_aurora"] { box-shadow: 0 0 0 3px #7fe3ff, 0 0 0 5px #b48cff, 0 0 0 7px #ff8fd0, 0 0 14px rgba(180, 140, 255, .8) !important; }
 [data-frame="fr_veteran"] { box-shadow: 0 0 0 3px #1f2a24, 0 0 0 5px #c9a54b, 0 0 0 6px #ece0bd, 0 0 12px rgba(201, 165, 75, .7) !important; }

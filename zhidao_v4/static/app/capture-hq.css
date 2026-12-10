@@ -153,7 +153,7 @@ html[data-design] .glass-card.capture-card .capture-title, .glass-card.capture-c
 .capture-card .capture-question .capture-hanzi { color: #1d1850; }
 .capture-card .capture-question .capture-pinyin, .capture-card .capture-question .capture-meta { color: #4a4590; }
 
-@media (max-width: 360px) { .hq-res small { font-size: 10px; } .hq-clock { font-size: 12px; } .hq-pt { font-size: 24px; } }
+@media (max-width: 360px) { .hq-res small { font-size: 11px; } .hq-clock { font-size: 12px; } .hq-pt { font-size: 24px; } }
 
 /* --- карта: территории и знаки точек -------------------------------------------------------
    Территория — штриховка цвета фракции (<pattern> capture-hatch-* строит capture.js) и

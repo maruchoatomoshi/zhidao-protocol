@@ -4,10 +4,46 @@
   "days_total": 16,
   "finale_day": 15,
   "acts": [
-    {"code": "landing", "number": "I", "name_ru": "Высадка", "first_day": 1, "last_day": 4, "theme_ru": "знакомство, Дома, обучение", "ending_ru": "первая сводка Домов", "goal": 120},
-    {"code": "front", "number": "II", "name_ru": "Фронт", "first_day": 5, "last_day": 8, "theme_ru": "война за кампус №1", "ending_ru": "итоги войны, кубок Дому", "goal": 180},
-    {"code": "glitch", "number": "III", "name_ru": "Сбой", "first_day": 9, "last_day": 12, "theme_ru": "вирус и Тайный агент", "ending_ru": "вспышка вируса — лечим вместе", "goal": 180},
-    {"code": "protocol", "number": "IV", "name_ru": "Протокол", "first_day": 13, "last_day": 16, "theme_ru": "война №2 и финал", "ending_ru": "17 января: аукцион и Кубок поездки", "goal": 150}
+    {
+      "code": "landing",
+      "number": "I",
+      "name_ru": "Высадка",
+      "first_day": 1,
+      "last_day": 4,
+      "theme_ru": "знакомство, Дома, обучение",
+      "ending_ru": "первая сводка Домов",
+      "goal": 120
+    },
+    {
+      "code": "front",
+      "number": "II",
+      "name_ru": "Фронт",
+      "first_day": 5,
+      "last_day": 8,
+      "theme_ru": "война за кампус №1",
+      "ending_ru": "итоги войны, кубок Дому",
+      "goal": 180
+    },
+    {
+      "code": "glitch",
+      "number": "III",
+      "name_ru": "Сбой",
+      "first_day": 9,
+      "last_day": 12,
+      "theme_ru": "вирус и Тайный агент",
+      "ending_ru": "вспышка вируса — лечим вместе",
+      "goal": 180
+    },
+    {
+      "code": "protocol",
+      "number": "IV",
+      "name_ru": "Протокол",
+      "first_day": 13,
+      "last_day": 16,
+      "theme_ru": "война №2 и финал",
+      "ending_ru": "17 января: аукцион и Кубок поездки",
+      "goal": 150
+    }
   ],
   "evenings": {
     "2": "Протокол 60",
@@ -17,29 +53,139 @@
     "15": "Финал: аукцион и Кубок поездки"
   },
   "house_daily_cap": 10,
-  "points": {"order": 1, "table": 1, "royale": 1, "sabotage": 1, "diary3": 2},
-  "reward": {"all_orders_stars": 5},
-  "streak": {"grace_every": 4, "milestones": [
-    {"days": 3, "kind": "scan", "amount": 1, "name_ru": "попытка кейса"},
-    {"days": 7, "kind": "frame", "code": "fr_veteran", "name_ru": "рамка «Ветеран штаба»"}
-  ]},
+  "points": {
+    "order": 1,
+    "table": 1,
+    "royale": 1,
+    "sabotage": 1,
+    "diary3": 2
+  },
+  "reward": {
+    "all_orders_stars": 5
+  },
+  "streak": {
+    "grace_every": 4,
+    "milestones": [
+      {
+        "days": 3,
+        "kind": "scan",
+        "amount": 1,
+        "name_ru": "попытка кейса"
+      },
+      {
+        "days": 7,
+        "kind": "frame",
+        "code": "fr_veteran",
+        "name_ru": "рамка «Ветеран штаба»"
+      }
+    ]
+  },
   "buckets": {
-    "social": {"name_ru": "ЗНАКОМСТВО", "kinds": ["meet", "trade", "duel"]},
-    "game": {"name_ru": "ИГРА", "kinds": ["table", "capture"]},
-    "self": {"name_ru": "СВОЁ", "kinds": ["mark", "case"]}
+    "social": {
+      "name_ru": "ЗНАКОМСТВО",
+      "kinds": [
+        "meet",
+        "trade",
+        "duel"
+      ]
+    },
+    "game": {
+      "name_ru": "ИГРА",
+      "kinds": [
+        "table",
+        "capture"
+      ]
+    },
+    "self": {
+      "name_ru": "СВОЁ",
+      "kinds": [
+        "mark",
+        "case"
+      ]
+    }
   },
   "orders": {
-    "meet": {"text_ru": "Собери кусок пазла с новым человеком", "hint_ru": "Встречи: покажите друг другу коды", "screen": "meet"},
-    "trade": {"text_ru": "Сделай обмен", "hint_ru": "Обмен: карта или кусок пазла другу", "screen": "trade"},
-    "duel": {"text_ru": "Сыграй дуэль Захвата", "hint_ru": "Карта кампуса: в окна Захвата", "screen": "campus-map"},
-    "table": {"text_ru": "Сыграй партию за столом до конца", "hint_ru": "Шпион, Шифровальщики, Сбой или Контрабанда", "screen": "games"},
-    "capture": {"text_ru": "Сделай ход в Захвате кампуса", "hint_ru": "Карта кампуса: в окна Захвата", "screen": "campus-map"},
-    "mark": {"text_ru": "Поставь метку на карте кампуса", "hint_ru": "Карта кампуса: первая метка в день бесплатно", "screen": "campus-map"},
-    "case": {"text_ru": "Открой кейс", "hint_ru": "У вас есть попытка", "screen": "cases"}
+    "meet": {
+      "text_ru": "Собери кусок пазла с новым человеком",
+      "hint_ru": "Встречи: покажите друг другу коды",
+      "screen": "meet"
+    },
+    "trade": {
+      "text_ru": "Сделай обмен",
+      "hint_ru": "Обмен: карта или кусок пазла другу",
+      "screen": "trade"
+    },
+    "duel": {
+      "text_ru": "Сыграй дуэль Захвата",
+      "hint_ru": "Карта кампуса: в окна Захвата",
+      "screen": "campus-map"
+    },
+    "table": {
+      "text_ru": "Сыграй партию за столом до конца",
+      "hint_ru": "Шпион, Шифровальщики, Сбой или Контрабанда",
+      "screen": "games"
+    },
+    "capture": {
+      "text_ru": "Сделай ход в Захвате кампуса",
+      "hint_ru": "Карта кампуса: в окна Захвата",
+      "screen": "campus-map"
+    },
+    "mark": {
+      "text_ru": "Поставь метку на карте кампуса",
+      "hint_ru": "Карта кампуса: первая метка в день бесплатно",
+      "screen": "campus-map"
+    },
+    "case": {
+      "text_ru": "Открой кейс",
+      "hint_ru": "У вас есть попытка",
+      "screen": "cases"
+    }
   },
   "house_orders": {
     "table": "партий за столом",
     "meet": "кусков пазла со встреч",
     "capture": "ходов в Захвате"
+  },
+  "finale": {
+    "bidding_opens_day": 12,
+    "close_hours_after_day_start": 13,
+    "bid_cap": 300,
+    "min_bid": 10,
+    "cup": {
+      "frame": "fr_trip_cup",
+      "name_ru": "Кубок поездки"
+    },
+    "lots": [
+      {
+        "code": "frame_aurora",
+        "kind": "frame",
+        "name_ru": "Рамка «Аврора»",
+        "note_ru": "Такой рамки не купить в магазине — только на аукционе.",
+        "copies": 3,
+        "frame": "fr_aurora"
+      },
+      {
+        "code": "scans_five",
+        "kind": "scans",
+        "name_ru": "Пять попыток кейса",
+        "note_ru": "Пять дополнительных попыток открыть кейс сразу после аукциона.",
+        "copies": 5,
+        "amount": 5
+      },
+      {
+        "code": "extra_time",
+        "kind": "real",
+        "name_ru": "+30 минут свободного времени",
+        "note_ru": "Вожатые выдают лично. Условия объявит Архитектор.",
+        "copies": 2
+      },
+      {
+        "code": "architect_gift",
+        "kind": "real",
+        "name_ru": "Подарок Архитектора",
+        "note_ru": "Что именно — сюрприз; вручают лично на закрытии.",
+        "copies": 2
+      }
+    ]
   }
 }

@@ -376,7 +376,7 @@ class BotCommandTests(unittest.TestCase):
     def test_status_reports_the_live_schema_version(self):
         sent = self.send("/статус")
         self.assertIn("ok", sent["text"])
-        self.assertIn("версия 28", sent["text"])
+        self.assertIn("версия 29", sent["text"])
 
 
 class SecureCookieBackendTests(unittest.TestCase):
