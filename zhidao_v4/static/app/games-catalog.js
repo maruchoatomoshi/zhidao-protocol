@@ -127,7 +127,7 @@
 
   /* ——— приказы штаба: отметка на плитке игры, в которой есть невыполненный приказ ——— */
   // Какие игры каталога закрывают приказ этого вида (см. campaign.json, «orders»).
-  const ORDER_GAME = { table: "table", capture: "capture", duel: "capture", mark: "capture" };
+  const ORDER_GAME = { table: "table", market: "market", capture: "capture", duel: "capture", mark: "capture" };
   let orderTags = new Map();
   function applyOrders(data) {
     const tags = new Map();

@@ -157,6 +157,24 @@ class CampaignTests(unittest.TestCase):
         ops = self.sql("SELECT COUNT(*) FROM v4_economy_operations WHERE operation='campaign.orders'")
         self.assertEqual(ops[0][0], 1)
 
+    def _market_evidence(self, kid):
+        conn = connect_database(self.db_path)
+        try:
+            season = conn.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()
+            return campaign.evidence(conn, season, kid, self.day())["market"]
+        finally:
+            conn.close()
+
+    def test_a_market_trade_counts_as_evidence_and_house_points(self):
+        kid = self.ids["kid1"]
+        self.assertEqual(self._market_evidence(kid), 0)
+        self.sql("INSERT INTO v4_campaign_events(season_id, account_id, day, kind, ref, created_at) VALUES (1,?,?,'market','123456','x')",
+                 (kid, self.day()))
+        self.assertEqual(self._market_evidence(kid), 1)
+        body = self.get("kid1")
+        mine = next(h for h in body["houses"] if h["code"] == body["house"])
+        self.assertGreaterEqual(mine["raw_points"], campaign.config()["points"]["market"])
+
     def test_finished_table_game_leaves_a_trace(self):
         kid = self.ids["kid3"]
         self.sql("""INSERT INTO v4_game_rooms(id, season_id, code, game, host_account_id, status, settings_json, state_json,

@@ -146,6 +146,8 @@ def evidence(conn, season, account_id: int, day: str) -> dict[str, int]:
                                 (sid, account_id, day)).fetchone()[0],
         "table": conn.execute("SELECT COUNT(*) FROM v4_campaign_events WHERE season_id=? AND account_id=? AND day=? AND kind='table'",
                               (sid, account_id, day)).fetchone()[0],
+        "market": conn.execute("SELECT COUNT(*) FROM v4_campaign_events WHERE season_id=? AND account_id=? AND day=? AND kind='market'",
+                               (sid, account_id, day)).fetchone()[0],
         "mark": conn.execute("SELECT COALESCE(SUM(used),0) FROM v4_map_mark_quota WHERE season_id=? AND account_id=? AND mark_day=?",
                              (sid, account_id, day)).fetchone()[0],
     }
@@ -316,6 +318,14 @@ def _milestones(conn, season, account_id: int, now: datetime) -> list[dict]:
 
 # --- Дома ---------------------------------------------------------------------------------
 
+def note_market_trade(conn, season_id: int, account_ids, day: str, now: datetime, ref: str) -> None:
+    """Сделка на Рынке Контрабанды (зовёт market.accept): строки рынка к вечеру удаляются,
+    поэтому след для приказа и очков Дома пишем отдельно."""
+    for account_id in account_ids:
+        conn.execute("""INSERT OR IGNORE INTO v4_campaign_events(season_id, account_id, day, kind, ref, created_at)
+                        VALUES (?,?,?,?,?,?)""", (season_id, int(account_id), day, "market", ref, rooms.iso(now)))
+
+
 def _points_by_person_day(conn, season, members: dict[int, str]) -> dict[tuple[int, str], int]:
     """Очки Дому от каждого человека за каждый сезон-день (без Захвата), до потолка."""
     sid = season["id"]
@@ -328,8 +338,8 @@ def _points_by_person_day(conn, season, members: dict[int, str]) -> dict[tuple[i
 
     for r in conn.execute("SELECT account_id, day FROM v4_campaign_orders WHERE season_id=? AND done_at IS NOT NULL", (sid,)):
         add(int(r["account_id"]), r["day"], pts["order"])
-    for r in conn.execute("SELECT account_id, day FROM v4_campaign_events WHERE season_id=? AND kind='table'", (sid,)):
-        add(int(r["account_id"]), r["day"], pts["table"])
+    for r in conn.execute("SELECT account_id, day, kind FROM v4_campaign_events WHERE season_id=? AND kind IN ('table','market')", (sid,)):
+        add(int(r["account_id"]), r["day"], pts[r["kind"]])
     zone = shop._zone(season)
     hour = shop.catalogue()["refresh_hour"]
 

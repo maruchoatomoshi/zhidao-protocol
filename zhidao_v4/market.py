@@ -38,7 +38,7 @@ from datetime import datetime, time, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from . import cases, rooms, shop, smuggle
+from . import campaign, cases, rooms, shop, smuggle
 from .cases import CaseError, authorize, encoded, ensure_wallet
 from .diary import full_wallet
 
@@ -433,6 +433,7 @@ def accept(conn, actor: int, season_id: int, code: str) -> dict:
     _save(conn, them, their_goods, their_money, traded=1, news_json=encoded(news))
     _save(conn, me, my_goods, my_money, traded=1)
     offers.take(code)
+    campaign.note_market_trade(conn, season_id, (actor, them["account_id"]), day, now, code)
     result = current(conn, actor, season_id, allow_write=True)
     result["trade"] = {"got": offer["give"], "gave": offer["want"]}
     return result

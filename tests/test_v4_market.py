@@ -149,6 +149,8 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(first["news"]["kind"], "trade")
         self.assertIsNone(self.view("kid1")["offer"])
         self.assertEqual(self.post("kid2", "/accept", {"code": code}).status_code, 404)
+        traces = self.sql("SELECT account_id FROM v4_campaign_events WHERE kind='market'")
+        self.assertEqual(len(traces), 2)   # след сделки у обоих — для приказа «Рынок»
 
     def test_an_offer_expires_and_a_seller_who_sold_out_cannot_be_accepted(self):
         self.open_market(KIDS[:4])

@@ -59,6 +59,7 @@
     "table": 1,
     "royale": 1,
     "sabotage": 1,
+    "market": 1,
     "diary3": 2
   },
   "reward": {
@@ -94,7 +95,8 @@
       "name_ru": "ИГРА",
       "kinds": [
         "table",
-        "capture"
+        "capture",
+        "market"
       ]
     },
     "self": {
@@ -131,6 +133,11 @@
       "hint_ru": "Карта кампуса: в окна Захвата",
       "screen": "campus-map"
     },
+    "market": {
+      "text_ru": "Заключи сделку на Рынке Контрабанды",
+      "hint_ru": "Рынок: с 09:00 до 21:00, обмен по коду",
+      "screen": "games"
+    },
     "mark": {
       "text_ru": "Поставь метку на карте кампуса",
       "hint_ru": "Карта кампуса: первая метка в день бесплатно",
@@ -145,7 +152,8 @@
   "house_orders": {
     "table": "партий за столом",
     "meet": "кусков пазла со встреч",
-    "capture": "ходов в Захвате"
+    "capture": "ходов в Захвате",
+    "market": "сделок на Рынке"
   },
   "finale": {
     "bidding_opens_day": 12,
