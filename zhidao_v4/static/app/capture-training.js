@@ -129,7 +129,7 @@
       box.append(node("p", "capture-distance", "До точки 140 м · идите на север"));
       actions.append(btn("btn btn-primary", "Подойти", () => { T.near = true; if (T.step === 1) T.step = 2; draw(); }));
     } else {
-      box.append(node("p", "capture-distance is-near", "Вы у точки: 12 м — можно ходить"));
+      box.append(node("p", "capture-distance is-near", "Вы на месте: до точки 12 м — в бой!"));
       const label = !p.owner ? "Захватить" : mine ? "Укрепить" : "Пробить защиту";
       const action = !p.owner ? "capture" : mine ? "reinforce" : "attack";
       const go = btn("btn btn-primary", label, () => { ask(action); draw(); });

@@ -540,6 +540,7 @@ def view(conn, account_id: int, season_id: int) -> dict:
         "windows": config()["windows"],
         "radius_m": config()["radius_m"],
         "you": {"faction": faction} if faction else None,
+        "stars": int(full_wallet(conn, account_id, season_id)["stars"]) if faction else None,
         "can_manage": staff,
         "factions": [{**factions()[code], "score": total[code], "today": today[code], "points": held[code],
                       "members": counts.get(code, 0)} for code in factions()],

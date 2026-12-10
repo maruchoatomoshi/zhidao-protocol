@@ -147,6 +147,12 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual({name: self.view(name)["you"]["faction"] for name in KIDS}, first)
         self.assertIsNone(self.view("architect")["you"])
 
+    def test_the_view_carries_the_players_star_balance_for_the_hud(self):
+        kid = self.view("kid1")
+        self.assertIsInstance(kid["stars"], int)
+        self.assertGreaterEqual(kid["stars"], 0)
+        self.assertIsNone(self.view("architect")["stars"])
+
     def test_points_appear_only_after_staff_confirms_them_on_site(self):
         self.assertEqual(self.view("kid1")["points"], [])
         staff = self.view("architect")["points"]

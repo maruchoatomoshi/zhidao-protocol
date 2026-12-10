@@ -16,9 +16,9 @@
   const POLL_MS = 1500;
   const KINDS = { quiz: "Китайский поединок", reaction: "Реакция", tactics: "攻 · 守 · 巧" };
   const HELP = {
-    quiz: "Пять одинаковых слов. Больше верных — победа, при равенстве побеждает быстрый",
+    quiz: "Пять слов. Больше верных ответов — победа; при равенстве выигрывает тот, кто быстрее",
     reaction: "Найдите иероглиф по переводу. Чем быстрее верный ответ, тем больше очков",
-    tactics: "Тайный ход в каждом раунде: 攻 бьёт 巧, 巧 бьёт 守, 守 бьёт 攻. До двух побед",
+    tactics: "Каждый раунд — тайный ход: 攻 бьёт 巧, 巧 бьёт 守, 守 бьёт 攻. Побеждает тот, кто выиграет два раунда",
   };
   const MOVES = [["attack", "攻", "Атака"], ["defend", "守", "Защита"], ["trick", "巧", "Хитрость"]];
   const MOVE_TEXT = Object.fromEntries(MOVES.map(([code, zh, ru]) => [code, `${zh} ${ru}`]));
@@ -172,7 +172,7 @@
     else if (data && data.duels_left === 0) reason = "Дуэли на сегодня закончились";
     const bonus = data && data.bonus ? data.bonus : 3;
     parts.push(node("p", "capture-meta",
-      `Сразитесь с соперником из другой фракции: победа приносит фракции ${bonus} очка. Дуэль у точки решает её судьбу`));
+      `Бросьте вызов бойцу другой фракции: победа даёт вашей фракции ${bonus} очка. А дуэль за точку решает, чей флаг над ней`));
     if (data && data.duels_left != null) parts.push(node("p", "capture-meta", `Сегодня осталось дуэлей: ${data.duels_left}`));
     if (reason) {
       parts.push(node("p", "capture-meta", reason));
@@ -204,7 +204,7 @@
   function drawOffer(offer) {
     const parts = [node("span", "capture-label", "⚔ Ваш вызов")];
     parts.push(node("b", "capture-duel-code", `${offer.code.slice(0, 3)} ${offer.code.slice(3)}`));
-    const line = node("p", "capture-meta", "Покажите код сопернику из другой фракции · код сгорит через ");
+    const line = node("p", "capture-meta", "Назовите код сопернику из другой фракции — он сгорит через ");
     line.append(countdown(offerDeadline));
     parts.push(line);
     if (offer.point) {

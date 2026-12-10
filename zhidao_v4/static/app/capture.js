@@ -23,17 +23,17 @@
   const NEUTRAL = "#8a9aa6";
   const ACTIONS = { capture: "Захватить", reinforce: "Укрепить", attack: "Пробить защиту" };
   const RESULTS = {
-    capture: "Точка захвачена!",
-    reinforce: "Точка укреплена",
-    attack: "Защита пробита — ещё немного",
-    flip: "Точка перехвачена!",
-    shielded: "Щит отбил атаку",
+    capture: "Флаг поднят — точка ваша!",
+    reinforce: "Оборона усилена",
+    attack: "Брешь в обороне — ещё удар!",
+    flip: "Точка перешла к вам!",
+    shielded: "Щит выдержал — атака отбита",
   };
   const ABILITY = {
-    shield: { icon: "🛡", name: "Щит", note: "Чужие не пробьют точку" },
-    fog: { icon: "🌫", name: "Туман", note: "Соперники не видят уровни защиты ваших точек" },
-    double: { icon: "×2", name: "Двойные очки", note: "Точка приносит вдвое больше очков" },
-    scout: { icon: "🔍", name: "Разведка", note: "Видно, сколько ходов сегодня было у точки" },
+    shield: { icon: "🛡", name: "Щит", note: "Пока щит стоит, чужие не пробьют точку" },
+    fog: { icon: "🌫", name: "Туман", note: "Соперники не видят, насколько крепки ваши точки" },
+    double: { icon: "×2", name: "Двойные очки", note: "Точка приносит вдвое больше очков войны" },
+    scout: { icon: "🔍", name: "Разведка", note: "Покажет, сколько атак было у точки сегодня" },
   };
 
   let session = window.ZhidaoSession || null;
@@ -229,12 +229,12 @@
     } catch (_) { /* без подсказки расстояния играть можно */ }
   }
   function distanceText(p) {
-    if (!p.coordinates || !fix) return { text: "Нажмите «Где я» на карте — покажу, далеко ли до точки", near: false };
+    if (!p.coordinates || !fix) return { text: "Нажмите «Где я» на карте — подскажу, сколько идти до точки", near: false };
     const target = { lon: p.coordinates[0], lat: p.coordinates[1] };
     const meters = Math.round(metersBetween(fix, target));
     const radius = state ? state.radius_m : 70;
-    if (meters <= radius) return { text: `Вы у точки: ${meters} м — можно ходить`, near: true };
-    return { text: `До точки ${meters} м · идите ${compassWord(fix, target)}`, near: false };
+    if (meters <= radius) return { text: `Вы на месте: до точки ${meters} м — в бой!`, near: true };
+    return { text: `До точки ${meters} м — идите ${compassWord(fix, target)}`, near: false };
   }
 
   // --- слой на карте -------------------------------------------------------------------
@@ -545,7 +545,7 @@
       chips.append(chip);
     });
     box.append(chips);
-    if (!open) box.append(node("p", "capture-meta", "Взносы принимаются, пока идёт Захват"));
+    if (!open) box.append(node("p", "capture-meta", "Копилку можно пополнять, пока идут бои"));
     return box;
   }
 
@@ -561,7 +561,7 @@
       poolKeys.delete(slot);
       const text = result.activated
         ? `${ABILITY[ability].icon} ${ABILITY[ability].name} включён!`
-        : `Взнос ${result.paid}★ · собрано ${result.collected}/${result.price}★`;
+        : `Вклад принят: ${result.paid}★ · в копилке ${result.collected} из ${result.price}★`;
       window.showToast?.(text);
       if (result.activated && window.ZhidaoSounds) window.ZhidaoSounds.play("rare");
       if (target) noteText = text;
@@ -624,10 +624,10 @@
         c.append(node("span", "hq-ic", icon), node("b", null, String(value)), node("small", null, label));
         res.append(c);
       };
-      cell("★", mine.score, "очки войны");
+      cell("★", state.stars == null ? "—" : state.stars, "звёзды");
       cell("▣", `${mine.points}/${state.points.length}`, "точки");
+      cell("⚑", mine.score, "очки войны");
       cell("▲", `+${mine.today}`, "сегодня");
-      cell("☻", mine.members, "бойцов");
       parts.push(res);
     }
     parts.push(provChain());
@@ -656,14 +656,14 @@
       parts.push(node("p", "capture-cup", `🏆 Война №${state.war.number} окончена · победили: ${names}`));
     } else {
       const reward = state.daily_reward;
-      parts.push(node("p", "capture-meta", `Лидер дня получит +${reward.stars}★ и +${reward.rep} REP — тем, кто сегодня играл`));
+      parts.push(node("p", "capture-meta", `Лидер дня: +${reward.stars}★ и +${reward.rep} REP каждому, кто сегодня участвовал`));
       let status;
       if (!state.enabled) status = "Захват выключен вожатым";
       else if (state.window.open) {
         const left = minutesLeft(state.window.closes_at);
-        status = `Захват открыт до ${clock(state.window.closes_at)} · осталось ${left >= 60 ? `${Math.floor(left / 60)} ч ${left % 60} мин` : `${left} мин`}`;
+        status = `Бои идут до ${clock(state.window.closes_at)} · осталось ${left >= 60 ? `${Math.floor(left / 60)} ч ${left % 60} мин` : `${left} мин`}`;
       }
-      else status = state.window.opens_at ? `Захват откроется в ${clock(state.window.opens_at)}` : "Захват закрыт";
+      else status = state.window.opens_at ? `Следующее окно боёв — в ${clock(state.window.opens_at)}` : "Окно боёв закрыто";
       parts.push(node("p", `capture-meta${state.enabled && state.window.open ? " is-open" : ""}`, status));
     }
     if (feed.length) {
@@ -816,7 +816,7 @@
     const names = node("div", "hq-province-names");
     const titleLine = node("b", "capture-title", p.name_ru || "Точка кампуса");
     if (p.name_zh) titleLine.append(" ", node("span", "capture-zh", p.name_zh));
-    names.append(titleLine, node("span", "capture-owner", !p.confirmed ? "не подтверждена" : owner ? `Владеют ${owner.ru} · ${owner.zh}` : "Ничья — захватите первыми"));
+    names.append(titleLine, node("span", "capture-owner", !p.confirmed ? "не подтверждена" : owner ? `Владеют ${owner.ru} · ${owner.zh}` : "Свободная точка — поднимите флаг первыми"));
     head.append(flag(owner, " is-big"), names);
     const parts = [close, head];
     if (p.confirmed) {
@@ -880,7 +880,7 @@
         let reason = null;
         if (state.war.finished) reason = "Война окончена — ждём новую";
         else if (!state.enabled) reason = "Захват выключен вожатым";
-        else if (!state.window.open) reason = state.window.opens_at ? `Захват откроется в ${clock(state.window.opens_at)}` : "Захват закрыт";
+        else if (!state.window.open) reason = state.window.opens_at ? `Следующее окно боёв — в ${clock(state.window.opens_at)}` : "Окно боёв закрыто";
         else if (!p.action) reason = "Точка вашей фракции укреплена до предела";
         else if (p.action === "attack" && p.shield_until) reason = "Точка под щитом";
         else if (wait) {
