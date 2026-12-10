@@ -322,6 +322,9 @@ def save(
             (status, json.dumps(state, ensure_ascii=False), json.dumps(settings),
              iso(now), room_id),
         )
+    # Партия доиграна — след для приказа «сыграй за столом» и очков Дома.
+    from . import campaign
+    campaign.note_table_game(conn, room_id, state, now)
 
 
 def add_points(conn: sqlite3.Connection, room_id: int, points: dict[int, int]) -> None:

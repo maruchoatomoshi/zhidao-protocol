@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0027**. Таблиц: **67**, явных индексов: **32**, триггеров: **7**.
+Последняя миграция: **0028**. Таблиц: **72**, явных индексов: **32**, триггеров: **7**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -40,6 +40,7 @@
 | 0025 | `0025_smuggle_market.sql` | Рынок Контрабанды, этап 2 (V4_GAMES.md §4.12): торговля на весь кампус на один день. |
 | 0026 | `0026_drop_disabled_at_scope_rooms.sql` | Two small schema defects, found while auditing the games work: a dead |
 | 0027 | `0027_beacons.sql` | Метки на кампусе (V4_GAMES.md §3.7): QR-табличка у каждой точки Захвата. |
+| 0028 | `0028_campaign.sql` | Кампания поездки: Дома, Приказы штаба, серия (V4_CAMPAIGN.md). |
 
 ## Таблицы
 
@@ -1335,3 +1336,65 @@ _создана в 0027_
 
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (season_id, token)
+
+### Созданы в 0028 — `0028_campaign.sql`
+
+#### `v4_campaign_days`
+
+_создана в 0028_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `day` | TEXT | да |  | 3 |
+| `complete` | INTEGER | да |  |  |
+| `settled_at` | TEXT | да |  |  |
+
+#### `v4_campaign_events`
+
+_создана в 0028_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `day` | TEXT | да |  | 3 |
+| `kind` | TEXT | да |  | 4 |
+| `ref` | TEXT | да |  | 5 |
+| `created_at` | TEXT | да |  |  |
+
+#### `v4_campaign_milestones`
+
+_создана в 0028_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `days` | INTEGER | да |  | 3 |
+| `granted_at` | TEXT | да |  |  |
+
+#### `v4_campaign_orders`
+
+_создана в 0028_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `day` | TEXT | да |  | 3 |
+| `slot` | INTEGER | да |  | 4 |
+| `kind` | TEXT | да |  |  |
+| `done_at` | TEXT |  |  |  |
+
+#### `v4_campaign_skip_days`
+
+_создана в 0028_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `day` | TEXT | да |  | 2 |
+| `actor_account_id` | INTEGER | да |  |  |
+| `created_at` | TEXT | да |  |  |

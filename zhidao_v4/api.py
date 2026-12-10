@@ -26,6 +26,7 @@ from .workshop_api import register_workshop
 from .marks_api import register_marks
 from .story_api import register_story
 from .beacons_api import register_beacons
+from .campaign_api import register_campaign
 from .capture_api import register_capture
 from .royale_api import register_royale
 from .agent_api import register_agent
@@ -796,6 +797,7 @@ def create_app(
     register_sabotage(app, _current_principal, _csrf_principal)
     register_market(app, _current_principal, _csrf_principal)
     register_today(app, _current_principal)
+    register_campaign(app, _current_principal, _csrf_principal)
     register_rep(app, _current_principal)
     register_games(app, _current_principal, _csrf_principal, _architect_writer)
     return app

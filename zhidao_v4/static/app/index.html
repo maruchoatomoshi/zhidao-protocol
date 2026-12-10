@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="./diary.css?v=662b9bb247">
   <link rel="stylesheet" href="./economy.css?v=a4d218897e">
   <link rel="stylesheet" href="./shop.css?v=526e058a62">
-  <link rel="stylesheet" href="./cosmetics.css?v=0fe5b7c468">
+  <link rel="stylesheet" href="./cosmetics.css?v=eed637e3f6">
   <link rel="stylesheet" href="./meet.css?v=e396112639">
   <link rel="stylesheet" href="./trade.css?v=dbe9d9aca3">
   <link rel="stylesheet" href="./virus.css?v=1198560e6f">
@@ -67,8 +67,9 @@
   <link rel="stylesheet" href="./common-pass.css?v=8ea3492020">
   <link rel="stylesheet" href="./game-door.css?v=54f7d3c349">
   <link rel="stylesheet" href="./tutorial.css?v=9fa6641745">
+  <link rel="stylesheet" href="./capture-hq.css?v=ebdd0ddeca">
+  <link rel="stylesheet" href="./home-campaign.css?v=2eac54e7f4">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
-  <link rel="stylesheet" href="./capture-hq.css?v=58a1731ffe">
   </head>
 <body>
   <!-- Заставка при запуске: сцену строит intro.js (inline-стили запрещены CSP), какую сцену играть сегодня — решает intro-schedule.js. Слои tools/intro_layers.py ей не нужны, нужен один logo.webp. -->
@@ -251,6 +252,9 @@
           <b class="zd-ticker-tag" aria-hidden="true">新闻</b>
           <div class="zd-ticker-window"><div class="zd-ticker-track" id="homeTicker"><span class="zd-ticker-run"><span>ZHIDAO Hainan на связи</span></span></div></div>
         </div>
+
+        <!-- Кампания поездки: полоса актов, Дом и три приказа штаба. Рисует home-campaign.js по GET /api/v4/campaign. -->
+        <section class="home-campaign" id="homeCampaign" aria-label="Кампания поездки" aria-live="polite" hidden></section>
 
         <article class="glass-card now-card" id="homeNow" aria-labelledby="homeNowTitle" hidden>
           <div class="xp-only xp-titlebar"><img src="./assets/icons/desktop-spy.svg" alt=""><h2>Сейчас</h2><span lang="zh" aria-hidden="true">现在</span></div>
@@ -1356,6 +1360,7 @@
   <script src="./game-shell.js?v=29ccd6fc75" defer></script>
   <script src="./games-catalog.js?v=923deb9388" defer></script>
   <script src="./home-now.js?v=a222f4f03a" defer></script>
+  <script src="./home-campaign.js?v=fa10f54b3f" defer></script>
   <script src="./home-sky.js?v=ebc646fd77" defer></script>
 </body>
 </html>

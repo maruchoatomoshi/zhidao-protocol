@@ -5,7 +5,8 @@
    стилей Захвата, поэтому перебивает capture.css и capture-sheet.css. */
 
 /* --- палитра ------------------------------------------------------------------------- */
-.map-game.is-hq, .glass-card.capture-hud, .glass-card.capture-card, .glass-card.capture-duel {
+.map-game.is-hq, .glass-card.capture-hud, .glass-card.capture-card, .glass-card.capture-duel,
+html[data-design][data-theme] .glass-card.glass-card.capture-card.capture-card {
   --hq-bg: #1f2a24; --hq-bg2: #2a382f; --hq-deep: #151b17; --hq-line: #3d5044; --hq-gold: #c9a54b;
   --case-ink: #ece5d0; --case-muted: #aaa790;
 }
