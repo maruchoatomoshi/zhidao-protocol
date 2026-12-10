@@ -112,3 +112,35 @@ html[data-design] .glass-card.capture-card .capture-title, .glass-card.capture-c
 .map-game.is-hq .map-game-text :is(.hq-chip, .hq-seg) b { font: 700 14px/1.2 Tahoma, sans-serif; letter-spacing: 0; text-transform: none; color: inherit; }
 .map-game.is-hq .hq-seg b { font-size: 13px; }
 @media (max-width: 360px) { .hq-row > span:nth-child(4) { display: none; } }
+
+/* --- карта: территории и знаки точек -------------------------------------------------------
+   Территория — штриховка цвета фракции (<pattern> capture-hatch-* строит capture.js) и
+   жёсткая граница, как на штабной карте. Знак точки — шестиугольная плита с гербом
+   фракции и делениями защиты под ней. Карту и её контейнер не трогаем: рисуем только
+   свой слой. */
+.capture-zones .capture-zone { fill-opacity: .3; stroke-width: 2.5; stroke-opacity: .95; filter: drop-shadow(0 0 .6px #0b130e99); }
+.capture-zones .capture-zone[data-faction="azure"] { fill: url(#capture-hatch-azure); fill-opacity: 1; }
+.capture-zones .capture-zone[data-faction="crimson"] { fill: url(#capture-hatch-crimson); fill-opacity: 1; }
+.capture-zones .capture-zone[data-faction="gold"] { fill: url(#capture-hatch-gold); fill-opacity: 1; }
+.capture-zones .capture-zone.is-mine { stroke-width: 3.4; }
+.capture-zones .capture-zone.is-contested, .capture-zones .capture-zone.is-contested[data-faction] { fill: url(#capture-contest-hatch); fill-opacity: 1; }
+.capture-zones .capture-zone.is-draft { fill: #8a9aa6; fill-opacity: .08; stroke-width: 1.2; }
+
+.capture-points .capture-hit { fill: transparent; stroke: none; }
+.capture-points .capture-glow { fill: var(--faction, #8a9aa6); opacity: .2; }
+.capture-points .capture-core {
+  fill: #18211b; stroke: var(--faction, #8a9aa6); stroke-width: 3; stroke-linejoin: round;
+  filter: drop-shadow(0 1.5px 2px #0009);
+}
+.capture-points .capture-crest { fill: var(--faction, #8a9aa6); stroke: none; pointer-events: none; }
+.capture-points .capture-crest.is-empty { fill: #8a9aa6; opacity: .7; }
+.capture-points .capture-point:not(.is-draft)[style*="--faction"] .capture-crest { stroke: #fff; stroke-width: 1.1; paint-order: stroke; }
+.capture-points .capture-pip { fill: #0f1612; stroke: #c9a54b; stroke-width: 1; }
+.capture-points .capture-pip.is-on { fill: #f0d98a; stroke: #6f5a26; }
+.capture-points .capture-level { fill: #f0d98a; font: 700 12px/1 Georgia, serif; }
+.capture-points .capture-point.is-draft .capture-core { fill: #1d2620; stroke: #8a9aa6; stroke-dasharray: 3 2.5; filter: none; }
+.capture-points .capture-point.is-selected .capture-core, .capture-points .capture-point:focus-visible .capture-core { stroke: #fff; stroke-width: 3.6; }
+.capture-points .capture-point.is-double .capture-core { stroke: #ffd54a; }
+.capture-points .capture-point.is-contested .capture-core { stroke: #ff4a3d; }
+.capture-points .capture-point.is-shielded .capture-ring { fill: none; stroke: #ffd54a; stroke-width: 2; stroke-dasharray: 5 3; }
+.capture-points .capture-point.is-flash .capture-core { stroke: #fff; }

@@ -19,7 +19,7 @@
   const $ = (id) => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
   const REFRESH_MS = 30000;
-  const SIZE = 1.15;          // ромб 10 единиц → примерно 11 px на экране
+  const SIZE = 0.8;          // ромб 10 единиц → примерно 11 px на экране
   const NEUTRAL = "#8a9aa6";
   const ACTIONS = { capture: "Захватить", reinforce: "Укрепить", attack: "Пробить защиту" };
   const RESULTS = {
@@ -262,6 +262,26 @@
     defs.append(pattern);
   }
 
+  // Территория фракции — штриховка её цвета, как на штабных картах: лёгкая подложка
+  // и диагональные линии. Один <pattern> на фракцию в <defs> карты.
+  function ensureHatches() {
+    if (!ui || !ui.svg) return;
+    let defs = ui.svg.querySelector("defs");
+    if (!defs) {
+      defs = svg("defs", {});
+      ui.svg.insertBefore(defs, ui.svg.firstChild);
+    }
+    const list = (state && state.factions) || [];
+    for (const f of list) {
+      const id = `capture-hatch-${f.code}`;
+      if (defs.querySelector(`#${id}`)) continue;
+      const pattern = svg("pattern", { id, width: "9", height: "9", patternTransform: "rotate(-35)", patternUnits: "userSpaceOnUse" });
+      pattern.append(svg("rect", { width: "9", height: "9", fill: f.color, "fill-opacity": ".17" }));
+      pattern.append(svg("rect", { width: "2.4", height: "9", fill: f.color, "fill-opacity": ".5" }));
+      defs.append(pattern);
+    }
+  }
+
   // --- кварталы по дорогам (основной способ, решение пользователя 2026-09-27) ----------
   //
   // Кампус разрезан настоящими дорогами из campus.geojson на кварталы, квартал
@@ -372,6 +392,15 @@
     return cells;
   }
 
+  const HEX = (r) => `M0 ${-r} L${(r * 0.866).toFixed(1)} ${-r / 2} L${(r * 0.866).toFixed(1)} ${r / 2} L0 ${r} L${(-r * 0.866).toFixed(1)} ${r / 2} L${(-r * 0.866).toFixed(1)} ${-r / 2}Z`;
+  // Герб внутри плиты — та же форма, что у флажка фракции в штабе (hq-flag).
+  const CREST = {
+    azure: "M0 -7 L7 0 L0 7 L-7 0Z",
+    crimson: "M0 -7 L8 6 L-8 6Z",
+    gold: "M0 -7 A7 7 0 1 1 0 7 A7 7 0 1 1 0 -7Z",
+    none: "M-4 -1 H4 V1 H-4Z",
+  };
+
   function drawZone(polys, p, owner, mine, contested) {
     const rings = (polys || []).flat().filter((ring) => ring.length >= 3);
     if (!rings.length) return null;
@@ -383,6 +412,7 @@
     const d = rings.map((ring) => `M${ring.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join("L")}Z`).join("");
     const zone = svg("path", { class: classes.join(" "), d, "fill-rule": "evenodd" });
     zone.dataset.point = p.code;
+    if (owner) zone.dataset.faction = owner.code;
     zone.style.setProperty("--faction", owner ? owner.color : NEUTRAL);
     return zone;
   }
@@ -397,7 +427,7 @@
         const first = label.querySelector("tspan");
         if (first && !label.classList.contains("is-under-point")) {
           label.classList.add("is-under-point");
-          first.setAttribute("dy", "2.4em");
+          first.setAttribute("dy", "3em");
         }
       });
     }
@@ -409,6 +439,7 @@
     ui.layer.querySelector(".capture-zones")?.remove();
     if (!state || !state.points.length || !window.ZhidaoCampus) return;
     ensureContestPattern();
+    ensureHatches();
     lowerLabels(state.points);
     const zoneCells = computeZones(state.points);
     const zones = svg("g", { class: "capture-zones" });
@@ -440,13 +471,24 @@
       item.dataset.point = p.code;
       item.style.setProperty("--faction", owner ? owner.color : NEUTRAL);
       const shape = svg("g", { class: "capture-shape" });
-      shape.append(svg("path", { class: "capture-glow", d: "M0 -17 L17 0 L0 17 L-17 0Z" }));
-      if (p.shield_until) shape.append(svg("path", { class: "capture-ring", d: "M0 -14 L14 0 L0 14 L-14 0Z" }));
-      shape.append(svg("path", { class: "capture-core", d: "M0 -10 L10 0 L0 10 L-10 0Z" }));
+      shape.append(svg("circle", { class: "capture-hit", r: "30" }));
+      shape.append(svg("circle", { class: "capture-glow", r: "21" }));
+      if (p.shield_until) shape.append(svg("path", { class: "capture-ring", d: HEX(19) }));
+      shape.append(svg("path", { class: "capture-core", d: HEX(15) }));
+      if (owner) shape.append(svg("path", { class: "capture-crest", d: CREST[owner.code] || CREST.azure }));
+      else shape.append(svg("path", { class: "capture-crest is-empty", d: CREST.none }));
       if (p.owner) {
-        const text = svg("text", { class: "capture-level", y: "3.6", "text-anchor": "middle" });
-        text.textContent = p.hidden ? "?" : String(p.level);
-        shape.append(text);
+        const max = Math.max(1, Number(p.max_level) || 3);
+        const row = svg("g", { class: "capture-pips", transform: `translate(${(-(max - 1) * 5).toFixed(1)} 21)` });
+        for (let i = 0; i < max; i += 1) {
+          row.append(svg("rect", { class: `capture-pip${!p.hidden && i < p.level ? " is-on" : ""}`, x: String(i * 10 - 3.5), y: "-2.5", width: "7", height: "4.5" }));
+        }
+        shape.append(row);
+        if (p.hidden) {
+          const q = svg("text", { class: "capture-level", y: "4.4", "text-anchor": "middle" });
+          q.textContent = "?";
+          shape.append(q);
+        }
       }
       item.append(shape);
       group.append(item);
