@@ -64,6 +64,49 @@
     return span;
   }
 
+  function flag(code) {
+    const f = node("span", "hq-flag is-mini");
+    f.dataset.crest = code || "none";
+    const color = faction(code);
+    if (color) f.style.setProperty("--faction", color.color);
+    return f;
+  }
+
+  function side(duel, who) {
+    const info = duel[who];
+    const f = faction(info.faction);
+    const box = node("div", `duel-side is-${who}`);
+    if (f) box.style.setProperty("--faction", f.color);
+    box.append(flag(info.faction), node("b", "duel-name", who === "you" ? "Вы" : info.name || "Соперник"),
+      node("small", "duel-house", f ? f.ru : ""));
+    return box;
+  }
+
+  function track(label, done, total, who) {
+    const row = node("div", `duel-track is-${who}`);
+    row.setAttribute("role", "img");
+    row.setAttribute("aria-label", `${label}: ${done} из ${total}`);
+    for (let i = 0; i < total; i += 1) row.append(node("i", i < done ? "is-on" : null));
+    return row;
+  }
+
+  function versus(duel, you, rival, total, caption) {
+    const box = node("div", "duel-vs");
+    const mid = node("div", "duel-mid");
+    mid.append(node("b", null, "VS"));
+    if (duel.point) mid.append(node("small", null, duel.point.name_ru || duel.point.code));
+    box.append(side(duel, "you"), mid, side(duel, "rival"));
+    const tracks = node("div", "duel-tracks");
+    const mine = track("Вы", you, total, "you");
+    const theirs = track("Соперник", rival, total, "rival");
+    [[mine, duel.you], [theirs, duel.rival]].forEach(([row, info]) => {
+      const f = faction(info.faction);
+      if (f) row.style.setProperty("--faction", f.color);
+    });
+    tracks.append(mine, node("span", "duel-caption", caption), theirs);
+    return [box, tracks];
+  }
+
   function countdown(deadlineMs) {
     const span = node("span", "capture-duel-left");
     span.dataset.deadline = String(deadlineMs);
@@ -175,20 +218,21 @@
   }
 
   function drawHead(duel) {
-    const head = node("div", "capture-hud-head");
-    head.append(node("span", "capture-label", `⚔ ${KINDS[duel.kind]}`));
-    const rival = faction(duel.rival.faction);
-    head.append(chip(duel.rival.faction, `против ${duel.rival.name}${rival ? ` · ${rival.zh}` : ""}`));
-    const parts = [head];
-    if (duel.point) parts.push(node("p", "capture-owner", `За точку: ${duel.point.name_ru || duel.point.code}`));
+    const parts = [node("span", "capture-label", `⚔ ${KINDS[duel.kind]}`)];
+    if (duel.sheet) {
+      const sh = duel.sheet;
+      parts.push(...versus(duel, sh.answered, sh.rival_answered, sh.total, `ответы · ${Math.min(sh.answered + 1, sh.total)}/${sh.total}`));
+    } else {
+      const t = duel.tactics;
+      parts.push(...versus(duel, t.wins.you, t.wins.rival, t.needed || 2, `раунд ${t.round}`));
+    }
     return parts;
   }
 
   function drawSheet(duel) {
     const s = duel.sheet;
     const parts = [node("p", "capture-meta", HELP[duel.kind])];
-    const status = node("p", "capture-meta is-open",
-      `${s.current ? `Вопрос ${s.answered + 1} из ${s.total}` : "Вы ответили на все"} · соперник ${s.rival_answered}/${s.total} · `);
+    const status = node("p", "capture-meta is-open duel-timer", s.current ? "Осталось " : "Вы ответили на все · ");
     status.append(countdown(timeOf(s.deadline)));
     parts.push(status);
     if (!s.current) {
@@ -211,13 +255,16 @@
   function drawTactics(duel) {
     const t = duel.tactics;
     const parts = [node("p", "capture-meta", HELP.tactics)];
-    const status = node("p", "capture-meta is-open", `Раунд ${t.round} · вы ${t.wins.you} : ${t.wins.rival} соперник · `);
+    const status = node("p", "capture-meta is-open duel-timer", "На ход ");
     status.append(countdown(timeOf(t.round_deadline)));
     parts.push(status);
     if (t.last) {
-      const verdict = t.last.winner === "tie" ? "ничья" : t.last.winner === "you" ? "раунд ваш" : "раунд соперника";
-      parts.push(node("p", "capture-meta",
-        `Прошлый раунд: вы ${t.last.you ? MOVE_TEXT[t.last.you] : "—"} · соперник ${t.last.rival ? MOVE_TEXT[t.last.rival] : "—"} → ${verdict}`));
+      const tone = t.last.winner === "tie" ? "tie" : t.last.winner === "you" ? "you" : "rival";
+      const verdict = { tie: "ничья", you: "раунд ваш", rival: "раунд соперника" }[tone];
+      const clash = node("div", `duel-clash is-${tone}`);
+      const mv = (m) => (m ? MOVE_TEXT[m] : "—");
+      clash.append(node("span", null, `Вы · ${mv(t.last.you)}`), node("b", null, verdict), node("span", null, `${mv(t.last.rival)} · соперник`));
+      parts.push(clash);
     }
     if (t.your_move) {
       parts.push(node("p", "capture-owner", `Ваш ход: ${MOVE_TEXT[t.your_move]}`),
@@ -227,6 +274,7 @@
     const moves = node("div", "capture-duel-moves");
     MOVES.forEach(([move, zh, ru]) => {
       const b = button("btn btn-secondary capture-duel-move", "", () => sendMove(move));
+      b.dataset.move = move;
       b.append(node("b", null, zh), node("small", null, ru));
       moves.append(b);
     });

@@ -144,3 +144,61 @@ html[data-design] .glass-card.capture-card .capture-title, .glass-card.capture-c
 .capture-points .capture-point.is-contested .capture-core { stroke: #ff4a3d; }
 .capture-points .capture-point.is-shielded .capture-ring { fill: none; stroke: #ffd54a; stroke-width: 2; stroke-dasharray: 5 3; }
 .capture-points .capture-point.is-flash .capture-core { stroke: #fff; }
+
+/* --- дуэль: противостояние, шкалы, ходы -----------------------------------------------------
+   «Вы» слева, соперник справа, между ними VS и точка. Под шапкой — шкалы прогресса
+   обеих сторон цветом их фракций. Разметку строит capture-duel.js. */
+.capture-duel .duel-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 8px; }
+.capture-duel .duel-side { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 8px 10px; background: var(--hq-deep); box-shadow: inset 3px 0 0 var(--faction, var(--hq-line)); }
+.capture-duel .duel-side.is-rival { grid-template-columns: minmax(0, 1fr) auto; text-align: right; box-shadow: inset -3px 0 0 var(--faction, var(--hq-line)); }
+.capture-duel .duel-side.is-rival .hq-flag { order: 2; }
+.capture-duel .duel-side .hq-flag { grid-row: span 2; }
+.capture-duel .duel-name { font: 700 15px/1.2 Georgia, "PT Serif", serif; color: var(--case-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capture-duel .duel-house { font: 12px/1.2 Tahoma, sans-serif; color: var(--case-muted); }
+.capture-duel .duel-mid { display: grid; align-content: center; justify-items: center; gap: 2px; max-width: 84px; text-align: center; }
+.capture-duel .duel-mid b { font: 700 20px/1 Georgia, "PT Serif", serif; letter-spacing: .08em; color: var(--hq-gold); }
+.capture-duel .duel-mid small { font: 12px/1.2 Tahoma, sans-serif; color: var(--case-muted); overflow-wrap: anywhere; }
+.capture-duel .duel-tracks { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.capture-duel .duel-caption { font: 700 12px/1.2 Tahoma, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--case-muted); text-align: center; max-width: 84px; }
+.capture-duel .duel-track { display: flex; gap: 3px; }
+.capture-duel .duel-track.is-rival { flex-direction: row-reverse; }
+.capture-duel .duel-track i { flex: 1; height: 8px; min-width: 0; background: var(--hq-deep); box-shadow: inset 0 0 0 1px var(--hq-line); }
+.capture-duel .duel-track i.is-on { background: var(--faction, var(--hq-gold)); box-shadow: inset 0 0 0 1px #0d120f66; }
+.capture-duel .duel-timer { text-align: center; }
+
+.capture-duel .capture-question { background: #ece0bd; color: #2a2316; box-shadow: inset 0 0 0 2px #b39b5c; border: 0; border-radius: 0; }
+.capture-duel .capture-question .capture-hanzi, .capture-duel .capture-question .capture-duel-word { color: #2a2316; }
+.capture-duel .capture-question .capture-pinyin, .capture-duel .capture-question .capture-meta { color: #5b4f33; }
+.capture-duel .capture-question .capture-options .btn { background: #f6efd6; color: #2a2316; box-shadow: inset 0 0 0 1px #b39b5c, 0 2px 0 #b39b5c; }
+html[data-design] .capture-duel .capture-question .capture-options .btn.btn-secondary { background: #f6efd6; color: #2a2316; box-shadow: inset 0 0 0 1px #b39b5c, 0 2px 0 #b39b5c; }
+
+.capture-duel .capture-duel-moves { gap: 8px; }
+html[data-design] .capture-duel .btn.capture-duel-move { min-height: 88px; align-content: center; box-shadow: inset 0 0 0 1px var(--hq-line), inset 0 3px 0 var(--move, var(--hq-gold)); }
+.capture-duel .capture-duel-move[data-move="attack"] { --move: #d2584f; }
+.capture-duel .capture-duel-move[data-move="defend"] { --move: #4f9bd2; }
+.capture-duel .capture-duel-move[data-move="trick"] { --move: #c9a54b; }
+.capture-duel .capture-duel-move b { font-size: 34px; color: var(--case-ink); }
+.capture-duel .capture-duel-move small { font-size: 13px; color: var(--case-muted); }
+
+.capture-duel .duel-clash { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; padding: 8px 10px; background: var(--hq-deep); font: 13px/1.3 Tahoma, sans-serif; color: var(--case-muted); }
+.capture-duel .duel-clash span:last-child { text-align: right; }
+.capture-duel .duel-clash b { font: 700 13px/1.2 Georgia, serif; text-transform: uppercase; letter-spacing: .05em; text-align: center; }
+.capture-duel .duel-clash.is-you b { color: #7fe3a0; }
+.capture-duel .duel-clash.is-rival b { color: #ff8f84; }
+.capture-duel .duel-clash.is-tie b { color: var(--hq-gold); }
+
+.capture-duel .capture-duel-code { display: block; padding: 12px 8px; text-align: center; background: #ece0bd; color: #2a2316; box-shadow: inset 0 0 0 2px #b39b5c; font: 700 40px/1.1 Georgia, "PT Serif", serif; letter-spacing: .18em; }
+.capture-duel .capture-duel-join input { background: #f6efd6; color: #2a2316; border: 0; box-shadow: inset 0 0 0 2px #b39b5c; border-radius: 0; }
+@media (max-width: 360px) { .capture-duel .duel-mid { max-width: 60px; } .capture-duel .duel-name { font-size: 14px; } }
+html[data-design] .capture-duel .capture-meta { color: #c3bfa6; }
+html[data-design] .capture-duel .capture-meta.is-open { color: #8fd9a8; }
+.glass-card.capture-duel > * { min-width: 0; }
+.capture-duel .capture-duel-join input { min-width: 0; flex: 1 1 0; width: 100%; }
+.capture-duel .capture-duel-join .btn { flex: 0 1 auto; }
+@media (max-width: 360px) {
+  .capture-duel .duel-house { display: none; }
+  .capture-duel .duel-side { padding: 8px; column-gap: 6px; }
+  .capture-duel .duel-name { font-size: 13px; }
+  .capture-duel .duel-caption { display: none; }
+  .capture-duel .duel-tracks { grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); }
+}
