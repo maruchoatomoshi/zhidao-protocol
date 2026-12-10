@@ -103,14 +103,16 @@
     zh.setAttribute("aria-hidden", "true");
     title.append(zh);
     const note = node("small", null, game.note);
+    const order = node("small", "catalog-order");
+    order.hidden = true;
     const text = node("span", "catalog-tile-text");
-    text.append(title, note);
+    text.append(title, note, order);
     const badge = node("span", "catalog-badge");
     badge.hidden = true;
     const time = node("time", "catalog-time");
     tile.append(time, img, text, badge);
     tile.addEventListener("click", () => show(game.key));
-    tiles.set(game.key, { game, tile, note, badge, time });
+    tiles.set(game.key, { game, tile, note, badge, time, order });
   });
 
   function place({ key, group, badgeText, badgeKind, noteText, time }) {
@@ -121,6 +123,36 @@
     entry.note.textContent = noteText || entry.game.note;
     entry.time.textContent = time || "";
     groups[group].grid.append(entry.tile);
+  }
+
+  /* ——— приказы штаба: отметка на плитке игры, в которой есть невыполненный приказ ——— */
+  // Какие игры каталога закрывают приказ этого вида (см. campaign.json, «orders»).
+  const ORDER_GAME = { table: "table", capture: "capture", duel: "capture", mark: "capture" };
+  let orderTags = new Map();
+  function applyOrders(data) {
+    const tags = new Map();
+    const mine = data && data.orders;
+    if (mine && !mine.skip_day) {
+      (mine.list || []).forEach((item) => {
+        const key = ORDER_GAME[item.kind];
+        if (key && !item.done) tags.set(key, `Приказ дня: ${item.text_ru}`);
+      });
+    }
+    const house = data && data.house_order;
+    if (house && house.progress < house.target && ORDER_GAME[house.kind] && !tags.has(ORDER_GAME[house.kind])) {
+      tags.set(ORDER_GAME[house.kind], `Приказ Дома: ${house.text_ru} (${house.progress}/${house.target})`);
+    }
+    const changed = JSON.stringify([...tags]) !== JSON.stringify([...orderTags]);
+    orderTags = tags;
+    paintOrders();
+    if (changed && lastItems) classify(lastItems.items, lastItems.signed);
+  }
+  function paintOrders() {
+    tiles.forEach((entry, key) => {
+      const text = orderTags.get(key);
+      entry.order.hidden = !text;
+      entry.order.textContent = text ? `⚑ ${text}` : "";
+    });
   }
 
   /* ——— главный блок ——— */
@@ -190,7 +222,7 @@
   function drawHero(liveEntry, nextEntry, signed) {
     if (!signed) { hero.hidden = true; heroSig = ""; stopTick(); return; }
     hero.hidden = false;
-    const sig = liveEntry ? `live:${liveEntry.key}:${liveEntry.badgeText}:${liveEntry.noteText}` : `quiet:${nextEntry ? nextEntry.key + nextEntry.at : "none"}`;
+    const sig = liveEntry ? `live:${liveEntry.key}:${liveEntry.badgeText}:${liveEntry.noteText}:${orderTags.get(liveEntry.key) || ""}` : `quiet:${nextEntry ? nextEntry.key + nextEntry.at : "none"}`;
     if (sig === heroSig) return;
     heroSig = sig;
     stopTick();
@@ -207,7 +239,9 @@
       const title = node("b", null, game.title);
       const zh = node("span", null, game.zh); zh.lang = "zh"; zh.setAttribute("aria-hidden", "true");
       title.append(zh);
-      text.append(pulse, title, node("small", null, liveEntry.noteText || game.note), node("span", "ev-go", liveEntry.key === "agent" ? "Открыть ›" : "Войти в игру ›"));
+      text.append(pulse, title, node("small", null, liveEntry.noteText || game.note));
+      if (orderTags.has(liveEntry.key)) text.append(node("small", "catalog-order", `⚑ ${orderTags.get(liveEntry.key)}`));
+      text.append(node("span", "ev-go", liveEntry.key === "agent" ? "Открыть ›" : "Войти в игру ›"));
       card.append(img, text);
       card.addEventListener("click", () => show(liveEntry.key));
       hero.replaceChildren(card);
@@ -231,7 +265,9 @@
     if (nextAt) startTick();
   }
 
+  let lastItems = null;
   function classify(items, signed = false) {
+    lastItems = { items, signed };
     const by = Object.fromEntries((items || []).map((item) => [item.key, item]));
     const entries = [];
     const add = (key, group, badgeText, badgeKind, noteText, time, at) => entries.push({ key, group, badgeText, badgeKind, noteText, time, at });
@@ -297,13 +333,18 @@
   async function refresh() {
     clearTimeout(timer);
     if (!onGames() || document.hidden) return;
-    if (!signedIn()) { classify([], false); return; }
+    if (!signedIn()) { classify([], false); applyOrders(null); return; }
     const account = session?.account?.id;
     try {
       const response = await fetch("/api/v4/today", { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
       if (account !== session?.account?.id) return;
       if (response.ok) classify((await response.json()).items, true);
       else if (response.status === 401) window.dispatchEvent(new Event("zhidao:session-expired"));
+      // Приказы — украшение: если не пришли, каталог остаётся как был.
+      fetch("/api/v4/campaign", { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } })
+        .then((reply) => (reply.ok ? reply.json() : null))
+        .then((data) => { if (account === session?.account?.id) applyOrders(data); })
+        .catch(() => {});
     } catch (_) {
       /* плитки остаются на прежних местах */
     } finally {

@@ -325,6 +325,13 @@
   font: 800 11px/1.2 var(--font-ui); letter-spacing: 0.04em; color: #fff; background: #d2332b;
 }
 .catalog-badge.is-open { background: #2f9c3f; }
+.catalog-order {
+  display: block; margin-top: 3px; padding: 3px 7px; border-radius: 4px; width: fit-content; max-width: 100%;
+  font: 800 12px/1.3 var(--font-ui); color: #1d1850; background: linear-gradient(180deg, #ffe066, #ffb21e);
+  box-shadow: 0 1px 0 #b36b00;
+}
+.catalog-order[hidden] { display: none; }
+.catalog-tile small.catalog-order, :root[data-theme="dark"] .catalog-tile small.catalog-order, .ev-hero small.catalog-order { color: #1d1850; font-weight: 800; }
 .catalog-badge[hidden] { display: none; }
 .catalog-group:not(.is-live) .catalog-badge { top: 2px; left: 2px; }
 :root[data-theme="dark"] .catalog-heading { color: #8fd3f0; }
