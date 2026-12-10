@@ -118,7 +118,7 @@
      новость экрана, а появлялась она так же, как абзац правил. Карточка
      раскрывается, когда появляется впервые и когда роль сменилась (заразили,
      вывели); опрос сервера, перерисовывающий то же самое, её не трогает. */
-  const ROLE_HOSTS = { zombieBody: ".zombie-card", agentBody: ".agent-card", sabotageBody: ".sabotage-card" };
+  const ROLE_HOSTS = { agentBody: ".agent-card", sabotageBody: ".sabotage-card" };
   Object.entries(ROLE_HOSTS).forEach(([id, selector]) => {
     const host = document.getElementById(id);
     if (!host) return;

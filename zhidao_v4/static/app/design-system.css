@@ -843,7 +843,7 @@
 
 /* ===========================================================================
    НАСТОЛЬНЫЕ И РОЛЕВЫЕ ИГРЫ. Значения из smuggle.css, agent.css,
-   zombie.css и sabotage.css — один в один, без нового стиля.
+   sabotage.css — один в один, без нового стиля.
    =========================================================================== */
 
 /* --- Контрабанда: карты товаров, события, прилавки --------------------- */
@@ -891,20 +891,6 @@
 .agent-rating li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
 
 /* --- Зомби-протокол: код человека и станции ---------------------------- */
-.zombie-meta{margin:0;color:#4f6f82;font:13px/1.4 var(--font-luna)}
-.zombie-safety{margin:0;padding:6px 10px;border-left:3px solid #d93025;background:#fdecea;color:#7a1f16;font:700 12px/1.4 var(--font-luna)}
-.zombie-headline{margin:0;color:#1b2f3d;font:700 15px/1.3 var(--font-luna)}
-.zombie-card{display:grid;gap:8px;padding:12px;border:2px solid #2d6b3a;border-radius:10px;background:linear-gradient(180deg,#f2fbf4,#dff2e4)}
-.zombie-card p{margin:0}
-.zombie-card.is-zombie{border-color:#5b8a1f;background:linear-gradient(180deg,#eef5e0,#d4e6b5)}
-.zombie-code{color:#062e50;font:700 40px/1.1 var(--font-system);letter-spacing:4px;text-align:center}
-.zombie-tag{display:grid;grid-template-columns:1fr auto;gap:8px}
-.zombie-input{min-height:48px;padding:0 12px;border:2px solid #5b8a1f;border-radius:8px;background:#fff;color:#1b2f3d;font:700 24px/1 var(--font-system);letter-spacing:3px}
-.zombie-question{display:grid;gap:6px;padding:10px;border:1px dashed #5b8a1f;border-radius:8px;background:#fff}
-.zombie-hanzi{color:#1b2f3d;font:700 34px/1.1 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;text-align:center}
-.zombie-grid{display:flex;flex-wrap:wrap;gap:5px}
-.zombie-chip{padding:2px 8px;border-radius:10px;background:#e3f3e9;color:#0b5d2a;font:12px/1.5 var(--font-luna)}
-.zombie-chip.is-zombie{background:#3d4a1f;color:#d8f59a}
 
 /* --- Саботаж: роль, задания у станций, собрание ------------------------ */
 .sabotage-meta{margin:0;color:#4f6f82;font:13px/1.4 var(--font-luna)}
@@ -940,12 +926,6 @@
 [data-theme="dark"] .agent-target,[data-theme="dark"] .agent-mission,[data-theme="dark"] .agent-stats{color:#e8f2fa}
 [data-theme="dark"] .agent-meta{color:#9fc3dc}
 [data-theme="dark"] .agent-news{background:#2e250e;color:#ffe29a}
-[data-theme="dark"] .zombie-card{background:linear-gradient(180deg,#10241a,#0b1a12);color:#dcefff}
-[data-theme="dark"] .zombie-card.is-zombie{background:linear-gradient(180deg,#1c2410,#12180a)}
-[data-theme="dark"] .zombie-code,[data-theme="dark"] .zombie-headline,[data-theme="dark"] .zombie-hanzi{color:#e8f2fa}
-[data-theme="dark"] .zombie-meta{color:#9fc3dc}
-[data-theme="dark"] .zombie-input,[data-theme="dark"] .zombie-question{background:#0d2438;color:#dcefff}
-[data-theme="dark"] .zombie-safety,[data-theme="dark"] .sabotage-safety{background:#3a1a18;color:#ffc9c2}
 [data-theme="dark"] .sabotage-card{background:linear-gradient(180deg,#10243c,#0b1a2c);color:#dcefff}
 [data-theme="dark"] .sabotage-card.is-saboteur{background:linear-gradient(180deg,#3a1a18,#2a1210)}
 [data-theme="dark"] .sabotage-card.is-meeting{background:#2e250e}
@@ -956,9 +936,9 @@
 [data-theme="dark"] .sabotage-bar{background:#0d2438;border-color:#2d5a7c}
 
 /* --- Луна-Аква: прямые углы и бумага ----------------------------------- */
-[data-design="xp"] .smuggle-card,[data-design="xp"] .smuggle-seat,[data-design="xp"] .smuggle-bag,[data-design="xp"] .agent-card,[data-design="xp"] .zombie-card,[data-design="xp"] .sabotage-card,[data-design="xp"] .zombie-question,[data-design="xp"] .sabotage-question,[data-design="xp"] .smuggle-event{border-radius:var(--radius-luna-pane)}
-[data-design="xp"] .zombie-input,[data-design="xp"] .sabotage-input{border-radius:var(--radius-luna-field)}
-[data-design="xp"] .smuggle-chip,[data-design="xp"] .zombie-chip,[data-design="xp"] .sabotage-chip,[data-design="xp"] .smuggle-badge,[data-design="xp"] .smuggle-prize{border-radius:2px}
+[data-design="xp"] .smuggle-card,[data-design="xp"] .smuggle-seat,[data-design="xp"] .smuggle-bag,[data-design="xp"] .agent-card,[data-design="xp"] .sabotage-card,[data-design="xp"] .sabotage-question,[data-design="xp"] .smuggle-event{border-radius:var(--radius-luna-pane)}
+[data-design="xp"] .sabotage-input{border-radius:var(--radius-luna-field)}
+[data-design="xp"] .smuggle-chip,[data-design="xp"] .sabotage-chip,[data-design="xp"] .smuggle-badge,[data-design="xp"] .smuggle-prize{border-radius:2px}
 [data-design="xp"] .sabotage-bar{border-radius:0}
 
 /* ===========================================================================

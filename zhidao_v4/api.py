@@ -29,7 +29,6 @@ from .beacons_api import register_beacons
 from .capture_api import register_capture
 from .royale_api import register_royale
 from .agent_api import register_agent
-from .zombie_api import register_zombie
 from .sabotage_api import register_sabotage
 from .market_api import register_market
 from .rep_api import register_rep
@@ -794,7 +793,6 @@ def create_app(
     register_beacons(app, _current_principal, _csrf_principal)
     register_royale(app, _current_principal, _csrf_principal)
     register_agent(app, _current_principal, _csrf_principal)
-    register_zombie(app, _current_principal, _csrf_principal)
     register_sabotage(app, _current_principal, _csrf_principal)
     register_market(app, _current_principal, _csrf_principal)
     register_today(app, _current_principal)

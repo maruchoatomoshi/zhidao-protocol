@@ -33,7 +33,6 @@
     { key: "royale", title: "Протокол 60", zh: "大逃杀", cover: "cover-royale", note: "вся смена · ведёт вожатый" },
     { key: "market", title: "Рынок Контрабанды", zh: "黑市", cover: "cover-market", note: "обмен с 09:00 до 21:00" },
     { key: "agent", title: "Тайный агент", zh: "特工", cover: "cover-agent", note: "весь день · тайная цель" },
-    { key: "zombie", title: "Зомби-протокол", zh: "丧尸", cover: "cover-zombie", note: "раунд 20 минут · запускает вожатый" },
     { key: "sabotage", title: "Саботаж", zh: "破坏", cover: "cover-sabotage", note: "кампус · 30 минут · запускает вожатый" },
     { key: "capture", title: "Захват кампуса", zh: "占领", cover: "cover-capture", note: "фракции · нужен GPS" },
     { key: "table", title: "Игры за столом", zh: "游戏", cover: "cover-spy", note: "Шпион, Шифровальщики, Сбой системы, Контрабанда" },
@@ -45,7 +44,7 @@
     { key: "later", title: "Позже", zh: "稍后" },
   ];
   // Какая игра становится главным блоком, если идёт несколько сразу.
-  const PRIORITY = ["royale", "zombie", "sabotage", "capture", "market", "agent"];
+  const PRIORITY = ["royale", "sabotage", "capture", "market", "agent"];
   const RING_MS = 3 * 3600 * 1000;       // кольцо полное, когда до события три часа и больше
   const RING_LEN = 264;                  // длина окружности r=42
   const HAINAN_MS = 8 * 3600 * 1000;
@@ -240,7 +239,7 @@
       const item = by[key];
       if (key === "table") {
         add(key, "room", inRoom() ? "В КОМНАТЕ" : "", "lobby");
-      } else if (["royale", "zombie", "sabotage"].includes(key) && item) {
+      } else if (["royale", "sabotage"].includes(key) && item) {
         if (item.state === "lobby") {
           add(key, "live", key === "royale" && item.players ? `ЛОББИ · ${item.players}` : "ЛОББИ", "lobby", "вожатый открыл лобби");
         } else {

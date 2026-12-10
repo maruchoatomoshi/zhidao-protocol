@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import timedelta, timezone
 
-from . import agent, capture, market, royale, sabotage, shop, story, zombie
+from . import agent, capture, market, royale, sabotage, shop, story
 
 # «Что нового» (главная без дублей, 2026-09-15): только то, что с человеком
 # сделали другие или игра, — не его собственные покупки и открытия. Строки
@@ -21,7 +21,6 @@ FEED_KINDS = {
     "trade.swap": "trade",
     "story.finale": "story",
     "royale.prize": "prize",
-    "zombie.prize": "prize",
     "sabotage.prize": "prize",
     "smuggle.prize": "prize",
     "market.prize": "prize",
@@ -74,10 +73,9 @@ def snapshot(conn, actor: int, season_id: int) -> dict:
     line = _royale(conn, season_id)
     if line:
         items.append(line)
-    for key, module in (("zombie", zombie), ("sabotage", sabotage)):
-        game = module._active(conn, season_id)
-        if game:
-            items.append({"key": key, "state": "lobby" if game["status"] == "lobby" else "running"})
+    game = sabotage._active(conn, season_id)
+    if game:
+        items.append({"key": "sabotage", "state": "lobby" if game["status"] == "lobby" else "running"})
 
     market_phase = market.phase(season, now)
     if market_phase != "closed":

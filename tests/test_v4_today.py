@@ -98,13 +98,9 @@ class TodayTests(unittest.TestCase):
     def test_live_lobbies_and_joining_the_market_show_up(self):
         self.assertEqual(self.post("architect", "/api/v4/royale/create").status_code, 200)
         self.assertEqual(self.post("kid2", "/api/v4/royale/join").status_code, 200)
-        stamp = MORNING.isoformat()
-        self.sql("""INSERT INTO v4_zombie_games(season_id, host_account_id, status, state_json, created_at, updated_at)
-                    VALUES (1, ?, 'lobby', '{}', ?, ?)""", (self.admin_id, stamp, stamp))
         self.assertEqual(self.post("kid1", "/api/v4/market/join", {"X-Idempotency-Key": str(uuid.uuid4())}).status_code, 200)
         items = self.items()
         self.assertEqual(items["royale"], {"key": "royale", "state": "lobby", "players": 1})
-        self.assertEqual(items["zombie"], {"key": "zombie", "state": "lobby"})
         self.assertTrue(items["market"]["joined"])
         self.assertFalse(self.items("kid2")["market"]["joined"])
 

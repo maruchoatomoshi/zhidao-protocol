@@ -1,7 +1,7 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm"), assert = require("node:assert/strict");
 (async () => {
-  for (const code of ["agent", "zombie", "sabotage"]) {
+  for (const code of ["agent", "sabotage"]) {
     const source = fs.readFileSync(path.join(__dirname, "../zhidao_v4/static/app", code + ".js"), "utf8");
     const accept = source.slice(source.indexOf("  function accept(body)"), source.indexOf("  async function refresh()"));
     const refresh = source.slice(source.indexOf("  async function refresh()"), source.indexOf("  async function act("));
@@ -16,7 +16,6 @@ const fs = require("node:fs"), path = require("node:path"), vm = require("node:v
     });
     vm.runInContext(accept + refresh, context);
     const state = value => code === "agent" ? {you:{news:{kind:"mission",at:value}}}
-      : code === "zombie" ? {game:{me:{side:value === 1 ? "human":"zombie"}}}
       : {game:{status:value === 1 ? "running":"meeting",me:{alive:true},meeting:{caller:"Учебный капитан"}}};
     context.accept(state(1)); assert.equal(counters.reveal, 0, code + " initial");
     context.accept(state(2)); assert.equal(counters.reveal, 1, code + " new event");

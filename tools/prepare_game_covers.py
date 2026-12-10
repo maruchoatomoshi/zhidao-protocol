@@ -11,8 +11,7 @@ SOURCES = ROOT / "art/game-covers"
 OUTPUT = ROOT / "zhidao_v4/static/app/assets/games"
 TITLES = {"spy": "Шпион Протокола", "cipher": "Шифровальщики", "outage": "Сбой системы",
           "agent": "Тайный агент", "smuggle": "Контрабанда", "royale": "Протокол 60",
-          "market": "Рынок Контрабанды", "capture": "Захват кампуса", "sabotage": "Саботаж",
-          "zombie": "Зомби-протокол"}
+          "market": "Рынок Контрабанды", "capture": "Захват кампуса", "sabotage": "Саботаж"}
 
 def main():
     cards = []

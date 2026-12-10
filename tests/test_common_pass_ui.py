@@ -17,7 +17,7 @@ class CommonPassTests(unittest.TestCase):
     def test_every_guide_button_is_the_unified_component(self):
         html = read("index.html")
         buttons = re.findall(r"<button[^>]*data-game-guide=\"[^\"]*\"[^>]*>.*?</button>", html, flags=re.S)
-        self.assertGreaterEqual(len(buttons), 16)
+        self.assertGreaterEqual(len(buttons), 15)
         for tag in buttons:
             self.assertIn("guide-btn", tag)
             self.assertIn('class="guide-q"', tag)

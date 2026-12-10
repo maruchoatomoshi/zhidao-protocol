@@ -25,7 +25,7 @@
   const quiet = (promise) => { if (promise && typeof promise.catch === "function") promise.catch(() => {}); };
 
   let full = false;
-  let openKey = null;   // какая игра открыта: "table", "zombie", "royale"…
+  let openKey = null;   // какая игра открыта: "table", "royale"…
   let live = false;
   // Модули игр опрашивают сервер и в фоне; событие или «идёт раунд» от игры,
   // которая сейчас не открыта, этот экран не касается.

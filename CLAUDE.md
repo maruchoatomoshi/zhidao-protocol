@@ -29,7 +29,7 @@ baseline. It is not the foundation of the Hainan V4 interface.
 **Update 2026-09-22:** the two weeks since the test server went live grew V4
 from a cases/collection prototype into most of the intended MVP: 18 domain
 `*_api.py` modules registered in `api.py` (cases, shop, diary, economy, meet,
-trade, virus, workshop, marks, story, capture, royale, agent, zombie,
+trade, virus, workshop, marks, story, capture, royale, agent, ~~zombie~~ (удалён 2026-12-09),
 sabotage, market, rep, today), ten of the eleven `V4_GAMES.md` §1 mechanics on
 `china.marucho.icu` (Порталы групп is the one exception, still blocked — see
 "Campus map" below), staff playing every game on equal terms with real

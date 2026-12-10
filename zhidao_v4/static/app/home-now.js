@@ -41,7 +41,7 @@
   const HAINAN_MS = 8 * 3600 * 1000;
   const RING_MS = 3 * 3600 * 1000;       // кольцо полное, когда до события три часа и больше
   const RING_LEN = 157;                  // окружность r=25
-  const ICON = { royale: "nav-rating.png", zombie: "desktop-spy.svg", sabotage: "desktop-forge.svg", capture: "nav-schedule.png", agent: "nav-cases.png", market: "nav-shop.png" };
+  const ICON = { royale: "nav-rating.png", sabotage: "desktop-forge.svg", capture: "nav-schedule.png", agent: "nav-cases.png", market: "nav-shop.png" };
 
   const signedIn = () => Boolean(session && session.mode === "authenticated");
   const onHome = () => document.documentElement.dataset.currentScreen === "schedule";
@@ -56,9 +56,6 @@
     royale: (i) => (i.state === "lobby"
       ? { title: "Протокол 60 · лобби открыто", note: i.players ? `Заходите — в лобби уже ${i.players}` : "Лобби ждёт первых игроков", action: "Войти" }
       : { title: "Протокол 60 идёт", note: `В игре осталось ${i.alive}`, action: "Смотреть" }),
-    zombie: (i) => (i.state === "lobby"
-      ? { title: "Зомби-протокол · лобби открыто", note: "Раунд скоро начнётся", action: "Войти" }
-      : { title: "Зомби-протокол идёт", note: "Раунд уже начался", action: "Открыть" }),
     sabotage: (i) => (i.state === "lobby"
       ? { title: "Саботаж · лобби открыто", note: "Игра скоро начнётся", action: "Войти" }
       : { title: "Саботаж идёт", note: "Игра на кампусе уже началась", action: "Открыть" }),
@@ -70,15 +67,15 @@
   /* Самое срочное — одно. Лобби раньше идущей игры: в лобби ещё можно успеть. */
   const URGENT = [
     (i) => i.key === "royale" && i.state === "lobby",
-    (i) => (i.key === "zombie" || i.key === "sabotage") && i.state === "lobby",
-    (i) => ["royale", "zombie", "sabotage"].includes(i.key) && i.state === "running",
+    (i) => i.key === "sabotage" && i.state === "lobby",
+    (i) => ["royale", "sabotage"].includes(i.key) && i.state === "running",
     (i) => i.key === "capture" && i.state === "open",
     (i) => i.key === "agent" && i.has_mission,
     (i) => i.key === "market" && i.state === "open" && !i.joined,
   ];
 
-  const GAME = { royale: "Протокол 60", zombie: "Зомби-протокол", sabotage: "Саботаж", smuggle: "Контрабанда", market: "Рынок Контрабанды" };
-  const CATALOG = { royale: "royale", zombie: "zombie", sabotage: "sabotage", smuggle: "table", market: "market" };
+  const GAME = { royale: "Протокол 60", sabotage: "Саботаж", smuggle: "Контрабанда", market: "Рынок Контрабанды" };
+  const CATALOG = { royale: "royale", sabotage: "sabotage", smuggle: "table", market: "market" };
 
   function reward(f) {
     const signed = (n) => (n > 0 ? `+${n}` : String(n));
@@ -235,7 +232,7 @@
     if (m && m.state === "closed") past.push(entry("past", hainanAt(m.open), "Рынок", m.joined ? "Закрылся · ты успел" : "Закрылся"));
     if (m && m.state === "open") current.push(entry("now", hainanAt(m.open), "Рынок открыт", `Торгуют до ${m.close}`));
     if (m && m.state === "before") future.push(entry("later", hainanAt(m.open), "Рынок", `Торговля до ${m.close}`));
-    ["royale", "zombie", "sabotage"].forEach((key) => {
+    ["royale", "sabotage"].forEach((key) => {
       const i = by[key];
       if (!i) return;
       const line = LINES[key](i);
