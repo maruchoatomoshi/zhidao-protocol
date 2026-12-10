@@ -517,35 +517,57 @@
   function abilityBlock(ability, target) {
     const spec = state.abilities[ability];
     const info = ABILITY[ability];
-    const box = node("div", "capture-ability");
-    box.append(node("b", "capture-ability-title", `${info.icon} ${info.name} · ${spec.price}★ · ${spec.minutes} мин`),
-      node("small", null, info.note));
+    const pointName = target ? (state.points.find((x) => x.code === target) || {}).name_ru || "" : "";
+    const box = node("div", "dc");
+    const head = node("div", "dc-h");
+    const text = node("span", "dc-t");
+    text.append(node("b", null, `${info.name}${pointName ? ` · ${pointName}` : ""}`), node("small", null, info.note));
     const effect = state.effects.find((e) => e.ability === ability && (e.target || null) === (target || null));
+    const cost = node("span", "dc-cost", effect ? `${spec.minutes} мин` : `${spec.price}★`);
+    if (!effect) cost.append(node("small", null, `${spec.minutes} мин`));
+    head.append(node("span", "dc-hex", info.icon), text, cost);
+    box.append(head);
     if (effect) {
-      box.classList.add("is-active");
-      box.append(node("p", "capture-meta is-open", `Действует ещё ${minutesLeft(effect.until)} мин`));
+      box.classList.add("is-on");
+      const left = minutesLeft(effect.until);
+      const track = node("span", "dc-track");
+      const bar = node("i");
+      bar.style.width = `${Math.max(4, Math.min(100, Math.round((left / spec.minutes) * 100)))}%`;
+      track.append(bar);
+      const timer = node("div", "dc-timer");
+      timer.append(node("span", null, `ещё ${left} мин`), track);
+      box.append(timer);
       return box;
     }
     const pool = state.pools.find((p) => p.ability === ability && (p.target || null) === (target || null));
     const collected = pool ? pool.collected : 0;
-    const track = node("span", "capture-track");
-    const bar = node("span", "capture-bar");
-    bar.style.width = `${Math.round((collected / spec.price) * 100)}%`;
-    track.append(bar);
-    const row = node("div", "capture-pool");
-    row.append(track, node("span", "capture-score-value", `${collected}/${spec.price}★`));
-    box.append(row);
     const remaining = spec.price - collected;
+    const segs = node("div", "dc-seg");
+    segs.setAttribute("role", "img");
+    segs.setAttribute("aria-label", `Собрано ${collected} из ${spec.price} звёзд`);
+    for (let i = 0; i < spec.price; i += 1) segs.append(node("i", i < collected ? "is-full" : null));
+    box.append(segs);
+    const row = node("div", "dc-pool");
+    const got = node("span");
+    got.append(node("b", null, String(collected)), ` из ${spec.price}★ собрано`);
+    row.append(got, node("span", null, `осталось ${remaining}★`));
+    box.append(row);
     const open = state.enabled && state.window.open && !state.war.finished;
-    const chips = node("div", "capture-actions");
+    const chips = node("div", "dc-chips");
     [...new Set([1, 5, remaining].filter((n) => n > 0 && n <= remaining))].forEach((amount) => {
-      const chip = button("btn btn-secondary capture-chip", amount === remaining ? `Весь остаток ${amount}★` : `+${amount}★`,
+      const chip = button(`dc-chip${amount === remaining ? " is-top" : ""}`, amount === remaining ? `Весь остаток ${amount}★` : `+${amount}★`,
         () => contribute(ability, target, amount));
       chip.disabled = busy || !open;
       chips.append(chip);
     });
     box.append(chips);
-    if (!open) box.append(node("p", "capture-meta", "Копилку можно пополнять, пока идут бои"));
+    const house = state.house;
+    if (pool && pool.contributors && house) {
+      box.append(node("p", "dc-who", `вложили ${pool.contributors} из ${house.members} в Доме`));
+    } else if (!pool) {
+      box.append(node("p", "dc-who", "вы будете первым"));
+    }
+    if (!open) box.append(node("p", "dc-who", "Копилку можно пополнять, пока идут бои"));
     return box;
   }
 
@@ -592,6 +614,63 @@
     });
     b.disabled = busy;
     return b;
+  }
+
+  // Итоги войны: победитель, подиум, личный вклад и награда.
+  function warResults(ranked, mine) {
+    const last = state.wars.find((w) => w.number === state.war.number) || state.wars[state.wars.length - 1];
+    const winners = last ? last.winners.map((code) => faction(code)).filter(Boolean) : [];
+    const box = node("section", "wr");
+    const win = node("div", "wr-win");
+    win.append(node("span", "wr-cup", "🏆"), node("b", "wr-h", `Война №${state.war.number} окончена`));
+    const names = node("div", "wr-names");
+    if (winners.length) {
+      winners.forEach((w, i) => {
+        if (i) names.append(node("span", "wr-and", "и"));
+        names.append(flag(w), node("span", null, w.ru));
+      });
+    } else names.append(node("span", null, "Победителя нет"));
+    win.append(names);
+    if (winners.length) win.append(node("small", null, `победили · ${winners[0].score} очков`));
+    box.append(win);
+
+    const podium = node("div", "wr-podium");
+    const order = ranked.length === 3 ? [1, 0, 2] : ranked.map((_, i) => i);
+    order.forEach((index) => {
+      const f = ranked[index];
+      const col = node("div", `wr-col${index === 0 ? " is-first" : ""}${mine && mine.code === f.code ? " is-mine" : ""}`);
+      col.style.setProperty("--faction", f.color);
+      col.append(node("span", "wr-place", String(index + 1)), flag(f), node("b", null, f.ru),
+        node("span", "wr-pt", String(f.score)), node("small", null, `${f.points} ${f.points === 1 ? "точка" : f.points >= 2 && f.points <= 4 ? "точки" : "точек"}`));
+      podium.append(col);
+    });
+    box.append(podium);
+
+    if (state.mine && mine) {
+      const stats = node("div", "wr-stats");
+      const stat = (value, label) => {
+        const c = node("div");
+        c.append(node("b", null, value), node("small", null, label));
+        stats.append(c);
+      };
+      stat(String(state.mine.takes), "точек взято");
+      stat(String(state.mine.duels_won), "дуэлей выиграно");
+      stat(`${state.mine.pool_stars}★`, "в решения Дома");
+      box.append(node("span", "capture-label", "Ваш вклад в войну"), stats);
+      if (last && last.winners.includes(mine.code)) {
+        const rew = node("div", "wr-reward");
+        const text = node("div");
+        text.append(node("b", null, "Рамка «Кубок фракции»"), node("small", null, "выдана всем участникам победившего Дома — она уже в «Коллекции»"));
+        rew.append(node("span", "wr-frame", "🏆"), text);
+        box.append(rew);
+      }
+    }
+    const cups = state.wars.filter((w) => w.number !== state.war.number);
+    if (cups.length) {
+      const row = node("p", "wr-cups", cups.map((w) => `🏆 №${w.number}: ${w.winners.map((c) => faction(c)?.ru || c).join(", ") || "ничья"}`).join(" · "));
+      box.append(row);
+    }
+    return box;
   }
 
   function drawHud() {
@@ -648,12 +727,12 @@
       row.append(flag(f), mid, node("span", "hq-pt", String(f.score)), node("span", "hq-rank", `#${index + 1}`));
       board.append(row);
     });
-    parts.push(board);
+    if (state.war.finished) parts.push(warResults(ranked, mine));
+    else parts.push(board);
 
     if (state.war.finished) {
-      const last = state.wars[state.wars.length - 1];
-      const names = last && last.winners.length ? last.winners.map((c) => faction(c)?.ru || c).join(", ") : "никто";
-      parts.push(node("p", "capture-cup", `🏆 Война №${state.war.number} окончена · победили: ${names}`));
+      const next = node("p", "capture-meta hq-next", state.can_manage ? "Новую войну начинает вожатый — кнопка ниже" : "Новую войну объявит вожатый");
+      parts.push(next);
     } else {
       const reward = state.daily_reward;
       parts.push(node("p", "capture-meta", `Лидер дня: +${reward.stars}★ и +${reward.rep} REP каждому, кто сегодня участвовал`));
@@ -677,36 +756,26 @@
       parts.push(node("span", "capture-label hq-front", "Донесения штаба"), list);
     }
     const cups = state.wars.filter((w) => !state.war.finished || w.number !== state.war.number);
-    if (cups.length) {
+    if (cups.length && !state.war.finished) {
       parts.push(node("p", "capture-meta", cups.map((w) => `🏆 №${w.number}: ${w.winners.map((c) => faction(c)?.ru || c).join(", ") || "ничья"}`).join(" · ")));
     }
 
     if (mine && !state.war.finished) {
       const board2 = node("div", "hq-decisions");
-      board2.append(node("span", "capture-label", "Решения фракции · складчина"));
-      const grid = node("div", "hq-dec");
-      const pointName = (code) => (state.points.find((x) => x.code === code) || {}).name_ru || "";
-      state.effects.filter((e) => !(e.ability === "fog" && !e.target)).forEach((e) => {
-        const info = ABILITY[e.ability];
-        const card = node("div", "hq-card is-on");
-        const title = node("div", "hq-card-t");
-        title.append(node("span", "hq-card-ic", info.icon), node("b", null, `${info.name}${e.target ? ` · ${pointName(e.target)}` : ""}`));
-        card.append(title, node("small", null, `действует · ещё ${minutesLeft(e.until)} мин`));
-        grid.append(card);
-      });
-      state.pools.filter((pl) => !state.effects.some((e) => e.ability === pl.ability && (e.target || null) === (pl.target || null)) && !(pl.ability === "fog" && !pl.target)).forEach((pl) => {
-        const info = ABILITY[pl.ability];
-        const card = node("div", "hq-card");
-        const title = node("div", "hq-card-t");
-        title.append(node("span", "hq-card-ic", info.icon), node("b", null, `${info.name}${pl.target ? ` · ${pointName(pl.target)}` : ""}`));
-        const bar = node("span", "hq-meter");
-        const fill = node("i");
-        fill.style.width = `${Math.round((pl.collected / pl.price) * 100)}%`;
-        bar.append(fill);
-        card.append(title, bar, node("small", null, `собрано ${pl.collected} из ${pl.price}★`));
-        grid.append(card);
-      });
-      if (grid.childElementCount) board2.append(grid);
+      const bar = node("div", "dc-bar");
+      bar.append(node("span", "dc-title", "Решения Дома"), flag(mine));
+      board2.append(bar);
+      const wal = node("div", "dc-wal");
+      const cellOf = (label, value) => {
+        const c = node("div");
+        c.append(node("small", null, label), node("b", null, `★ ${value}`));
+        return c;
+      };
+      wal.append(cellOf("у вас", state.stars == null ? "—" : state.stars), cellOf("Дом вложил сегодня", state.house ? state.house.stars_today : 0));
+      board2.append(wal);
+      state.effects.filter((e) => !(e.ability === "fog" && !e.target)).forEach((e) => board2.append(abilityBlock(e.ability, e.target)));
+      state.pools.filter((pl) => !state.effects.some((e) => e.ability === pl.ability && (e.target || null) === (pl.target || null)) && !(pl.ability === "fog" && !pl.target))
+        .forEach((pl) => board2.append(abilityBlock(pl.ability, pl.target)));
       board2.append(abilityBlock("fog", null));
       parts.push(board2);
     }

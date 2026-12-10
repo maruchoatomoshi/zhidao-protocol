@@ -272,10 +272,14 @@ def _finish(conn, row, state: dict, now: datetime) -> None:
         faction = state["factions"][winner]
         if row["point_code"]:
             action, _ = capture.apply_move(conn, season, row["point_code"], faction, now)
+            if action in ("capture", "flip"):
+                capture.note_stat(conn, season["id"], int(winner), takes=1)
             effect = {"kind": "point", "code": row["point_code"], "action": action}
         else:
             capture.add_bonus(conn, season, faction, rules()["bonus"], now)
             effect = {"kind": "bonus", "points": rules()["bonus"], "faction": faction}
+    if winner:
+        capture.note_stat(conn, season["id"], int(winner), duels_won=1)
     state["over"] = True
     state["outcome"] = {"winner": winner, "effect": effect}
     conn.execute("UPDATE v4_capture_duels SET state_json=?, status='done', updated_at=?, finished_at=? WHERE id=?",

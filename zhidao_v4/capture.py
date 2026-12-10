@@ -332,6 +332,17 @@ def count_move(conn, season, code: str, now: datetime) -> None:
         (season["id"], code, local_day(season, now).isoformat()))
 
 
+def note_stat(conn, season_id: int, account_id: int, *, takes: int = 0, duels_won: int = 0) -> None:
+    """Личный счётчик войны (v4_capture_stats): только для экрана итогов самого человека."""
+    if not (takes or duels_won):
+        return
+    conn.execute(
+        """INSERT INTO v4_capture_stats(season_id, war, account_id, takes, duels_won) VALUES (?,?,?,?,?)
+           ON CONFLICT(season_id, war, account_id) DO UPDATE SET takes = takes + excluded.takes,
+               duels_won = duels_won + excluded.duels_won""",
+        (season_id, war_number(conn, season_id), account_id, takes, duels_won))
+
+
 def record_activity(conn, season, account_id: int, now: datetime) -> None:
     """Человек сегодня играл — нужно, чтобы награда лидера дня не была пассивной."""
     conn.execute("INSERT OR IGNORE INTO v4_capture_activity(season_id, account_id, activity_day) VALUES (?,?,?)",
@@ -499,6 +510,60 @@ def point_view(code: str, row: dict | None, *, staff: bool, faction: str | None,
     return view
 
 
+def _local_day_bounds(season, now: datetime) -> tuple[str, str]:
+    day = local_day(season, now)
+    zone = _zone(season)
+    start = datetime.combine(day, time.min, tzinfo=zone)
+    end = datetime.combine(day + timedelta(days=1), time.min, tzinfo=zone)
+    return rooms.iso(start), rooms.iso(end)
+
+
+def _house_and_personal(conn, season, account_id: int, faction: str, now: datetime, pools: list[dict]):
+    """Складчина Дома за сегодня и личный счёт войны — то, что видно только своей фракции и самому себе."""
+    sid = season["id"]
+    start, end = _local_day_bounds(season, now)
+    members = {int(r["account_id"]) for r in conn.execute(
+        "SELECT account_id FROM v4_capture_factions WHERE season_id=? AND faction=?", (sid, faction))}
+    paid = {}
+    for r in conn.execute(
+        """SELECT account_id, -SUM(stars_delta) AS paid FROM v4_economy_operations
+           WHERE season_id=? AND operation=? AND created_at >= ? AND created_at < ? GROUP BY account_id""",
+        (sid, POOL_OPERATION, start, end)):
+        if int(r["account_id"]) in members and int(r["paid"]) > 0:
+            paid[int(r["account_id"])] = int(r["paid"])
+    # Сколько человек вложилось в каждую открытую копилку своего Дома.
+    for pool in pools:
+        row = conn.execute(
+            """SELECT COUNT(DISTINCT account_id) AS n FROM v4_economy_operations
+               WHERE season_id=? AND operation=? AND json_extract(details_json, '$.pool') = ?""",
+            (sid, POOL_OPERATION, pool["id"])).fetchone()
+        pool["contributors"] = int(row["n"])
+    for pool in pools:
+        pool.pop("id", None)
+    house = {"faction": faction, "members": len(members), "stars_today": sum(paid.values()),
+             "contributors_today": len(paid)}
+    war = war_number(conn, sid)
+    spent = refunded = 0
+    pool_ids = set()
+    for r in conn.execute(
+        "SELECT stars_delta, details_json FROM v4_economy_operations WHERE season_id=? AND account_id=? AND operation=?",
+        (sid, account_id, POOL_OPERATION)):
+        details = json.loads(r["details_json"] or "{}")
+        if details.get("war") == war:
+            spent += -int(r["stars_delta"])
+            pool_ids.add(details.get("pool"))
+    for r in conn.execute(
+        "SELECT stars_delta, details_json FROM v4_economy_operations WHERE season_id=? AND account_id=? AND operation=?",
+        (sid, account_id, REFUND_OPERATION)):
+        if json.loads(r["details_json"] or "{}").get("pool") in pool_ids:
+            refunded += int(r["stars_delta"])
+    stats = conn.execute("SELECT takes, duels_won FROM v4_capture_stats WHERE season_id=? AND war=? AND account_id=?",
+                         (sid, war, account_id)).fetchone()
+    mine = {"takes": int(stats["takes"]) if stats else 0, "duels_won": int(stats["duels_won"]) if stats else 0,
+            "pool_stars": max(0, spent - refunded)}
+    return house, mine
+
+
 def view(conn, account_id: int, season_id: int) -> dict:
     season = conn.execute("SELECT * FROM v4_seasons WHERE id=?", (season_id,)).fetchone()
     staff = cases.can_manage(conn, account_id, season_id)
@@ -529,12 +594,18 @@ def view(conn, account_id: int, season_id: int) -> dict:
     visible = [code for code in points() if staff or code in rows]
     pools = []
     if faction:
-        pools = [{"ability": row["ability"], "target": row["target"] or None, "collected": int(row["collected"]),
+        pools = [{"id": int(row["id"]), "ability": row["ability"], "target": row["target"] or None, "collected": int(row["collected"]),
                   "price": abilities()[row["ability"]]["price"]}
                  for row in conn.execute("SELECT * FROM v4_capture_pools WHERE season_id=? AND faction=? ORDER BY id",
                                          (season_id, faction))]
+    house, mine = None, None
+    if faction:
+        house, mine = _house_and_personal(conn, season, account_id, faction, now, pools)
     return {
         "season_id": season_id,
+        "house": house,
+        "mine": mine,
+        "duel_limit": int(config()["duels"]["daily_limit"]),
         "enabled": enabled(conn, season_id),
         "window": window_state(season, now),
         "windows": config()["windows"],
@@ -621,6 +692,8 @@ def answer(conn, actor: int, season_id: int, code: str, choice: int) -> dict:
                                                       cooldown=config()["cooldown_seconds"])}
     # Ход считается от состояния точки сейчас: пока думали, её могли перехватить.
     action, row = apply_move(conn, season, code, faction, now)
+    if action in ("capture", "flip"):
+        note_stat(conn, season_id, actor, takes=1)
     return {"correct": True, "action": action,
             "point": point_view(code, row, staff=False, faction=faction, effects=active_effects(conn, season_id, now),
                                 cooldown=config()["cooldown_seconds"])}

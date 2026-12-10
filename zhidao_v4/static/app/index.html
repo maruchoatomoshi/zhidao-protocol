@@ -67,7 +67,8 @@
   <link rel="stylesheet" href="./common-pass.css?v=8ea3492020">
   <link rel="stylesheet" href="./game-door.css?v=54f7d3c349">
   <link rel="stylesheet" href="./tutorial.css?v=9fa6641745">
-  <link rel="stylesheet" href="./capture-hq.css?v=9ea686bbba">
+  <link rel="stylesheet" href="./capture-hq.css?v=4c7b0686a2">
+  <link rel="stylesheet" href="./capture-intro.css?v=bc764c8a6e">
   <link rel="stylesheet" href="./home-finale.css?v=efeb37170c">
   <link rel="stylesheet" href="./home-campaign.css?v=b6b7ae5c3f">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
@@ -1043,14 +1044,28 @@
           <div class="case-titlebar"><h2>Игры на кампусе</h2><span aria-hidden="true">校园</span></div>
           <img class="game-banner" src="./assets/games/cover-capture.webp" alt="" width="960" height="360" loading="lazy" decoding="async">
           <div class="game-help-row"><button type="button" class="btn btn-secondary guide-btn" data-game-guide="capture"><span class="guide-q" aria-hidden="true">?</span>Как играть?</button></div>
-          <div class="spy-body">
-            <section class="game-card" aria-labelledby="gameCaptureTitle">
-              <h3 id="gameCaptureTitle">Захват кампуса <span aria-hidden="true">占领</span></h3>
-              <p>Три фракции всю смену воюют за настоящие места кампуса. Придите к точке и ответьте на китайский вопрос: ничью точку захватите, свою укрепите, чужую пробьёте. Очки идут за удержание и выигранные дуэли один на один.</p>
-              <ul class="spy-facts"><li>вся смена</li><li>окна 10–12 и 15–18</li><li>дуэли 1 на 1</li><li>нужен GPS</li></ul>
-              <button type="button" class="btn btn-secondary tutor-start" data-capture-train>Потренироваться (учебная схема)</button>
-              <button type="button" class="btn btn-primary" data-open-screen="campus-map">Открыть карту</button>
+          <div class="spy-body ci" id="captureIntroBody">
+            <div class="ci-p ci-house" id="ciHouse" hidden></div>
+            <div class="ci-p" id="ciWindows" hidden></div>
+            <section class="ci-p" aria-labelledby="gameCaptureTitle">
+              <h3 id="gameCaptureTitle" class="ci-cap">Как играть <span aria-hidden="true">占领</span></h3>
+              <ol class="ci-steps">
+                <li><span class="ci-hex" aria-hidden="true">1</span><div><b>Придите к точке</b><small>настоящее место кампуса · нужен GPS</small></div></li>
+                <li><span class="ci-hex" aria-hidden="true">2</span><div><b>Ответьте по-китайски</b><small>вопрос на карточке, время ограничено</small></div></li>
+                <li><span class="ci-hex" aria-hidden="true">3</span><div><b>Точка ваша</b><small>очки за удержание и выигранные дуэли</small></div></li>
+              </ol>
             </section>
+            <section class="ci-p" aria-label="Что будет с точкой">
+              <h3 class="ci-cap">Что будет с точкой</h3>
+              <div class="ci-rules">
+                <div class="is-a"><em>ничья</em><b>захват</b></div>
+                <div class="is-b"><em>своя</em><b>укрепление</b></div>
+                <div class="is-c"><em>чужая</em><b>пробой</b></div>
+              </div>
+              <ul class="ci-facts"><li>вся смена</li><li>дуэли 1 на 1</li><li id="ciDuels">дуэли каждый день</li></ul>
+            </section>
+            <button type="button" class="btn btn-primary ci-go" data-open-screen="campus-map">Открыть карту</button>
+            <button type="button" class="btn btn-secondary ci-train" data-capture-train>Потренироваться (учебная схема)</button>
           </div>
           <div class="case-statusbar"><span>ФРАКЦИЯ ВЫДАЁТСЯ АВТОМАТИЧЕСКИ</span></div>
         </article>
@@ -1354,8 +1369,9 @@
   <script src="./beacon.js?v=38599f0e61" defer></script>
   <script src="./capture-events.js?v=20e8569df7" defer></script>
   <script src="./capture-duel.js?v=6e1c97855e" defer></script>
-  <script src="./capture.js?v=0dce0608eb" defer></script>
+  <script src="./capture.js?v=2e675a9cc3" defer></script>
   <script src="./capture-training.js?v=159016a025" defer></script>
+  <script src="./capture-intro.js?v=8fb9af52a1" defer></script>
   <script src="./beacon-admin.js?v=50407a36ed" defer></script>
   <script src="./market.js?v=d54550c178" defer></script>
   <script src="./sabotage.js?v=29de2516f3" defer></script>

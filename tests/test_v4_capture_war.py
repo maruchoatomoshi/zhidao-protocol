@@ -192,7 +192,7 @@ class CaptureWarTests(unittest.TestCase):
         again = self.pool(self.a, "fog", 4, key=key)
         self.assertEqual(again.headers["X-Idempotent-Replayed"], "true")
         self.assertEqual(self.wallet(self.a)[0], WALLET - 4)
-        self.assertEqual(self.view(self.mate)["pools"], [{"ability": "fog", "target": None, "collected": 4, "price": 10}])
+        self.assertEqual(self.view(self.mate)["pools"], [{"ability": "fog", "target": None, "collected": 4, "price": 10, "contributors": 1}])
         self.assertEqual(self.view(self.b)["pools"], [])
 
     def test_contributions_wait_for_the_open_window(self):
@@ -242,6 +242,31 @@ class CaptureWarTests(unittest.TestCase):
         self.assertEqual(self.post(self.a, "/api/v4/seasons/1/shop/equip", {"slot": "frame", "item_code": "fr_cup"}).status_code, 200)
         self.assertEqual(self.post(self.b, "/api/v4/seasons/1/shop/equip", {"slot": "frame", "item_code": "fr_cup"}).status_code, 409)
         self.assertEqual(self.post("architect", "/api/v4/capture/finish").status_code, 409)
+
+    def test_house_and_personal_numbers_for_the_war_screens(self):
+        self.play(self.a)                                    # взял точку
+        self.pool(self.a, "shield", 6, target="stadium")
+        self.pool(self.mate, "shield", 2, target="stadium")
+        # журнал экономики пишет настоящие часы, а тест живёт на подменённых: подтягиваем отметки
+        self.sql("DROP TRIGGER v4_economy_no_update")      # только во временной базе теста
+        self.sql("UPDATE v4_economy_operations SET created_at=? WHERE operation='capture.pool'",
+                 (self.now.strftime("%Y-%m-%dT%H:%M:%S.000Z"),))
+        mine = self.view(self.a)
+        self.assertEqual(mine["house"], {"faction": self.fa, "members": mine["house"]["members"],
+                                          "stars_today": 8, "contributors_today": 2})
+        self.assertEqual(mine["mine"], {"takes": 1, "duels_won": 0, "pool_stars": 6})
+        self.assertEqual(mine["pools"][0]["contributors"], 2)
+        self.assertNotIn("id", mine["pools"][0])
+        self.assertEqual(mine["duel_limit"], 5)
+        # чужой Дом не видит ни вкладов, ни личных чисел соседа
+        rival = self.view(self.b)
+        self.assertEqual(rival["house"]["stars_today"], 0)
+        self.assertEqual(rival["mine"], {"takes": 0, "duels_won": 0, "pool_stars": 0})
+        # собранная копилка засчитывается, неполная возвращается и в итогах вклада не считается
+        self.assertTrue(self.pool(self.a, "scout", 5, target="stadium").json()["activated"])
+        self.now += timedelta(minutes=30)
+        self.post("architect", "/api/v4/capture/finish")
+        self.assertEqual(self.view(self.a)["mine"]["pool_stars"], 5)
 
     def test_a_new_war_starts_from_an_empty_map(self):
         self.play(self.a)

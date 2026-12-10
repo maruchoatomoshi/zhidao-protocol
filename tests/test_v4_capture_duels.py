@@ -166,6 +166,9 @@ class DuelTests(unittest.TestCase):
         self.assertEqual(self.current(self.a)["duel"]["result"]["result"], "win")
         self.assertEqual(self.score(self.faction[self.a]), RULES["bonus"])
         self.assertEqual(self.score(self.faction[self.b]), 0)
+        # личный счёт войны: победа записана победителю и только ему
+        self.assertEqual(self.clients[self.a].get("/api/v4/capture").json()["mine"], {"takes": 0, "duels_won": 1, "pool_stars": 0})
+        self.assertEqual(self.clients[self.b].get("/api/v4/capture").json()["mine"]["duels_won"], 0)
 
     def test_an_equal_quiz_goes_to_the_faster(self):
         self.start(self.a, self.b)
@@ -255,6 +258,7 @@ class DuelTests(unittest.TestCase):
         point = next(p for p in self.clients[self.a].get("/api/v4/capture").json()["points"] if p["code"] == "stadium")
         self.assertEqual((point["owner"], point["level"]), (self.faction[self.a], 1))
         self.assertEqual(self.sql("SELECT COUNT(*) AS n FROM v4_capture_bonus")[0]["n"], 0)
+        self.assertEqual(self.clients[self.a].get("/api/v4/capture").json()["mine"]["takes"], 1)
 
     def test_leaving_before_a_move_cancels_and_after_a_move_forfeits(self):
         self.start(self.a, self.b)
