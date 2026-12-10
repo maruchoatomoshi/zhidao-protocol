@@ -251,25 +251,25 @@
   }
 
   function drawResult(duel) {
-    const r = duel.result;
-    const titles = { win: "Победа!", lose: "Поражение", draw: "Ничья", cancelled: "Дуэль отменена" };
-    const parts = [...drawHead(duel), node("b", `capture-duel-result is-${r.result}`, titles[r.result] || "Дуэль окончена")];
-    if (r.forfeit) parts.push(node("p", "capture-meta", r.forfeit === "you" ? "Вы сдались" : "Соперник сдался"));
-    if (r.score) {
-      if (duel.kind === "tactics") parts.push(node("p", "capture-meta", `Раунды ${r.score.you} : ${r.score.rival}`));
-      else if (duel.kind === "quiz") parts.push(node("p", "capture-meta", `Верных ${r.score.you.correct} : ${r.score.rival.correct}`));
-      else parts.push(node("p", "capture-meta", `Очки реакции ${r.score.you.points} : ${r.score.rival.points}`));
-    }
-    if (r.effect && r.effect.kind === "bonus") {
-      const f = faction(r.effect.faction);
-      parts.push(node("p", "capture-owner", `${f ? f.ru : "Фракция"} +${r.effect.points} очка`));
-    } else if (r.effect && r.effect.kind === "point") {
-      parts.push(node("p", "capture-owner", `${duel.point ? duel.point.name_ru : "Точка"}: ${POINT_TEXT[r.effect.action] || "без изменений"}`));
+    const ev = window.ZhidaoCaptureEvents.describe(duel, cap && cap.factions);
+    const box = node("article", `capture-event is-${ev.tone}`);
+    const winner = faction(ev.tone === "lose" ? duel.rival && duel.rival.faction : duel.you && duel.you.faction);
+    if (winner) box.style.setProperty("--faction", winner.color);
+    const banner = node("div", "capture-event-banner");
+    banner.append(node("span", "capture-event-flag"));
+    const body = node("div", "capture-event-body");
+    body.append(node("p", "capture-event-kicker", ev.kicker), node("b", "capture-event-title", ev.title), node("p", "capture-event-story", ev.story));
+    if (ev.effects.length) {
+      const list = node("ul", "capture-event-effects");
+      ev.effects.forEach((e) => list.append(node("li", `is-${e.tone}`, e.text)));
+      body.append(list);
     }
     const actions = node("div", "capture-actions");
-    actions.append(button("btn btn-primary", "Ещё дуэль", () => { dismissed.add(duel.id); render(); }));
-    parts.push(actions);
-    return parts;
+    const label = { win: "Славная победа!", lose: "Принято. Реванш!", draw: "Продолжим", cancelled: "Понятно" }[ev.tone] || "Закрыть";
+    actions.append(button("btn btn-primary", label, () => { dismissed.add(duel.id); render(); }));
+    body.append(actions);
+    box.append(banner, body);
+    return [box];
   }
 
   function render() {
