@@ -40,6 +40,8 @@
   <link rel="stylesheet" href="./story.css?v=43a4df0a2d">
   <link rel="stylesheet" href="./royale.css?v=9df13d9a18">
   <link rel="stylesheet" href="./capture.css?v=578017c5a0">
+  <link rel="stylesheet" href="./capture-sheet.css?v=e07026f640">
+  <link rel="stylesheet" href="./capture-training.css?v=9006176798">
   <link rel="stylesheet" href="./market.css?v=06573751bc">
   <link rel="stylesheet" href="./sabotage.css?v=e9d98cb9a1">
   <link rel="stylesheet" href="./agent.css?v=70d2ea3482">
@@ -1037,6 +1039,7 @@
               <h3 id="gameCaptureTitle">Захват кампуса <span aria-hidden="true">占领</span></h3>
               <p>Три фракции всю смену воюют за настоящие места кампуса. Придите к точке и ответьте на китайский вопрос: ничью точку захватите, свою укрепите, чужую пробьёте. Очки идут за удержание и выигранные дуэли один на один.</p>
               <ul class="spy-facts"><li>вся смена</li><li>окна 10–12 и 15–18</li><li>дуэли 1 на 1</li><li>нужен GPS</li></ul>
+              <button type="button" class="btn btn-secondary tutor-start" data-capture-train>Потренироваться (учебная схема)</button>
               <button type="button" class="btn btn-primary" data-open-screen="campus-map">Открыть карту</button>
             </section>
           </div>
@@ -1266,6 +1269,10 @@
     </nav>
   </main>
 
+  <dialog id="captureTraining" class="case-dialog capture-training" aria-labelledby="captureTrainingTitle">
+    <div class="case-titlebar"><h2 id="captureTrainingTitle">Тренировка · Захват</h2><button type="button" data-capture-train-close aria-label="Закрыть тренировку">×</button></div>
+    <div class="spy-body" id="captureTrainingBody" aria-live="polite"></div>
+  </dialog>
   <dialog id="gameGuide" class="case-dialog game-guide" aria-labelledby="gameGuideTitle">
     <div class="case-titlebar"><h2 id="gameGuideTitle">Правила</h2><button type="button" data-guide-close aria-label="Закрыть обучение">×</button></div>
     <div class="spy-body">
@@ -1337,7 +1344,8 @@
   <script src="./royale.js?v=15e2ebb1ee" defer></script>
   <script src="./beacon.js?v=38599f0e61" defer></script>
   <script src="./capture-duel.js?v=a4be33861e" defer></script>
-  <script src="./capture.js?v=cd4fa5fd75" defer></script>
+  <script src="./capture.js?v=d7d8a0ff8a" defer></script>
+  <script src="./capture-training.js?v=dc558ecf3a" defer></script>
   <script src="./beacon-admin.js?v=50407a36ed" defer></script>
   <script src="./market.js?v=d54550c178" defer></script>
   <script src="./sabotage.js?v=29de2516f3" defer></script>

@@ -1,0 +1,60 @@
+/* Захват кампуса: карточка точки — лист снизу, «только что на карте», вспышки
+   смены владельца, подсказка расстояния, полоса времени на ответ.
+   Любое движение — только под :root[data-motion="full"]. */
+
+/* --- лист точки: поверх карты, над нижней панелью ------------------------------------ */
+.campus-map-screen.has-capture-sheet { padding-bottom: calc(56vh + env(safe-area-inset-bottom)); }
+html[data-design] .glass-card.capture-card, .glass-card.capture-card {
+  position: fixed; z-index: 9; left: 50%; transform: translateX(-50%);
+  bottom: calc(91px + env(safe-area-inset-bottom) + 6px);
+  width: min(calc(100% - 16px), 544px); max-height: 50vh; overflow-y: auto; overscroll-behavior: contain;
+  box-shadow: 0 -6px 24px #0000006b, inset 0 1px 0 #ffffff14;
+  /* лист непрозрачный: под ним карта, сквозь стекло читать нельзя */
+  background: #f2f8fd; color: #12324a; --case-ink: #12324a; --case-muted: #46657b;
+  gap: 6px; padding: 12px 14px;
+}
+html[data-design][data-theme="dark"] .glass-card.capture-card, :root[data-theme="dark"] .glass-card.capture-card { background: #0f2233; color: #e7f2fa; --case-ink: #e7f2fa; --case-muted: #93b4c9; }
+.glass-card.capture-card[hidden] { display: none; }
+.glass-card.capture-card::before {
+  content: ""; justify-self: center; width: 38px; height: 4px; border-radius: 2px; background: #3a5a70; margin: -6px 0 2px;
+}
+.capture-sheet-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-right: 44px; }
+.capture-sheet-head .capture-title { font-size: 18px; }
+.capture-sheet-head .capture-zh { font-size: 14px; }
+.capture-sheet-close {
+  position: absolute; right: 8px; top: 6px; width: 44px; height: 44px; border: 0; background: none;
+  color: var(--case-muted); font: 28px/1 system-ui; cursor: pointer;
+}
+:root[data-motion="full"] .glass-card.capture-card:not([hidden]) { animation: capture-sheet-in .22s ease-out; }
+@keyframes capture-sheet-in { from { transform: translate(-50%, 24px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+/* --- расстояние до точки ------------------------------------------------------------------- */
+.capture-distance { font: 700 13px/1.4 Tahoma, sans-serif; color: #ffb347; }
+.capture-distance.is-near { color: #5fe88a; }
+
+/* способности — свёрнуты: главный ход «Укрепить» не тонет */
+.capture-fold { border-top: 1px solid #2c4a5e; padding-top: 8px; }
+.capture-fold summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font: 700 12px/1.2 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; color: #ffb347; }
+.capture-fold[open] summary { margin-bottom: 6px; }
+
+/* --- «только что на карте» -------------------------------------------------------------- */
+.capture-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.capture-feed li { padding: 3px 8px; border-left: 3px solid var(--faction, #8a9aa6); background: #ffffffb3; font: 13px/1.35 Tahoma, sans-serif; color: #12324a; }
+:root[data-theme="dark"] .capture-feed li { background: #0a141c; color: #e7f2fa; }
+
+/* --- вспышка смены владельца ----------------------------------------------------------------- */
+:root[data-motion="full"] .capture-zone.is-flash { animation: capture-flash 1.1s ease-out 2; }
+@keyframes capture-flash { 0% { fill-opacity: .85; stroke-width: 6; } 100% { fill-opacity: .3; stroke-width: 2; } }
+:root[data-motion="full"] .capture-point.is-flash .capture-shape { animation: capture-pop .7s cubic-bezier(.2, 1.6, .4, 1) 2; transform-box: fill-box; transform-origin: center; }
+@keyframes capture-pop { 0% { opacity: .4; } 40% { opacity: 1; } 100% { opacity: 1; } }
+.capture-point.is-flash .capture-core { stroke: #fff; stroke-width: 3.5; }
+
+/* --- вопрос: полоса времени ------------------------------------------------------------------- */
+.capture-drain { display: block; width: 100%; height: 6px; background: #061019; box-shadow: inset 0 0 0 1px #1c3444; position: relative; overflow: hidden; }
+.capture-drain::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #ff4a3d, #ffb347 50%, #5fe88a); transform-origin: left; }
+:root[data-motion="full"] .capture-drain::after { animation: capture-drain var(--dur, 60s) linear forwards; }
+@keyframes capture-drain { to { transform: scaleX(0); } }
+.capture-question .capture-options .btn { min-height: 52px; font-size: 16px; }
+
+/* во время вопроса карта не нужна: лист выше, чтобы все варианты были видны */
+.glass-card.capture-card.is-question { max-height: min(76vh, 600px); }

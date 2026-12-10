@@ -1,0 +1,15 @@
+/* Тренировка «Захват кампуса»: учебная схема из точек (capture-training.js). */
+.capture-training { --case-ink: #12324a; --case-muted: #46657b; }
+:root[data-theme="dark"] .capture-training { --case-ink: #e7f2fa; --case-muted: #93b4c9; }
+.ct-coach { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid #c9a63a; background: #fff6d6; color: #4a3600; }
+:root[data-theme="dark"] .ct-coach { background: #3a2f08; color: #ffe9a8; border-color: #8a6a1a; }
+.ct-coach .tutor-text { margin: 0; font: 700 15px/1.45 Tahoma, "Trebuchet MS", sans-serif; }
+.ct-map { width: 100%; height: auto; max-height: 260px; background: linear-gradient(155deg, #bfeecf, #dbf6d8); border: 1px solid #8fb7a0; }
+:root[data-theme="dark"] .ct-map { background: #29494a; border-color: #3f6b6c; }
+.ct-sheet { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid #b7cde0; background: #f2f8fd; color: var(--case-ink); }
+:root[data-theme="dark"] .ct-sheet { background: #0f2233; border-color: #2c4a5e; }
+.ct-sheet p { margin: 0; }
+.ct-sheet .btn { min-height: 44px; }
+.capture-training .capture-point { cursor: pointer; }
+.ct-coach .tutor-badge { justify-self: start; width: auto; }
+.ct-coach .tutor-step { font: 700 12px/1.2 Tahoma, sans-serif; }

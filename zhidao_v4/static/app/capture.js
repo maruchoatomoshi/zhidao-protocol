@@ -49,6 +49,9 @@
   let poll = null;
   let ticker = null;
   let refreshVersion = 0;
+  let fix = null;              // последняя известная позиция человека (только если GPS уже разрешён)
+  let feed = [];               // «только что на карте»: без имён, только фракции и точки
+  const flashing = new Set();  // точки, сменившиеся с прошлого снимка: вспышка на карте
   const cooldownUntil = new Map();
   const poolKeys = new Map();
 
@@ -138,6 +141,41 @@
         (err) => reject(new Error(err.code === err.PERMISSION_DENIED ? "Доступ к геопозиции закрыт." : "Не удалось определить позицию.")),
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
     });
+  }
+
+  // --- расстояние до точки ---------------------------------------------------------------------
+  // Позицию не просим: если GPS уже разрешён, берём её тихо, иначе подсказываем кнопку «Где я».
+  function metersBetween(a, b) {
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * 6371000 * Math.asin(Math.sqrt(h));
+  }
+  function compassWord(from, to) {
+    const rad = Math.PI / 180;
+    const y = Math.sin((to.lon - from.lon) * rad) * Math.cos(to.lat * rad);
+    const x = Math.cos(from.lat * rad) * Math.sin(to.lat * rad) - Math.sin(from.lat * rad) * Math.cos(to.lat * rad) * Math.cos((to.lon - from.lon) * rad);
+    const deg = (Math.atan2(y, x) / rad + 360) % 360;
+    return ["на север", "на северо-восток", "на восток", "на юго-восток", "на юг", "на юго-запад", "на запад", "на северо-запад"][Math.round(deg / 45) % 8];
+  }
+  async function refreshFix() {
+    if (!navigator.geolocation || !navigator.permissions) return;
+    try {
+      const status = await navigator.permissions.query({ name: "geolocation" });
+      if (status.state !== "granted") return;
+      await new Promise((resolve) => navigator.geolocation.getCurrentPosition((pos) => {
+        fix = { lon: pos.coords.longitude, lat: pos.coords.latitude, accuracy: pos.coords.accuracy };
+        resolve();
+      }, resolve, { enableHighAccuracy: true, maximumAge: 15000, timeout: 8000 }));
+    } catch (_) { /* без подсказки расстояния играть можно */ }
+  }
+  function distanceText(p) {
+    if (!p.coordinates || !fix) return { text: "Нажмите «Где я» на карте — покажу, далеко ли до точки", near: false };
+    const target = { lon: p.coordinates[0], lat: p.coordinates[1] };
+    const meters = Math.round(metersBetween(fix, target));
+    const radius = state ? state.radius_m : 70;
+    if (meters <= radius) return { text: `Вы у точки: ${meters} м — можно ходить`, near: true };
+    return { text: `До точки ${meters} м · идите ${compassWord(fix, target)}`, near: false };
   }
 
   // --- слой на карте -------------------------------------------------------------------
@@ -289,6 +327,7 @@
     if (!p.confirmed) classes.push("is-draft");
     if (mine) classes.push("is-mine");
     if (contested) classes.push("is-contested");
+    if (flashing.has(p.code)) classes.push("is-flash");
     const d = rings.map((ring) => `M${ring.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join("L")}Z`).join("");
     const zone = svg("path", { class: classes.join(" "), d, "fill-rule": "evenodd" });
     zone.dataset.point = p.code;
@@ -306,7 +345,7 @@
         const first = label.querySelector("tspan");
         if (first && !label.classList.contains("is-under-point")) {
           label.classList.add("is-under-point");
-          first.setAttribute("dy", "1.7em");
+          first.setAttribute("dy", "2.4em");
         }
       });
     }
@@ -338,6 +377,7 @@
       if (p.double_until) classes.push("is-double");
       if (p.code === selected) classes.push("is-selected");
       if (contested) classes.push("is-contested");
+      if (flashing.has(p.code)) classes.push("is-flash");
       const item = svg("g", {
         class: classes.join(" "),
         transform: `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`,
@@ -496,9 +536,22 @@
       parts.push(node("p", "capture-meta", `Сегодня: ${today}. Лидер дня получит +${reward.stars}★ и +${reward.rep} REP — тем, кто сегодня играл`));
       let status;
       if (!state.enabled) status = "Захват выключен вожатым";
-      else if (state.window.open) status = `Захват открыт до ${clock(state.window.closes_at)}`;
+      else if (state.window.open) {
+        const left = minutesLeft(state.window.closes_at);
+        status = `Захват открыт до ${clock(state.window.closes_at)} · осталось ${left >= 60 ? `${Math.floor(left / 60)} ч ${left % 60} мин` : `${left} мин`}`;
+      }
       else status = state.window.opens_at ? `Захват откроется в ${clock(state.window.opens_at)}` : "Захват закрыт";
       parts.push(node("p", `capture-meta${state.enabled && state.window.open ? " is-open" : ""}`, status));
+    }
+    if (feed.length) {
+      const list = node("ul", "capture-feed");
+      list.setAttribute("aria-label", "Только что на карте");
+      feed.forEach((item) => {
+        const li = node("li", null, item.text);
+        li.style.setProperty("--faction", item.color);
+        list.append(li);
+      });
+      parts.push(node("span", "capture-label", "Только что на карте"), list);
     }
     const cups = state.wars.filter((w) => !state.war.finished || w.number !== state.war.number);
     if (cups.length) {
@@ -562,7 +615,10 @@
     const box = node("div", "capture-question");
     const label = node("span", "capture-label", `${ACTIONS[question.action] || "Ход"} · `);
     label.append(countdown(question.deadline));
-    box.append(label, node("b", "capture-hanzi", question.zh), node("p", "capture-pinyin", question.pinyin),
+    const drain = node("span", "capture-drain");
+    drain.setAttribute("aria-hidden", "true");
+    drain.style.setProperty("--dur", `${Math.max(1, Math.round((question.deadline - Date.now()) / 1000))}s`);
+    box.append(label, drain, node("b", "capture-hanzi", question.zh), node("p", "capture-pinyin", question.pinyin),
       node("p", "capture-meta", "Что это значит?"));
     const options = node("div", "capture-options");
     question.options.forEach((text, index) => {
@@ -582,8 +638,11 @@
       selected = null;
       return;
     }
-    if (selected !== code) noteText = "";
+    const fresh = selected !== code;
+    if (fresh) noteText = "";
     selected = code;
+    // Новая точка: карта к верхнему краю, чтобы лист снизу её не закрывал.
+    if (fresh) document.querySelector(".campus-map")?.scrollIntoView({ block: "start", behavior: "auto" });
     // Каждый вызов идёт сразу после того, как question мог смениться (начали
     // бой, ответили, истекло время) -- перерисовываем зоны, чтобы штриховка
     // боя на карте не отставала от карточки точки.
@@ -592,15 +651,27 @@
     const owner = faction(p.owner);
     const mine = Boolean(owner && state.you && state.you.faction === owner.code);
     card.style.setProperty("--faction", owner ? owner.color : NEUTRAL);
-    const parts = [
-      node("span", "capture-label", p.confirmed ? "Точка захвата" : "Точка не подтверждена"),
-      node("b", "capture-title", p.name_ru || "Точка кампуса"),
-    ];
-    if (p.name_zh) parts.push(node("p", "capture-zh", p.name_zh));
+    const close = button("capture-sheet-close", "×", () => {
+      selected = null;
+      question = null;
+      card.hidden = true;
+      document.querySelector('[data-screen="campus-map"]')?.classList.remove("has-capture-sheet");
+      draw();
+    });
+    close.setAttribute("aria-label", "Закрыть карточку точки");
+    const head = node("div", "capture-sheet-head");
+    head.append(node("b", "capture-title", p.name_ru || "Точка кампуса"));
+    if (p.name_zh) head.append(node("span", "capture-zh", p.name_zh));
+    if (!p.confirmed) head.append(node("span", "capture-badge", "не подтверждена"));
+    const parts = [close, head];
     if (p.confirmed) {
       let ownerText = "Ничья — захватите первыми";
       if (owner) ownerText = `${owner.ru} ${owner.zh} · ${p.hidden ? "защита скрыта туманом" : `защита ${pips(p.level, p.max_level)}`}`;
       parts.push(node("p", "capture-owner", ownerText));
+      if (state.you && !question) {
+        const where = distanceText(p);
+        parts.push(node("p", `capture-distance${where.near ? " is-near" : ""}`, where.text));
+      }
       const badges = node("div", "capture-badges");
       if (p.shield_until) badges.append(node("span", "capture-badge", `🛡 щит ещё ${minutesLeft(p.shield_until)} мин`));
       if (p.double_until) badges.append(node("span", "capture-badge", `×2 ещё ${minutesLeft(p.double_until)} мин`));
@@ -632,7 +703,7 @@
             () => window.dispatchEvent(new CustomEvent("zhidao:duel-offer", { detail: p.code }))));
         }
         if (reason instanceof Node) parts.push(reason);
-        else parts.push(node("p", "capture-meta", reason || (p.beacon
+        else if (reason || p.beacon || !state.you) parts.push(node("p", "capture-meta", reason || (p.beacon
           ? `Отсканируйте метку на табличке у точки (до ${state.radius_m} м) и ответьте на вопрос`
           : `Встаньте у точки (до ${state.radius_m} м) и ответьте на вопрос`)));
       }
@@ -644,12 +715,25 @@
         const abilities = node("div", "capture-abilities");
         if (mine) abilities.append(abilityBlock("shield", code), abilityBlock("double", code));
         else if (p.owner) abilities.append(abilityBlock("scout", code));
-        if (abilities.childElementCount) parts.push(node("span", "capture-label", "Способности фракции · складчина"), abilities);
+        if (abilities.childElementCount) {
+          const fold = node("details", "capture-fold");
+          fold.append(node("summary", null, "Способности фракции · складчина"), abilities);
+          parts.push(fold);
+        }
       }
     }
     parts.push(node("p", "case-message capture-note", noteText));
     card.replaceChildren(...parts);
+    card.classList.toggle("is-question", Boolean(question && question.code === code));
     card.hidden = false;
+    document.querySelector('[data-screen="campus-map"]')?.classList.add("has-capture-sheet");
+    refreshFix().then(() => {
+      const line = card.querySelector(".capture-distance");
+      if (!line || selected !== code) return;
+      const where = distanceText(p);
+      line.textContent = where.text;
+      line.classList.toggle("is-near", where.near);
+    });
   }
 
   function rerender() {
@@ -734,6 +818,30 @@
 
   // --- данные и часы ---------------------------------------------------------------------------
 
+  // Что изменилось на карте с прошлого снимка. Без имён людей: сервер их и не хранит.
+  function noteChanges(before, after) {
+    if (!before || !after || !after.points || before.war.number !== after.war.number) return;
+    const old = new Map(before.points.map((p) => [p.code, p]));
+    const fresh = [];
+    for (const p of after.points) {
+      const was = old.get(p.code);
+      if (!was || p.hidden || was.hidden) continue;
+      if (was.owner === p.owner && was.level === p.level) continue;
+      const now = faction(p.owner), prev = after.factions.find((f) => f.code === was.owner);
+      const name = p.name_ru || "точка";
+      let text;
+      if (!p.owner) text = `${prev ? prev.ru : "Фракция"} потеряли «${name}»`;
+      else if (!was.owner) text = `${now.ru} захватили «${name}»`;
+      else if (was.owner !== p.owner) text = `${now.ru} перехватили «${name}»`;
+      else text = p.level > was.level ? `${now.ru} укрепили «${name}» до ${p.level}` : `У «${name}» защита ${p.level}: ${now.ru} под ударом`;
+      fresh.push({ text, color: now ? now.color : NEUTRAL, at: Date.now() });
+      flashing.add(p.code);
+    }
+    if (!fresh.length) return;
+    feed = [...fresh, ...feed].slice(0, 5);
+    setTimeout(() => { flashing.clear(); document.querySelectorAll(".capture-zone.is-flash, .capture-point.is-flash").forEach((el) => el.classList.remove("is-flash")); }, 2800);
+  }
+
   async function refresh() {
     const version = ++refreshVersion;
     if (!signedIn()) {
@@ -742,6 +850,7 @@
       try {
         const response = await api("/api/v4/capture");
         if (version !== refreshVersion) return;
+        noteChanges(state, response);
         state = response;
       } catch (_) {
         // Не продлеваем cooldown из прежнего снимка при каждой ошибке связи.
@@ -813,6 +922,7 @@
     cooldownUntil.clear();
     poolKeys.clear();
     $("capturePointCard").hidden = true;
+    document.querySelector('[data-screen="campus-map"]')?.classList.remove("has-capture-sheet");
     if (onMap()) start();
     else drawHud();
   });
