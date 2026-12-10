@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#c8f5ff">
   <meta name="color-scheme" content="light">
   <title>ZHIDAO V4 · Architect Console</title>
-  <link rel="stylesheet" href="./architect.css?v=20260830b">
+  <link rel="stylesheet" href="./architect.css?v=20261211">
+  <link rel="stylesheet" href="./architect-campaign.css?v=20261210">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -94,6 +95,9 @@
         </button>
         <button class="nav-item" type="button" data-view="season">
           <span class="nav-glyph">◎</span><span>Сезон Hainan</span>
+        </button>
+        <button class="nav-item" type="button" data-view="campaign">
+          <span class="nav-glyph">⚑</span><span>Кампания</span>
         </button>
         <button class="nav-item" type="button" data-view="system">
           <span class="nav-glyph">⌁</span><span>Система</span>
@@ -231,6 +235,15 @@
         </div>
       </section>
 
+      <section id="campaignPanel" class="view-panel" data-panel="campaign" hidden>
+        <div class="camp-grid">
+          <article class="glass-panel camp-card" id="campHouses"></article>
+          <article class="glass-panel camp-card" id="campQuiet"></article>
+          <article class="glass-panel camp-card" id="campSkip"></article>
+          <article class="glass-panel camp-card" id="campAuction"></article>
+        </div>
+      </section>
+
       <section id="systemPanel" class="view-panel" data-panel="system" hidden>
         <div class="system-grid">
           <article class="glass-panel system-card">
@@ -253,11 +266,13 @@
     <nav class="mobile-nav" aria-label="Мобильная навигация">
       <button class="active" type="button" data-view="overview"><span>◈</span>Обзор</button>
       <button type="button" data-view="season"><span>◎</span>Hainan</button>
+      <button type="button" data-view="campaign"><span>⚑</span>Кампания</button>
       <button type="button" data-view="system"><span>⌁</span>Система</button>
     </nav>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20260830b" defer></script>
+  <script src="./architect.js?v=20261210" defer></script>
+  <script src="./architect-campaign.js?v=20261210" defer></script>
 </body>
 </html>

@@ -1,0 +1,173 @@
+"use strict";
+// Панель «Кампания»: сводка утра, день без приказов, аукцион финала (V4_CAMPAIGN.md §5, §7).
+// Все права проверяет сервер; здесь только показ и кнопки.
+
+const camp = { staff: null, finale: null, busy: false };
+
+function campNode(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+async function loadCampaign() {
+  try {
+    const [staff, finale] = await Promise.all([
+      api("/api/v4/campaign/staff"),
+      api("/api/v4/campaign/finale"),
+    ]);
+    camp.staff = staff;
+    camp.finale = finale;
+    renderCampaign();
+  } catch (error) {
+    if (error.status === 401) { resetState(); showLogin(); return; }
+    showToast(friendlyError(error, "Не удалось загрузить кампанию"), true);
+  }
+}
+
+function campHead(card, eyebrow, title) {
+  card.replaceChildren();
+  card.append(campNode("p", "eyebrow", eyebrow), campNode("h3", "", title));
+}
+
+function renderCampaign() {
+  renderCampHouses();
+  renderCampQuiet();
+  renderCampSkip();
+  renderCampAuction();
+}
+
+function renderCampHouses() {
+  const card = document.getElementById("campHouses");
+  campHead(card, "HOUSES", "Счёт Домов");
+  const list = campNode("div", "camp-rows");
+  (camp.staff?.houses || []).forEach((house, index) => {
+    const row = campNode("div", "camp-row");
+    row.append(
+      campNode("span", "camp-place", String(index + 1)),
+      campNode("strong", "", house.ru),
+      campNode("span", "camp-muted", `${house.members} чел. · сегодня играют ${house.today_in}`),
+      campNode("b", "camp-num", `${house.points}`),
+    );
+    if (house.raw_points !== undefined && house.raw_points !== house.points) {
+      row.append(campNode("small", "camp-muted camp-raw", `сырых ${house.raw_points}`));
+    }
+    list.append(row);
+  });
+  card.append(list, campNode("p", "camp-note", "Очки приведены к самому большому составу, чтобы Дом с меньшим числом детей не проигрывал."));
+}
+
+function renderCampQuiet() {
+  const card = document.getElementById("campQuiet");
+  const quiet = camp.staff?.quiet || [];
+  campHead(card, "MORNING", `Вчера без приказов (${camp.staff?.day || "—"})`);
+  if (!quiet.length) {
+    card.append(campNode("p", "camp-note", "Все хоть что-то сделали — подходить не к кому."));
+    return;
+  }
+  const list = campNode("ul", "camp-chips");
+  quiet.forEach((name) => list.append(campNode("li", "", name)));
+  card.append(list, campNode("p", "camp-note", "Подойдите лично. Детям этот список не виден."));
+}
+
+function renderCampSkip() {
+  const card = document.getElementById("campSkip");
+  campHead(card, "SKIP DAY", "День без приказов");
+  card.append(campNode("p", "camp-note", "Поход, дорога, болезнь отряда: серия детей в этот день не рвётся и приказы не выдаются."));
+  const form = campNode("form", "camp-form");
+  const input = campNode("input");
+  input.type = "date";
+  input.required = true;
+  input.setAttribute("aria-label", "Дата");
+  const add = campNode("button", "primary-button camp-btn", "Объявить");
+  add.type = "submit";
+  form.append(input, add);
+  form.addEventListener("submit", (event) => { event.preventDefault(); campSkip(input.value, true); });
+  card.append(form);
+  const days = camp.staff?.skip_days || [];
+  const list = campNode("ul", "camp-chips");
+  if (!days.length) list.append(campNode("li", "camp-muted", "Таких дней нет"));
+  days.forEach((day) => {
+    const chip = campNode("li", "", day);
+    const undo = campNode("button", "camp-x", "×");
+    undo.type = "button";
+    undo.setAttribute("aria-label", `Отменить ${day}`);
+    undo.addEventListener("click", () => campSkip(day, false));
+    chip.append(undo);
+    list.append(chip);
+  });
+  card.append(list);
+}
+
+async function campSkip(day, skip) {
+  if (!day || camp.busy) return;
+  camp.busy = true;
+  try {
+    await api("/api/v4/campaign/skip-day", { method: "POST", body: { day, skip } });
+    showToast(skip ? "День без приказов объявлен" : "День снова обычный");
+    await loadCampaign();
+  } catch (error) {
+    showToast(friendlyError(error, "Не удалось сохранить"), true);
+  } finally {
+    camp.busy = false;
+  }
+}
+
+function campStamp(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function renderCampAuction() {
+  const card = document.getElementById("campAuction");
+  const f = camp.finale;
+  campHead(card, "FINALE", "Аукцион Архитектора");
+  if (!f || !f.state) {
+    card.append(campNode("p", "camp-note", "У сезона нет дат — аукцион не настроен."));
+    return;
+  }
+  const label = { before: "Ставки ещё не открыты", open: "Ставки идут", closed: "Аукцион закрыт" }[f.state] || f.state;
+  card.append(campNode("p", "camp-status", label));
+  card.append(campNode("p", "camp-note", `Открытие: ${campStamp(f.opens_at)} · закрытие: ${campStamp(f.closes_at)}`));
+  const won = Object.fromEntries(((f.results && f.results.lots) || []).map((l) => [l.code, l.winners || []]));
+  const list = campNode("div", "camp-rows");
+  (f.lots || []).forEach((lot) => {
+    const row = campNode("div", "camp-row");
+    row.append(
+      campNode("strong", "", `${lot.name_ru} ×${lot.copies}`),
+      campNode("span", "camp-muted", lot.kind === "real" ? "выдают вожатые" : "выдаётся автоматически"),
+    );
+    if (f.state === "closed") {
+      const names = (won[lot.code] || []).map((w) => `${w.name} (${w.amount}★)`).join(", ");
+      row.append(campNode("span", "camp-muted", names ? `Победили: ${names}` : "Никто не ставил"));
+    } else {
+      row.append(campNode("span", "camp-muted", `ставок: ${lot.bidders ?? 0}`));
+    }
+    list.append(row);
+  });
+  card.append(list);
+  if (f.state === "closed") {
+    if ((f.lots || []).some((lot) => lot.kind === "real")) {
+      card.append(campNode("p", "camp-note", "«Живые» лоты выдаёте вы лично — победители перечислены выше."));
+    }
+    return;
+  }
+  const close = campNode("button", "ghost-button camp-btn camp-danger", "Закрыть аукцион сейчас");
+  close.type = "button";
+  close.addEventListener("click", async () => {
+    if (camp.busy || !window.confirm("Закрыть аукцион сейчас? Итоги подведутся сразу, отменить нельзя.")) return;
+    camp.busy = true;
+    try {
+      await api("/api/v4/campaign/auction/close", { method: "POST" });
+      showToast("Аукцион закрыт, призы выданы");
+      await loadCampaign();
+    } catch (error) {
+      showToast(friendlyError(error, "Не удалось закрыть"), true);
+    } finally {
+      camp.busy = false;
+    }
+  });
+  card.append(close);
+}

@@ -380,7 +380,14 @@ def houses(conn, season, now: datetime) -> dict:
         points = sum(v for (a, _), v in by_day.items() if members.get(a) == code) + war.get(code, 0)
         today_in = len({a for (a, d), v in by_day.items() if d == day and v > 0 and members.get(a) == code})
         result.append({"code": code, "ru": faction["ru"], "zh": faction.get("zh"), "color": faction["color"],
-                       "points": points, "members": len(team), "today_in": today_in})
+                       "raw_points": points, "points": points, "members": len(team), "today_in": today_in})
+    # Дома разного размера сравниваем честно: очки приводятся к самому большому составу
+    # (команда из 15 при 20 в соседнем Доме получает ×20/15), иначе выигрывает тот, кого больше.
+    biggest = max((h["members"] for h in result), default=0)
+    if config().get("normalize_houses", True) and biggest:
+        for h in result:
+            if h["members"]:
+                h["points"] = round(h["raw_points"] * biggest / h["members"])
     result.sort(key=lambda h: -h["points"])
     return {"houses": result, "personal": {a: sum(v for (b, _), v in by_day.items() if b == a) for a in members}}
 

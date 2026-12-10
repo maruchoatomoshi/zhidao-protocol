@@ -234,6 +234,23 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(mine["today_in"], 1)
         self.assertEqual(body["orders"]["contribution"], 10)
 
+    def test_house_scores_are_normalized_to_the_biggest_house(self):
+        for kid in KIDS:
+            self.get(kid)
+        # 4 / 1 / 1 человек: перекладываем Дома вручную.
+        layout = ["azure", "azure", "azure", "azure", "crimson", "gold"]
+        for kid, code in zip(KIDS, layout):
+            self.sql("UPDATE v4_capture_factions SET faction=? WHERE season_id=1 AND account_id=?", (code, self.ids[kid]))
+        for kid in ("kid1", "kid5"):
+            for ref in range(2):
+                self.sql("INSERT INTO v4_campaign_events(season_id, account_id, day, kind, ref, created_at) VALUES (1,?,?,'table',?,'x')",
+                         (self.ids[kid], self.day(), str(ref)))
+        houses = {h["code"]: h for h in self.get("kid1")["houses"]}
+        self.assertEqual(houses["crimson"]["raw_points"], 2)
+        self.assertEqual(houses["azure"]["points"], houses["azure"]["raw_points"])  # самый большой Дом — без изменений
+        self.assertEqual(houses["crimson"]["points"], 8)        # состав 1 против 4: ×4
+        self.assertEqual(houses["gold"]["points"], 0)
+
     def test_staff_summary_lists_quiet_kids_privately(self):
         for kid in KIDS:
             self.get(kid)

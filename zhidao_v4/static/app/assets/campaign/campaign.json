@@ -53,6 +53,7 @@
     "15": "Финал: аукцион и Кубок поездки"
   },
   "house_daily_cap": 10,
+  "normalize_houses": true,
   "points": {
     "order": 1,
     "table": 1,

@@ -312,6 +312,7 @@ function switchView(view) {
   const titles = {
     overview: ["CONTROL SURFACE", "Обзор протокола"],
     season: ["SEASON CONFIG", "Сезон Hainan"],
+    campaign: ["CAMPAIGN", "Кампания поездки"],
     system: ["SYSTEM STATUS", "Состояние системы"],
   };
   document.querySelectorAll("[data-panel]").forEach((panel) => {
@@ -322,6 +323,7 @@ function switchView(view) {
   document.querySelectorAll("[data-view]").forEach((button) => {
     button.classList.toggle("active", button.dataset.view === view);
   });
+  if (view === "campaign" && typeof loadCampaign === "function") loadCampaign();
   elements.viewKicker.textContent = titles[view][0];
   elements.viewTitle.textContent = titles[view][1];
   window.scrollTo({ top: 0, behavior: "smooth" });
