@@ -168,24 +168,24 @@ html[data-design] .glass-card.capture-card .capture-title, .glass-card.capture-c
 .capture-zones .capture-zone.is-contested, .capture-zones .capture-zone.is-contested[data-faction] { fill: url(#capture-contest-hatch); fill-opacity: 1; }
 .capture-zones .capture-zone.is-draft { fill: #8a9aa6; fill-opacity: .08; stroke-width: 1.2; }
 
-.capture-points .capture-hit { fill: transparent; stroke: none; }
-.capture-points .capture-glow { fill: var(--faction, #8a9aa6); opacity: .2; }
-.capture-points .capture-core {
+:is(.capture-points, .ct-map) .capture-hit { fill: transparent; stroke: none; }
+:is(.capture-points, .ct-map) .capture-glow { fill: var(--faction, #8a9aa6); opacity: .2; }
+:is(.capture-points, .ct-map) .capture-core {
   fill: #18211b; stroke: var(--faction, #8a9aa6); stroke-width: 3; stroke-linejoin: round;
   filter: drop-shadow(0 1.5px 2px #0009);
 }
-.capture-points .capture-crest { fill: var(--faction, #8a9aa6); stroke: none; pointer-events: none; }
-.capture-points .capture-crest.is-empty { fill: #8a9aa6; opacity: .7; }
-.capture-points .capture-point:not(.is-draft)[style*="--faction"] .capture-crest { stroke: #fff; stroke-width: 1.1; paint-order: stroke; }
-.capture-points .capture-pip { fill: #0f1612; stroke: #c9a54b; stroke-width: 1; }
-.capture-points .capture-pip.is-on { fill: #f0d98a; stroke: #6f5a26; }
-.capture-points .capture-level { fill: #f0d98a; font: 700 12px/1 Georgia, serif; }
-.capture-points .capture-point.is-draft .capture-core { fill: #1d2620; stroke: #8a9aa6; stroke-dasharray: 3 2.5; filter: none; }
-.capture-points .capture-point.is-selected .capture-core, .capture-points .capture-point:focus-visible .capture-core { stroke: #fff; stroke-width: 3.6; }
-.capture-points .capture-point.is-double .capture-core { stroke: #ffd54a; }
-.capture-points .capture-point.is-contested .capture-core { stroke: #ff4a3d; }
-.capture-points .capture-point.is-shielded .capture-ring { fill: none; stroke: #ffd54a; stroke-width: 2; stroke-dasharray: 5 3; }
-.capture-points .capture-point.is-flash .capture-core { stroke: #fff; }
+:is(.capture-points, .ct-map) .capture-crest { fill: var(--faction, #8a9aa6); stroke: none; pointer-events: none; }
+:is(.capture-points, .ct-map) .capture-crest.is-empty { fill: #8a9aa6; opacity: .7; }
+:is(.capture-points, .ct-map) .capture-point:not(.is-draft)[style*="--faction"] .capture-crest { stroke: #fff; stroke-width: 1.1; paint-order: stroke; }
+:is(.capture-points, .ct-map) .capture-pip { fill: #0f1612; stroke: #c9a54b; stroke-width: 1; }
+:is(.capture-points, .ct-map) .capture-pip.is-on { fill: #f0d98a; stroke: #6f5a26; }
+:is(.capture-points, .ct-map) .capture-level { fill: #f0d98a; font: 700 12px/1 Georgia, serif; }
+:is(.capture-points, .ct-map) .capture-point.is-draft .capture-core { fill: #1d2620; stroke: #8a9aa6; stroke-dasharray: 3 2.5; filter: none; }
+:is(.capture-points, .ct-map) .capture-point.is-selected .capture-core, :is(.capture-points, .ct-map) .capture-point:focus-visible .capture-core { stroke: #fff; stroke-width: 3.6; }
+:is(.capture-points, .ct-map) .capture-point.is-double .capture-core { stroke: #ffd54a; }
+:is(.capture-points, .ct-map) .capture-point.is-contested .capture-core { stroke: #ff4a3d; }
+:is(.capture-points, .ct-map) .capture-point.is-shielded .capture-ring { fill: none; stroke: #ffd54a; stroke-width: 2; stroke-dasharray: 5 3; }
+:is(.capture-points, .ct-map) .capture-point.is-flash .capture-core { stroke: #fff; }
 
 /* --- дуэль: противостояние, шкалы, ходы -----------------------------------------------------
    «Вы» слева, соперник справа, между ними VS и точка. Под шапкой — шкалы прогресса
@@ -247,3 +247,42 @@ html[data-design] .capture-duel .capture-meta.is-open { color: #8fd9a8; }
 #mapGameScore .hq-chain { flex: 1 1 100%; min-width: 0; }
 html[data-design] :is(.capture-hud, .capture-card) .capture-meta { color: #c9c6f7; }
 html[data-design] .capture-hud .capture-meta.is-open { color: var(--hq-ok); }
+
+/* --- тренировка: тот же «пульт», схема с плитами ------------------------------------------- */
+html[data-design] dialog.capture-training.capture-training { background: linear-gradient(160deg, #2b2680, #1c1a5c); border: 1px solid #5a52c8; border-radius: 16px; color: #fff; --case-ink: #fff; --case-muted: #b9b6f2; box-shadow: 0 12px 34px #000a, inset 0 1px 0 #ffffff30; }
+html[data-design] dialog.capture-training .case-titlebar, html[data-design][data-theme] dialog.capture-training .case-titlebar { background: #16134a; background-image: none; border-bottom: 1px solid #5a52c8; color: #fff; }
+html[data-design] .capture-training .case-titlebar h2 { color: #fff; text-shadow: none; font: 800 17px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
+html[data-design] .capture-training .case-titlebar button { background: #ffffff1c; color: #fff; border: 0; border-radius: 10px; box-shadow: inset 0 0 0 2px #8b84ec; }
+.capture-training .ct-coach { background: #ffffff14; border: 0; border-left: 4px solid #ffc23a; border-radius: 12px; color: #fff; }
+.capture-training .ct-coach .tutor-text { color: #fff; }
+.capture-training .ct-coach .tutor-badge { background: #ffc23a; color: #2a1700; border-radius: 99px; }
+.capture-training .ct-coach .tutor-step { color: #b9b6f2; }
+.capture-training .ct-map { background: repeating-linear-gradient(-35deg, #2b2a78 0 6px, #34328a 6px 12px); border: 0; border-radius: 12px; }
+.capture-training .ct-sheet { background: #ffffff14; border: 0; border-radius: 12px; color: #fff; }
+.capture-training .capture-title { font: 800 20px/1.2 "Trebuchet MS", Tahoma, sans-serif; color: #fff; }
+.capture-training .capture-owner, .capture-training .capture-meta { color: #c9c6f7; }
+.capture-training .capture-distance { color: var(--hq-gold); }
+.capture-training .capture-distance.is-near { color: var(--hq-ok); }
+html[data-design] .capture-training .btn { border-radius: 14px; text-transform: none; text-shadow: none; background-image: none; clip-path: none; }
+html[data-design] .capture-training .btn.btn-primary { background: linear-gradient(#ffe066, #ffb21e); color: #2a1700; border: 0; box-shadow: 0 4px 0 #b36b00, 0 0 18px #ffb21e88; font: 800 16px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
+html[data-design] .capture-training .btn.btn-secondary { background: #ffffff1c; color: #fff; border: 0; box-shadow: inset 0 0 0 2px #8b84ec; font: 800 15px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
+html[data-design] .capture-training .btn:disabled { background: #ffffff12; color: #8f8cc4; box-shadow: inset 0 0 0 1px #5a52c8; }
+.capture-training .btn::before, .capture-training .btn::after { display: none; }
+.capture-training .capture-question { background: #f1eeff; color: #1d1850; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 2px #ffc23a; }
+.capture-training .capture-question .capture-hanzi { color: #1d1850; }
+.capture-training .capture-question .capture-pinyin, .capture-training .capture-question .capture-meta { color: #4a4590; }
+.capture-training .capture-ability { background: #ffffff14; border: 0; border-radius: 12px; color: #fff; }
+.capture-training .capture-ability-title { color: #fff; }
+.capture-training .capture-bar { background: linear-gradient(90deg, #ffe066, #ffb21e); }
+.capture-training .capture-track { background: #0005; border-radius: 9px; }
+html[data-design] .capture-training :is(small, .case-message, .capture-ability small) { color: #c9c6f7; }
+.capture-training .capture-level { fill: #ffc23a; font: 800 13px/1 "Trebuchet MS", Tahoma, sans-serif; }
+
+/* --- панель меток вожатого: тот же пульт ------------------------------------------------------ */
+html[data-design] .glass-card.beacon-panel.beacon-panel { --case-ink: #fff; --case-muted: #b9b6f2; background: linear-gradient(160deg, #2b2680, #1c1a5c); border: 1px solid #5a52c8; border-top: 6px solid var(--hq-gold, #ffc23a); border-radius: 14px; clip-path: none; box-shadow: 0 8px 20px #0007, inset 0 1px 0 #ffffff30; }
+html[data-design] .beacon-panel .btn { border-radius: 14px; text-transform: none; text-shadow: none; background-image: none; clip-path: none; }
+html[data-design] .beacon-panel .btn.btn-primary { background: linear-gradient(#ffe066, #ffb21e); color: #2a1700; border: 0; box-shadow: 0 4px 0 #b36b00; font: 800 15px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
+html[data-design] .beacon-panel .btn.btn-secondary { background: #ffffff1c; color: #fff; border: 0; box-shadow: inset 0 0 0 2px #8b84ec; font: 800 14px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
+.beacon-panel .btn::before, .beacon-panel .btn::after { display: none; }
+html[data-design] .beacon-panel .beacon-row { background: #ffffff14; border: 0; border-left: 4px solid #8b84ec; border-radius: 10px; }
+html[data-design] .beacon-panel .beacon-row.is-issued { border-left-color: var(--hq-gold, #ffc23a); }

@@ -81,12 +81,24 @@
       const g = svg("g", { class: `capture-point${code === T.selected ? " is-selected" : ""}${p.owner === "azure" ? " is-mine" : ""}${code === "B" && T.shield ? " is-shielded" : ""}`,
         transform: `translate(${x} ${y})`, tabindex: "0", role: "button", "aria-label": `Точка ${code}: ${f ? `${f.ru}, защита ${p.level}` : "ничья"}` });
       g.style.setProperty("--faction", f ? f.color : "#8a9aa6");
-      g.append(svg("path", { class: "capture-glow", d: "M0 -26 L26 0 L0 26 L-26 0Z" }));
-      if (code === "B" && T.shield) g.append(svg("path", { class: "capture-ring", d: "M0 -21 L21 0 L0 21 L-21 0Z" }));
-      g.append(svg("path", { class: "capture-core", d: "M0 -16 L16 0 L0 16 L-16 0Z" }));
-      const level = svg("text", { class: "capture-level", y: "4", "text-anchor": "middle" });
-      level.textContent = p.owner ? String(p.level) : code;
-      g.append(level);
+      const hex = (r) => `M0 ${-r} L${(r * 0.866).toFixed(1)} ${-r / 2} L${(r * 0.866).toFixed(1)} ${r / 2} L0 ${r} L${(-r * 0.866).toFixed(1)} ${r / 2} L${(-r * 0.866).toFixed(1)} ${-r / 2}Z`;
+      const crest = { azure: "M0 -7 L7 0 L0 7 L-7 0Z", crimson: "M0 -7 L8 6 L-8 6Z", gold: "M0 -7 A7 7 0 1 1 0 7 A7 7 0 1 1 0 -7Z" };
+      const shape = svg("g", { class: "capture-shape", transform: "scale(1.25)" });
+      shape.append(svg("circle", { class: "capture-glow", r: "21" }));
+      if (code === "B" && T.shield) shape.append(svg("path", { class: "capture-ring", d: hex(19) }));
+      shape.append(svg("path", { class: "capture-core", d: hex(15) }));
+      if (p.owner) {
+        shape.append(svg("path", { class: "capture-crest", d: crest[p.owner] || crest.azure }));
+        const row = svg("g", { class: "capture-pips", transform: "translate(-10 21)" });
+        for (let i = 0; i < 3; i += 1) row.append(svg("rect", { class: `capture-pip${i < p.level ? " is-on" : ""}`, x: String(i * 10 - 3.5), y: "-2.5", width: "7", height: "4.5" }));
+        shape.append(row);
+      } else {
+        shape.append(svg("path", { class: "capture-crest is-empty", d: "M-4 -1 H4 V1 H-4Z" }));
+        const label = svg("text", { class: "capture-level", y: "29", "text-anchor": "middle" });
+        label.textContent = code;
+        shape.append(label);
+      }
+      g.append(shape);
       const select = () => { T.selected = code; T.near = false; T.question = null; T.note = ""; if (T.step === 0 && code === "A") T.step = 1; draw(); };
       g.addEventListener("click", select);
       g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); } });
