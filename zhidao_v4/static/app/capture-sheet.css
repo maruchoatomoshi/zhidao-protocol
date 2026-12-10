@@ -43,11 +43,16 @@ html[data-design][data-theme="dark"] .glass-card.capture-card, :root[data-theme=
 :root[data-theme="dark"] .capture-feed li { background: #0a141c; color: #e7f2fa; }
 
 /* --- вспышка смены владельца ----------------------------------------------------------------- */
+/* Территория вспыхивает цветом новой фракции, от знака расходится волна. Штриховка территории
+   (fill: url(#capture-hatch-*)) не трогаем: меняем только яркость и обводку. */
 :root[data-motion="full"] .capture-zone.is-flash { animation: capture-flash 1.1s ease-out 2; }
-@keyframes capture-flash { 0% { fill-opacity: .85; stroke-width: 6; } 100% { fill-opacity: .3; stroke-width: 2; } }
+@keyframes capture-flash { 0% { stroke-width: 7; filter: brightness(2) drop-shadow(0 0 10px var(--faction, #fff)); } 100% { stroke-width: 2.5; filter: brightness(1); } }
 :root[data-motion="full"] .capture-point.is-flash .capture-shape { animation: capture-pop .7s cubic-bezier(.2, 1.6, .4, 1) 2; transform-box: fill-box; transform-origin: center; }
 @keyframes capture-pop { 0% { opacity: .4; } 40% { opacity: 1; } 100% { opacity: 1; } }
 .capture-point.is-flash .capture-core { stroke: #fff; stroke-width: 3.5; }
+.capture-wave { fill: none; stroke: var(--faction, #fff); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+:root[data-motion="full"] .capture-wave { animation: capture-wave 1.2s ease-out 2; }
+@keyframes capture-wave { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
 
 /* --- вопрос: полоса времени ------------------------------------------------------------------- */
 .capture-drain { display: block; width: 100%; height: 6px; background: #061019; box-shadow: inset 0 0 0 1px #1c3444; position: relative; overflow: hidden; }

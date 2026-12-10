@@ -51,6 +51,8 @@
   let refreshVersion = 0;
   let fix = null;              // последняя известная позиция человека (только если GPS уже разрешён)
   let feed = [];               // «только что на карте»: без имён, только фракции и точки
+  const dispatches = [];       // донесения, которые ещё не показаны
+  let dispatchTimer = null;
   const flashing = new Set();  // точки, сменившиеся с прошлого снимка: вспышка на карте
   const cooldownUntil = new Map();
   const poolKeys = new Map();
@@ -477,6 +479,7 @@
       item.style.setProperty("--faction", owner ? owner.color : NEUTRAL);
       const shape = svg("g", { class: "capture-shape" });
       shape.append(svg("circle", { class: "capture-hit", r: "30" }));
+      if (flashing.has(p.code)) shape.append(svg("circle", { class: "capture-wave", r: "15" }));
       shape.append(svg("circle", { class: "capture-glow", r: "21" }));
       if (p.shield_until) shape.append(svg("path", { class: "capture-ring", d: HEX(19) }));
       shape.append(svg("path", { class: "capture-core", d: HEX(15) }));
@@ -1007,6 +1010,43 @@
 
   // --- данные и часы ---------------------------------------------------------------------------
 
+  // Донесение на экране: самое важное из пришедших (ваша потеря, ваш захват), остальные
+  // остаются в ленте штаба. Тап ведёт к точке; само уходит через 6 секунд.
+  function showDispatches() {
+    if (!dispatches.length) return;
+    const list = dispatches.splice(0).sort((a, b) => b.weight - a.weight);
+    if (!onMap()) return;
+    const top = list[0];
+    let box = document.getElementById("captureDispatch");
+    if (!box) {
+      box = node("button", "capture-dispatch");
+      box.id = "captureDispatch";
+      box.type = "button";
+      box.setAttribute("role", "status");
+      box.hidden = true;
+      box.addEventListener("click", () => {
+        box.hidden = true;
+        if (box.dataset.point) showCard(box.dataset.point);
+      });
+      document.body.append(box);
+    }
+    box.dataset.point = top.code;
+    box.className = `capture-dispatch is-${top.tone}`;
+    box.style.setProperty("--faction", top.faction ? top.faction.color : NEUTRAL);
+    const more = list.length > 1 ? ` · ещё ${list.length - 1}` : "";
+    const time = new Date().toTimeString().slice(0, 5);
+    const body = node("span", "capture-dispatch-body");
+    body.append(node("small", null, `Донесение · ${time}${more}`), node("b", null, top.text), node("span", null, top.note));
+    box.replaceChildren(flag(top.faction, " is-big"), body);
+    box.hidden = false;
+    // перезапуск входной анимации, если донесение уже висело
+    box.classList.remove("is-in");
+    void box.offsetWidth;
+    box.classList.add("is-in");
+    clearTimeout(dispatchTimer);
+    dispatchTimer = setTimeout(() => { box.hidden = true; }, 6000);
+  }
+
   // Что изменилось на карте с прошлого снимка. Без имён людей: сервер их и не хранит.
   function noteChanges(before, after) {
     if (!before || !after || !after.points || before.war.number !== after.war.number) return;
@@ -1018,16 +1058,31 @@
       if (was.owner === p.owner && was.level === p.level) continue;
       const now = faction(p.owner), prev = after.factions.find((f) => f.code === was.owner);
       const name = p.name_ru || "точка";
-      let text;
-      if (!p.owner) text = `${prev ? prev.ru : "Фракция"} потеряли «${name}»`;
-      else if (!was.owner) text = `${now.ru} захватили «${name}»`;
-      else if (was.owner !== p.owner) text = `${now.ru} перехватили «${name}»`;
-      else text = p.level > was.level ? `${now.ru} укрепили «${name}» до ${p.level}` : `У «${name}» защита ${p.level}: ${now.ru} под ударом`;
-      fresh.push({ text, color: now ? now.color : NEUTRAL, at: Date.now() });
+      const me = after.you && after.you.faction;
+      let text, kind;
+      if (!p.owner) { text = `${prev ? prev.ru : "Фракция"} потеряли «${name}»`; kind = "lost"; }
+      else if (!was.owner) { text = `${now.ru} захватили «${name}»`; kind = "capture"; }
+      else if (was.owner !== p.owner) { text = `${now.ru} перехватили «${name}»`; kind = "flip"; }
+      else if (p.level > was.level) { text = `${now.ru} укрепили «${name}» до ${p.level}`; kind = "reinforce"; }
+      else { text = `У «${name}» защита ${p.level}: ${now.ru} под ударом`; kind = "attack"; }
+      const item = { text, color: now ? now.color : NEUTRAL, at: Date.now() };
+      fresh.push(item);
       flashing.add(p.code);
+      // Донесение на экран — только о том, что меняет карту (не об укреплении чужой точки).
+      if (kind === "capture" || kind === "flip" || kind === "lost" || (kind === "attack" && now && now.code === me)) {
+        const lostByMe = Boolean(me && was.owner === me && p.owner !== me);
+        const gainedByMe = Boolean(me && p.owner === me && was.owner !== me);
+        dispatches.push({
+          code: p.code, name, kind, text, faction: now || prev || null,
+          tone: lostByMe ? "bad" : gainedByMe ? "good" : kind === "attack" ? "bad" : "flat",
+          note: lostByMe ? "Вы потеряли точку — отбейте её!" : gainedByMe ? "Точка теперь ваша" : kind === "attack" ? "Защиту вашей точки пробили" : "Карта меняется",
+          weight: lostByMe ? 3 : gainedByMe ? 2 : kind === "attack" ? 2 : 1,
+        });
+      }
     }
     if (!fresh.length) return;
     feed = [...fresh, ...feed].slice(0, 5);
+    showDispatches();
     setTimeout(() => { flashing.clear(); document.querySelectorAll(".capture-zone.is-flash, .capture-point.is-flash").forEach((el) => el.classList.remove("is-flash")); }, 2800);
   }
 
