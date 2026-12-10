@@ -1,18 +1,18 @@
-/* Захват кампуса — «штаб» в духе Civilization / Hearts of Iron: тёмно-оливковые
-   панели с латунной рамкой, гербы фракций формой (ромб, треугольник, круг),
-   верхняя строка с полосой контроля и лист провинции. Тема одна для светлого и
-   тёмного режима — это «карта на столе штаба». Подключается последним из
-   стилей Захвата, поэтому перебивает capture.css и capture-sheet.css. */
+/* Захват кампуса — тёмная «командная палуба» в духе стратегий (Civilization, Hearts of
+   Iron): ночной фиолет, неоновые цвета Домов, золотые акценты. Лента ресурсов, цепочка
+   провинций, таблица держав, донесения, решения фракции и лист провинции. Одна тема для
+   светлого и тёмного режима приложения: это «пульт командира». Подключается последним из
+   стилей Захвата и бьёт capture.css, capture-sheet.css и design-system-bridge.css. */
 
 /* --- палитра ------------------------------------------------------------------------- */
 .map-game.is-hq, .glass-card.capture-hud, .glass-card.capture-card, .glass-card.capture-duel,
 html[data-design][data-theme] .glass-card.glass-card.capture-card.capture-card {
-  --hq-bg: #1f2a24; --hq-bg2: #2a382f; --hq-deep: #151b17; --hq-line: #3d5044; --hq-gold: #c9a54b;
-  --case-ink: #ece5d0; --case-muted: #aaa790;
+  --hq-bg: #231f6e; --hq-bg2: #ffffff1c; --hq-deep: #16134a; --hq-line: #5a52c8; --hq-gold: #ffc23a; --hq-ok: #7fe3a0;
+  --case-ink: #ffffff; --case-muted: #b9b6f2;
 }
 
 /* --- герб ------------------------------------------------------------------------------ */
-.hq-flag { position: relative; flex: none; width: 30px; height: 20px; background: var(--faction, #8a9aa6); box-shadow: 0 0 0 1px #0d120f; }
+.hq-flag { position: relative; flex: none; width: 30px; height: 20px; background: var(--faction, #8a9aa6); }
 .hq-flag::after { content: ""; position: absolute; inset: 4px 9px; background: #fff; }
 .hq-flag[data-crest="azure"]::after { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .hq-flag[data-crest="crimson"]::after { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
@@ -20,98 +20,140 @@ html[data-design][data-theme] .glass-card.glass-card.capture-card.capture-card {
 .hq-flag[data-crest="none"]::after { inset: 9px 8px; }
 .hq-flag.is-mini { width: 16px; height: 11px; }
 .hq-flag.is-mini::after { inset: 2px 4px; }
-.hq-flag.is-big { width: 48px; height: 32px; box-shadow: 0 0 0 1px #0d120f, 0 0 0 3px var(--hq-gold, #c9a54b); }
+.hq-flag.is-big { width: 46px; height: 32px; box-shadow: 0 0 14px color-mix(in srgb, var(--faction, #fff) 60%, transparent); }
 .hq-flag.is-big::after { inset: 6px 15px; }
 
-/* --- верхняя строка: флаг, фракция, точки, окно, полоса контроля --------------------------- */
-.map-game.is-hq { border: 1px solid var(--hq-gold); border-radius: 0; background: var(--hq-bg); color: var(--case-ink); box-shadow: inset 0 0 0 3px var(--hq-bg), inset 0 0 0 4px var(--hq-line); }
-.map-game.is-hq .map-game-toggle { padding: 10px 12px; }
-.map-game.is-hq .map-game-text { gap: 8px; }
-.map-game.is-hq #mapGameTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 700 17px/1.2 Georgia, "PT Serif", "Times New Roman", serif; letter-spacing: 0; text-transform: none; color: var(--case-ink); }
-.hq-name { margin-right: auto; }
-.hq-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.hq-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 8px; background: var(--hq-bg2); box-shadow: inset 0 0 0 1px var(--hq-line); font: 700 14px/1.3 Tahoma, sans-serif; color: var(--case-ink); }
-.hq-chip small { font: 400 12px/1.3 Tahoma, sans-serif; color: var(--case-muted); }
-#mapGameTitle.is-open .hq-chip:last-child b { color: #8fd9a8; }
-.map-game.is-hq .map-game-chev { color: var(--hq-gold); align-self: start; margin-top: 4px; }
-.hq-control { display: flex; gap: 2px; height: 24px; }
-.hq-seg { flex: var(--share, 1) 1 0; min-width: 34px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--faction); color: #0b1622; font: 700 13px/1 Tahoma, sans-serif; }
-.hq-seg .hq-flag { background: none; box-shadow: none; }
-.hq-seg .hq-flag::after { background: #0b1622; }
-.hq-seg.is-free { background: #4a4d40; color: var(--case-ink); }
-.map-game.is-hq .map-game-body > div { padding: 0 8px; }
-
-/* --- панели штаба: сводка и дуэли ------------------------------------------------------- */
+/* --- панели ----------------------------------------------------------------------------- */
 html[data-design] .glass-card.capture-hud, html[data-design] .glass-card.capture-duel, .glass-card.capture-hud, .glass-card.capture-duel,
-html[data-design] .glass-card.capture-card.capture-card, .glass-card.capture-card.capture-card {
-  background: var(--hq-bg); color: var(--case-ink); border: 1px solid var(--hq-gold); border-radius: 0; clip-path: none;
-  box-shadow: inset 0 0 0 3px var(--hq-bg), inset 0 0 0 4px var(--hq-line), 0 6px 18px #0008;
+html[data-design] .glass-card.capture-card.capture-card, .glass-card.capture-card.capture-card,
+.map-game.is-hq {
+  background: linear-gradient(160deg, #2b2680, #1c1a5c); color: var(--case-ink); border: 1px solid var(--hq-line); border-radius: 14px; clip-path: none;
+  box-shadow: 0 8px 20px #0007, inset 0 1px 0 #ffffff30;
 }
-.capture-hud .capture-label, .capture-duel .capture-label, .capture-card .capture-label { font: 700 13px/1.2 Georgia, "PT Serif", serif; letter-spacing: .1em; color: var(--hq-gold); }
+.capture-hud .capture-label, .capture-duel .capture-label, .capture-card .capture-label { font: 700 12px/1.2 Tahoma, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--case-muted); }
 .capture-hud .capture-label::before, .capture-duel .capture-label::before { color: var(--hq-gold); }
 .capture-hud .capture-meta, .capture-card .capture-meta, .capture-duel .capture-meta { color: var(--case-muted); font-size: 13px; }
-.capture-hud .capture-meta.is-open, .capture-duel .capture-meta.is-open { color: #8fd9a8; }
-.hq-table { gap: 0; }
-.hq-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); gap: 12px; align-items: center; padding: 6px 6px; border-bottom: 1px solid var(--hq-line); font: 700 15px/1.3 Tahoma, sans-serif; }
-.hq-row > span:not(.hq-who) { text-align: right; }
-.hq-row.is-head { font: 400 12px/1.2 Tahoma, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--case-muted); }
-.hq-row.is-mine { background: var(--hq-bg2); box-shadow: inset 3px 0 0 var(--faction); }
-.hq-who { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.hq-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.capture-hud .capture-feed li { background: var(--hq-deep); color: var(--case-ink); }
-.hq-front::before { content: "ФРОНТ"; position: static; margin-right: 8px; padding: 1px 6px; background: #b24a4c; color: #fff; font: 700 12px/1.3 Tahoma, sans-serif; letter-spacing: .08em; }
-.capture-hud .capture-label.hq-front { padding-left: 0; }
+.capture-hud .capture-meta.is-open, .capture-duel .capture-meta.is-open { color: var(--hq-ok); }
+.capture-hud .case-message, .capture-card .case-message { color: var(--hq-gold); }
 
-/* --- кнопки внутри штаба: латунь и тёмная сталь ------------------------------------------ */
-html[data-design] :is(.capture-hud, .capture-card, .capture-duel) .btn, :is(.capture-hud, .capture-card, .capture-duel) .btn { clip-path: none; border-radius: 0; text-transform: none; letter-spacing: .02em; text-shadow: none; background-image: none; }
+/* --- свёрнутая строка над картой --------------------------------------------------------- */
+.map-game.is-hq .map-game-toggle { padding: 10px 12px; }
+.map-game.is-hq .map-game-text { gap: 8px; }
+.map-game.is-hq #mapGameTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 800 18px/1.2 "Trebuchet MS", Tahoma, sans-serif; letter-spacing: 0; text-transform: none; color: var(--case-ink); }
+.hq-name { margin-right: auto; }
+.hq-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.hq-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 10px; border-radius: 99px; background: #ffffff1f; font: 700 14px/1.3 Tahoma, sans-serif; color: var(--case-ink); white-space: nowrap; }
+.hq-chip small { font: 400 12px/1.3 Tahoma, sans-serif; color: var(--case-muted); }
+#mapGameTitle.is-open .hq-chip:last-child b { color: var(--hq-ok); }
+.map-game.is-hq .map-game-chev { color: var(--hq-gold); align-self: start; margin-top: 4px; }
+.map-game.is-hq .map-game-body > div { padding: 0 8px; }
+.map-game.is-hq .map-game-text :is(.hq-chip) b { font: 800 14px/1.2 Tahoma, sans-serif; letter-spacing: 0; text-transform: none; color: inherit; }
+
+/* цепочка провинций: шестиугольник на точку */
+.hq-chain { display: flex; gap: 3px; margin-top: 2px; }
+.hq-hex { position: relative; flex: 1 1 0; min-width: 0; height: 24px; background: var(--faction, #8a9aa6); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); filter: drop-shadow(0 0 3px var(--faction, transparent)); }
+.hq-hex.is-free { background: #5a5a9a; filter: none; opacity: .7; }
+.hq-hex.is-mine::after { content: ""; position: absolute; inset: 7px; background: #fff; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.capture-hud > .hq-chain { margin: 2px 0 4px; }
+
+/* --- эпоха, часы, лента ресурсов --------------------------------------------------------- */
+.hq-era { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.hq-era-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hq-era-who b { display: block; font: 800 19px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
+.hq-era-who small { font: 12px/1.3 Tahoma, sans-serif; color: var(--case-muted); letter-spacing: .06em; }
+.hq-clock { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; background: #ffffff1c; font: 13px/1.3 Tahoma, sans-serif; white-space: nowrap; }
+.hq-dot { width: 8px; height: 8px; border-radius: 50%; background: #8a8ac0; }
+.hq-clock.is-open .hq-dot { background: var(--hq-ok); box-shadow: 0 0 6px var(--hq-ok); }
+.hq-res { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.hq-res > div { display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border-radius: 10px; background: #0003; box-shadow: inset 0 0 0 1px #ffffff1c; min-width: 0; }
+.hq-ic { font-size: 14px; line-height: 1; color: var(--hq-gold); }
+.hq-res b { font: 800 17px/1.2 "Trebuchet MS", Tahoma, sans-serif; white-space: nowrap; }
+.hq-res small { font: 11px/1.2 Tahoma, sans-serif; color: var(--case-muted); white-space: nowrap; }
+
+/* --- таблица держав ---------------------------------------------------------------------- */
+.hq-tbl { display: grid; gap: 6px; }
+.hq-r { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px 8px 14px; border-radius: 12px; background: #ffffff14; overflow: hidden; }
+.hq-r::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--faction); }
+.hq-r.is-mine { background: #ffffff26; box-shadow: 0 0 0 2px var(--faction), 0 0 16px color-mix(in srgb, var(--faction) 55%, transparent); }
+.hq-r-mid { display: grid; gap: 2px; min-width: 0; }
+.hq-r-mid b { font: 800 16px/1.2 "Trebuchet MS", Tahoma, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hq-r-mid small { font: 12px/1.3 Tahoma, sans-serif; color: var(--case-muted); }
+.hq-pt { font: 800 28px/1 "Trebuchet MS", Tahoma, sans-serif; color: var(--faction); text-shadow: 0 0 12px color-mix(in srgb, var(--faction) 70%, transparent); }
+.hq-rank { position: absolute; right: 8px; top: 3px; font: 700 11px/1 Tahoma, sans-serif; color: var(--case-muted); }
+.hq-meter { display: block; height: 6px; border-radius: 9px; background: #0005; overflow: hidden; }
+.hq-meter i { display: block; height: 100%; background: var(--faction, var(--hq-gold)); }
+
+/* --- донесения штаба --------------------------------------------------------------------- */
+.hq-front::before { content: none; }
+.capture-hud .capture-label.hq-front { padding-left: 0; }
+.capture-hud .capture-label.hq-front::before { content: none; }
+.capture-hud .capture-feed { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.capture-hud .capture-feed li { padding: 6px 10px; border-radius: 10px; background: #ffffff14; border-left: 4px solid var(--faction, var(--hq-line)); color: var(--case-ink); font: 13px/1.35 Tahoma, sans-serif; }
+
+/* --- решения фракции --------------------------------------------------------------------- */
+.hq-decisions { display: grid; gap: 8px; }
+.hq-dec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hq-card { display: grid; gap: 5px; align-content: start; padding: 8px 10px; border-radius: 12px; background: #ffffff14; min-width: 0; }
+.hq-card.is-on { box-shadow: inset 0 0 0 2px var(--hq-ok); }
+.hq-card-t { display: flex; align-items: center; gap: 7px; }
+.hq-card-t b { font: 800 14px/1.2 "Trebuchet MS", Tahoma, sans-serif; overflow-wrap: anywhere; }
+.hq-card-ic { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--hq-gold); color: #2a1700; font-size: 13px; }
+.hq-card small { font: 12px/1.3 Tahoma, sans-serif; color: var(--case-muted); }
+.capture-hud .capture-ability, .capture-card .capture-ability { background: #ffffff14; border: 0; border-radius: 12px; }
+.capture-hud .capture-ability-title, .capture-card .capture-ability-title { color: var(--case-ink); }
+.capture-hud .capture-ability small, .capture-card .capture-ability small { color: var(--case-muted); }
+.capture-hud .capture-bar { background: linear-gradient(90deg, #ffe066, #ffb21e); }
+.capture-hud .capture-track { background: #0005; border-radius: 9px; }
+
+/* --- кнопки: золотая команда и стеклянная вторичная --------------------------------------- */
+html[data-design] :is(.capture-hud, .capture-card, .capture-duel) .btn, :is(.capture-hud, .capture-card, .capture-duel) .btn { clip-path: none; border-radius: 14px; text-transform: none; letter-spacing: .02em; text-shadow: none; background-image: none; }
 .capture-hud .btn::before, .capture-hud .btn::after, .capture-card .btn::before, .capture-card .btn::after,
 .capture-duel .btn::before, .capture-duel .btn::after { display: none; }
 html[data-design] :is(.capture-hud, .capture-card, .capture-duel) .btn.btn-primary, :is(.capture-hud, .capture-card, .capture-duel) .btn-primary {
-  background: linear-gradient(180deg, #d8b75e, #b08f3e); color: #1d1a10; border: 0; box-shadow: inset 0 0 0 1px #6f5a26, inset 0 1px 0 #f3dc95;
-  font: 700 16px/1.2 Georgia, "PT Serif", serif;
+  background: linear-gradient(#ffe066, #ffb21e); color: #2a1700; border: 0; box-shadow: 0 4px 0 #b36b00, 0 0 18px #ffb21e88;
+  font: 800 16px/1.2 "Trebuchet MS", Tahoma, sans-serif;
 }
 html[data-design] :is(.capture-hud, .capture-card, .capture-duel) .btn.btn-secondary, :is(.capture-hud, .capture-card, .capture-duel) .btn-secondary {
-  background: var(--hq-bg2); color: var(--case-ink); border: 0; box-shadow: inset 0 0 0 1px var(--hq-line); font-weight: 700;
+  background: #ffffff1c; color: var(--case-ink); border: 0; box-shadow: inset 0 0 0 2px #8b84ec; font: 800 15px/1.2 "Trebuchet MS", Tahoma, sans-serif;
 }
-html[data-design] :is(.capture-hud, .capture-card, .capture-duel) .btn.btn:disabled, :is(.capture-hud, .capture-card, .capture-duel) .btn:disabled { background: #2b302b; color: #8c8a78; box-shadow: inset 0 0 0 1px var(--hq-line); }
+html[data-design] :is(.capture-hud, .capture-card, .capture-duel) .btn.btn:disabled, :is(.capture-hud, .capture-card, .capture-duel) .btn:disabled { background: #ffffff12; color: #8f8cc4; box-shadow: inset 0 0 0 1px #5a52c8; }
 
 /* --- лист провинции ---------------------------------------------------------------------- */
-html[data-design] .glass-card.capture-card.capture-card, .glass-card.capture-card.capture-card { border-top: 3px solid var(--faction, var(--hq-gold)); }
-.glass-card.capture-card::before { background: var(--hq-line); }
+html[data-design] .glass-card.capture-card.capture-card, .glass-card.capture-card.capture-card { border-top: 6px solid var(--faction, var(--hq-gold)); }
+.glass-card.capture-card::before { background: #5a52c8; }
 .hq-province { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
 .hq-province-names { display: grid; gap: 2px; min-width: 0; }
-html[data-design] .glass-card.capture-card .capture-title, .glass-card.capture-card .capture-title { font: 700 20px/1.2 Georgia, "PT Serif", serif; color: var(--case-ink); }
-.capture-card .capture-zh { color: var(--case-muted); }
+html[data-design] .glass-card.capture-card .capture-title, .glass-card.capture-card .capture-title { font: 800 22px/1.2 "Trebuchet MS", Tahoma, sans-serif; color: var(--case-ink); }
+.capture-card .capture-zh { color: var(--case-muted); font-weight: 400; font-size: 16px; }
 .capture-card .capture-owner { font: 400 14px/1.3 Tahoma, sans-serif; color: var(--case-muted); }
-.capture-card .capture-distance { color: #e8c96a; }
-.capture-card .capture-distance.is-near { color: #8fd9a8; }
+.capture-card .capture-distance { color: var(--hq-gold); }
+.capture-card .capture-distance.is-near { color: var(--hq-ok); }
 .capture-sheet-close { color: var(--case-muted); }
+.hq-mods { display: flex; flex-wrap: wrap; gap: 6px; }
+.hq-mod { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 4px; border-radius: 99px; background: #ffffff1c; font: 700 12px/1.3 Tahoma, sans-serif; }
+.hq-mod > span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--hq-gold); color: #2a1700; font-size: 11px; }
 .hq-stats { display: grid; margin: 0; }
-.hq-stat { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--hq-line); }
-.hq-stat dt { font: 400 14px/1.3 Tahoma, sans-serif; color: var(--case-muted); }
-.hq-stat dd { margin: 0; font: 700 14px/1.3 Tahoma, sans-serif; color: var(--case-ink); }
-.hq-stat.is-gold dd { color: #e8c96a; }
-.hq-def { display: flex; gap: 3px; }
-.hq-def i { width: 24px; height: 10px; background: #0f1612; box-shadow: inset 0 0 0 1px var(--hq-line); }
+.hq-stat { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #ffffff1c; }
+.hq-stat dt { font: 400 12px/1.3 Tahoma, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--case-muted); }
+.hq-stat dd { margin: 0; font: 800 14px/1.3 Tahoma, sans-serif; color: var(--case-ink); }
+.hq-stat.is-gold dd { color: var(--hq-gold); }
+.hq-def { display: flex; gap: 4px; }
+.hq-def i { width: 30px; height: 12px; background: #0005; box-shadow: inset 0 0 0 1px #ffffff2a; clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 0 100%); }
 .hq-def i.is-on { background: var(--faction, var(--hq-gold)); }
+.hq-near { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hq-near small { font: 12px/1.3 Tahoma, sans-serif; color: var(--case-muted); }
+.hq-near-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 6px; background: #ffffff14; font: 12px/1.3 Tahoma, sans-serif; }
 .capture-card .capture-actions .btn { flex: 1 1 140px; min-height: 48px; }
-.capture-card .capture-fold { border-top-color: var(--hq-line); }
-.capture-card .capture-fold summary, .capture-hud .capture-fold summary { font: 700 13px/1.2 Georgia, "PT Serif", serif; letter-spacing: .06em; color: var(--hq-gold); }
-.capture-hud .capture-ability, .capture-card .capture-ability { background: var(--hq-deep); border: 1px solid var(--hq-line); border-radius: 0; }
-.capture-hud .capture-ability-title, .capture-card .capture-ability-title { color: var(--case-ink); }
-.capture-hud .capture-ability small, .capture-card .capture-ability small { color: var(--case-muted); }
-.capture-card .capture-badge, .capture-hud .capture-badge { background: #2a2416; border: 1px solid #8f7d46; color: #ecd9a0; border-radius: 0; }
-.capture-hud .case-message, .capture-card .case-message { color: #e8c96a; }
+.capture-card .capture-fold { border-top-color: #ffffff22; }
+.capture-card .capture-fold summary, .capture-hud .capture-fold summary { font: 800 13px/1.2 Tahoma, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--hq-gold); }
+.capture-card .capture-badge, .capture-hud .capture-badge { background: #ffffff1c; border: 0; color: var(--case-ink); border-radius: 99px; }
 
-/* вопрос — бумажная «депеша» */
-.capture-card .capture-question { background: #ece0bd; color: #2a2316; border: 0; box-shadow: inset 0 0 0 2px #b39b5c; }
-.capture-card .capture-question .capture-hanzi { color: #2a2316; }
-.capture-card .capture-question .capture-pinyin, .capture-card .capture-question .capture-meta { color: #5b4f33; }
+/* вопрос — светлая «депеша» на тёмном листе */
+.capture-card .capture-question { background: #f1eeff; color: #1d1850; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--hq-gold); }
+.capture-card .capture-question .capture-hanzi { color: #1d1850; }
+.capture-card .capture-question .capture-pinyin, .capture-card .capture-question .capture-meta { color: #4a4590; }
 
-/* строка над картой: у кампусной разметки <b> в этой строке — моноширинный капс, у нас — обычный */
-.map-game.is-hq .map-game-text :is(.hq-chip, .hq-seg) b { font: 700 14px/1.2 Tahoma, sans-serif; letter-spacing: 0; text-transform: none; color: inherit; }
-.map-game.is-hq .hq-seg b { font-size: 13px; }
-@media (max-width: 360px) { .hq-row > span:nth-child(4) { display: none; } }
+@media (max-width: 360px) { .hq-res small { font-size: 10px; } .hq-clock { font-size: 12px; } .hq-pt { font-size: 24px; } }
 
 /* --- карта: территории и знаки точек -------------------------------------------------------
    Территория — штриховка цвета фракции (<pattern> capture-hatch-* строит capture.js) и
@@ -166,11 +208,11 @@ html[data-design] .glass-card.capture-card .capture-title, .glass-card.capture-c
 .capture-duel .duel-track i.is-on { background: var(--faction, var(--hq-gold)); box-shadow: inset 0 0 0 1px #0d120f66; }
 .capture-duel .duel-timer { text-align: center; }
 
-.capture-duel .capture-question { background: #ece0bd; color: #2a2316; box-shadow: inset 0 0 0 2px #b39b5c; border: 0; border-radius: 0; }
-.capture-duel .capture-question .capture-hanzi, .capture-duel .capture-question .capture-duel-word { color: #2a2316; }
-.capture-duel .capture-question .capture-pinyin, .capture-duel .capture-question .capture-meta { color: #5b4f33; }
-.capture-duel .capture-question .capture-options .btn { background: #f6efd6; color: #2a2316; box-shadow: inset 0 0 0 1px #b39b5c, 0 2px 0 #b39b5c; }
-html[data-design] .capture-duel .capture-question .capture-options .btn.btn-secondary { background: #f6efd6; color: #2a2316; box-shadow: inset 0 0 0 1px #b39b5c, 0 2px 0 #b39b5c; }
+.capture-duel .capture-question { background: #f1eeff; color: #1d1850; box-shadow: inset 0 0 0 2px #ffc23a; border: 0; border-radius: 0; }
+.capture-duel .capture-question .capture-hanzi, .capture-duel .capture-question .capture-duel-word { color: #1d1850; }
+.capture-duel .capture-question .capture-pinyin, .capture-duel .capture-question .capture-meta { color: #4a4590; }
+.capture-duel .capture-question .capture-options .btn { background: #ffffff; color: #1d1850; box-shadow: inset 0 0 0 1px #ffc23a, 0 2px 0 #ffc23a; }
+html[data-design] .capture-duel .capture-question .capture-options .btn.btn-secondary { background: #ffffff; color: #1d1850; box-shadow: inset 0 0 0 1px #ffc23a, 0 2px 0 #ffc23a; }
 
 .capture-duel .capture-duel-moves { gap: 8px; }
 html[data-design] .capture-duel .btn.capture-duel-move { min-height: 88px; align-content: center; box-shadow: inset 0 0 0 1px var(--hq-line), inset 0 3px 0 var(--move, var(--hq-gold)); }
@@ -187,8 +229,8 @@ html[data-design] .capture-duel .btn.capture-duel-move { min-height: 88px; align
 .capture-duel .duel-clash.is-rival b { color: #ff8f84; }
 .capture-duel .duel-clash.is-tie b { color: var(--hq-gold); }
 
-.capture-duel .capture-duel-code { display: block; padding: 12px 8px; text-align: center; background: #ece0bd; color: #2a2316; box-shadow: inset 0 0 0 2px #b39b5c; font: 700 40px/1.1 Georgia, "PT Serif", serif; letter-spacing: .18em; }
-.capture-duel .capture-duel-join input { background: #f6efd6; color: #2a2316; border: 0; box-shadow: inset 0 0 0 2px #b39b5c; border-radius: 0; }
+.capture-duel .capture-duel-code { display: block; padding: 12px 8px; text-align: center; background: #f1eeff; color: #1d1850; box-shadow: inset 0 0 0 2px #ffc23a; font: 700 40px/1.1 Georgia, "PT Serif", serif; letter-spacing: .18em; }
+.capture-duel .capture-duel-join input { background: #ffffff; color: #1d1850; border: 0; box-shadow: inset 0 0 0 2px #ffc23a; border-radius: 0; }
 @media (max-width: 360px) { .capture-duel .duel-mid { max-width: 60px; } .capture-duel .duel-name { font-size: 14px; } }
 html[data-design] .capture-duel .capture-meta { color: #c3bfa6; }
 html[data-design] .capture-duel .capture-meta.is-open { color: #8fd9a8; }
@@ -202,3 +244,6 @@ html[data-design] .capture-duel .capture-meta.is-open { color: #8fd9a8; }
   .capture-duel .duel-caption { display: none; }
   .capture-duel .duel-tracks { grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); }
 }
+#mapGameScore .hq-chain { flex: 1 1 100%; min-width: 0; }
+html[data-design] :is(.capture-hud, .capture-card) .capture-meta { color: #c9c6f7; }
+html[data-design] .capture-hud .capture-meta.is-open { color: var(--hq-ok); }

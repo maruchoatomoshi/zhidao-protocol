@@ -108,31 +108,36 @@
     return state.window.opens_at ? `с ${clock(state.window.opens_at)}` : "закрыт";
   }
 
-  // Полоса контроля: доля точек на карте у каждой фракции, серым — ничьи.
-  function controlStrip() {
-    const total = state.points.length || 1;
-    const strip = node("span", "hq-control");
-    const owned = state.factions.reduce((sum, f) => sum + f.points, 0);
-    const words = state.factions.map((f) => `${f.ru} ${f.points}`);
-    state.factions.forEach((f) => {
-      if (!f.points) return;
-      const seg = node("span", "hq-seg");
-      seg.style.setProperty("--faction", f.color);
-      seg.style.setProperty("--share", String(f.points));
-      seg.dataset.faction = f.code;
-      seg.append(flag(f, " is-mini"), node("b", null, String(f.points)));
-      strip.append(seg);
+  // Цепочка провинций, как список областей в стратегиях: по шестиугольнику на точку,
+  // цвет — владелец, ромб внутри — ваша фракция. Серым — ничьи.
+  function provChain() {
+    const strip = node("span", "hq-chain");
+    const counts = {};
+    state.points.forEach((p) => {
+      const owner = faction(p.owner);
+      const mine = Boolean(owner && state.you && state.you.faction === owner.code);
+      const hex = node("i", `hq-hex${mine ? " is-mine" : ""}${owner ? "" : " is-free"}`);
+      if (owner) hex.style.setProperty("--faction", owner.color);
+      hex.title = p.name_ru || "";
+      strip.append(hex);
+      const key = owner ? owner.ru : "ничьи";
+      counts[key] = (counts[key] || 0) + 1;
     });
-    if (total - owned > 0) {
-      const seg = node("span", "hq-seg is-free");
-      seg.style.setProperty("--share", String(total - owned));
-      seg.append(node("b", null, String(total - owned)));
-      strip.append(seg);
-      words.push(`ничьи ${total - owned}`);
-    }
     strip.setAttribute("role", "img");
-    strip.setAttribute("aria-label", `Точки на карте: ${words.join(", ")}`);
+    strip.setAttribute("aria-label", `Точки на карте: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(", ")}`);
     return strip;
+  }
+
+  // Ближайшие к точке соседи — для листа провинции.
+  function nearbyPoints(p, count) {
+    if (!p.coordinates) return [];
+    const from = { lon: p.coordinates[0], lat: p.coordinates[1] };
+    return state.points
+      .filter((x) => x.code !== p.code && x.coordinates)
+      .map((x) => ({ x, d: metersBetween(from, { lon: x.coordinates[0], lat: x.coordinates[1] }) }))
+      .sort((m, n) => m.d - n.d)
+      .slice(0, count)
+      .map((m) => m.x);
   }
 
   const newKey = () => `pool-${window.crypto && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
@@ -595,28 +600,49 @@
       return;
     }
     const parts = [];
-    const head = node("div", "capture-hud-head");
-    head.append(node("span", "capture-label", `Штаб · война №${state.war.number} · 占领`));
     const mine = state.you && faction(state.you.faction);
-    if (mine) {
-      const badge = node("b", "capture-you", `Вы — ${mine.ru} ${mine.zh}`);
-      badge.style.setProperty("--faction", mine.color);
-      badge.dataset.faction = mine.code;
-      head.append(badge);
-    }
-    parts.push(head);
+    // Эпоха и часы: кто мы и сколько идёт окно захвата.
+    const era = node("div", "hq-era");
+    const who = node("div", "hq-era-who");
+    const names = node("div");
+    names.append(node("b", null, mine ? `${mine.ru} ${mine.zh}` : "Штаб"), node("small", null, `Война №${state.war.number} · 占领`));
+    who.append(flag(mine, " is-big"), names);
+    const open = state.enabled && state.window.open && !state.war.finished;
+    const clockChip = node("span", `hq-clock${open ? " is-open" : ""}`);
+    clockChip.append(node("i", "hq-dot"), node("span", null, state.war.finished ? "война окончена" : !state.enabled ? "выключен" : open ? `до ${clock(state.window.closes_at)} · ${windowShort().replace("ещё ", "")}` : state.window.opens_at ? `с ${clock(state.window.opens_at)}` : "закрыт"));
+    era.append(who, clockChip);
+    parts.push(era);
 
-    // Сводка фронта, как таблица держав: очки войны, точки, очки за сегодня.
-    const board = node("div", "capture-board hq-table");
-    const th = node("div", "hq-row is-head");
-    th.append(node("span", null, "Фракция"), node("span", null, "Очки"), node("span", null, "Точки"), node("span", null, "Сегодня"));
-    board.append(th);
-    [...state.factions].sort((a, b) => b.score - a.score).forEach((f) => {
-      const row = node("div", `hq-row${mine && mine.code === f.code ? " is-mine" : ""}`);
+    // Лента ресурсов фракции, как верх экрана в стратегиях.
+    if (mine) {
+      const res = node("div", "hq-res");
+      const cell = (icon, value, label) => {
+        const c = node("div");
+        c.append(node("span", "hq-ic", icon), node("b", null, String(value)), node("small", null, label));
+        res.append(c);
+      };
+      cell("★", mine.score, "очки войны");
+      cell("▣", `${mine.points}/${state.points.length}`, "точки");
+      cell("▲", `+${mine.today}`, "сегодня");
+      cell("☻", mine.members, "бойцов");
+      parts.push(res);
+    }
+    parts.push(provChain());
+
+    // Сводка фронта, как таблица держав: очки, точки, очки за сегодня, доля от лидера.
+    const ranked = [...state.factions].sort((a, b) => b.score - a.score);
+    const top = Math.max(1, ranked[0] ? ranked[0].score : 1);
+    const board = node("div", "capture-board hq-tbl");
+    ranked.forEach((f, index) => {
+      const row = node("div", `hq-r${mine && mine.code === f.code ? " is-mine" : ""}`);
       row.style.setProperty("--faction", f.color);
-      const name = node("span", "hq-who");
-      name.append(flag(f, " is-mini"), node("b", null, f.ru));
-      row.append(name, node("span", null, String(f.score)), node("span", null, String(f.points)), node("span", null, String(f.today)));
+      const mid = node("div", "hq-r-mid");
+      const meter = node("span", "hq-meter");
+      const fill = node("i");
+      fill.style.width = `${Math.round((f.score / top) * 100)}%`;
+      meter.append(fill);
+      mid.append(node("b", null, f.ru), node("small", null, `${f.points} ${f.points === 1 ? "точка" : "точки"} · сегодня +${f.today}`), meter);
+      row.append(flag(f), mid, node("span", "hq-pt", String(f.score)), node("span", "hq-rank", `#${index + 1}`));
       board.append(row);
     });
     parts.push(board);
@@ -645,14 +671,42 @@
         li.style.setProperty("--faction", item.color);
         list.append(li);
       });
-      parts.push(node("span", "capture-label hq-front", "Фронт · только что"), list);
+      parts.push(node("span", "capture-label hq-front", "Донесения штаба"), list);
     }
     const cups = state.wars.filter((w) => !state.war.finished || w.number !== state.war.number);
     if (cups.length) {
       parts.push(node("p", "capture-meta", cups.map((w) => `🏆 №${w.number}: ${w.winners.map((c) => faction(c)?.ru || c).join(", ") || "ничья"}`).join(" · ")));
     }
 
-    if (mine && !state.war.finished) parts.push(abilityBlock("fog", null));
+    if (mine && !state.war.finished) {
+      const board2 = node("div", "hq-decisions");
+      board2.append(node("span", "capture-label", "Решения фракции · складчина"));
+      const grid = node("div", "hq-dec");
+      const pointName = (code) => (state.points.find((x) => x.code === code) || {}).name_ru || "";
+      state.effects.filter((e) => !(e.ability === "fog" && !e.target)).forEach((e) => {
+        const info = ABILITY[e.ability];
+        const card = node("div", "hq-card is-on");
+        const title = node("div", "hq-card-t");
+        title.append(node("span", "hq-card-ic", info.icon), node("b", null, `${info.name}${e.target ? ` · ${pointName(e.target)}` : ""}`));
+        card.append(title, node("small", null, `действует · ещё ${minutesLeft(e.until)} мин`));
+        grid.append(card);
+      });
+      state.pools.filter((pl) => !state.effects.some((e) => e.ability === pl.ability && (e.target || null) === (pl.target || null)) && !(pl.ability === "fog" && !pl.target)).forEach((pl) => {
+        const info = ABILITY[pl.ability];
+        const card = node("div", "hq-card");
+        const title = node("div", "hq-card-t");
+        title.append(node("span", "hq-card-ic", info.icon), node("b", null, `${info.name}${pl.target ? ` · ${pointName(pl.target)}` : ""}`));
+        const bar = node("span", "hq-meter");
+        const fill = node("i");
+        fill.style.width = `${Math.round((pl.collected / pl.price) * 100)}%`;
+        bar.append(fill);
+        card.append(title, bar, node("small", null, `собрано ${pl.collected} из ${pl.price}★`));
+        grid.append(card);
+      });
+      if (grid.childElementCount) board2.append(grid);
+      board2.append(abilityBlock("fog", null));
+      parts.push(board2);
+    }
 
     if (state.can_manage) {
       const actions = node("div", "capture-actions");
@@ -683,7 +737,7 @@
       chips.append(hqChip("Окно", windowShort()));
       title.replaceChildren(flag(mine), node("span", "hq-name", mine ? mine.ru : `Война №${state.war.number}`), chips);
       title.classList.toggle("is-open", Boolean(state.enabled && state.window.open && !state.war.finished));
-      $("mapGameScore").replaceChildren(controlStrip());
+      $("mapGameScore").replaceChildren(provChain());
     }
   }
 
@@ -763,6 +817,16 @@
     head.append(flag(owner, " is-big"), names);
     const parts = [close, head];
     if (p.confirmed) {
+      const mods = node("div", "hq-mods");
+      const mod = (icon, text) => {
+        const m = node("span", "hq-mod");
+        m.append(node("span", null, icon), text);
+        mods.append(m);
+      };
+      if (p.shield_until) mod(ABILITY.shield.icon, `Щит ${minutesLeft(p.shield_until)} мин`);
+      if (p.double_until) mod(ABILITY.double.icon, `Очки ×2 · ${minutesLeft(p.double_until)} мин`);
+      if (p.scouted) mod(ABILITY.scout.icon, "Разведка");
+      if (mods.childElementCount) parts.push(mods);
       if (state.you && !question) {
         const where = distanceText(p);
         parts.push(node("p", `capture-distance${where.near ? " is-near" : ""}`, where.text));
@@ -789,10 +853,19 @@
           stat("Защита", bar);
         }
       }
-      if (p.shield_until) stat("Щит", `ещё ${minutesLeft(p.shield_until)} мин`, " is-gold");
-      if (p.double_until) stat("Двойные очки", `ещё ${minutesLeft(p.double_until)} мин`, " is-gold");
       if (p.scouted) stat("Разведка: ходов сегодня", String(p.scouted.moves_today));
       if (stats.childElementCount) parts.push(stats);
+      const near = nearbyPoints(p, 3);
+      if (near.length) {
+        const row = node("div", "hq-near");
+        row.append(node("small", null, "Рядом:"));
+        near.forEach((x) => {
+          const chip = node("span", "hq-near-chip");
+          chip.append(flag(faction(x.owner), " is-mini"), x.name_ru || "");
+          row.append(chip);
+        });
+        parts.push(row);
+      }
     }
 
     if (question && question.code === code) {
