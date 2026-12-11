@@ -9,7 +9,7 @@ class MapModesTests(unittest.TestCase):
     def test_assets_wired_in_order(self):
         html = read("index.html")
         self.assertLess(html.index("map-modes.css"), html.index("motion-kit.css"))
-        self.assertLess(html.index("map-modes.js"), html.index("capture.js"))
+        self.assertLess(html.index('src="./map-modes.js'), html.index('src="./capture.js'))
 
     def test_capture_entries_set_the_mode(self):
         self.assertIn('data-map-mode="capture"', read("index.html"))
