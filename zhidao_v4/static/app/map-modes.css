@@ -1,0 +1,14 @@
+/* Режимы экрана карты (map-modes.js): «карта места» и «Захват» не смешиваются. */
+
+/* Карта: никаких зон, ромбов, табло, карточки точки и донесений Захвата. */
+[data-screen="campus-map"][data-map-mode="map"] .map-game,
+[data-screen="campus-map"][data-map-mode="map"] .capture-card,
+[data-screen="campus-map"][data-map-mode="map"] .capture-dispatch,
+[data-screen="campus-map"][data-map-mode="map"] .campus-canvas svg [class*="capture"] { display: none !important; }
+
+/* Захват: послания путешественников и сюжетные места к игре не относятся. */
+[data-screen="campus-map"][data-map-mode="capture"] .campus-mark-card,
+[data-screen="campus-map"][data-map-mode="capture"] .campus-mark-composer,
+[data-screen="campus-map"][data-map-mode="capture"] .campus-mark-open,
+[data-screen="campus-map"][data-map-mode="capture"] .story-place-card,
+[data-screen="campus-map"][data-map-mode="capture"] .campus-canvas svg .campus-marks { display: none !important; }

@@ -110,7 +110,7 @@
   }
 
   function go(key) {
-    if (key === "capture") { window.showScreen?.("campus-map"); return; }
+    if (key === "capture") { window.ZhidaoMapMode?.set("capture"); window.showScreen?.("campus-map"); return; }
     window.showScreen?.("games");
     window.ZhidaoCatalog?.open(key);
   }
