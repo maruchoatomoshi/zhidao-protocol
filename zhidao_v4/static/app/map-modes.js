@@ -1,6 +1,6 @@
 "use strict";
 
-/* Два режима одного экрана: «Карта кампуса» и «Захват».
+/* Три режима одного экрана: «Карта кампуса», «Захват» и «Карта вожатых».
 
    Движок карты один (проекция, жесты, туман), поэтому экран один, но человек
    видит их как две разные вещи: на карте места нет зон, ромбов и табло Захвата,
@@ -13,6 +13,7 @@
   const TEXT = {
     map: { title: "Карта кампуса", sub: "положение не сверено на местности" },
     capture: { title: "Захват кампуса", sub: "抢占 · три фракции за настоящие точки" },
+    staff: { title: "Карта вожатых", sub: "только для персонала · еда, интересные места, магазины" },
   };
   let mode = "map";
 
@@ -33,16 +34,17 @@
         dot.setAttribute("aria-hidden", "true");
         sub.append(dot, document.createTextNode(` ${TEXT.map.sub}`));
       } else {
-        sub.textContent = TEXT.capture.sub;
+        sub.textContent = TEXT[mode].sub;
       }
     }
     // В Захвате табло сразу раскрыто: это главное, зачем человек пришёл.
     document.getElementById("mapGame")?.classList.toggle("is-open", mode === "capture");
     document.getElementById("mapGameToggle")?.setAttribute("aria-expanded", String(mode === "capture"));
+    window.dispatchEvent(new CustomEvent("zhidao:map-mode", { detail: mode }));
   }
 
   function set(next) {
-    mode = next === "capture" ? "capture" : "map";
+    mode = TEXT[next] ? next : "map";
     apply();
   }
 

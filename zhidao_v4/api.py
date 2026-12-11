@@ -24,6 +24,7 @@ from .trade_api import register_trade
 from .virus_api import register_virus
 from .workshop_api import register_workshop
 from .marks_api import register_marks
+from .places_api import register_places
 from .story_api import register_story
 from .beacons_api import register_beacons
 from .campaign_api import register_campaign
@@ -789,6 +790,7 @@ def create_app(
     register_virus(app, _current_principal, _csrf_principal)
     register_workshop(app, _current_principal, _csrf_principal)
     register_marks(app, _current_principal, _csrf_principal)
+    register_places(app, _current_principal, _csrf_principal)
     register_story(app, _current_principal, _csrf_principal)
     register_capture(app, _current_principal, _csrf_principal)
     register_beacons(app, _current_principal, _csrf_principal)

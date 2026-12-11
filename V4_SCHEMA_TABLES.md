@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0030**. Таблиц: **75**, явных индексов: **32**, триггеров: **7**.
+Последняя миграция: **0031**. Таблиц: **76**, явных индексов: **34**, триггеров: **7**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -43,6 +43,7 @@
 | 0028 | `0028_campaign.sql` | Кампания поездки: Дома, Приказы штаба, серия (V4_CAMPAIGN.md). |
 | 0029 | `0029_finale.sql` | Финал поездки: аукцион Архитектора и Кубок поездки (V4_CAMPAIGN.md §3). |
 | 0030 | `0030_capture_stats.sql` | Личные счётчики Захвата за войну: сколько точек человек взял и сколько дуэлей выиграл. |
+| 0031 | `0031_map_places.sql` | Свои точки на карте и карта вожатых. |
 
 ## Таблицы
 
@@ -1443,3 +1444,38 @@ _создана в 0030_
 
 Внешние ключи:
 - (season_id, account_id) → `v4_season_memberships`(season_id, account_id) ON DELETE RESTRICT
+
+### Созданы в 0031 — `0031_map_places.sql`
+
+#### `v4_map_places`
+
+_создана в 0031_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  |  | 1 |
+| `season_id` | INTEGER | да |  |  |
+| `account_id` | INTEGER | да |  |  |
+| `kind` | TEXT | да |  |  |
+| `title` | TEXT | да |  |  |
+| `icon` | TEXT | да |  |  |
+| `category` | TEXT |  |  |  |
+| `note` | TEXT |  |  |  |
+| `lon` | REAL | да |  |  |
+| `lat` | REAL | да |  |  |
+| `state` | TEXT | да |  |  |
+| `reject_reason` | TEXT |  |  |  |
+| `reviewed_by_account_id` | INTEGER |  |  |  |
+| `reviewed_at` | TEXT |  |  |  |
+| `day` | TEXT | да |  |  |
+| `created_at` | TEXT | да |  |  |
+| `deleted_at` | TEXT |  |  |  |
+
+Внешние ключи:
+- (reviewed_by_account_id) → `v4_accounts`(id) ON DELETE RESTRICT
+- (account_id) → `v4_accounts`(id) ON DELETE RESTRICT
+- (season_id) → `v4_seasons`(id) ON DELETE RESTRICT
+
+Индексы и уникальность:
+- `v4_map_places_author_idx`: индекс — (season_id, account_id, day)
+- `v4_map_places_season_idx`: индекс — (season_id, state)

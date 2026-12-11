@@ -1108,6 +1108,12 @@ function attachGestures(ui) {
       window.dispatchEvent(new CustomEvent("zhidao:campus-mark", { detail: Number(mark.dataset.markId) }));
       return;
     }
+    // Своя точка или место вожатых (places.js) — тоже поверх объекта.
+    const place = target.closest ? target.closest(".campus-place[data-place-id]") : null;
+    if (place) {
+      window.dispatchEvent(new CustomEvent("zhidao:campus-place", { detail: Number(place.dataset.placeId) }));
+      return;
+    }
     // Точка Захвата кампуса (capture.js) — тоже поверх объекта. Зона (реальный
     // контур здания) и ромб-маркер ведут на одну и ту же точку.
     const point = target.closest ? target.closest(".capture-point[data-point], .capture-zone[data-point]") : null;

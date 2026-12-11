@@ -116,7 +116,7 @@ Layout:
 - `zhidao_v4/auth.py`, `security.py` — local accounts, scrypt password hashing,
   session/CSRF token hashes, lockout, rate limiting.
 - `zhidao_v4/seasons.py`, `db.py`, `migrations.py` — seasons, storage,
-  versioned additive migrations (`migrations/v4/`, 26 as of `main` `cb04bd7`).
+  versioned additive migrations (`migrations/v4/`, 31 as of 2026-12-11).
 - One `<domain>.py` + `<domain>_api.py` pair per feature (`shop`, `cases`,
   `economy`, `capture`, `royale`, `sabotage`, `market`, `rep`, `today`, …),
   registered in `api.py`'s `create_app`. Follow this pattern for a new

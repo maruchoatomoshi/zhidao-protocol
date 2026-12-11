@@ -17,7 +17,7 @@ class MapModesTests(unittest.TestCase):
 
     def test_map_mode_hides_capture_layer(self):
         css = read("map-modes.css")
-        self.assertIn('[data-map-mode="map"] .map-game', css)
+        self.assertIn(':not([data-map-mode="capture"]) .map-game', css)
         self.assertIn('[class*="capture"]', css)
 
     def test_mode_resets_when_leaving(self):

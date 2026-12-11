@@ -1,0 +1,82 @@
+/* Свои точки и карта вожатых (places.js). Цвета состояний: тёплый — личная, пунктир — ждёт,
+   синий со значком ✓ — одобрена, серый — отклонена, фиолетовый — место вожатых. */
+
+.campus-place { cursor: pointer; outline: none; }
+.campus-place-disc { fill: #ffe2a8; stroke: #f0a91c; }
+.campus-place-glyph { pointer-events: none; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.campus-place.is-pending .campus-place-disc { stroke-dasharray: 5 4; fill: #fff3d4; }
+.campus-place.is-approved .campus-place-disc { fill: #cfe6ff; stroke: #1670d8; }
+.campus-place.is-rejected .campus-place-disc { fill: #e3e8ec; stroke: #9aa7b2; }
+.campus-place.is-staff .campus-place-disc { fill: #e5dcff; stroke: #6a4ad8; }
+.campus-place.is-approved.is-staff .campus-place-disc { fill: #d9f3e2; stroke: #1b9a52; }
+.campus-place.is-selected .campus-place-disc { stroke-width: 4; filter: drop-shadow(0 0 5px rgba(20, 100, 220, .7)); }
+.campus-place:focus-visible .campus-place-disc { stroke: #0a86f0; stroke-width: 4; }
+.campus-place-tick { fill: #1670d8; stroke: #fff; stroke-width: 1.5; }
+.campus-place.is-staff .campus-place-tick { fill: #1b9a52; }
+.campus-place-tick-mark { fill: #fff; font-weight: 700; pointer-events: none; }
+
+.campus-place-open { min-height: 44px; }
+
+.place-filters { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0 0; padding-bottom: 2px; }
+.place-filters[hidden] { display: none; }
+.place-chip {
+  flex: none; min-height: 40px; padding: 6px 13px; border: 1px solid var(--chrome-lit, #9fd0e8); border-radius: 99px;
+  background: linear-gradient(180deg, #fff 0, #eaf6fc 50%, #d3ecf8 52%, #e6f5fc 100%); color: var(--ink, #0d3b5c);
+  font: 700 13px/1.2 var(--font-ui, sans-serif); cursor: pointer;
+}
+.place-chip[aria-pressed="true"] { background: linear-gradient(180deg, #5db4ff, #1670d8); border-color: #0d57b0; color: #fff; }
+
+.place-card, .place-composer, .place-queue { display: grid; gap: 8px; padding: 14px; border-left: 4px solid #1670d8; }
+.place-queue { border-left-color: #6a4ad8; }
+.place-card p, .place-composer p, .place-queue p { margin: 0; }
+.place-card[hidden], .place-composer[hidden], .place-queue[hidden] { display: none; }
+.place-title { margin: 0; font: 700 19px/1.3 var(--font-ui, sans-serif); color: var(--case-ink, #062e50); }
+.place-label, .place-queue-title { margin: 0; font: 700 11px/1.2 var(--font-system, "Courier New", monospace); letter-spacing: .12em; text-transform: uppercase; color: #1a5aa8; }
+.place-meta { font: 12px/1.4 Tahoma, "Trebuchet MS", sans-serif; color: var(--case-muted, #4f6f82); }
+.place-reason { padding: 8px 10px; border-radius: 10px; background: #fff3d4; color: #6a4a00; font: 13px/1.4 Tahoma, sans-serif; }
+.place-tag {
+  justify-self: start; padding: 3px 10px; border-radius: 99px; background: #fff3c4; color: #7a5600;
+  font: 700 11px/1.3 var(--font-system, "Courier New", monospace); letter-spacing: .08em; text-transform: uppercase;
+}
+.place-tag.is-approved { background: #d6e8ff; color: #0a4a9a; }
+.place-tag.is-staff { background: #e6dcff; color: #3a2a8a; }
+.place-tag.is-rejected { background: #e3e8ec; color: #4f5f6c; }
+.place-actions, .place-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
+.place-actions .btn, .place-reasons .btn { min-height: 44px; }
+.place-reasons .btn { min-height: 40px; font-size: 13px; }
+
+.place-seg { display: flex; padding: 3px; border-radius: 99px; background: rgba(10, 74, 122, .14); }
+.place-seg-btn { flex: 1; min-height: 40px; border: 0; border-radius: 99px; background: transparent; font: 700 13px/1.2 var(--font-ui, sans-serif); color: inherit; opacity: .75; cursor: pointer; }
+.place-seg-btn[aria-pressed="true"] { background: #fff; color: #0d3b5c; opacity: 1; box-shadow: 0 1px 4px rgba(10, 74, 122, .25); }
+.place-input {
+  width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #b9cfdc; border-radius: 12px; background: #fff;
+  color: #062e50; font: 16px/1.3 var(--font-ui, sans-serif);
+}
+.place-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.place-icon {
+  width: 44px; height: 44px; border: 1px solid #b9cfdc; border-radius: 12px; background: #fff; font-size: 22px; line-height: 1; cursor: pointer;
+}
+.place-icon[aria-pressed="true"] { border-color: #1670d8; background: #d6e8ff; box-shadow: inset 0 0 0 1px #1670d8; }
+.place-queue-row {
+  display: grid; gap: 2px; justify-items: start; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #c9b8ff; border-radius: 12px;
+  background: rgba(106, 74, 216, .08); color: inherit; font: 15px/1.3 var(--font-ui, sans-serif); text-align: left; cursor: pointer;
+}
+.place-queue-row small { color: var(--case-muted, #4f6f82); font-size: 12px; }
+
+:root[data-theme="dark"] .place-chip { background: #0d2438; border-color: #2d5a7c; color: #dcefff; }
+:root[data-theme="dark"] .place-chip[aria-pressed="true"] { background: linear-gradient(180deg, #2f86e8, #0f55b0); color: #fff; }
+:root[data-theme="dark"] .place-input, :root[data-theme="dark"] .place-icon { background: #0d2438; border-color: #2d5a7c; color: #dcefff; }
+:root[data-theme="dark"] .place-icon[aria-pressed="true"] { background: #123f6e; border-color: #5db4ff; }
+:root[data-theme="dark"] .place-title { color: #e6f4ff; }
+:root[data-theme="dark"] .place-label, :root[data-theme="dark"] .place-queue-title { color: #8fd3f0; }
+:root[data-theme="dark"] .place-reason { background: #3a2a10; color: #ffe0a0; }
+:root[data-theme="dark"] .place-seg-btn[aria-pressed="true"] { background: #1c4a78; color: #fff; }
+:root[data-theme="dark"] .place-queue-row { border-color: #5a4aa8; background: rgba(150, 120, 255, .12); }
+:root[data-theme="dark"] .place-tag { background: #3a2a10; color: #ffd98a; }
+:root[data-theme="dark"] .place-tag.is-approved { background: #12365f; color: #bcdcff; }
+:root[data-theme="dark"] .place-tag.is-staff { background: #2c2260; color: #d8ccff; }
+:root[data-theme="dark"] .place-tag.is-rejected { background: #2a3640; color: #c0ccd6; }
+:root[data-theme="dark"] .campus-place-disc { fill: #5a4217; }
+:root[data-theme="dark"] .campus-place.is-approved .campus-place-disc { fill: #12365f; }
+:root[data-theme="dark"] .campus-place.is-staff .campus-place-disc { fill: #2c2260; }
+:root[data-theme="dark"] .campus-place.is-rejected .campus-place-disc { fill: #2a3640; }
