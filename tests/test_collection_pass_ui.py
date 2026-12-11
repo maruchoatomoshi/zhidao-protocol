@@ -41,7 +41,7 @@ class CollectionPassTests(unittest.TestCase):
 
     def test_effects_are_never_presented_as_working(self):
         js = read("implants.js")
-        self.assertIn("ПОКА НЕ ВКЛЮЧЁН", js)
+        self.assertIn("Пока не включён", js)
         self.assertIn("Справочник, а не обещание", js)
 
     def test_old_class_names_kept_for_other_checks(self):

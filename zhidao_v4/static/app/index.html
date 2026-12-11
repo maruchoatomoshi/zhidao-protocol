@@ -64,6 +64,7 @@
   <link rel="stylesheet" href="./events-archive.css?v=7bb0e3fd5f">
   <link rel="stylesheet" href="./campus-map-pass.css?v=bbd1a0d9d7">
   <link rel="stylesheet" href="./collection-pass.css?v=be21f00828">
+  <link rel="stylesheet" href="./cases-pass.css?v=4921328f4b">
   <link rel="stylesheet" href="./common-pass.css?v=8ea3492020">
   <link rel="stylesheet" href="./game-door.css?v=54f7d3c349">
   <link rel="stylesheet" href="./tutorial.css?v=20d4a4db46">
@@ -365,7 +366,7 @@
             <div class="scan-sequence" aria-label="Этапы сканирования"><span data-scan-step="contact">01 · Связь</span><span data-scan-step="scan">02 · Скан</span><span data-scan-step="reveal">03 · Сигнал</span></div>
             <h2>Что по ту сторону?</h2>
             <p>Одна попытка — один сохранённый результат.</p>
-            <div class="case-meters is-single"><div class="case-meter"><span>Попытки</span><strong data-case-scans>— / 7</strong><span class="hit-counter" data-counter-for="scans" aria-hidden="true"></span></div></div>
+            <div class="case-meters is-single"><div class="case-meter"><span>Попытки</span><span class="scan-cells" data-scan-cells aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong data-case-scans>— / 7</strong><span class="hit-counter" data-counter-for="scans" aria-hidden="true"></span></div></div>
             <div class="scanner-progress" role="progressbar" aria-label="Ожидание ответа сервера" hidden><span></span></div>
             <button class="btn btn-primary scan-button" id="caseOpen" type="button" disabled aria-describedby="caseStatus">Сканировать · 1 попытка</button>
             <p id="caseStatus" class="case-message" role="status">Войдите, чтобы увидеть свои попытки. В предпросмотре доступны только правила.</p>
@@ -1320,15 +1321,15 @@
   <script src="./campus-model.js?v=259a545c56" defer></script>
   <dialog id="caseResultDialog" class="case-dialog" aria-labelledby="caseResultTitle">
     <div class="case-titlebar"><span>Сигнал получен</span><button type="button" data-case-close aria-label="Закрыть результат">×</button></div>
-    <div class="case-result-body"><div class="result-halo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="caseResultTier" class="case-result-tier"></span><div class="result-seal" id="caseResultSeal" aria-hidden="true">✦</div><img id="caseResultArt" alt="" hidden><h2 id="caseResultTitle"></h2><p id="caseResultNote"></p><p id="caseResultBalance"></p><button type="button" class="btn btn-primary" data-case-close>Сохранено · Отлично</button></div>
+    <div class="case-result-body"><div class="result-halo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="result-rays" aria-hidden="true"></div><span id="caseResultTier" class="case-result-tier"></span><div class="result-card" id="caseResultCard"><div class="result-seal" id="caseResultSeal" aria-hidden="true">✦</div><img id="caseResultArt" alt="" hidden></div><h2 id="caseResultTitle"></h2><p id="caseResultZh" class="result-zh" hidden></p><p id="caseResultNote"></p><p id="caseResultBalance"></p><button type="button" class="btn btn-primary" data-case-close>Сохранено · Отлично</button></div>
   </dialog>
   <dialog id="caseGrantDialog" class="case-dialog" aria-labelledby="caseGrantTitle">
     <div class="case-titlebar"><h2 id="caseGrantTitle">Подтвердить выдачу</h2></div>
     <div class="case-result-body"><p id="caseGrantSummary"></p><p>Запас каждого участника ограничен семью попытками. Фактическая выдача будет записана в журнал.</p><button type="button" class="btn btn-primary" id="caseGrantConfirm">Выдать</button><button type="button" class="btn btn-secondary" id="caseGrantCancel">Отмена</button></div>
   </dialog>
   <script src="./cases.js?v=4344700dac" defer></script>
-  <script src="./case-play.js?v=52e707ceae" defer></script>
-  <script src="./implants.js?v=73ec2fe38d" defer></script>
+  <script src="./case-play.js?v=47a25f9543" defer></script>
+  <script src="./implants.js?v=5da3978cfe" defer></script>
   <script src="./admin.js?v=0625b47f1a" defer></script>
   <script src="./games.js?v=c971bb0375" defer></script>
   <script src="./coach-marks.js?v=e628ade682" defer></script>

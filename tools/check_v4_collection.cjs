@@ -92,7 +92,6 @@ const check = (ok, what, extra) => { if (!ok) failures.push(extra === undefined 
     }
     // силуэт
     if (s.ghosts) {
-      await page.evaluate(() => document.getElementById("collectionMissing").setAttribute("open", ""));
       await page.locator(".coll-ghost").first().click();
       await page.waitForSelector("#implantSheet[open]", { timeout: 3000 });
       check(/ещё нет/.test(await page.locator("#implantSheet .own-tag").textContent()), `${tag}: у силуэта «ещё нет»`);

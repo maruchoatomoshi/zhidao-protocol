@@ -90,20 +90,24 @@
     close.setAttribute("aria-label", "Закрыть");
     close.addEventListener("click", () => dialog.close());
 
-    const top = el("div", "implant-sheet-top");
+    const stage = el("div", "implant-sheet-stage");
+    stage.append(el("i", "slot-foil"));
     const art = document.createElement("img");
     art.src = ART_BASE + implant.art;
     art.alt = "";
+    stage.append(art);
     const head = el("div", "implant-sheet-head");
-    head.append(el("span", `own-tag${have ? "" : " is-no"}`, have ? `у вас ×${have.quantity}` : "ещё нет"));
-    head.append(el("h2", null, implant.name_ru));
-    head.append(el("p", "implant-sheet-zh", [implant.name_zh, implant.pinyin, rarity.label_ru].filter(Boolean).join(" · ")));
-    top.append(art, head);
+    const chips = el("div", "implant-sheet-chips");
+    chips.append(el("span", "rar-chip", [rarity.label_ru, rarity.label_zh].filter(Boolean).join(" · ")),
+      el("span", `own-tag${have ? "" : " is-no"}`, have ? `у вас ×${have.quantity}` : "ещё нет"));
+    head.append(chips, el("h2", null, implant.name_ru));
+    head.append(el("p", "implant-sheet-zh", [implant.name_zh, implant.pinyin].filter(Boolean).join(" · ")));
 
-    const effect = el("div", "implant-sheet-effect");
-    effect.append(el("b", null, "ЭФФЕКТ · ПОКА НЕ ВКЛЮЧЁН"), document.createTextNode(implant.effect_ru));
+    const facts = el("div", "implant-sheet-facts");
+    const fact = (label, text) => { const box = el("div", "implant-fact"); box.append(el("small", null, label), el("b", null, text)); return box; };
+    facts.append(fact("ЭФФЕКТ", implant.effect_ru), fact("СТАТУС", "Пока не включён"));
 
-    const body = [close, top, effect, el("p", "implant-sheet-lore", implant.lore_ru)];
+    const body = [close, stage, head, facts, el("p", "implant-sheet-lore", implant.lore_ru)];
     if (Array.isArray(implant.actions) && implant.actions.length) {
       const list = el("ul", "implant-sheet-actions");
       implant.actions.forEach((a) => {
@@ -142,10 +146,13 @@
   }
 
   /* — каталог — */
+  /* Карточка каталога: тот же «слот», что в коллекции. Это справочник, поэтому у ненайденного
+     имя и эффект видны (поиск ищет по именам); приглушена только картинка. */
   function row(implant, rarities) {
     const have = owned.get(implant.code);
     const button = el("button", `imp-row is-${implant.rarity}${have ? " is-owned" : ""}`);
     button.type = "button";
+    button.append(el("i", "slot-foil"));
     const stage = el("span", "imp-art");
     const art = document.createElement("img");
     art.src = ART_BASE + implant.art;
@@ -155,11 +162,10 @@
     stage.append(art);
     const text = el("span", "imp-text");
     const name = el("b", null, implant.name_ru);
-    name.prepend(el("i", `imp-dot is-${implant.rarity}`));
     name.append(el("span", "imp-zh", implant.name_zh));
     text.append(name, el("small", null, implant.effect_ru));
-    const state = el("span", `own-tag${have ? "" : " is-no"}`, have ? `у вас ×${have.quantity}` : "нет");
-    button.append(stage, text, state);
+    button.append(stage, text, el("span", `own-tag${have ? "" : " is-no"}`, have ? `у вас ×${have.quantity}` : "нет"));
+    button.setAttribute("aria-label", `${implant.name_ru}, ${have ? `у вас ×${have.quantity}` : "ещё нет"}`);
     button.addEventListener("click", () => openSheet(implant.code));
     return button;
   }
@@ -204,8 +210,10 @@
     });
 
     const list = implants().filter((i) => (query ? matches(i, query) : i.rarity === tab));
-    const rows = list.length ? list.map((i) => row(i, rarities)) : [el("p", "imp-empty", "Ничего не нашлось.")];
-    const parts = [note, label, tabs, ...rows];
+    const grid = el("div", "imp-grid");
+    if (list.length) list.forEach((i) => grid.append(row(i, rarities)));
+    else grid.append(el("p", "imp-empty", "Ничего не нашлось."));
+    const parts = [note, label, tabs, grid];
     if (data.art_note) parts.push(el("p", "implant-footnote", data.art_note));
     host.replaceChildren(...parts);
     if (keepFocus) { input.focus(); input.setSelectionRange(caret, caret); }
