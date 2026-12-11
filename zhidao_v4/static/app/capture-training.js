@@ -177,7 +177,7 @@
       const dialog = $("captureTraining");
       window.ZhidaoCoach.show({
         key: `capture:${T.step}:${T.selected || "-"}:${T.near ? 1 : 0}:${T.question ? 1 : 0}`,
-        host: dialog, root: dialog, badge: "ТРЕНИРОВКА",
+        host: dialog, root: dialog, badge: "ТРЕНИРОВКА", portrait: "./assets/guide/julia-explaining.png",
         step: Math.min(T.step + 1, 7), total: 7,
         text: T.question ? "Выберите верный перевод иероглифа. Ошибка — просто ещё раз." : STEPS[T.step],
         target: T.question ? null : targetFor, startCollapsed: Boolean(T.question),

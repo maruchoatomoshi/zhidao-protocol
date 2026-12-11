@@ -137,7 +137,7 @@
     if (o.buttons && o.buttons.length) {
       const row = node("div", "zc-actions");
       o.buttons.forEach((b) => {
-        const el = node("button", `zc-btn${b.ghost ? " is-ghost" : ""}`, b.label);
+        const el = node("button", `zc-btn btn ${b.ghost ? "btn-secondary is-ghost" : "btn-primary"}`, b.label);
         el.type = "button";
         el.disabled = Boolean(b.disabled);
         el.addEventListener("click", b.onClick);

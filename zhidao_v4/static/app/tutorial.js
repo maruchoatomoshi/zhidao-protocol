@@ -71,7 +71,7 @@
     }));
     window.ZhidaoCoach.show({
       key: `${T.game}:${info.stage}`,
-      badge: "ТРЕНИРОВКА",
+      badge: "ТРЕНИРОВКА", portrait: "./assets/guide/julia-explaining.png",
       step: info.step, total: info.total,
       text: info.text, talk: info.talk, buttons,
       target: info.target || null,

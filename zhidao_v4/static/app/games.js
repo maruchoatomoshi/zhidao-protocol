@@ -396,17 +396,25 @@
     el.querySelectorAll("i").forEach((seg, i) => seg.classList.toggle("is-done", i < done));
     return el;
   };
+  /* Юлия говорит правило: аватар слева, «облачко» справа — тот же материал, что у подсказок тренировки. */
+  const julia = (pose) => { const img = document.createElement("img"); img.src = `./assets/guide/julia-${pose}.png`; img.alt = ""; img.className = "lesson-face"; return img; };
+  const say = (label, text, pose, extra) => {
+    const row = document.createElement("article"); row.className = `lesson-card${extra ? ` ${extra}` : ""}`;
+    const bubble = document.createElement("div"); bubble.className = "lesson-say";
+    bubble.append(make("small", label), make("p", text));
+    row.append(julia(pose), bubble);
+    return row;
+  };
   const back = (label, action) => { const b = button(label, action); b.classList.add("lesson-ghost"); return b; };
   function rules(lesson, at = 0) {
     body.replaceChildren();
     const total = lesson.rules.length;
-    const card = document.createElement("article"); card.className = "lesson-card";
-    card.append(make("small", `Правило ${at + 1} из ${total}`), make("p", lesson.rules[at]));
+    const card = say(`Правило ${at + 1} из ${total}`, lesson.rules[at], at % 2 ? "thinking" : "explaining");
     const nav = document.createElement("div"); nav.className = "lesson-nav";
     const prev = back("Назад", () => rules(lesson, at - 1)); prev.disabled = at === 0;
     const last = at === total - 1;
     const next = button(last ? `Проверим себя · ${lesson.steps.length} вопроса` : "Дальше", () => (last ? step(lesson, 0, 0) : rules(lesson, at + 1)));
-    next.classList.add("lesson-go");
+    next.classList.replace("btn-secondary", "btn-primary"); next.classList.add("lesson-go");
     nav.append(prev, next);
     const all = document.createElement("details"); all.className = "lesson-all";
     all.append(make("summary", "Все правила списком"));
@@ -418,25 +426,23 @@
     body.replaceChildren();
     const total = lesson.steps.length;
     if (index === total) {
-      const done = document.createElement("article"); done.className = "lesson-card is-done";
-      done.append(make("small", mistakes ? `Ошибок по дороге: ${mistakes}` : "Без единой ошибки"), make("h3", "Основы пройдены"),
-        make("p", "Теперь соберите компанию. Правила доступны и во время партии; таймер настоящей игры при чтении не останавливается."));
+      const done = say(mistakes ? `Ошибок по дороге: ${mistakes}` : "Без единой ошибки",
+        "Основы пройдены! Теперь соберите компанию. Правила доступны и во время партии; таймер настоящей игры при чтении не останавливается.", "goodbyeing", "is-done");
       body.append(bar(total, total), done, button("Повторить проверку", () => step(lesson, 0, 0)), back("Перечитать правила", () => rules(lesson, 0)));
       return;
     }
     const task = lesson.steps[index];
     let wrong = mistakes;
-    const card = document.createElement("article"); card.className = "lesson-card";
-    card.append(make("small", `Вопрос ${index + 1} из ${total}`), make("p", task.text));
+    const card = say(`Вопрос ${index + 1} из ${total}`, task.text, "based");
     const feedback = make("p", ""); feedback.className = "lesson-feedback"; feedback.setAttribute("role", "status");
-    const next = button(index === total - 1 ? "Готово" : "Дальше", () => step(lesson, index + 1, wrong)); next.disabled = true; next.classList.add("lesson-go");
+    const next = button(index === total - 1 ? "Готово" : "Дальше", () => step(lesson, index + 1, wrong)); next.disabled = true; next.classList.replace("btn-secondary", "btn-primary"); next.classList.add("lesson-go");
     const options = document.createElement("div"); options.className = "lesson-options";
     task.options.forEach((text, choice) => {
       const el = button(text, () => {
         if (!next.disabled) return;
         if (choice === task.correct) {
           el.classList.add("is-right");
-          options.querySelectorAll("button").forEach((o) => { o.disabled = true; });
+          options.querySelectorAll("button").forEach((o) => { o.setAttribute("aria-disabled", "true"); });
           feedback.textContent = `Верно. ${task.why}`; feedback.dataset.state = "right";
           next.disabled = false; next.focus({ preventScroll: true });
         } else {
