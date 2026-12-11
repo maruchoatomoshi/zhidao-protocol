@@ -150,17 +150,40 @@
     return box;
   }
 
+  /* Куда сейчас смотреть: подсказка показывает пальцем на нужный шаг, а не пишет «нажмите там-то». */
+  function targetFor() {
+    const dialog = $("captureTraining");
+    const spot = (code) => dialog.querySelector(`g.capture-point[aria-label^="Точка ${code}:"]`);
+    const need = (code) => (T.selected === code ? null : spot(code));
+    if (T.question) return ".capture-question .capture-options";
+    const step = T.step;
+    if (step === 0) return spot("A");
+    if (step === 1 || step === 2) return [!T.near ? { text: "Подойти" } : { text: "Захватить" }];
+    if (step === 3) return need("C") || (!T.near ? { text: "Подойти" } : { text: "Укрепить" });
+    if (step === 4) return need("B") || (!T.near ? { text: "Подойти" } : { text: "Пробить защиту" });
+    if (step === 5) return need("B") || [{ text: "Весь остаток" }, { text: "+5★" }];
+    return { text: "Закончить тренировку" };
+  }
+
   function draw() {
     const body = $("captureTrainingBody");
     if (!body) return;
     const done = T.step >= 6;
-    const coach = node("div", "ct-coach");
-    coach.append(node("span", "tutor-badge", "ТРЕНИРОВКА"), node("span", "tutor-step", `Шаг ${Math.min(T.step + 1, 7)} из 7`), node("p", "tutor-text", STEPS[T.step]));
-    if (T.step === 5 && T.selected !== "B") coach.append(node("p", "capture-meta", "Коснитесь точки B, чтобы вложить ★ в щит."));
     const total = Object.values(T.points).filter((p) => p.owner === "azure").length;
-    body.replaceChildren(coach, drawMap(), drawSheet(),
+    body.replaceChildren(drawMap(), drawSheet(),
       node("p", "capture-meta", `Ваши точки: ${total} · ★ и REP не меняются, на сервер ничего не уходит`));
     if (done) body.append(btn("btn btn-primary", "Закончить тренировку", close));
+    if (window.ZhidaoCoach) {
+      const dialog = $("captureTraining");
+      window.ZhidaoCoach.show({
+        key: `capture:${T.step}:${T.selected || "-"}:${T.near ? 1 : 0}:${T.question ? 1 : 0}`,
+        host: dialog, root: dialog, badge: "ТРЕНИРОВКА",
+        step: Math.min(T.step + 1, 7), total: 7,
+        text: T.question ? "Выберите верный перевод иероглифа. Ошибка — просто ещё раз." : STEPS[T.step],
+        target: T.question ? null : targetFor, startCollapsed: Boolean(T.question),
+        quit: done ? "" : "Выйти", onQuit: close,
+      });
+    }
   }
 
   function open() {
@@ -170,8 +193,9 @@
     draw();
     if (!dialog.open) dialog.showModal();
   }
-  function close() { T = null; $("captureTraining")?.close(); }
+  function close() { T = null; if (window.ZhidaoCoach) window.ZhidaoCoach.hide(); $("captureTraining")?.close(); }
 
+  $("captureTraining")?.addEventListener("close", () => { T = null; if (window.ZhidaoCoach) window.ZhidaoCoach.hide(); });
   document.addEventListener("click", (event) => {
     if (event.target.closest("[data-capture-train]")) open();
     if (event.target.closest("[data-capture-train-close]")) close();

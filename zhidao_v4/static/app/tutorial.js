@@ -7,7 +7,7 @@
    handle(); тот отдаёт «ответ сервера» той же формы, что games_api.py.
    Ничего не уходит на сервер: ни ★, ни REP, ни записей в базе.
 
-   Подсказки — отдельная панель над столом (coach). Она не часть игры и
+   Подсказки — пузырь у нужной кнопки (coach-marks.js). Он не часть игры и
    исчезает вместе с тренировкой. Сценарий игры регистрируется через
    ZhidaoTutorial.register(game, scenario). */
 
@@ -50,54 +50,36 @@
     };
   }
 
-  /* ---- панель подсказок ------------------------------------------------- */
+  /* ---- подсказка-пузырь -------------------------------------------------
+     Пузырь (coach-marks.js) стоит рядом с настоящей кнопкой, на которую надо
+     нажать, и сам переезжает, когда экран меняется. Сценарий в coach() отдаёт
+     text и, по возможности, target — подпись кнопки или селектор. */
 
-  let coach = null;
+  let mounted = false;
 
   function mountCoach() {
-    const room = document.getElementById("gameRoom");
-    coach = node("aside", "tutor-coach");
-    coach.setAttribute("role", "region");
-    coach.setAttribute("aria-label", "Подсказка тренировки");
-    room.querySelector(".case-titlebar").after(coach);
-    room.dataset.tutorial = "1";
+    document.getElementById("gameRoom").dataset.tutorial = "1";
+    mounted = true;
   }
 
   function drawCoach() {
-    if (!coach) return;
+    if (!mounted || !window.ZhidaoCoach) return;
     const info = scenarios[T.game].coach(T.s, T);
-    coach.replaceChildren();
-    const head = node("div", "tutor-head");
-    head.append(node("span", "tutor-badge", "ТРЕНИРОВКА"), node("span", "tutor-step", `Шаг ${info.step} из ${info.total}`));
-    const dots = node("span", "tutor-dots");
-    dots.setAttribute("aria-hidden", "true");
-    for (let i = 1; i <= info.total; i += 1) dots.append(node("i", i < info.step ? "is-done" : i === info.step ? "is-now" : ""));
-    head.append(dots);
-    coach.append(head, node("p", "tutor-text", info.text));
-    (info.talk || []).forEach(([who, line]) => {
-      const row = node("p", "tutor-talk");
-      row.append(node("b", null, `${who}: `), document.createTextNode(`«${line}»`));
-      coach.append(row);
+    const buttons = (info.buttons || []).map((b) => ({
+      label: b.label, disabled: b.disabled,
+      onClick: () => { scenarios[T.game].coachAct(T.s, b.id, T); changed(); poke(); },
+    }));
+    window.ZhidaoCoach.show({
+      key: `${T.game}:${info.stage}`,
+      badge: "ТРЕНИРОВКА",
+      step: info.step, total: info.total,
+      text: info.text, talk: info.talk, buttons,
+      target: info.target || null,
+      root: document.getElementById("gameRoom"),
+      note: "★ и REP не меняются",
+      quit: info.done ? "Закончить" : "Выйти",
+      onQuit: stop,
     });
-    if (info.buttons && info.buttons.length) {
-      const row = node("div", "tutor-choices");
-      info.buttons.forEach((b) => {
-        const el = node("button", "btn btn-primary tutor-choice", b.label);
-        el.type = "button";
-        el.disabled = Boolean(b.disabled);
-        el.addEventListener("click", () => { scenarios[T.game].coachAct(T.s, b.id, T); changed(); poke(); });
-        row.append(el);
-      });
-      coach.append(row);
-    }
-    const foot = node("div", "tutor-foot");
-    foot.append(node("small", null, "★ и REP не меняются, на сервер ничего не уходит"));
-    const quit = node("button", "btn btn-secondary tutor-quit", info.done ? "Закончить тренировку" : "Выйти");
-    quit.type = "button";
-    quit.addEventListener("click", stop);
-    foot.append(quit);
-    coach.append(foot);
-    coach.dataset.stage = info.stage;
   }
 
   function changed() {
@@ -140,8 +122,8 @@
   function stop() {
     if (!T) return;
     T = null;
-    coach?.remove();
-    coach = null;
+    mounted = false;
+    if (window.ZhidaoCoach) window.ZhidaoCoach.hide();
     const room = document.getElementById("gameRoom");
     if (room) delete room.dataset.tutorial;
     window.ZhidaoGames.leaveTutorial();

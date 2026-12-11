@@ -247,7 +247,6 @@ html[data-design] dialog.capture-training .case-titlebar, html[data-design][data
 html[data-design] .capture-training .case-titlebar h2 { color: #fff; text-shadow: none; font: 800 17px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
 html[data-design] .capture-training .case-titlebar button { background: #ffffff1c; color: #fff; border: 0; border-radius: 10px; box-shadow: inset 0 0 0 2px #8b84ec; }
 .capture-training .ct-coach { background: #ffffff14; border: 0; border-left: 4px solid #ffc23a; border-radius: 12px; color: #fff; }
-.capture-training .ct-coach .tutor-text { color: #fff; }
 .capture-training .ct-coach .tutor-badge { background: #ffc23a; color: #2a1700; border-radius: 99px; }
 .capture-training .ct-coach .tutor-step { color: #b9b6f2; }
 .capture-training .ct-map { background: repeating-linear-gradient(-35deg, #2b2a78 0 6px, #34328a 6px 12px); border: 0; border-radius: 12px; }
@@ -264,6 +263,7 @@ html[data-design] .capture-training .btn:disabled { background: #ffffff12; color
 .capture-training .capture-question { background: #f1eeff; color: #1d1850; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 2px #ffc23a; }
 .capture-training .capture-question .capture-hanzi { color: #1d1850; }
 .capture-training .capture-question .capture-pinyin, .capture-training .capture-question .capture-meta { color: #4a4590; }
+.capture-training .capture-question .capture-options .btn, html[data-design] .capture-training .capture-question .capture-options .btn.btn-secondary { background: #ffffff; color: #1d1850; box-shadow: inset 0 0 0 1px #ffc23a, 0 2px 0 #ffc23a; }
 .capture-training .capture-ability { background: #ffffff14; border: 0; border-radius: 12px; color: #fff; }
 .capture-training .capture-ability-title { color: #fff; }
 .capture-training .capture-bar { background: linear-gradient(90deg, #ffe066, #ffb21e); }

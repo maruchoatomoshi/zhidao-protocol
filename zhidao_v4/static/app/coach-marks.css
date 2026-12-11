@@ -1,0 +1,59 @@
+/* Подсказка-пузырь обучения (coach-marks.js). Движение — только при data-motion="full". */
+.zc { position: fixed; z-index: 90; left: var(--zc-x, 10px); top: var(--zc-y, auto); bottom: auto; width: var(--zc-w, 340px); box-sizing: border-box; padding: 10px 12px 11px; border-radius: 14px; background: linear-gradient(180deg, #fffaf0, #ffeeb4); color: #3b2f00; border: 1px solid #e0b43a; box-shadow: 0 10px 26px rgba(20, 16, 70, .34), 0 2px 0 #e0b43a; font: 14px/1.4 Tahoma, "Trebuchet MS", sans-serif; }
+.zc[data-side="dock"] { left: 50%; transform: translateX(-50%); top: auto; bottom: calc(env(safe-area-inset-bottom) + 14px); }
+.zc::after { content: ""; position: absolute; left: calc(var(--zc-ax, 50%) - 8px); width: 16px; height: 16px; background: #ffeeb4; border: 1px solid #e0b43a; transform: rotate(45deg); display: none; }
+.zc[data-side="below"]::after { display: block; top: -9px; border-right: 0; border-bottom: 0; background: #fffaf0; }
+.zc[data-side="above"]::after { display: block; bottom: -9px; border-left: 0; border-top: 0; }
+.zc-head { display: flex; align-items: center; gap: 7px; min-height: 28px; }
+.zc-face { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: center top; background: #fff; border: 1px solid #e0b43a; }
+.zc-badge { padding: 2px 8px; border-radius: 99px; background: #3b2f00; color: #ffeaa6; font: 700 12px/1.3 Tahoma, sans-serif; letter-spacing: .05em; }
+.zc-step { font-size: 12px; opacity: .75; white-space: nowrap; }
+.zc-dots { display: inline-flex; gap: 4px; margin-left: auto; }
+.zc-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(59, 47, 0, .2); }
+.zc-dots i.is-done { background: #3b9a2a; }
+.zc-dots i.is-now { background: #3b2f00; }
+.zc-fold { flex: none; width: 32px; height: 32px; margin-left: auto; border: 0; border-radius: 50%; background: rgba(59, 47, 0, .1); color: #3b2f00; font: 700 18px/1 Tahoma, sans-serif; cursor: pointer; }
+.zc-dots + .zc-fold { margin-left: 0; }
+.zc-title { display: block; margin: 6px 0 0; font: 700 16px/1.25 Tahoma, sans-serif; }
+.zc-text { margin: 6px 0 0; font-weight: 600; font-size: 14px; line-height: 1.42; }
+.zc-talk { margin: 6px 0 0; font-size: 13px; line-height: 1.32; padding: 5px 8px; border-radius: 8px; background: rgba(59, 47, 0, .07); }
+.zc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.zc-btn { flex: 1 1 80px; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 10px; background: linear-gradient(180deg, #ffe066, #ffb21e); color: #3b2f00; font: 700 14px/1.2 Tahoma, sans-serif; box-shadow: 0 3px 0 #b36b00; cursor: pointer; }
+.zc-btn:disabled { opacity: .45; box-shadow: none; cursor: default; }
+.zc-btn.is-ghost { background: rgba(59, 47, 0, .1); box-shadow: none; }
+.zc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.zc-foot small { font-size: 12px; opacity: .72; line-height: 1.25; }
+.zc-quit { flex: none; min-height: 36px; padding: 0 4px; border: 0; background: none; color: #7a5a00; font: 700 13px/1 Tahoma, sans-serif; text-decoration: underline; cursor: pointer; }
+.zc.is-collapsed { width: auto; padding: 4px 6px 4px 10px; }
+.zc.is-collapsed .zc-step, .zc.is-collapsed .zc-dots { display: none; }
+.zc.is-collapsed .zc-fold { background: #3b2f00; color: #ffeaa6; }
+.zc.is-collapsed[data-side="below"]::after, .zc.is-collapsed[data-side="above"]::after { display: none; }
+.zc-ring { position: fixed; z-index: 89; left: var(--rx, 0); top: var(--ry, 0); width: var(--rw, 0); height: var(--rh, 0); box-sizing: border-box; border: 3px solid #ffc23a; border-radius: 14px; box-shadow: 0 0 0 4px rgba(255, 194, 58, .28), 0 0 18px rgba(255, 194, 58, .7); pointer-events: none; opacity: 0; transition: opacity .15s; }
+.zc-ring.is-on { opacity: 1; }
+:root[data-theme="dark"] .zc { background: linear-gradient(180deg, #4a3f14, #3d3412); color: #ffe9a0; border-color: #8a6d12; }
+:root[data-theme="dark"] .zc::after { background: #3d3412; border-color: #8a6d12; }
+:root[data-theme="dark"] .zc[data-side="below"]::after { background: #4a3f14; }
+:root[data-theme="dark"] .zc-badge { background: #ffe9a0; color: #3d3412; }
+:root[data-theme="dark"] .zc-dots i { background: rgba(255, 233, 160, .25); }
+:root[data-theme="dark"] .zc-dots i.is-now { background: #ffe9a0; }
+:root[data-theme="dark"] .zc-fold { background: rgba(255, 233, 160, .16); color: #ffe9a0; }
+:root[data-theme="dark"] .zc-talk { background: rgba(255, 233, 160, .1); }
+:root[data-theme="dark"] .zc-quit { color: #ffd76a; }
+:root[data-theme="dark"] .zc.is-collapsed .zc-fold { background: #ffe9a0; color: #3d3412; }
+:root[data-motion="full"] .zc-ring.is-on { animation: zc-pulse 1.6s ease-in-out infinite; }
+:root[data-motion="full"] .zc { animation: zc-in .22s ease-out; }
+@keyframes zc-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(255, 194, 58, .28), 0 0 14px rgba(255, 194, 58, .55); } 50% { box-shadow: 0 0 0 9px rgba(255, 194, 58, .12), 0 0 26px rgba(255, 194, 58, .9); } }
+@keyframes zc-in { from { opacity: 0; margin-top: 6px; } to { opacity: 1; margin-top: 0; } }
+@media (max-width: 360px) { .zc { padding: 9px 10px 10px; } .zc-text { font-size: 13.5px; } }
+
+.zc-probe { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; }
+.zc-more { margin: 4px 0 0; padding: 4px 0; min-height: 32px; border: 0; background: none; color: #7a5a00; font: 700 13px/1 Tahoma, sans-serif; text-decoration: underline; cursor: pointer; }
+.zc-rest { margin-top: 4px; font-weight: 500; }
+:root[data-theme="dark"] .zc-more { color: #ffd76a; }
+.zc-bar { flex: 1 1 40px; max-width: 90px; height: 8px; margin-left: auto; border-radius: 99px; background: rgba(59, 47, 0, .18); overflow: hidden; position: relative; }
+.zc-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--zc-p, 0); border-radius: 99px; background: #3b9a2a; }
+.zc-bar + .zc-fold { margin-left: 0; }
+:root[data-theme="dark"] .zc-bar { background: rgba(255, 233, 160, .22); }
+.zc.is-collapsed .zc-bar { display: none; }
+:root[data-theme="dark"] .zc-btn.is-ghost { background: rgba(255, 233, 160, .16); color: #ffe9a0; }
+:root[data-theme="dark"] .zc-btn:not(.is-ghost) { color: #3b2f00; }

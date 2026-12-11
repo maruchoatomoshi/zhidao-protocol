@@ -189,7 +189,15 @@
       };
       const [step, text] = T[s.stage];
       const talk = s.stage === "A-guess" ? [["Лиса", "Стихии. Два"]] : s.stage === "A-miss" ? [["Лиса", `Стихии. ${remaining(s, "blue")}`]] : [];
-      return { step, total, text, talk, stage: s.stage, done: s.stage === "B-win" || s.stage === "B-lose" };
+      const again = { text: "Новая партия" };
+      const cards = (words) => words.map((w) => ({ text: w, sel: ".cs-card.is-openable" }));
+      const target = {
+        lobby: { text: "Начать партию" },
+        "A-guess": cards(["水", "火"]), "A-hit": cards(["水", "火"]), "A-miss": cards(["水", "火"]),
+        "A-win": again, "A-virus": again, "A-lose": again,
+        "B-clue": [{ text: "Подсказка на" }, { text: "3", exact: true }],
+      }[s.stage] || null;
+      return { step, total, text, talk, target, stage: s.stage, done: s.stage === "B-win" || s.stage === "B-lose" };
     },
   };
 

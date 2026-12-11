@@ -143,7 +143,16 @@
       const talk = s.stage === "spy" || s.stage === "wrong"
         ? [["Панда", "Я забыл крем, а солнце уже печёт"], ["Дракон", "Песок в кроссовках, жуть"], ["Лиса", "Тут можно купить кокос?"]]
         : s.stage === "vote" ? [["Дракон", "Панда слишком тихо отвечает!"]] : [];
-      return { step, total, text, talk, stage: s.stage, done: s.stage === "done" };
+      const next = { text: "Следующий раунд" };
+      const target = {
+        lobby: { text: "Начать раунд" },
+        card: ".spy-card",
+        vote: { text: "Нет", exact: true },
+        accuse: [{ text: "Лиса", sel: ".spy-player" }, { text: "Обвинить игрока" }],
+        "agent-done": next, framed: next, wrong: next,
+        spy: [{ text: "Я знаю место" }, ".spy-card"],
+      }[s.stage] || null;
+      return { step, total, text, talk, target, stage: s.stage, done: s.stage === "done" };
     },
   };
 

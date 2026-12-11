@@ -1,21 +1,42 @@
-/* Панель подсказок тренировки (tutorial.js). Над столом, не часть игры. */
-.tutor-coach { position: sticky; top: calc(env(safe-area-inset-top) + 52px); z-index: 4; margin: 0; padding: 10px 14px 10px; background: linear-gradient(180deg, #fff6d2, #ffeaa6); color: #3b2f00; border-bottom: 2px solid #e5b93c; box-shadow: 0 4px 10px rgba(0,0,0,.12); }
-.tutor-head { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 12px; }
-.tutor-badge { padding: 2px 8px; border-radius: 99px; background: #3b2f00; color: #ffeaa6; font-weight: 700; letter-spacing: .06em; }
-.tutor-step { opacity: .8; }
-.tutor-dots { margin-left: auto; display: inline-flex; gap: 4px; }
-.tutor-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(59,47,0,.2); }
-.tutor-dots i.is-done { background: #3b9a2a; }
-.tutor-dots i.is-now { background: #3b2f00; }
-.tutor-text { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; }
-.tutor-talk { margin: 6px 0 0; font-size: 13px; line-height: 1.3; }
-.tutor-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
-.tutor-foot small { font-size: 12px; opacity: .75; line-height: 1.25; }
-.tutor-quit { min-height: 44px; flex: none; }
-:root[data-theme="dark"] .tutor-coach { background: #3d3412; color: #ffe9a0; border-bottom-color: #8a6d12; }
-:root[data-theme="dark"] .tutor-badge { background: #ffe9a0; color: #3d3412; }
-:root[data-theme="dark"] .tutor-dots i { background: rgba(255,233,160,.25); }
-:root[data-theme="dark"] .tutor-dots i.is-now { background: #ffe9a0; }
+/* Кнопка «Потренироваться с ботами» и карточки правил. Сама подсказка тренировки — coach-marks.css. */
 .game-card .tutor-start { margin-top: 0; }
-.tutor-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.tutor-choice { min-height: 44px; flex: 1 1 70px; }
+
+/* «Как играть?»: колода карточек вместо длинного списка (games.js). */
+.game-guide .lesson-bar { display: flex; gap: 4px; margin: 0 0 10px; }
+.game-guide .lesson-bar i { flex: 1 1 0; height: 6px; border-radius: 99px; background: rgba(18, 50, 74, .16); }
+.game-guide .lesson-bar i.is-done { background: #2fa86a; }
+.game-guide .lesson-card { display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; background: var(--case-pane, #f2f8fd); border: 1px solid var(--case-border, #b7cde0); color: var(--case-ink, #12324a); }
+.game-guide .lesson-card small { font: 700 12px/1.2 Tahoma, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--case-muted, #46657b); }
+.game-guide .lesson-card p { margin: 0; font-size: 16px; line-height: 1.5; font-weight: 600; }
+.game-guide .lesson-card h3 { margin: 0; font-size: 20px; }
+.game-guide .lesson-card.is-done { border-color: #2fa86a; background: #e8f8ee; color: #123d26; }
+.game-guide .lesson-card.is-done small { color: #2a7a4d; }
+.game-guide .lesson-nav { display: flex; gap: 8px; margin-top: 10px; }
+.game-guide .lesson-nav .btn { flex: 1 1 0; min-height: 48px; }
+.game-guide .lesson-nav .lesson-go { flex: 2 1 0; }
+.game-guide .lesson-go { font-weight: 700; }
+.game-guide .lesson-options { display: grid; gap: 8px; margin-top: 10px; }
+.game-guide .lesson-option { min-height: 52px; text-align: left; white-space: normal; }
+.game-guide .lesson-option.is-right { background: #2fa86a; color: #fff; border-color: #1d7a4a; opacity: 1; }
+.game-guide .lesson-option.is-wrong { background: #fde7e7; color: #7a1d1d; border-color: #d36b6b; }
+.game-guide .lesson-option.is-wrong::after { content: " ✗"; }
+.game-guide .lesson-option.is-right::after { content: " ✓"; }
+.game-guide .lesson-feedback { min-height: 22px; margin: 8px 0 0; font-weight: 600; }
+.game-guide .lesson-feedback[data-state="right"] { color: #1d7a4a; }
+.game-guide .lesson-feedback[data-state="wrong"] { color: #9a3a1a; }
+.game-guide .lesson-ghost { background: transparent; }
+.game-guide .lesson-all { margin-top: 10px; font-size: 13px; }
+.game-guide .lesson-all summary { cursor: pointer; padding: 8px 0; color: var(--case-muted, #46657b); }
+.game-guide .lesson-all li { margin: 6px 0; line-height: 1.45; }
+:root[data-motion="full"] .game-guide .lesson-option.is-wrong { animation: lesson-shake .32s; }
+:root[data-motion="full"] .game-guide .lesson-card { animation: lesson-in .2s ease-out; }
+@keyframes lesson-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes lesson-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.game-guide #gameGuideBody > .lesson-go { width: 100%; min-height: 48px; margin-top: 10px; }
+.game-guide #gameGuideBody > .lesson-go:disabled { opacity: .45; }
+:root[data-theme="dark"] .game-guide .lesson-bar i { background: rgba(255, 255, 255, .22); }
+:root[data-theme="dark"] .game-guide .lesson-feedback[data-state="right"] { color: #7fe3a0; }
+:root[data-theme="dark"] .game-guide .lesson-feedback[data-state="wrong"] { color: #ffb08a; }
+:root[data-theme="dark"] .game-guide .lesson-option.is-wrong { background: #4a2020; color: #ffd0d0; border-color: #a04545; }
+:root[data-theme="dark"] .game-guide .lesson-card.is-done { background: #123d26; color: #d6f5e2; }
+:root[data-theme="dark"] .game-guide .lesson-card.is-done small { color: #7fe3a0; }

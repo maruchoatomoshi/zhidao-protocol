@@ -231,7 +231,14 @@
       const talk = s.stage === "M-pack" ? [["Лиса", "Ну что у вас там? Показывайте"]] : s.stage === "O-open" ? [["Дракон", "У меня чай. Только чай, честное слово"]] : [];
       const buttons = (s.stage.startsWith("M-") && s.stage !== "M-pack") ? [{ label: "Дальше: вы таможенник", id: "next" }]
         : s.stage === "O-done" ? [{ label: "Итоги партии", id: "finish" }] : [];
-      return { step, total, text, talk, buttons, stage: s.stage, done: s.stage === "over" };
+      const primary = () => [...document.querySelectorAll("#gameRoomBody .btn-primary")].find((b) => b.offsetParent)?.textContent || "";
+      const pack = () => (/Выберите товары/.test(primary()) ? ".smuggle-card.is-legal" : /×\s*…/.test(primary()) ? ".sm-chip" : ".btn-primary");
+      const target = {
+        lobby: { text: "Начать партию" },
+        "M-pack": pack,
+        "O-open": [".sm-queue button, .sm-belt button", "#gameRoomBody .btn-primary"],
+      }[s.stage] || null;
+      return { step, total, text, talk, buttons, target, stage: s.stage, done: s.stage === "over" };
     },
   };
 

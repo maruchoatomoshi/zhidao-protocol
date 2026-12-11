@@ -36,32 +36,42 @@
     chapters.forEach(([, title, text]) => { const section = document.createElement("details"); section.append(node("summary", title), node("p", text)); body.append(section); });
     body.append(button("Назад к выбору", chooser));
   }
+  /* Экскурсия идёт поверх настоящего приложения: Юлия показывает пальцем на кнопку
+     внизу или в шапке и переключает экран за собой. Окно-инструкция на это время закрыто. */
+  const dock = (name) => `.app-dock [data-target="${name}"]`;
+  const stops = [
+    null, ".profile-fab", dock("schedule"), dock("rating"), dock("rating"), dock("cases"), dock("more"), dock("more"),
+    dock("games"), dock("more"), dock("more"), dock("more"), dock("more"), dock("more"), ".profile-help",
+  ];
+  let touring = false;
+  function endTour(reopen) {
+    touring = false;
+    if (window.ZhidaoCoach) window.ZhidaoCoach.hide();
+    if (reopen) { chooser(); textGuide(); dialog.showModal(); }
+    else if (typeof showScreen === "function") showScreen(returnScreen);
+  }
   function tour() {
-    clear(); dialog.classList.add("is-tour");
+    if (dialog.open) { touring = true; dialog.close(); }
+    touring = true;
     const [screen, title, text] = chapters[index];
     if (typeof showScreen === "function") showScreen(screen);
     const pose = index === chapters.length - 1 ? "goodbyeing" : [3, 5, 10, 11, 13].includes(index) ? "thinking" : [0, 1, 6, 9].includes(index) ? "based" : "explaining";
-    const portrait = document.createElement("img"); portrait.src = `./assets/guide/julia-${pose}.png`; portrait.alt = "Юлия Витальевна, помощник Протокола";
-    portrait.className = "app-guide-portrait";
-    const count = node("p", `Шаг ${index + 1} из ${chapters.length}`); count.setAttribute("role", "status");
-    const stage = node("div", ""); stage.className = "app-guide-scene";
-    const frame = node("div", ""); frame.className = "app-guide-frame"; frame.append(portrait);
-    const heading = node("div", ""); heading.className = "app-guide-heading";
-    const name = node("span", "Юлия Витальевна · помощник Протокола"); name.className = "app-guide-name";
-    heading.append(name, count, node("h3", title));
-    const speech = node("p", text); speech.className = "app-guide-speech";
-    stage.append(frame, heading, speech); body.append(stage);
-    const controls = document.createElement("div"); controls.className = "app-guide-controls";
-    const prev = button("Назад", () => { index--; tour(); }); prev.disabled = index === 0;
-    controls.append(prev, button(index === chapters.length - 1 ? "Готово" : "Далее", () => {
-      if (index === chapters.length - 1) dialog.close(); else { index++; tour(); }
-    }), button("Все разделы", textGuide));
-    body.append(controls); controls.querySelectorAll("button")[1].focus();
+    const last = index === chapters.length - 1;
+    window.ZhidaoCoach.show({
+      key: `tour:${index}`, badge: "ЭКСКУРСИЯ", portrait: `./assets/guide/julia-${pose}.png`,
+      step: index + 1, total: chapters.length, title, text, target: stops[index],
+      buttons: [
+        ...(index > 0 ? [{ label: "Назад", ghost: true, onClick: () => { index--; tour(); } }] : []),
+        { label: last ? "Готово" : "Далее", onClick: () => { if (last) endTour(false); else { index++; tour(); } } },
+      ],
+      quit: "Закончить", onQuit: () => endTour(false),
+    });
   }
   document.querySelectorAll("[data-app-guide]").forEach(el => el.addEventListener("click", () => {
     returnScreen = document.documentElement.dataset.currentScreen || "more";
+    touring = false; if (window.ZhidaoCoach) window.ZhidaoCoach.hide();
     chooser(); dialog.showModal();
   }));
   document.getElementById("appGuideClose").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => { if (typeof showScreen === "function") showScreen(returnScreen); });
+  dialog.addEventListener("close", () => { if (touring) return; if (typeof showScreen === "function") showScreen(returnScreen); });
 })();

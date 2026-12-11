@@ -157,7 +157,16 @@
         : s.stage === "E-wires" || s.stage === "E-miss" ? [["Лиса", "Провода слева направо: красный, чёрный, зелёный, белый. Какой резать?"]] : [];
       const buttons = (s.stage === "E-wires" || s.stage === "E-miss") && s.phase === "defuse"
         ? ["Первый", "Второй", "Третий", "Четвёртый"].map((label, i) => ({ label, id: String(i), disabled: s.modules[0].cut.includes(i) })) : [];
-      return { step, total, text, talk, buttons, stage: s.stage, done: s.stage === "E-win" || s.stage === "lose" };
+      const next = { text: "Следующий раунд" };
+      const target = {
+        lobby: { text: "Начать раунд" },
+        "T-wires": { text: "蓝", sel: ".out-wire" },
+        "T-wires-miss": { text: "蓝", sel: ".out-wire" },
+        "T-number": [{ text: "Ввести" }, "#gameRoomBody input"],
+        "T-number-miss": [{ text: "Ввести" }, "#gameRoomBody input"],
+        "T-win": next, lose: next,
+      }[s.stage] || null;
+      return { step, total, text, talk, buttons, target, stage: s.stage, done: s.stage === "E-win" || s.stage === "lose" };
     },
   };
 

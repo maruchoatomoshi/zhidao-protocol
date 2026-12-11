@@ -1,11 +1,7 @@
 /* Тренировка «Захват кампуса»: учебная схема из точек (capture-training.js). */
 .capture-training { --case-ink: #12324a; --case-muted: #46657b; }
-.ct-coach { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid #c9a63a; background: #fff6d6; color: #4a3600; }
-.ct-coach .tutor-text { margin: 0; font: 700 15px/1.45 Tahoma, "Trebuchet MS", sans-serif; }
 .ct-map { width: 100%; height: auto; max-height: 260px; background: linear-gradient(155deg, #bfeecf, #dbf6d8); border: 1px solid #8fb7a0; }
 .ct-sheet { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid #b7cde0; background: #f2f8fd; color: var(--case-ink); }
 .ct-sheet p { margin: 0; }
 .ct-sheet .btn { min-height: 44px; }
 .capture-training .capture-point { cursor: pointer; }
-.ct-coach .tutor-badge { justify-self: start; width: auto; }
-.ct-coach .tutor-step { font: 700 12px/1.2 Tahoma, sans-serif; }

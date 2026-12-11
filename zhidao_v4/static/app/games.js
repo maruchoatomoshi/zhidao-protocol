@@ -387,28 +387,66 @@
     const el = make("button", text); el.type = "button"; el.className = "btn btn-secondary";
     el.addEventListener("click", action); return el;
   }
-  function rules(lesson) {
+  /* «Как играть?» — не стена текста, а колода карточек: одно правило за раз, потом мини-проверка.
+     Здесь ничего не читается с сервера и ничего не пишется: это учебный пример. */
+  const bar = (done, total) => {
+    const el = document.createElement("div"); el.className = "lesson-bar"; el.setAttribute("role", "progressbar");
+    el.setAttribute("aria-valuemin", "0"); el.setAttribute("aria-valuemax", String(total)); el.setAttribute("aria-valuenow", String(done));
+    for (let i = 0; i < total; i += 1) el.append(make("i", ""));
+    el.querySelectorAll("i").forEach((seg, i) => seg.classList.toggle("is-done", i < done));
+    return el;
+  };
+  const back = (label, action) => { const b = button(label, action); b.classList.add("lesson-ghost"); return b; };
+  function rules(lesson, at = 0) {
     body.replaceChildren();
-    const list = document.createElement("ol");
-    lesson.rules.forEach(text => list.append(make("li", text)));
-    body.append(list, button("Попробовать · 3 шага", () => step(lesson, 0)));
+    const total = lesson.rules.length;
+    const card = document.createElement("article"); card.className = "lesson-card";
+    card.append(make("small", `Правило ${at + 1} из ${total}`), make("p", lesson.rules[at]));
+    const nav = document.createElement("div"); nav.className = "lesson-nav";
+    const prev = back("Назад", () => rules(lesson, at - 1)); prev.disabled = at === 0;
+    const last = at === total - 1;
+    const next = button(last ? `Проверим себя · ${lesson.steps.length} вопроса` : "Дальше", () => (last ? step(lesson, 0, 0) : rules(lesson, at + 1)));
+    next.classList.add("lesson-go");
+    nav.append(prev, next);
+    const all = document.createElement("details"); all.className = "lesson-all";
+    all.append(make("summary", "Все правила списком"));
+    const list = document.createElement("ol"); lesson.rules.forEach((text) => list.append(make("li", text))); all.append(list);
+    body.append(bar(at + 1, total), card, nav, all);
+    next.focus({ preventScroll: true });
   }
-  function step(lesson, index) {
+  function step(lesson, index, mistakes) {
     body.replaceChildren();
-    if (index === lesson.steps.length) {
-      body.append(make("h3", "Основы пройдены"), make("p", "Теперь соберите компанию. Правила доступны и во время партии; таймер настоящей игры при чтении не останавливается."), button("Повторить обучение", () => step(lesson, 0)), button("Посмотреть правила", () => rules(lesson)));
+    const total = lesson.steps.length;
+    if (index === total) {
+      const done = document.createElement("article"); done.className = "lesson-card is-done";
+      done.append(make("small", mistakes ? `Ошибок по дороге: ${mistakes}` : "Без единой ошибки"), make("h3", "Основы пройдены"),
+        make("p", "Теперь соберите компанию. Правила доступны и во время партии; таймер настоящей игры при чтении не останавливается."));
+      body.append(bar(total, total), done, button("Повторить проверку", () => step(lesson, 0, 0)), back("Перечитать правила", () => rules(lesson, 0)));
       return;
     }
     const task = lesson.steps[index];
-    const feedback = make("p", ""); feedback.setAttribute("role", "status");
-    const next = button("Далее", () => step(lesson, index + 1)); next.disabled = true;
-    body.append(make("h3", `Шаг ${index + 1} из ${lesson.steps.length}`), make("p", task.text));
-    task.options.forEach((text, choice) => body.append(button(text, () => {
-      feedback.textContent = choice === task.correct ? `Верно. ${task.why}` : "Попробуйте другой ответ. Это безопасная тренировка — штрафов нет.";
-      next.disabled = choice !== task.correct;
-    })));
-    body.append(feedback, next);
-    next.addEventListener("click", () => body.querySelector("button")?.focus(), { once: true });
+    let wrong = mistakes;
+    const card = document.createElement("article"); card.className = "lesson-card";
+    card.append(make("small", `Вопрос ${index + 1} из ${total}`), make("p", task.text));
+    const feedback = make("p", ""); feedback.className = "lesson-feedback"; feedback.setAttribute("role", "status");
+    const next = button(index === total - 1 ? "Готово" : "Дальше", () => step(lesson, index + 1, wrong)); next.disabled = true; next.classList.add("lesson-go");
+    const options = document.createElement("div"); options.className = "lesson-options";
+    task.options.forEach((text, choice) => {
+      const el = button(text, () => {
+        if (!next.disabled) return;
+        if (choice === task.correct) {
+          el.classList.add("is-right");
+          options.querySelectorAll("button").forEach((o) => { o.disabled = true; });
+          feedback.textContent = `Верно. ${task.why}`; feedback.dataset.state = "right";
+          next.disabled = false; next.focus({ preventScroll: true });
+        } else {
+          wrong += 1; el.classList.add("is-wrong"); el.disabled = true;
+          feedback.textContent = "Почти. Подумайте ещё — это безопасная тренировка, штрафов нет."; feedback.dataset.state = "wrong";
+        }
+      });
+      el.classList.add("lesson-option"); options.append(el);
+    });
+    body.append(bar(index, total), card, options, feedback, next);
   }
   document.querySelectorAll("[data-game-guide]").forEach(el => el.addEventListener("click", () => {
     const lesson = lessons[el.dataset.gameGuide]; if (!lesson) return;
