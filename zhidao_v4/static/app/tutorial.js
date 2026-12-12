@@ -109,6 +109,7 @@
         const action = rest.replace(new RegExp(`^/${T.game}/`), "");
         sc.act(T.s, action, body || {}, T);
         changed();
+        if (action === "start") document.getElementById("gameRoom").scrollTop = 0;
       }
     } catch (error) {
       return Promise.reject(error);

@@ -235,7 +235,15 @@
     cap.setAttribute("aria-live", "polite");
     const skip = mk("button", "skip", "", "Пропустить · коснитесь экрана");
     skip.type = "button";
-    wrap.append(stage, cap, skip);
+    // Масштабируем мир и HUD вместе, подпись и кнопка остаются крупными.
+    const frame = mk("div", "frame");
+    frame.append(stage);
+    wrap.append(frame, cap, skip);
+    const fit = () => {
+      const scale = Math.min(1, frame.clientWidth / stage.offsetWidth, frame.clientHeight / stage.offsetHeight);
+      stage.style.transform = `scale(${scale})`;
+    };
+    const observer = new ResizeObserver(fit);
     overlay.append(wrap);
 
     const flags = new Set(["p0", "cam-wide"]);
@@ -332,6 +340,7 @@
     const finish = () => {
       if (finished) return;
       finished = true;
+      observer.disconnect();
       timers.forEach(clearTimeout);
       document.removeEventListener("keydown", onKey, true);
       overlay.classList.add(`${P}out`);
@@ -342,6 +351,8 @@
     overlay.addEventListener("click", finish);
     document.addEventListener("keydown", onKey, true);
     document.body.append(overlay);
+    fit();
+    observer.observe(frame);
     skip.focus({ preventScroll: true });
     setCls();
   }

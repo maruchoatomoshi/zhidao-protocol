@@ -113,3 +113,10 @@
 :root[data-motion="full"] .day-row.is-now .day-dot { animation: today-beat 1.6s ease-out infinite; }
 @keyframes today-beat { 0% { box-shadow: 0 0 0 0 rgba(47, 179, 68, 0.7); } 100% { box-shadow: 0 0 0 10px rgba(47, 179, 68, 0); } }
 :root[data-motion="full"] .now-ring-arc { transition: stroke-dashoffset 1.2s var(--spring-glide, cubic-bezier(.2, .8, .2, 1)); }
+
+@media (max-width: 379px) {
+  .journey-card .journey-index span { font-size: 10px; letter-spacing: 0; }
+  .journey-card .journey-index .journey-day { padding-inline: 6px; }
+  .now-row.is-live { grid-template-columns: 52px minmax(0, 1fr); gap: 8px 12px; }
+  .now-row.is-live .now-action { grid-column: 1 / -1; }
+}

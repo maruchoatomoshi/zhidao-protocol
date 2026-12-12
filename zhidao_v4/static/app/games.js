@@ -817,6 +817,7 @@
   // --- общие детали экрана ----------------------------------------------------------
 
   function codePlate() {
+    if (window.ZhidaoTutorial?.active()) return document.createDocumentFragment();
     const plate = node("div", "spy-code-plate");
     plate.append(node("span", "spy-label", "Код комнаты"), node("b", "spy-code", view.room.code),
       node("span", "spy-hint", "Продиктуйте его остальным"));
@@ -950,7 +951,8 @@
     const c = context();
     $("gameIntro").hidden = true;
     $("gameRoom").hidden = false;
-    $("gameRoomTitle").textContent = `${TITLES[view.room.game] || "Игра"} · ${view.room.code}`;
+    const title = TITLES[view.room.game] || "Игра";
+    $("gameRoomTitle").textContent = window.ZhidaoTutorial?.active() ? title : `${title} · ${view.room.code}`;
     $("gameRoomPhase").textContent = renderer.phaseName(c.game, c.room);
     const oldCards = Array.from($("gameRoomBody").querySelectorAll(".cipher-card"), el => el.classList.contains("is-revealed"));
     const oldModules = Array.from($("gameRoomBody").querySelectorAll(".outage-module"), el => el.classList.contains("is-solved"));
