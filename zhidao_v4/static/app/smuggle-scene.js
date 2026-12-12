@@ -7,18 +7,15 @@
    в любом месте (или Esc) пропускает ролик.
 
    Сцена собрана из CSS-3D без библиотек: кубики с шестью гранями, камера
-   сама подъезжает к весам, сканеру и прилавку. Всё, что рисуется, берётся
-   только из того, что сервер и так показывает всем за столом: заявление
-   купца, решение, взятка, конфискованное, штраф. Накладной весов и чужих карт
-   здесь нет: если таможенник пропустил сумку, зрителю не говорим, что
-   в ней было. Для вскрытой сумки вес выводится из конфискованного.
+   сама подъезжает к весам, сканеру и прилавку. Показание весов берётся только из данных,
+   доступных таможеннику. Состав неизъятых товаров по итогам не угадываем.
 
    Стили задаются из JS через element.style (CSP запрещает style= в разметке).
    Без полного режима движения и при prefers-reduced-motion ролика нет. */
 
 (function () {
-  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const full = () => document.documentElement.dataset.motion === "full" && !reduced();
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const full = () => document.documentElement.dataset.motion === "full" && !motion.matches && !document.hidden;
 
   const shade = (hex, f) => {
     const h = hex.replace("#", "");
@@ -174,17 +171,14 @@
     const mark = (g) => (g.zh || "?").slice(0, 1);
     const items = [];
     const legalN = type === "caught" ? Math.max(0, count - (d.confiscated || []).length) : count;
-    for (let i = 0; i < Math.min(legalN, 6); i += 1) items.push({ legal: true, code: data.declared.declared, mark: mark(decl) });
+    for (let i = 0; i < Math.min(legalN, 6); i += 1) items.push({ legal: true, code: data.declared.declared, mark: type === "caught" ? "?" : mark(decl) });
     if (type === "caught") {
       (d.confiscated || []).forEach((code) => {
         if (items.length < 6) items.push({ legal: false, code, mark: mark(good(code) || { zh: "?" }) });
       });
     }
-    const tare = data.tare || 0;
-    const expected = tare + count * (decl.weight || 0);
-    let actual = expected;
-    if (type === "caught" && conf.length) actual = tare + (count - conf.length) * (decl.weight || 0) + conf.reduce((a, g) => a + (g.weight || 0), 0);
-    const known = type === "mistake" || (type === "caught" && conf.length > 0);
+    const actual = data.scale?.weight, expected = data.scale?.expected;
+    const known = Number.isFinite(actual) && Number.isFinite(expected);
     const declText = `${count} × ${decl.zh} ${decl.ru}`.trim();
     const fine = d.fine || 0;
     const paid = d.officer_paid || 0;
@@ -192,7 +186,7 @@
     if (type === "bribe") { dm = -d.bribe; dof = d.bribe; }
     if (type === "caught") { dm = -fine + paid; dof = fine - paid; }
     if (type === "mistake") { dm = paid; dof = -paid; }
-    return { type, items, expected, actual, known, declText, tag: `${count}×${mark(decl)}`, fine, paid, dm, dof, conf, tare };
+    return { type, items, expected, actual, known, declText, tag: `${count}×${mark(decl)}`, fine, paid, dm, dof, conf };
   }
 
   const sign = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)} 元`;
@@ -201,7 +195,7 @@
   function play(data, done) {
     const pl = plan(data);
     const s = { items: pl.items, tag: pl.tag };
-    const overlay = mk("div", "overlay");
+    const overlay = mk("dialog", "overlay");
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-label", "Таможня: решение по сумке");
@@ -255,17 +249,17 @@
     const step = (n) => stepEls.forEach((e, i) => { e.className = i + 1 === n ? `${P}now` : i + 1 < n ? `${P}done` : ""; });
     const timers = [];
     const at = (ms, fn) => timers.push(setTimeout(() => { try { fn(); } catch (e) { /* ролик — украшение, ошибка не должна ломать партию */ } }, ms));
-    const m0 = data.money.m - pl.dm, o0 = data.money.o - pl.dof;
-    mVal.textContent = ` ${m0} 元`;
-    oVal.textContent = ` ${o0} 元`;
+    const balance = (amount, delta = 0) => Number.isFinite(amount) ? ` ${amount - delta} 元` : "";
+    mVal.textContent = balance(data.money.m, pl.dm);
+    oVal.textContent = balance(data.money.o, pl.dof);
     const float = (el, n) => {
       if (!n) return;
       el.textContent = sign(n);
       el.className = `${P}fl ${P}on ${n > 0 ? P + "pos" : P + "neg"}`;
     };
     const money = () => {
-      mVal.textContent = ` ${m0 + pl.dm} 元`;
-      oVal.textContent = ` ${o0 + pl.dof} 元`;
+      mVal.textContent = balance(data.money.m);
+      oVal.textContent = balance(data.money.o);
       float(mFl, pl.dm);
       float(oFl, pl.dof);
     };
@@ -319,7 +313,7 @@
       at(6900, () => {
         step(4);
         flag(["stamped", "bad-mark", "alarm", "flash-bad", "sad"].concat(pl.conf.length ? ["conf"] : []));
-        verdictShow("ЗАДЕРЖАНО", false); money();
+        verdictShow(pl.conf.length ? "ЗАДЕРЖАНО" : "БЕЗ ИЗЪЯТИЯ", false); money();
         const names = pl.conf.map((g) => `${g.zh} ${g.ru || ""}`.trim()).join(", ");
         say(pl.conf.length ? `Изъято: ${names}. Штраф ${pl.fine} 元.` : `Вскрыли, но ничего не изъяли. Штраф ${pl.fine} 元.`, "bad");
       });
@@ -336,21 +330,37 @@
     // кончилось время или нажали «пропустить»
     const total = { pass: 8900, hack: 8200, bribe: 9500, caught: 9900, mistake: 9900 }[pl.type];
     progBar.style.cssText = `animation:${P}prog ${total}ms linear forwards`;
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
+    let closing = false, fadeTimer;
+    const remove = (completed) => {
+      clearTimeout(fadeTimer);
       observer.disconnect();
       timers.forEach(clearTimeout);
-      document.removeEventListener("keydown", onKey, true);
-      overlay.classList.add(`${P}out`);
-      setTimeout(() => { overlay.remove(); done && done(); }, 180);
+      if (overlay.open) overlay.close();
+      overlay.remove();
+      abort = null;
+      if (completed) done();
     };
-    const onKey = (e) => { if (e.key === "Escape" || e.key === " " || e.key === "Enter") { e.preventDefault(); finish(); } };
+    const finish = () => {
+      if (closing) return;
+      closing = true;
+      timers.forEach(clearTimeout);
+      overlay.classList.add(`${P}out`);
+      fadeTimer = setTimeout(() => remove(true), 180);
+    };
     at(total + 400, finish);
     overlay.addEventListener("click", finish);
-    document.addEventListener("keydown", onKey, true);
+    overlay.addEventListener("cancel", (e) => { e.preventDefault(); finish(); });
+    overlay.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") { e.preventDefault(); skip.focus({ preventScroll: true }); }
+      if (e.key === "Escape" || e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        finish();
+      }
+    });
+    abort = () => remove(false);
     document.body.append(overlay);
+    overlay.showModal();
     fit();
     observer.observe(frame);
     skip.focus({ preventScroll: true });
@@ -359,16 +369,27 @@
 
   // Очередь: несколько решений за один опрос играются друг за другом.
   const queue = [];
-  let playing = false;
+  let playing = false, abort = null;
+  function cancel() {
+    queue.length = 0;
+    abort?.();
+    playing = false;
+  }
+  const restrict = () => { if (!full()) cancel(); };
+  motion.addEventListener("change", restrict);
+  new MutationObserver(restrict).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+  document.addEventListener("visibilitychange", restrict);
+  window.addEventListener("pagehide", cancel);
   function pump() {
+    if (!full()) return cancel();
     if (playing || !queue.length) return;
     playing = true;
     const item = queue.shift();
     const next = () => { playing = false; pump(); if (!playing && item.after) item.after(); };
-    try { play(item.data, next); } catch (e) { next(); }
+    try { play(item.data, next); } catch (e) { abort?.(); next(); }
   }
   window.ZhidaoSmuggleScene = {
-    available: full,
+    available: full, cancel,
     enqueue(data, after) {
       if (!full()) return false;
       queue.push({ data, after });

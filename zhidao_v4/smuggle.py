@@ -182,13 +182,23 @@ def _begin_round(state: dict) -> None:
     state.update(phase="pack", bags={}, decisions={}, opened=[], peek={}, double=[], opens_used=0)
 
 
+def _record_decision(state: dict, pid: str, decision: dict) -> None:
+    # За один опрос могут прийти несколько решений. JS сортирует числовые
+    # ключи объекта по ID, поэтому сохраняем порядок и публичные остатки сразу.
+    decisions = state["decisions"]
+    decision["sequence"] = 1 + max((d.get("sequence", 0) for d in decisions.values()), default=0)
+    decision["merchant_after"] = state["players"][pid]["money"]
+    decision["officer_after"] = state["players"][state["officer"]]["money"]
+    decisions[pid] = decision
+
+
 def _end_round(state: dict) -> dict[int, int]:
     # Если таможенник ушёл, неразобранные сумки проходят без взятки.
     for pid, bag in state["bags"].items():
         if pid not in state["decisions"] and pid in state["players"]:
             for code in bag["cards"]:
                 _to_stall(state, pid, code)
-            state["decisions"][pid] = {"kind": "pass", "count": len(bag["cards"]), "bribe": 0}
+            _record_decision(state, pid, {"kind": "pass", "count": len(bag["cards"]), "bribe": 0})
     state["last_round"] = {"round": state["round"], "officer": state["officer"], "event": state["event"],
                            "declared": {pid: {"declared": b["declared"], "count": len(b["cards"])} for pid, b in state["bags"].items()},
                            "decisions": state["decisions"]}
@@ -334,7 +344,8 @@ def _pass(state: dict, target: str) -> None:
     paid = 0 if bag["hack"] else _pay(state, target, state["officer"], bag["bribe"])
     for code in bag["cards"]:
         _to_stall(state, target, code)
-    state["decisions"][target] = {"kind": "hacked" if bag["hack"] else "pass", "count": len(bag["cards"]), "bribe": paid}
+    _record_decision(state, target, {"kind": "hacked" if bag["hack"] else "pass",
+                                     "count": len(bag["cards"]), "bribe": paid})
 
 
 def _judge(state: dict, target: str, marks: list[int]) -> None:
@@ -366,7 +377,7 @@ def _judge(state: dict, target: str, marks: list[int]) -> None:
                 _to_stall(state, target, code)
         decision["fine"] = _pay(state, target, officer, fine)
         decision["officer_paid"] = _pay(state, officer, target, false_marks)
-    state["decisions"][target] = decision
+    _record_decision(state, target, decision)
 
 
 def _advance(state: dict) -> dict[int, int]:

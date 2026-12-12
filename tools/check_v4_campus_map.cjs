@@ -47,11 +47,11 @@ const check = (ok, what, extra) => { if (!ok) failures.push(extra === undefined 
     const box = async (sel) => page.evaluate((s) => { const n = document.querySelector(s); if (!n || !n.offsetParent) return null; const r = n.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, sel);
     const mapBox = await box(".campus-map");
     check(mapBox && mapBox.y < 340, `${tag}: карта начинается выше 340 px (под шапкой приложения)`, mapBox);
-    for (const sel of ['[data-screen="campus-map"] .map-back', '[data-screen="campus-map"] .map-help', "#campusLocate", "#campusZoomIn", "#campusZoomOut", "#campusBeaconScan", "#mapGameToggle"]) {
+    for (const sel of ['[data-screen="campus-map"] .map-back', '[data-screen="campus-map"] .map-help', "#campusLocate", "#campusReset", "#campusZoomIn", "#campusZoomOut", "#campusBeaconScan", "#mapGameToggle"]) {
       const b = await box(sel);
       check(b && b.h >= 44 - 0.5 && b.w >= 44 - 0.5, `${tag}: ${sel} не меньше 44 px`, b);
     }
-    for (const sel of ["#campusLocate", "#campusZoomIn", "#campusZoomOut"]) {
+    for (const sel of ["#campusLocate", "#campusReset", "#campusZoomIn", "#campusZoomOut"]) {
       const b = await box(sel);
       check(b && mapBox && b.x >= mapBox.x && b.y >= mapBox.y && b.x + b.w <= mapBox.x + mapBox.w + 1 && b.y + b.h <= mapBox.y + mapBox.h + 1, `${tag}: ${sel} лежит на карте`);
     }
@@ -91,6 +91,23 @@ const check = (ok, what, extra) => { if (!ok) failures.push(extra === undefined 
     await page.click("#campusZoomIn");
     await page.waitForTimeout(300);
     const after = await page.evaluate(() => document.querySelector("#campusCanvas svg g")?.getAttribute("transform") || document.querySelector("#campusCanvas svg").innerHTML.length);
+    await page.click("#campusReset");
+    const transform = () => page.locator("#campusCanvas svg g[transform]").first().getAttribute("transform");
+    check(await transform() === "translate(0 0) scale(1)", `${tag}: возврат к обзору`);
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.move(mapBox.x + mapBox.w / 2, mapBox.y + mapBox.h * 0.65);
+      await page.mouse.down();
+      await page.mouse.move(mapBox.x + mapBox.w / 2, mapBox.y + mapBox.h * 0.1, { steps: 5 });
+      await page.mouse.up();
+    }
+    const dy = await page.evaluate(() => {
+      const svg = document.querySelector("#campusCanvas svg");
+      const layer = svg.querySelector("g[transform]");
+      return layer.transform.baseVal.getItem(0).matrix.f / svg.viewBox.baseVal.height;
+    });
+    check(dy < 0 && dy >= -0.14, `${tag}: карта не уходит за экран`, dy);
+    await page.click("#campusReset");
+    check(await transform() === "translate(0 0) scale(1)", `${tag}: сброс сдвига`);
     check(before !== after, `${tag}: «+» меняет масштаб`, { before, after });
     check(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${tag}: нет горизонтальной прокрутки`);
     await page.screenshot({ path: path.join(OUT, `map-${theme}-${width}.png`), fullPage: true });

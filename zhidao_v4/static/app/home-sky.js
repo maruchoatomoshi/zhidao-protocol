@@ -67,7 +67,12 @@
       }
     }
     paintDay();
-    if (index) index.textContent = `${COORDS} · ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} 海南`;
+    if (index) {
+      const coords = document.createElement("span");
+      coords.className = "journey-coords";
+      coords.textContent = `${COORDS} · `;
+      index.replaceChildren(coords, `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} 海南`);
+    }
   }
 
   paint();

@@ -133,7 +133,7 @@ html:not([data-design="xp"]) .xp-only { display: none !important; }
 @media (max-width: 359px) {
   :root[data-design="xp"] .xp-welcome-note { display: none; }
   :root[data-design="xp"] .app-brand strong { font-size: 15px; }
-  :root[data-design="xp"] .header-status { display: none; }
+  :root[data-design="xp"] .header-status { flex: none; }
   :root[data-design="xp"] .xp-journey-caption { font-size: 11px; }
 }
 @media (min-width: 600px) {

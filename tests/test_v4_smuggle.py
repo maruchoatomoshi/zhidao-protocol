@@ -214,6 +214,24 @@ class SmuggleTests(unittest.TestCase):
         self.assertEqual((self.money("kid2"), self.money("kid1")), (25, 35))
         self.assertEqual(sorted(self.stall("kid2")), ["mango", "pearl"])
 
+    def test_decisions_replay_in_order_with_balances_and_previous_officer(self):
+        self.table()
+        self.rig()
+        for kid, bribe in (("kid2", 5), ("kid3", 3), ("kid4", 2)):
+            self.ok(self.pack(kid, bribe=bribe))
+        for kid in ("kid4", "kid3", "kid2"):
+            self.ok(self.act("kid1", "pass", {"merchant": self.ids[kid]}))
+        game = self.seen("kid3")
+        self.assertEqual(game["officer"], self.ids["kid2"])
+        last = game["last_round"]
+        self.assertEqual(int(last["officer"]), self.ids["kid1"])
+        for kid, seq, merchant, officer in (("kid4", 1, 28, 32), ("kid3", 2, 27, 35), ("kid2", 3, 25, 40)):
+            decision = last["decisions"][self.pid(kid)]
+            self.assertEqual((decision["sequence"], decision["merchant_after"], decision["officer_after"]),
+                             (seq, merchant, officer))
+        self.assertNotIn("manifest", json.dumps(game))
+        self.assertEqual((self.money("kid1"), self.money("kid2")), (40, 25))
+
     def test_an_honest_bag_that_was_opened_costs_the_officer(self):
         self.table()
         self.rig()

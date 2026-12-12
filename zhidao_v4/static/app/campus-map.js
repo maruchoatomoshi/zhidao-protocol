@@ -956,6 +956,16 @@ function startingPoint() {
 
 function applyView(ui) {
   const v = campusState.view;
+  // Ограничиваем сдвиг в координатах viewBox. Даже на краю остаётся
+  // видна часть карты. На малом масштабе ограничиваем ход вокруг центра.
+  const vb = ui.svg.viewBox.baseVal;
+  const limit = (offset, start, size) => {
+    const center = (start + size / 2) * (1 - v.scale);
+    const travel = size * (Math.max(0, v.scale - 1) / 2 + 0.13);
+    return Math.max(center - travel, Math.min(center + travel, offset));
+  };
+  v.x = limit(v.x, vb.x, vb.width);
+  v.y = limit(v.y, vb.y, vb.height);
   ui.layer.setAttribute("transform", `translate(${v.x} ${v.y}) scale(${v.scale})`);
   applyLabelScale(v.scale);
   // Слой меток (campus-marks.js) держит размер знаков на экране постоянным.
@@ -1020,11 +1030,26 @@ function declutterLabels(nodes, scale) {
   });
 }
 
+// Масштабируем относительно пальцев, курсора или центра видимой области.
+// После увеличения сдвиг должен меняться вместе с координатами карты.
+function zoomAt(ui, scale, point) {
+  cancelAnimationFrame(focusFrame);
+  const v = campusState.view;
+  const vb = ui.svg.viewBox.baseVal;
+  const anchor = point || { x: vb.x + vb.width / 2, y: vb.y + vb.height / 2 };
+  const next = clampScale(scale);
+  v.x = anchor.x + (v.x - anchor.x) * next / v.scale;
+  v.y = anchor.y + (v.y - anchor.y) * next / v.scale;
+  v.scale = next;
+  applyView(ui);
+}
+
 function attachGestures(ui) {
   const svg = ui.svg;
+  const localPoint = (x, y) => new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
   let dragging = false;
   let last = null;
-  let pointers = new Map();
+  const pointers = new Map();
   let pinchStart = null;
   let tapTarget = null;
   let tapPointerId = null;
@@ -1032,6 +1057,7 @@ function attachGestures(ui) {
   let suppressClickUntil = 0;
 
   svg.addEventListener("pointerdown", (e) => {
+    cancelAnimationFrame(focusFrame);
     pointers.set(e.pointerId, e);
     if (pointers.size === 1) {
       dragging = true;
@@ -1046,7 +1072,8 @@ function attachGestures(ui) {
       tapPointerId = null;
       const [a, b] = [...pointers.values()];
       pinchStart = {
-        dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+        dist: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+        anchor: localPoint((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2),
         scale: campusState.view.scale,
       };
     }
@@ -1058,14 +1085,13 @@ function attachGestures(ui) {
     if (pointers.size === 2 && pinchStart) {
       const [a, b] = [...pointers.values()];
       const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-      campusState.view.scale = clampScale(pinchStart.scale * (d / pinchStart.dist));
-      applyView(ui);
+      zoomAt(ui, pinchStart.scale * (d / pinchStart.dist), pinchStart.anchor);
       return;
     }
     if (!dragging || !last) return;
     const rect = svg.getBoundingClientRect();
     const vb = svg.viewBox.baseVal;
-    const unitsPerPx = vb.width / rect.width;
+    const unitsPerPx = Math.max(vb.width / rect.width, vb.height / rect.height);
     const dx = e.clientX - last.x;
     const dy = e.clientY - last.y;
     travelled += Math.hypot(dx, dy);
@@ -1097,8 +1123,7 @@ function attachGestures(ui) {
 
   svg.addEventListener("wheel", (e) => {
     e.preventDefault();
-    campusState.view.scale = clampScale(campusState.view.scale * (e.deltaY < 0 ? 1.12 : 0.89));
-    applyView(ui);
+    zoomAt(ui, campusState.view.scale * (e.deltaY < 0 ? 1.12 : 0.89), localPoint(e.clientX, e.clientY));
   }, { passive: false });
 
   const activate = (target) => {
@@ -1320,7 +1345,13 @@ async function initCampusMap() {
   if (locate && status) {
     locate.addEventListener("click", () => startLocating(ui, status));
   }
-  const zoomBy = (factor) => { campusState.view.scale = clampScale(campusState.view.scale * factor); applyView(ui); };
+  const zoomBy = (factor) => zoomAt(ui, campusState.view.scale * factor);
+  document.querySelector("#campusReset")?.addEventListener("click", () => {
+    cancelAnimationFrame(focusFrame);
+    deselectFeature(ui);
+    Object.assign(campusState.view, { scale: 1, x: 0, y: 0 });
+    applyView(ui);
+  });
   document.querySelector("#campusZoomIn")?.addEventListener("click", () => zoomBy(1.4));
   document.querySelector("#campusZoomOut")?.addEventListener("click", () => zoomBy(1 / 1.4));
   document.querySelector("#campusInfoClose")?.addEventListener("click", () => deselectFeature(ui));

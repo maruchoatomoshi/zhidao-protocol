@@ -5,7 +5,7 @@ const code=source.slice(source.indexOf("  function accept(body)"),source.indexOf
 const status={};
 let draws=0;
 const c=vm.createContext({
-  data:null,quietRefresh:true,refreshing:false,signature:"",seenRound:null,seenReveal:null,
+  window:{},data:null,quietRefresh:true,refreshing:false,signature:"",seenRound:null,seenReveal:null,
   justOut:0,tickSecond:null,celebrated:null,stageOpen:false,session:{account:{id:1}},
   stageAlive:new Map(),stageSeen:new Set(),
   document:{hidden:false},onGames:()=>true,signedIn:()=>true,draw:()=>{draws++;},schedule:()=>{},

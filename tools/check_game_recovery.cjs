@@ -10,8 +10,8 @@ const fs = require("node:fs"), path = require("node:path"), vm = require("node:v
     const context = vm.createContext({
       data:null, signature:"", quietRefresh:true, refreshing:false, question:null,
       session:{account:{id:1}}, signedIn:()=>true, onGames:()=>true,
-      document:{hidden:false, getElementById:()=>status},
-      window:{ZhidaoRetro:{reveal:()=>counters.reveal++}, ZhidaoSounds:{play:()=>counters.sound++}, showToast:()=>{}},
+      document:{hidden:false,querySelector:()=>null, getElementById:()=>status},
+      window:{ZhidaoRetro:{finale:()=>{},reveal:()=>counters.reveal++}, ZhidaoSounds:{play:()=>counters.sound++}, showToast:()=>{}},
       draw:()=>{}, schedule:()=>counters.scheduled++, api:async()=>{throw Error("offline");}
     });
     vm.runInContext(accept + refresh, context);

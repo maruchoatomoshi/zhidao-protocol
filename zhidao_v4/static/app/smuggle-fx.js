@@ -25,6 +25,8 @@
   function snapshot(c) {
     const g = c.game;
     const snap = {
+      room: c.room.code, viewer: c.you,
+      weights: g.you?.manifest || {},
       key: `${c.room.code}:${g.game || 0}:${g.round || 0}`,
       game: g.game || 0,
       round: g.round || 0,
@@ -267,12 +269,14 @@
         if (!was.decided[pid] && declared) out.push({ pid, d, declared });
       }
     }
-    return out;
+    // Числовые ID не задают хронологию. Старые решения без sequence идут первыми.
+    return out.sort((a, b) => (a.d.sequence || 0) - (b.d.sequence || 0));
   }
 
   function run(c, extra) {
     const g = c.game;
     const now = snapshot(c);
+    if (prev && (prev.room !== now.room || prev.viewer !== now.viewer || prev.game !== now.game)) reset();
     const was = prev;
     if (!was || !full() || document.hidden || !body()) {
       // Без движения (или фоновая вкладка) состояние просто запоминается.
@@ -289,11 +293,19 @@
         if (g.result && !was.over) results(c);
         else if (g.table && now.key !== was.key) entrance();
       };
+      // Последний досмотр принадлежит прежнему таможеннику. Накладная
+      // доступна только на его устройстве и исчезает при смене раунда.
+      const officer = was.officer;
       list.forEach((item, i) => {
+        const { merchant_after, officer_after } = item.d;
+        const scale = was.weights[item.pid] || (now.key === was.key && now.weights[item.pid]);
         scene.enqueue({
-          good: extra.good, d: item.d, declared: item.declared, tare: was.tare,
-          merchantName: c.nameOf(item.pid), officerName: c.nameOf(now.officer),
-          money: { m: now.money[item.pid] === undefined ? 0 : now.money[item.pid], o: now.money[now.officer] === undefined ? 0 : now.money[now.officer] },
+          good: extra.good, d: item.d, declared: item.declared, scale,
+          merchantName: c.nameOf(item.pid), officerName: c.nameOf(officer),
+          // Старый ответ без снимка: при нескольких решениях показываем
+          // только изменение, не выдавая итог опроса за промежуточный баланс.
+          money: { m: merchant_after ?? now.money[item.pid],
+            o: officer_after ?? (list.length === 1 ? now.money[officer] : null) },
         }, i === list.length - 1 ? after : null);
       });
       prev = now;
@@ -323,5 +335,12 @@
     prev = now;
   }
 
-  window.ZhidaoSmuggleFx = { run, reset() { prev = null; } };
+  function reset() {
+    prev = null;
+    window.ZhidaoSmuggleScene?.cancel();
+  }
+  window.addEventListener("zhidao:auth", reset);
+  window.addEventListener("zhidao:screen", (e) => { if (e.detail !== "games") reset(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
+  window.ZhidaoSmuggleFx = { run, reset };
 }());

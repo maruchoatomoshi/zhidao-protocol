@@ -106,7 +106,8 @@
 
   function stampEl(c, d) {
     const passed = stampPassed(d);
-    return c.node("div", `smuggle-stamp ${passed ? "is-pass" : "is-caught"}`, passed ? "ПРОПУЩЕНО" : "ЗАДЕРЖАНО");
+    const verdict = passed ? "ПРОПУЩЕНО" : d.confiscated?.length ? "ЗАДЕРЖАНО" : "БЕЗ ИЗЪЯТИЯ";
+    return c.node("div", `smuggle-stamp ${passed ? "is-pass" : "is-caught"}`, verdict);
   }
 
   function decisionText(d) {
@@ -415,7 +416,9 @@
     }
     parts.push(c.playersList({ tags: (p) => (inRound(game) && p.account_id === game.officer ? ["таможенник"] : []) }));
     // После вставки узлов: анимацию считаем по разнице с прошлым состоянием.
-    if (window.ZhidaoSmuggleFx) requestAnimationFrame(() => window.ZhidaoSmuggleFx.run(c, { good }));
+    if (window.ZhidaoSmuggleFx) requestAnimationFrame(() => {
+      if (parts[0]?.isConnected && !document.hidden) window.ZhidaoSmuggleFx.run(c, { good });
+    });
     return parts;
   }
 

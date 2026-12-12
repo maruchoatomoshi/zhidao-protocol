@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="./aero-grade.css?v=4c6e1191e0">
   <link rel="stylesheet" href="./case-workstation.css?v=4010aa12e0">
   <link rel="stylesheet" href="./smuggle.css?v=e1e0678314">
-  <link rel="stylesheet" href="./smuggle-scene.css?v=f2f3edc712">
+  <link rel="stylesheet" href="./smuggle-scene.css?v=81f71ae08c">
   <link rel="stylesheet" href="./smuggle-fx.css?v=8b0a014a6b">
   <link rel="stylesheet" href="./games.css?v=71b5f86e8c">
   <link rel="stylesheet" href="./diary.css?v=662b9bb247">
@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="./virus.css?v=1198560e6f">
   <link rel="stylesheet" href="./workshop.css?v=6f5a35a739">
   <link rel="stylesheet" href="./aero-desktop.css?v=155673296b">
-  <link rel="stylesheet" href="./xp-home.css?v=3dda08779f">
+  <link rel="stylesheet" href="./xp-home.css?v=ed0da5d352">
   <link rel="stylesheet" href="./readability.css?v=7a6aa971e5">
   <link rel="stylesheet" href="./guide.css?v=bfcb9b167f">
   <link rel="stylesheet" href="./retro.css?v=75cf30fb4b">
@@ -51,11 +51,11 @@
   <link rel="stylesheet" href="./design-system.css?v=b3d1d3afb2">
   <link rel="stylesheet" href="./design-system-bridge.css?v=707707df76">
   <link rel="stylesheet" href="./motion-polish.css?v=b818241cbc">
-  <link rel="stylesheet" href="./game-shell.css?v=50315e9de9">
+  <link rel="stylesheet" href="./game-shell.css?v=938e38f629">
   <link rel="stylesheet" href="./game-cipher.css?v=4966d39bc3">
   <link rel="stylesheet" href="./beacon.css?v=b363b2cd9c">
   <link rel="stylesheet" href="./more-hub.css?v=9973099fe8">
-  <link rel="stylesheet" href="./today-home.css?v=57b06aaba8">
+  <link rel="stylesheet" href="./today-home.css?v=6e5573b716">
   <link rel="stylesheet" href="./events-archive.css?v=7bb0e3fd5f">
   <link rel="stylesheet" href="./campus-map-pass.css?v=bbd1a0d9d7">
   <link rel="stylesheet" href="./collection-pass.css?v=be21f00828">
@@ -444,7 +444,7 @@
         <article class="campus-map" aria-label="Векторная карта кампуса">
           <div id="campusCanvas" class="campus-canvas"></div>
           <span class="map-north">N<br>&uarr;</span>
-          <div class="map-zoom"><button type="button" class="map-zoom-btn" id="campusZoomIn" aria-label="Приблизить">+</button><button type="button" class="map-zoom-btn" id="campusZoomOut" aria-label="Отдалить">&minus;</button></div>
+          <div class="map-zoom"><button type="button" class="map-zoom-btn" id="campusReset" title="Показать весь кампус" aria-label="Показать весь кампус">⤢</button><button type="button" class="map-zoom-btn" id="campusZoomIn" aria-label="Приблизить">+</button><button type="button" class="map-zoom-btn" id="campusZoomOut" aria-label="Отдалить">&minus;</button></div>
           <button id="campusLocate" class="campus-locate btn btn-primary" type="button"><span aria-hidden="true">&#9678;</span> Где я</button>
 
           <article class="map-point-card" id="campusInfo" aria-live="polite" hidden>
@@ -1288,7 +1288,7 @@
     <div class="virus-popup-body"><span class="virus-popup-icon" aria-hidden="true">!</span><p id="virusPopupText"></p></div>
     <div class="virus-popup-actions"><button type="button" class="btn btn-primary" id="virusPopupCure">Лечиться</button><button type="button" class="btn btn-secondary" id="virusPopupOk">ОК</button></div>
   </div>
-  <script src="./campus-map.js?v=177b76957e" defer></script>
+  <script src="./campus-map.js?v=245b38dded" defer></script>
   <script src="./campus-model.js?v=259a545c56" defer></script>
   <dialog id="caseResultDialog" class="case-dialog" aria-labelledby="caseResultTitle">
     <div class="case-titlebar"><span>Сигнал получен</span><button type="button" data-case-close aria-label="Закрыть результат">×</button></div>
@@ -1302,15 +1302,15 @@
   <script src="./case-play.js?v=52e707ceae" defer></script>
   <script src="./implants.js?v=73ec2fe38d" defer></script>
   <script src="./admin.js?v=0625b47f1a" defer></script>
-  <script src="./games.js?v=6dc4d2f146" defer></script>
+  <script src="./games.js?v=196d4b7860" defer></script>
   <script src="./tutorial.js?v=bc1d0abaa5" defer></script>
   <script src="./game-spy.js?v=113217f05f" defer></script>
   <script src="./tutorial-spy.js?v=e2c098b6db" defer></script>
   <script src="./tutorial-cipher.js?v=7ddd2f953f" defer></script>
   <script src="./game-cipher.js?v=89fb76c79c" defer></script>
-  <script src="./smuggle-scene.js?v=b40968c3ec" defer></script>
-  <script src="./smuggle-fx.js?v=c71272e9c9" defer></script>
-  <script src="./game-smuggle.js?v=0328dd4021" defer></script>
+  <script src="./smuggle-scene.js?v=2717a7c287" defer></script>
+  <script src="./smuggle-fx.js?v=5d79b03b37" defer></script>
+  <script src="./game-smuggle.js?v=434df659b0" defer></script>
   <script src="./game-outage.js?v=dd42c8da36" defer></script>
   <script src="./diary.js?v=eb60833406" defer></script>
   <script src="./rep.js?v=c8173f90ef" defer></script>
@@ -1345,6 +1345,6 @@
   <script src="./game-shell.js?v=e099c7e3a4" defer></script>
   <script src="./games-catalog.js?v=fcde323104" defer></script>
   <script src="./home-now.js?v=d56a2522ad" defer></script>
-  <script src="./home-sky.js?v=ebc646fd77" defer></script>
+  <script src="./home-sky.js?v=014e4be4a5" defer></script>
 </body>
 </html>

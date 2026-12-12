@@ -660,6 +660,7 @@
   }
 
   function reset() {
+    if (view?.room.game === "smuggle") window.ZhidaoSmuggleFx?.reset();
     quietRefresh = true;
     view = null;
     signature = "";
@@ -952,7 +953,9 @@
     $("gameIntro").hidden = true;
     $("gameRoom").hidden = false;
     const title = TITLES[view.room.game] || "Игра";
-    $("gameRoomTitle").textContent = window.ZhidaoTutorial?.active() ? title : `${title} · ${view.room.code}`;
+    const heading = $("gameRoomTitle");
+    heading.replaceChildren(node("span", "room-name", title));
+    if (!window.ZhidaoTutorial?.active()) heading.append(node("span", "room-code", ` · ${view.room.code}`));
     $("gameRoomPhase").textContent = renderer.phaseName(c.game, c.room);
     const oldCards = Array.from($("gameRoomBody").querySelectorAll(".cipher-card"), el => el.classList.contains("is-revealed"));
     const oldModules = Array.from($("gameRoomBody").querySelectorAll(".outage-module"), el => el.classList.contains("is-solved"));

@@ -60,6 +60,11 @@ html[data-game-full] [data-screen="games"] > .case-window[data-catalog] > .case-
   text-overflow: ellipsis;
 }
 
+/* На узком экране сокращаем название, оставляя код целиком. */
+#gameRoomTitle { display: flex; min-width: 0; align-items: baseline; }
+#gameRoomTitle .room-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gameRoomTitle .room-code { white-space: pre; flex: none; font-variant-numeric: tabular-nums; }
+
 html[data-game-full] #gamesBack {
   position: fixed;
   z-index: 70;
