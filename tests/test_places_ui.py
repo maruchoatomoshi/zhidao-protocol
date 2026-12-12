@@ -29,6 +29,13 @@ class PlacesUiTests(unittest.TestCase):
         self.assertIn("zhidao:campus-place", read("campus-map.js"))
         self.assertIn("zhidao:campus-place", read("places.js"))
 
+    def test_tap_to_place_uses_the_maps_own_projection(self):
+        js = read("campus-map.js")
+        self.assertIn("function unproject", js)
+        self.assertIn("pointAt(", js)
+        self.assertIn("campusState.pick", js)
+        self.assertIn("ZhidaoCampus.pick", read("places.js"))
+
     def test_staff_mode_known_to_map_modes(self):
         self.assertIn("staff:", read("map-modes.js"))
         self.assertIn("zhidao:map-mode", read("map-modes.js"))

@@ -43,6 +43,12 @@ function project(lon, lat, origin) {
   };
 }
 
+// Обратное преобразование: метры карты -> долгота/широта (для «поставить по карте»).
+function unproject(x, y, origin) {
+  const k = Math.cos((origin.lat * Math.PI) / 180);
+  return { lon: origin.lon + x / (METRES_PER_DEG_LON * k), lat: origin.lat - y / METRES_PER_DEG_LAT };
+}
+
 function polygonArea(ring, origin) {
   // Формула шнурков по спроецированным метрам.
   let a = 0;
@@ -1085,7 +1091,12 @@ function attachGestures(ui) {
       last = null;
     }
     if (allowTap) suppressClickUntil = performance.now() + 400;
-    if (wasTap) activate(tapTarget);
+    if (wasTap && campusState.pick) {
+      // Режим «поставить по карте» (places.js): ближайший тап отдаёт координаты, объект под ним не открывается.
+      const done = campusState.pick;
+      campusState.pick = null;
+      done(window.ZhidaoCampus.pointAt(e.clientX, e.clientY));
+    } else if (wasTap) activate(tapTarget);
     if (pointers.size === 0) {
       tapTarget = null;
       tapPointerId = null;
@@ -1316,6 +1327,7 @@ async function initCampusMap() {
   campusState.data = data;
 
   let ui = buildSvg(host, data);
+  campusState.ui = ui;
   routeGraph = buildRouteGraph(data.features, campusState.origin, campusState.exploredRegion);
   applyView(ui);
   attachGestures(ui);
@@ -1342,6 +1354,7 @@ async function initCampusMap() {
      обновлять их по кусочкам значило бы завести второй путь вычисления. */
   campusState.reopen = () => {
     ui = buildSvg(host, campusState.data);
+    campusState.ui = ui;
     routeGraph = buildRouteGraph(
       campusState.data.features, campusState.origin, campusState.exploredRegion
     );
@@ -1389,6 +1402,16 @@ window.ZhidaoCampus = {
   boundary() {
     return campusState.campusBoundary ? campusState.campusBoundary.geometry.coordinates[0] : null;
   },
+  // Точка карты под пальцем: {lon, lat} или null. Только пересчёт координат, геометрию не трогает.
+  pointAt(clientX, clientY) {
+    const view = campusState.ui;
+    if (!campusState.origin || !view || !view.layer) return null;
+    const matrix = view.layer.getScreenCTM();
+    if (!matrix) return null;
+    const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
+    return unproject(point.x, point.y, campusState.origin);
+  },
+  pick(callback) { campusState.pick = callback || null; },
   async reload() {
     if (!campusState.data) return;
     mergeExploration(campusState.data, await fetchExploration());

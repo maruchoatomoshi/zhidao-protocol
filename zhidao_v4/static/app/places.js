@@ -27,7 +27,7 @@
   let busy = false;
   let filter = "all";
   let composerOpen = false;
-  let pick = { share: false, title: "", icon: "🦎", category: "food", note: "" };
+  let pick = { share: false, title: "", icon: "🦎", category: "food", note: "", where: "here", tapped: null, picking: false };
 
   const mode = () => (window.ZhidaoMapMode ? window.ZhidaoMapMode.get() : "map");
   const onScreen = () => document.documentElement.dataset.currentScreen === "campus-map";
@@ -80,9 +80,12 @@
   function visible() {
     if (!data) return [];
     const m = mode();
+    // Выбранное тапом место, пока оно не сохранено, — пунктирная заготовка.
+    const draft = m === "staff" && composerOpen && pick.tapped
+      ? [{ id: -1, kind: "staff", state: "pending", title: pick.title || "Новое место", icon: pick.icon, coordinates: [pick.tapped.lon, pick.tapped.lat] }] : [];
     if (m === "capture") return [];
     if (m === "staff") {
-      return data.places.filter((p) => (p.kind === "staff" && (filter === "all" || p.category === filter)) || (p.kind === "kid" && p.state === "pending"));
+      return data.places.filter((p) => (p.kind === "staff" && (filter === "all" || p.category === filter)) || (p.kind === "kid" && p.state === "pending")).concat(draft);
     }
     return data.places.filter((p) => p.mine || p.state === "approved");
   }
@@ -319,6 +322,22 @@
     });
     box.append(icons);
     if (staff) {
+      const seg = node("div", "place-seg");
+      [["here", "Где я стою"], ["tap", "Указать на карте"]].forEach(([value, label]) => {
+        const b = node("button", "place-seg-btn", label);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(pick.where === value));
+        b.addEventListener("click", () => { pick.where = value; if (value === "here") { pick.tapped = null; pick.picking = false; window.ZhidaoCampus?.pick(null); } drawComposer(); });
+        seg.append(b);
+      });
+      box.append(seg);
+      if (pick.where === "tap") {
+        const row = node("div", "place-actions");
+        row.append(button(pick.picking ? "Тапните по карте…" : pick.tapped ? "Выбрать заново" : "Выбрать на карте", "btn-secondary", startPicking));
+        box.append(row, node("p", "place-meta", pick.tapped
+          ? "Место выбрано. Позиция по тапу приблизительная — карта пока не сверена на местности."
+          : "Нажмите кнопку и тапните по карте там, где место. Подойдите и поставьте по GPS, если нужна точность."));
+      }
       const note = node("input", "place-input");
       note.type = "text"; note.maxLength = 200; note.placeholder = "Заметка (часы работы, что рядом)";
       note.value = pick.note;
@@ -332,9 +351,12 @@
     box.append(node("p", "place-meta", hint));
     if (!staff && quota) box.append(node("p", "place-meta", quota.left ? `Сегодня осталось ${quota.left} из ${quota.limit} точек.` : "Сегодня точки закончились. Завтра можно снова."));
     box.append(node("p", "case-message place-note"));
-    const submit = button("Поставить там, где я стою", "btn-primary", createHere);
-    submit.disabled = busy || pick.title.trim().length < 2 || (!staff && quota && !quota.left);
-    const cancel = button("Отмена", "btn-secondary", () => { composerOpen = false; box.hidden = true; });
+    const submit = button(staff && pick.where === "tap" ? "Добавить место" : "Поставить там, где я стою", "btn-primary", createHere);
+    submit.disabled = busy || pick.title.trim().length < 2 || (!staff && quota && !quota.left) || (staff && pick.where === "tap" && !pick.tapped);
+    const cancel = button("Отмена", "btn-secondary", () => {
+      composerOpen = false; box.hidden = true; pick.picking = false; pick.tapped = null;
+      window.ZhidaoCampus?.pick(null); draw();
+    });
     const actions = node("div", "place-actions");
     actions.append(submit, cancel);
     box.append(actions);
@@ -342,18 +364,32 @@
 
   const note = (text) => { const n = $("placeComposer").querySelector(".place-note"); if (n) n.textContent = text || ""; };
 
+  function startPicking() {
+    if (!window.ZhidaoCampus || !window.ZhidaoCampus.pick) return;
+    pick.picking = true;
+    drawComposer();
+    window.ZhidaoCampus.pick((at) => {
+      pick.picking = false;
+      pick.tapped = at;
+      drawComposer();
+      draw();
+    });
+    $("campusCanvas")?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
   async function createHere() {
     if (busy) return;
     busy = true;
     const staff = mode() === "staff";
     note("Ищем вас…");
     try {
-      const coords = await position();
+      const tapped = staff && pick.where === "tap" ? pick.tapped : null;
+      const coords = tapped ? { latitude: tapped.lat, longitude: tapped.lon, accuracy: 0 } : await position();
       const base = { lat: coords.latitude, lon: coords.longitude, accuracy_m: coords.accuracy, title: pick.title.trim(), icon: pick.icon };
       const made = staff
         ? await api("/api/v4/campus/places/staff", { method: "POST", body: { ...base, category: pick.category, note: pick.note.trim() || null } })
         : await api("/api/v4/campus/places", { method: "POST", body: { ...base, share: pick.share } });
-      pick.title = ""; pick.note = "";
+      pick.title = ""; pick.note = ""; pick.tapped = null; pick.picking = false;
       composerOpen = false;
       $("placeComposer").hidden = true;
       window.showToast?.(staff ? "Место добавлено" : pick.share ? "Отправлено вожатому" : "Точка поставлена — её видите только вы");
@@ -381,7 +417,8 @@
   window.addEventListener("zhidao:campus-view", (event) => { if (event.detail !== scale) { scale = event.detail; resize(); } });
   window.addEventListener("zhidao:campus-place", (event) => showCard(event.detail));
   window.addEventListener("zhidao:map-mode", () => {
-    selected = null; composerOpen = false;
+    selected = null; composerOpen = false; pick.tapped = null; pick.picking = false; pick.where = "here";
+    window.ZhidaoCampus?.pick(null);
     $("placeCard").hidden = true; $("placeComposer").hidden = true;
     drawToolbar(); draw(); drawQueue();
     if (onScreen()) refresh();

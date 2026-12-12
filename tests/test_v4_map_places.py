@@ -130,6 +130,13 @@ class MapPlaceTests(unittest.TestCase):
             self.assertIn(self.post("kid2", f"/{place['id']}{path}").status_code, (403, 409))
         self.assertEqual(self.post("kid2", f"/{place['id']}/approve", {}).status_code, 403)
 
+    def test_staff_can_place_by_tap_but_only_inside_the_campus(self):
+        body = {"lon": INSIDE[0], "lat": INSIDE[1], "accuracy_m": 0.0, "title": "Магазин у ворот", "icon": "🥤",
+                "category": "shop", "note": None}
+        self.assertEqual(self.post("architect", "/staff", body).status_code, 200)
+        far = {**body, "lon": FAR_AWAY[0], "lat": FAR_AWAY[1]}
+        self.assertEqual(self.post("architect", "/staff", far).status_code, 400)
+
     def test_staff_places_hidden_until_opened(self):
         body = {"lon": INSIDE[0], "lat": INSIDE[1], "accuracy_m": 8.0, "title": "Лапша у ворот", "icon": "🍜",
                 "category": "food", "note": "Открыто до 21:00"}

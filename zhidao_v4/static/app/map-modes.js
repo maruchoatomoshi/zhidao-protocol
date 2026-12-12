@@ -16,6 +16,7 @@
     staff: { title: "Карта вожатых", sub: "только для персонала · еда, интересные места, магазины" },
   };
   let mode = "map";
+  let announced = "map";
 
   function screen() { return document.querySelector(`[data-screen="${SCREEN}"]`); }
 
@@ -40,7 +41,10 @@
     // В Захвате табло сразу раскрыто: это главное, зачем человек пришёл.
     document.getElementById("mapGame")?.classList.toggle("is-open", mode === "capture");
     document.getElementById("mapGameToggle")?.setAttribute("aria-expanded", String(mode === "capture"));
-    window.dispatchEvent(new CustomEvent("zhidao:map-mode", { detail: mode }));
+    if (announced !== mode) {
+      announced = mode;
+      window.dispatchEvent(new CustomEvent("zhidao:map-mode", { detail: mode }));
+    }
   }
 
   function set(next) {
@@ -50,7 +54,7 @@
 
   // Вход идёт раньше обработчика showScreen, поэтому режим уже выставлен, когда экран открывается.
   document.addEventListener("click", (event) => {
-    const entry = event.target.closest ? event.target.closest("[data-map-mode]") : null;
+    const entry = event.target.closest ? event.target.closest("button[data-map-mode], a[data-map-mode]") : null;
     if (entry) set(entry.dataset.mapMode);
   }, true);
 
