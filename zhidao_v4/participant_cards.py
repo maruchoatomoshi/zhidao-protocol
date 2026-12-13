@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import Depends, HTTPException
 
+from .medals import collection, measure, personal, summarize
 from .analytics import GAMES
 from .db import connect_database
 from .diary import full_wallet
@@ -82,17 +83,26 @@ def card(db, sid, aid):
             detail = r["prize"] if op == "case.open" else r["reason"] if op in (
                 "case.grant", "awards.grant", "staff.grant") else None
             rewards.append(dict(entry, name=title or op, detail=detail))
-    return dict(person=person, wallet=full_wallet(db, aid, sid), ratings=ratings, revisions=revisions,
+    return dict(person=person, medals=collection(measure(db, sid, zone, aid)[aid], staff=True),
+                wallet=full_wallet(db, aid, sid), ratings=ratings, revisions=revisions,
                 purchases=purchases, rewards=rewards, titles=titles, timezone=roster["timezone"],
                 games=[dict(day=d, names=sorted(games[d])) for d in sorted(games, reverse=True)])
 
 
-def register_cards(app, reader):
+def register_cards(app, reader, current):
+    @app.get("/api/v4/seasons/{sid}/medals")
+    def mine(sid: int, user=Depends(current)):
+        with closing(connect_database(app.state.db_path)) as db:
+            db.execute("BEGIN")
+            return personal(db, sid, user.account_id)
+
     @app.get("/api/v4/admin/cards/{sid}")
     def people(sid: int, user=Depends(reader)):
         with closing(connect_database(app.state.db_path)) as db:
             db.execute("BEGIN")
-            return directory(db, sid)
+            roster = directory(db, sid)
+            roster["medals"] = summarize(db, sid, roster)
+            return roster
 
     @app.get("/api/v4/admin/cards/{sid}/{aid}")
     def detail(sid: int, aid: int, user=Depends(reader)):

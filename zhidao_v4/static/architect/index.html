@@ -250,8 +250,11 @@
           <p id="cpNote" role="status"></p><div id="cpList"></div>
         </details>
         <details class="glass-panel" id="cardsPanel">
-          <summary>Участники · личные карточки</summary>
+          <summary>Участники · карточки и достижения</summary>
           <div class="ecoLine"><strong id="pcSeason"></strong><button type="button" class="ghost-button" id="pcRefresh">Обновить</button></div>
+          <details><summary>Медали сезона · сколько участников получили</summary>
+            <div id="pcMedals"></div>
+          </details>
           <div class="pcFilters">
             <label>Имя или номер аккаунта<input type="search" autocomplete="off" id="pcQuery" placeholder="Поиск участника"></label>
             <label>Отряд<select id="pcGroup"></select></label>
@@ -622,7 +625,7 @@
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
   <script src="./promotions.js?v=1" defer></script>
   <script src="./campaigns.js?v=1" defer></script>
-  <script src="./cards.js?v=1" defer></script>
+  <script src="./cards.js?v=2" defer></script>
   <script src="./analytics.js?v=1" defer></script>
   <script src="./readiness.js?v=1" defer></script>
   <script src="./music.js?v=1" defer></script>

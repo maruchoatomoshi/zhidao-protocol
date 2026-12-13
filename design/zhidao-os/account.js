@@ -28,6 +28,72 @@ window.account19 = (() => {
   shopLink.textContent='Магазин'
   shopLink.hidden=true
   el('admin19').before(shopLink,launcher)
+  const medalLink=document.createElement('button'), album=document.createElement('dialog')
+  const medalStyle=document.createElement('link')
+  medalStyle.rel='stylesheet'
+  medalStyle.href='../medals.css?v=1'
+  document.head.append(medalStyle)
+  medalLink.textContent='Медали'
+  medalLink.type='button'
+  medalLink.hidden=true
+  shopLink.before(medalLink)
+  album.id='medals19'
+  album.setAttribute('aria-label','Медали сезона')
+  document.body.append(album)
+  let albumRequest=0
+  function hideMedals(){
+    albumRequest++
+    if(album.open)album.close()
+    album.replaceChildren()
+  }
+  album.addEventListener('cancel',hideMedals)
+  function medalNode(parent,tag,text){
+    const node=document.createElement(tag)
+    node.textContent=text
+    parent.append(node)
+    return node
+  }
+  medalLink.onclick=async()=>{
+    if(!current?.is_member||!user||medalLink.hidden)return
+    const sid=current.id, owner=user.account.id, ticket=++albumRequest
+    album.replaceChildren()
+    const heading=medalNode(album,'header','')
+    const label=medalNode(heading,'strong','Медали сезона')
+    const back=medalNode(heading,'button','Закрыть')
+    back.type='button'
+    back.onclick=hideMedals
+    const status=medalNode(album,'p','Собираем коллекцию…')
+    status.setAttribute('role','status')
+    album.showModal()
+    album.scrollTop=0
+    try{
+      const data=await api('seasons/'+sid+'/medals')
+      if(ticket!==albumRequest||!album.open||current?.id!==sid||user?.account.id!==owner)return
+      if(data.account_id!==owner||data.season_id!==sid)return reset('Аккаунт изменился.')
+      label.textContent='Медали · '+data.earned+' / '+data.total
+      status.textContent=data.name+' · '+(data.earned===data.total?'Коллекция собрана!':'Медали открываются автоматически.')
+      const grid=medalNode(album,'section','')
+      for(const m of data.items){
+        const hidden=m.secret&&!m.earned
+        const tile=medalNode(grid,'article','')
+        tile.className=m.earned?(m.secret?'earned rare':'earned'):'locked'
+        medalNode(tile,'b',hidden?'?':m.symbol).setAttribute('aria-hidden','true')
+        medalNode(tile,'h3',hidden?'Секретная медаль':m.title)
+        medalNode(tile,'span',hidden?'Условие откроется вместе с медалью':m.hint)
+        if(!hidden&&!m.earned){
+          const bar=medalNode(tile,'progress','')
+          bar.max=m.goal
+          bar.value=m.progress
+          bar.setAttribute('aria-label',m.title)
+        }
+        medalNode(tile,'small',hidden?'Скрыта':m.earned?(m.secret?'Секрет раскрыт':'Получена'):m.progress+' из '+m.goal)
+      }
+    }catch(e){
+      if(ticket!==albumRequest)return
+      if(e.status===401)return reset('Сессия завершилась.')
+      status.textContent=e.status===403?'Коллекция недоступна.':'Не удалось загрузить медали. Закрой и открой коллекцию ещё раз.'
+    }
+  }
   const tools19={counselor:'Вожатый',diaries:'Дневники',rollcall:'Переклички'}
   let frame, staffSeason
   function leaveStaff(){
@@ -194,6 +260,8 @@ window.account19 = (() => {
     }
   }
   function reset(note){
+    hideMedals()
+    medalLink.hidden=true
     hideAgenda()
     revision++
     user=null
@@ -240,6 +308,8 @@ window.account19 = (() => {
       }).catch(e=>{if(key===revision&&[401,403].includes(e.status))stereo18.seasonAlbum(null,{tracks:[]})})
     }
     role()
+    medalLink.hidden=!(current?.is_member&&['active','closed','archived'].includes(current.status))
+    if(medalLink.hidden||current?.id!==previous?.id)hideMedals()
     shopLink.hidden=!(current?.is_member && current.status==='active')
     if(!shopLink.hidden)shopLink.href='/app/?open=shop&season='+current.id
     if(current?.id!==previous?.id)hideAgenda()

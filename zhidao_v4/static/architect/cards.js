@@ -24,7 +24,7 @@ const participantCards=(()=>{
     forget();
     people=[];sid=null;
     query.value=el("Season").textContent=status.textContent="";
-    list.replaceChildren();group.replaceChildren();
+    list.replaceChildren();group.replaceChildren();el("Medals").replaceChildren();
   }
   function error(e,node){
     if(e.status===401){resetState();showLogin();return;}
@@ -59,6 +59,11 @@ const participantCards=(()=>{
           add(log,"summary","История оценок и начислений");
           for(const r of d.revisions)entry(log,date(r.day)+" · "+r.grade+" / 3"+(r.bonus?" + бонус":""),delta(r),r.time);
         }
+      }],
+      ["Медали",d.medals.items.filter(m=>m.earned),()=>{
+        add(body,"p","Получено "+d.medals.earned+" из "+d.medals.total);
+        for(const m of d.medals.items)entry(body,m.symbol+" · "+m.title+(m.secret?" · секретная":""),
+          m.hint,m.earned?"Получена":m.progress+" из "+m.goal);
       }],
       ["Награды и кейсы",d.rewards,()=>{
         for(const r of d.rewards)entry(body,r.name+(r.detail?" · "+r.detail:""),delta(r),r.time);
@@ -106,20 +111,21 @@ const participantCards=(()=>{
       b.dataset.id=p.account_id;
       b.setAttribute("aria-pressed",String(p.account_id===selected));
       add(b,"strong",p.display_name);
-      add(b,"small",p.group+" · #"+p.account_id+" · "+p.rep+" REP");
+      add(b,"small",p.group+" · #"+p.account_id+" · "+p.rep+" REP · медалей "+p.medals);
     }
     if(!selected)card.textContent=rows.length?"Выберите участника в списке.":"Нет подходящих участников.";
   }
   async function load(){
     const previous=selected, current=group.value, id=++generation;
     forget();
-    people=[];list.replaceChildren();group.replaceChildren();
+    people=[];list.replaceChildren();group.replaceChildren();el("Medals").replaceChildren();
     if(!sid){status.textContent="Выберите сезон.";return;}
     status.textContent="Загружаем участников…";
     try{
       const result=await api("/api/v4/admin/cards/"+sid);
       if(id!==generation)return;
       people=result.people;
+      for(const m of result.medals)add(el("Medals"),"p",m.symbol+" · "+m.title+" — "+m.total+" из "+people.length);
       el("Season").textContent=result.name;
       group.add(new Option("Все отряды",""));
       const groups=new Map(people.map(p=>[String(p.group_id),p.group]));

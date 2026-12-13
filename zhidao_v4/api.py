@@ -817,7 +817,7 @@ def create_app(
     register_music(app, _architect_reader, _architect_writer, _current_principal)
     register_readiness(app, _architect_reader)
     register_analytics(app, _architect_reader)
-    register_cards(app, _architect_reader)
+    register_cards(app, _architect_reader, _current_principal)
     register_promotions(app, _architect_reader, _architect_writer, _current_principal)
     register_calendar(app, _architect_reader, _architect_writer, _current_principal)
     register_games(app, _current_principal, _csrf_principal, _architect_writer)
