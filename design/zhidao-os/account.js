@@ -214,6 +214,13 @@ window.account19 = (() => {
     const key=++revision
     const previous=current
     current=seasons.find(s=>String(s.id)===picker.value)
+    if(current?.id!==previous?.id)stereo18.seasonAlbum(null,{tracks:[]})
+    if(current){
+      const sid=current.id
+      api('seasons/'+sid+'/music').then(album=>{
+        if(key===revision)stereo18.seasonAlbum(sid,album)
+      }).catch(e=>{if(key===revision&&[401,403].includes(e.status))stereo18.seasonAlbum(null,{tracks:[]})})
+    }
     role()
     shopLink.hidden=!(current?.is_member && current.status==='active')
     if(!shopLink.hidden)shopLink.href='/app/?open=shop&season='+current.id
@@ -278,7 +285,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js'
+      script.src='signed.js?v=music1'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)

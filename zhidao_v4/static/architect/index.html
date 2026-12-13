@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./architect.css?v=20261213e">
   <link rel="stylesheet" href="/app/cosmetics.css">
   <link rel="stylesheet" href="/app/drops.css?v=20261213i">
+  <link rel="stylesheet" href="./music.css?v=1">
   <link rel="stylesheet" href="./awards.css?v=1">
   <link rel="stylesheet" href="./notices.css?v=1">
   <link rel="stylesheet" href="./games.css?v=1">
@@ -230,6 +231,29 @@
             <p id="accessNote" role="status"></p>
           </form>
         </details>
+        <details class="glass-panel" id="musicPanel">
+          <summary>Музыка · плейлисты сезона</summary>
+          <div class="ecoLine"><strong id="muSeason"></strong><button class="ghost-button" id="muReload">Обновить</button></div>
+          <p role="status" id="muNote"></p>
+          <fieldset id="muFields" disabled>
+            <label>MP3 до 20 МБ · до 40 треков<input type="file" id="muFile" accept=".mp3,audio/mpeg"></label>
+            <label>Название трека<input id="muTitle" maxlength="64"></label>
+            <button type="button" class="ghost-button" id="muUpload">Загрузить в коллекцию</button>
+            <audio id="muAudio" controls preload="none" hidden></audio>
+            <h3>Коллекция</h3>
+            <div id="muCatalog"></div>
+            <div class="ecoLine"><label>Редактировать<select id="muSelect"></select></label>
+              <button class="ghost-button" id="muNew">+ Плейлист</button>
+              <button class="ghost-button" id="muDrop">Убрать плейлист</button>
+            </div>
+            <label>Название плейлиста<input id="muName" maxlength="64"></label>
+            <div id="muOrder"></div>
+            <label>В плеере участников<select id="muActive"></select></label>
+            <p>Плейлист появится после шести встроенных дисков. Изменения вступят в силу после сохранения.</p>
+            <button class="primary-button" id="muSave">Сохранить плейлисты и выбор</button>
+          </fieldset>
+        </details>
+
         <details class="glass-panel" id="awardPanel">
           <summary>Итоги поездки · рейтинг и награды</summary>
           <div class="ecoLine"><strong id="awSeason"></strong><button class="ghost-button" id="awReload">Обновить рейтинг</button></div>
@@ -512,11 +536,12 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213m" defer></script>
+  <script src="./architect.js?v=20261213n" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./music.js?v=1" defer></script>
   <script src="./awards.js?v=1" defer></script>
   <script src="./notices.js?v=1" defer></script>
   <script src="./games.js?v=1" defer></script>

@@ -3,6 +3,7 @@ import sys
 import shutil
 from pathlib import Path
 from build import ROOT, read
+from season_player import extend
 from build_v4 import build_preview, write
 
 
@@ -52,7 +53,7 @@ def build(out):
     code = code[:start] + """case 'menu':return cn('海南　 /　 ZHIDAO OS　1.9')+'<div class="grid">'+account19.shortcuts()+'</div>'+line('info')""" + code[end:]
     code = code.replace("os-hn-", "os-account19-").replace("zhidao.capsule.local.01", "os-account19-capsule")
     code = code.replace("ZHIDAO OS　1.8", "ZHIDAO OS　1.9")
-    write(out, "signed.js", code)
+    write(out, "signed.js", extend(code))
     for name in ("account.js", "account.css"):
         write(out, name, read(name))
 

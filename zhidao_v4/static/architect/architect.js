@@ -199,6 +199,7 @@ function renderConsole() {
   storePanel.load();
   casePanel.load();
   gamePanel.load();
+  musicPanel.load();
   awardPanel.load();
   noticePanel.load();
 }
@@ -370,6 +371,7 @@ function resetState() {
   storePanel.clear();
   casePanel.clear();
   gamePanel.clear();
+  musicPanel.clear();
   awardPanel.clear();
   noticePanel.clear();
   clearDirectory();
