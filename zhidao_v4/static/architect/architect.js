@@ -191,6 +191,8 @@ function renderConsole() {
   renderOverview();
   renderSeasonForm();
   renderSystem();
+  byId("openCalls").disabled=!state.selectedSeason;
+  byId("openCalls").onclick=()=>location.assign("/app/rollcall.html?from=architect&season="+state.selectedSeason.id);
   tripCalendar.update();
   accessPanelView.load();
   treasury.load();
@@ -424,6 +426,7 @@ function actionLabel(action) {
     "season.pause":"Сезон на паузе", "season.start":"Сезон запущен", "season.close":"Сезон завершён",
     "season.archive":"Сезон в архиве", "season.resume":"Сезон возобновлён",
     "season.save":"Расписание изменено", "season.remove":"Событие удалено",
+    "rollcall.start":"Начата перекличка", "rollcall.mark":"Отметка присутствия", "rollcall.close":"Перекличка завершена",
     "staff.grant":"Изменён баланс",
     "season.availability":"Изменён доступ к функциям",
     "season.created": "Создан черновик сезона",

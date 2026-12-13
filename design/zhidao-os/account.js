@@ -7,7 +7,11 @@ window.account19 = (() => {
   reviews.id='reviews19'
   reviews.textContent='Проверка дневников'
   reviews.hidden=true
-  el('admin19').before(reviews)
+  const calls=document.createElement('a')
+  calls.id='calls19'
+  calls.textContent='Переклички'
+  calls.hidden=true
+  el('admin19').before(calls,reviews)
   const roles = {system_admin:'Системный администратор',architect:'Архитектор',operator:'Вожатый',participant:'Участник'}
   const messages = {401:'Неверный логин или пароль.',429:'Слишком много попыток. Подожди минуту.',503:'Вход через MAX пока недоступен.'}
   let user, seasons = [], current, stars = '—', busy = false, revision = 0, loaded = false
@@ -115,14 +119,15 @@ window.account19 = (() => {
     pair.reset()
     picker.replaceChildren()
     for(const key of ['name19','holder19','role19','serial19','points19','rep19','scans19','stars','state19'])el(key).textContent=''
-    reviews.hidden=el('admin19').hidden=el('wallet19').hidden=true
+    calls.hidden=reviews.hidden=el('admin19').hidden=el('wallet19').hidden=true
     screen('local',note)
     if(loaded)location.replace('./?signedout=1')
   }
   function role(){
     const grants = user.roles.filter(r=>r.season_id===null || r.season_id===current?.id)
     el('role19').textContent=Object.keys(roles).filter(k=>grants.some(r=>r.code===k)).map(k=>roles[k]).join(' · ')||'Аккаунт ZHIDAO'
-    reviews.hidden=!current?.can_manage
+    calls.hidden=reviews.hidden=!current?.can_manage
+    if(current?.can_manage)calls.href='/app/rollcall.html?season='+current.id
     if(current?.can_manage)reviews.href='/app/diaries.html?season='+current.id
     el('admin19').hidden=!grants.some(r=>r.season_id===null && ['architect','system_admin'].includes(r.code))
   }
