@@ -3,15 +3,81 @@ window.account19 = (() => {
   const el = id => document.getElementById(id)
   const gate = el('login19'), desk = el('device'), pass = el('passport19')
   const local = el('local19'), pair = el('pair19'), picker = el('season19')
-  const reviews=document.createElement('a')
-  reviews.id='reviews19'
-  reviews.textContent='Проверка дневников'
-  reviews.hidden=true
-  const calls=document.createElement('a')
-  calls.id='calls19'
-  calls.textContent='Переклички'
-  calls.hidden=true
-  el('admin19').before(calls,reviews)
+  // Keep the OS, MAX session and music mounted while staff switch tools.
+  const panel=document.createElement('dialog'), toolbar=document.createElement('div')
+  const home=document.createElement('button'), close=document.createElement('button')
+  const launcher=document.createElement('button'), caption=document.createElement('strong')
+  const style=document.createElement('link')
+  style.rel='stylesheet'
+  style.href='../counselor-shell.css'
+  document.head.append(style)
+  panel.id='staff19'
+  panel.setAttribute('aria-label','Панель вожатого')
+  home.textContent='‹ Панель'
+  close.textContent='×'
+  close.setAttribute('aria-label','Закрыть панель')
+  toolbar.append(home,caption,close)
+  panel.append(toolbar)
+  document.body.append(panel)
+  launcher.id='staffLaunch19'
+  launcher.type='button'
+  launcher.className='gold'
+  launcher.hidden=true
+  launcher.textContent='Панель вожатого'
+  el('admin19').before(launcher)
+  const tools19={counselor:'Вожатый',diaries:'Дневники',rollcall:'Переклички'}
+  let frame, staffSeason
+  function leaveStaff(){
+    frame?.remove()
+    frame=null
+    if(panel.open)panel.close()
+  }
+  function openStaff(view='counselor',sid=current?.id,call=null){
+    if(!Object.hasOwn(tools19,view)||!seasons.some(s=>s.id===sid&&s.can_manage))return
+    if(pass.open)pass.close()
+    staffSeason=sid
+    frame?.remove()
+    frame=document.createElement('iframe')
+    frame.title=caption.textContent=tools19[view]
+    home.hidden=view==='counselor'
+    frame.src='../'+view+'.html?season='+sid+'&embedded=1'+(call?'&call='+Number(call):'')
+    frame.addEventListener('load',e=>{
+      if(e.target!==frame)return
+      const doc=frame.contentDocument
+      const back=doc?.querySelector('header nav a')
+      if(back){
+        back.textContent=view==='counselor'?'‹ В приложение':'‹ В панель'
+        back.onclick=event=>{event.preventDefault();if(view==='counselor')leaveStaff();else openStaff('counselor',staffSeason)}
+      }
+      doc?.addEventListener('change',event=>{
+        if(event.target.id!=='season')return
+        const id=Number(event.target.value)
+        if(!seasons.some(s=>s.id===id&&s.can_manage))return
+        staffSeason=id
+        picker.value=String(id)
+        wallet()
+      })
+      doc?.addEventListener('click',event=>{
+        const link=event.target.closest('a[data-tool]')
+        if(link){event.preventDefault();openStaff(link.dataset.tool,staffSeason,new URL(link.href).searchParams.get('call'))}
+      })
+      doc?.addEventListener('keydown',event=>{
+        if(event.key!=='Escape'||doc.querySelector('dialog[open]'))return
+        event.preventDefault()
+        if(view==='counselor')leaveStaff()
+        else openStaff('counselor',staffSeason)
+      })
+    })
+    panel.append(frame)
+    if(!panel.open)panel.showModal()
+  }
+  panel.oncancel=e=>{e.preventDefault();if(home.hidden)leaveStaff();else openStaff('counselor',staffSeason)}
+  close.onclick=leaveStaff
+  home.onclick=()=>openStaff('counselor',staffSeason)
+  launcher.onclick=()=>openStaff()
+  document.addEventListener('click',event=>{
+    if(event.target.closest('[data-staff19]')){event.preventDefault();openStaff()}
+  },true)
   const roles = {system_admin:'Системный администратор',architect:'Архитектор',operator:'Вожатый',participant:'Участник'}
   const messages = {401:'Неверный логин или пароль.',429:'Слишком много попыток. Подожди минуту.',503:'Вход через MAX пока недоступен.'}
   let user, seasons = [], current, stars = '—', busy = false, revision = 0, loaded = false
@@ -119,16 +185,25 @@ window.account19 = (() => {
     pair.reset()
     picker.replaceChildren()
     for(const key of ['name19','holder19','role19','serial19','points19','rep19','scans19','stars','state19'])el(key).textContent=''
-    calls.hidden=reviews.hidden=el('admin19').hidden=el('wallet19').hidden=true
+    leaveStaff()
+    launcher.hidden=el('admin19').hidden=el('wallet19').hidden=true
     screen('local',note)
     if(loaded)location.replace('./?signedout=1')
+  }
+  function staffShortcut(){
+    return current?.can_manage
+      ? '<button class="short" data-slot19 data-staff19><img alt="" src="desktop-shield.svg"><span>Вожатый</span></button>'
+      : '<a class="short" data-slot19 href="demo.html"><img alt="" src="desktop-spy.svg"><span>Демо</span></a>'
   }
   function role(){
     const grants = user.roles.filter(r=>r.season_id===null || r.season_id===current?.id)
     el('role19').textContent=Object.keys(roles).filter(k=>grants.some(r=>r.code===k)).map(k=>roles[k]).join(' · ')||'Аккаунт ZHIDAO'
-    calls.hidden=reviews.hidden=!current?.can_manage
-    if(current?.can_manage)calls.href='/app/rollcall.html?season='+current.id
-    if(current?.can_manage)reviews.href='/app/diaries.html?season='+current.id
+    const enabled=Boolean(current?.can_manage)
+    launcher.hidden=!enabled
+    if(panel.open&&!seasons.some(s=>s.id===staffSeason&&s.can_manage))leaveStaff()
+    for(const slot of document.querySelectorAll('#device [data-slot19]')){
+      if(slot.hasAttribute('data-staff19')!==enabled)slot.outerHTML=staffShortcut()
+    }
     el('admin19').hidden=!grants.some(r=>r.season_id===null && ['architect','system_admin'].includes(r.code))
   }
   async function wallet(){
@@ -275,6 +350,7 @@ window.account19 = (() => {
         ['data-open="prefs"','desktop-archive.svg','Система'],
         ['data-climate="open"','desktop-weather.svg','Обои']
       ].map(([attr,img,label])=>{
+        if(attr==='href="demo.html"')return staffShortcut()
         const tag=attr.startsWith('href')?'a':'button'
         return '<'+tag+' class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></'+tag+'>'
       }).join('')

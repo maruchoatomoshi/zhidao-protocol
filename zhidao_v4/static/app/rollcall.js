@@ -208,7 +208,7 @@
     if(!choices.length){notice("Переклички доступны только организаторам поездки.");return;}
     const current=choices.find(s=>String(s.id)===params.get("season"))||choices.find(s=>s.status==="active")||choices[0];
     for(const s of choices)$("season").add(new Option(s.name,s.id,false,s===current));
-    await load();
+    await load("",Number(params.get("call")));
   }
   start().catch(e=>notice(e.status?e.message:"Не удалось открыть список. Обновите страницу.",true));
 })();

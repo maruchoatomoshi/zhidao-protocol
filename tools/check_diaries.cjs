@@ -18,7 +18,12 @@ const assert=require("node:assert/strict");
   }
   try{
     const p=await login("operator");
-    await p.click("#reviews19");
+    await p.click("#staffLaunch19");
+    const hub=p.frameLocator("#staff19 iframe");
+    await hub.locator("#diaries").click();
+    await hub.locator("#list button").waitFor();
+    assert.equal(new URL(p.url()).pathname,"/app/os-1.9/");
+    await p.goto(base+"diaries.html");
     await p.waitForSelector("#list button");
     const q=await p.context().newPage();
     q.setDefaultTimeout(6500);
@@ -54,7 +59,7 @@ const assert=require("node:assert/strict");
     assert.equal(await p.locator("article").count(),0);
     const student=await login("student");
     await student.waitForSelector("#wallet19");
-    assert(await student.isHidden("#reviews19"));
+    assert(await student.isHidden("#staffLaunch19"));
     await student.goto(base+"diaries.html");
     await student.waitForSelector("#notice:has-text('только организаторам')");
     assert.deepEqual(errors,[]);
