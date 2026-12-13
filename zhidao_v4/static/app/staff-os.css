@@ -1,0 +1,46 @@
+/* Counsellor tools in the look of ZHIDAO OS: dark glass, aqua edge, gold action.
+   Loaded after diaries/counselor/rollcall CSS; only overrides colour and surface. */
+@font-face{font-family:"Oswald OS";font-weight:200 700;font-display:swap;src:url(./os-1.9/oswald-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Oswald OS";font-weight:200 700;font-display:swap;src:url(./os-1.9/oswald-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+:root{color-scheme:dark;--ink:#eaf8ff;--muted:#9fc5e6;--aqua:#80eeff;--line:#7fc4f044;--glass:linear-gradient(#3f8fcb,#245c97 12%,#0a3260 48%,#042250 51%,#031a40 80%,#0a3f78);--panel:linear-gradient(#0b3a6bf2,#04214bf7 40%,#021433fa);--gold:linear-gradient(#fffed6,#fff28d 12%,#ffda53 44%,#ffb700 48%,#fa8704 90%,#ffd12e)}
+body{background:linear-gradient(#03163bd9,#021233f2),url(./os-1.9/bg.jpg) center/cover fixed #021233;color:var(--ink)}
+header{background:linear-gradient(100deg,#021a3cd9,#02386a73),url(./os-1.9/coast0.jpg) center 55%/cover;border:1px solid var(--line);border-bottom:0;box-shadow:inset 0 1px 0 #ffffff40}
+h1,h2,h3,.tiles b,#summary b{font-family:"Oswald OS",system-ui,sans-serif;font-weight:600;letter-spacing:.02em;text-transform:none}
+h1{letter-spacing:.01em}
+nav span{color:var(--aqua)}
+a{color:var(--aqua)}
+.paper,dialog{background:var(--panel);border:1px solid var(--line);box-shadow:inset 0 1px 0 #ffffff33,0 14px 44px #00102c99;color:var(--ink)}
+dialog::backdrop{background:#01102ad9;backdrop-filter:blur(5px)}
+button,input,select,textarea{color:var(--ink);background:var(--glass);border:1px solid #9fdcff59;box-shadow:inset 0 1px 0 #ffffff59;text-shadow:0 1px 2px #01123a}
+input,select,textarea{background:linear-gradient(#010d26,#052454);box-shadow:inset 0 2px 5px #000a;text-shadow:none}
+input::placeholder,textarea::placeholder{color:#7da7cc}
+option{background:#052454;color:var(--ink)}
+button:not(:disabled):hover{border-color:var(--aqua);filter:brightness(1.12)}
+:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+button:disabled{opacity:.5}
+[aria-pressed=true],#save,.primary{background:var(--gold);border-color:#fff8b8;color:#3b2000;text-shadow:0 1px 0 #fff9;box-shadow:inset 0 1px 0 #fff,0 2px 8px #ff9a0055}
+details{background:#04285566;border:1px solid var(--line)}
+#scale div,article{border-color:var(--line)}
+small,#previous,#notice{color:var(--muted)}
+#notice:not(:empty),output{background:#0c5d5a99;border:1px solid #58f8bf66;color:#d6fff1}
+#notice.problem{background:#6a2b1099;border-color:#ffb08a66;color:#ffe1d2}
+article strong,#size,#members span+span{color:#7bf7d2}
+#error{color:#ffb08a}
+.tiles a{color:white;border-color:#9fdcff80;box-shadow:inset 0 2px 6px #bdefff60,0 4px 10px #00102c80}
+.tiles span{color:#e3fbff}
+#reports a{background:#05306199;border:1px solid var(--line);color:var(--ink)}
+#reports strong{color:#ffd46a}
+#wallet{background:linear-gradient(#010d26,#052454);border:1px solid var(--line);box-shadow:inset 0 2px 5px #000a}
+#fields input,#fields select,#fields textarea{color:var(--ink)}
+#fields textarea{border:1px solid #9fdcff59;background:linear-gradient(#010d26,#052454)}
+#summary div{background:#05306199;border:1px solid var(--line)}
+#summary .absent{background:#6a2b1099;color:#ffd5c2}
+#summary .present{background:#0c5d5a99;color:#d6fff1}
+#summary .pending{background:#6b4f0f99;color:#ffeeb8}
+#list strong.absent,.absent:not([aria-pressed]){color:#ffb08a}
+.absent[aria-pressed=true]{background:linear-gradient(#ffb199,#d4532c 48%,#8f2a10);border-color:#ffd2c0;color:white}
+.pending[aria-pressed=true]{background:linear-gradient(#fff3c5,#ffd46a 48%,#c99218);color:#4a3000}
+.excused[aria-pressed=true]{background:linear-gradient(#a8d2ff,#4b86c9 48%,#1c4c8c);color:white;border-color:#d5ebff}
+#bonus{accent-color:#ffb700}
+progress{background:#ffffff26}
+#season,#refresh{color:var(--ink)}

@@ -257,9 +257,10 @@ window.account19 = (() => {
   panel.oncancel=e=>{e.preventDefault();if(home.hidden)leaveStaff();else openStaff('counselor',staffSeason)}
   close.onclick=leaveStaff
   home.onclick=()=>openStaff('counselor',staffSeason)
-  launcher.onclick=()=>openStaff()
+  launcher.onclick=()=>{sessionStorage.setItem('zhidao.asParticipant','0');deskSet(true);if(pass.open)pass.close();openStaff()}
   document.addEventListener('click',event=>{
-    if(event.target.closest('[data-staff19]')){event.preventDefault();openStaff()}
+    const tool=event.target.closest('[data-staff19]')
+    if(tool){event.preventDefault();openStaff(tool.dataset.staff19||'counselor')}
   },true)
   const roles = {system_admin:'Системный администратор',architect:'Архитектор',operator:'Вожатый',participant:'Участник'}
   const messages = {401:'Неверный логин или пароль.',429:'Слишком много попыток. Подожди минуту.',503:'Вход через MAX пока недоступен.'}
@@ -396,6 +397,43 @@ window.account19 = (() => {
     screen('local',note)
     if(loaded)location.replace('./?signedout=1')
   }
+  // Counsellor desktop: same OS, other set of icons. «Участник» flips back
+  // to the participant set for the rest of the tab session.
+  const staffDesk=[
+    ['counselor','Участники','desktop-person.svg'],
+    ['rollcall','Переклички','desktop-shield.svg'],
+    ['diaries','Дневники','nav-schedule.png'],
+    ['open:inbox','Входящие','desktop-bell.svg'],
+    ['open:rating','Рейтинг','nav-rating.png'],
+    ['mode','Игрок','desktop-spy.svg']
+  ]
+  let deskHTML=null, deskStaff=false
+  const asParticipant=()=>sessionStorage.getItem('zhidao.asParticipant')==='1'
+  function deskSet(enabled){
+    const box=el('icons')
+    if(!box)return
+    if(deskHTML===null)deskHTML=box.innerHTML
+    const want=enabled&&!asParticipant()
+    if(want===deskStaff&&box.dataset.set19)return
+    deskStaff=want
+    box.dataset.set19=want?'staff':'student'
+    document.documentElement.dataset.desk19=want?'staff':'student'
+    if(!want){
+      box.innerHTML=deskHTML
+      return
+    }
+    box.innerHTML=staffDesk.map(([k,label,img])=>{
+      const attr=k==='mode'?'data-mode19="student"':k.startsWith('open:')?'data-open="'+k.slice(5)+'"':'data-staff19="'+k+'"'
+      return '<button class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></button>'
+    }).join('')
+  }
+  document.addEventListener('click',event=>{
+    const flip=event.target.closest('[data-mode19]')
+    if(!flip)return
+    event.preventDefault()
+    sessionStorage.setItem('zhidao.asParticipant',flip.dataset.mode19==='student'?'1':'0')
+    deskSet(Boolean(current?.can_manage))
+  },true)
   function staffShortcut(){
     return current?.can_manage
       ? '<button class="short" data-slot19 data-staff19><img alt="" src="desktop-shield.svg"><span>Вожатый</span></button>'
@@ -410,6 +448,7 @@ window.account19 = (() => {
     for(const slot of document.querySelectorAll('#device [data-slot19]')){
       if(slot.hasAttribute('data-staff19')!==enabled)slot.outerHTML=staffShortcut()
     }
+    deskSet(enabled)
     el('admin19').hidden=!grants.some(r=>r.season_id===null && ['architect','system_admin'].includes(r.code))
   }
   async function wallet(){
