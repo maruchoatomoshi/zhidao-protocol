@@ -200,6 +200,7 @@ function renderConsole() {
   casePanel.load();
   gamePanel.load();
   readiness.load();
+  tripAnalytics.change();
   musicPanel.load();
   awardPanel.load();
   noticePanel.load();
@@ -374,6 +375,7 @@ function resetState() {
   casePanel.clear();
   gamePanel.clear();
   readiness.clear();
+  tripAnalytics.clear();
   musicPanel.clear();
   awardPanel.clear();
   noticePanel.clear();

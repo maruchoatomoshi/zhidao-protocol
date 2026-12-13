@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./architect.css?v=20261213e">
   <link rel="stylesheet" href="/app/cosmetics.css">
   <link rel="stylesheet" href="/app/drops.css?v=20261213i">
+  <link rel="stylesheet" href="./analytics.css?v=1">
   <link rel="stylesheet" href="./readiness.css?v=1">
   <link rel="stylesheet" href="./music.css?v=1">
   <link rel="stylesheet" href="./awards.css?v=1">
@@ -229,6 +230,17 @@
           <div id="readyStats"></div>
           <div id="readyIssues"></div>
           <div id="readyGroups"></div>
+        </details>
+        <details class="glass-panel" id="analyticsPanel">
+          <summary>Аналитика поездки · активность, REP и покупки</summary>
+          <form id="anForm">
+            <label>С даты<input id="anFrom" type="date"></label>
+            <label>По дату<input id="anTo" type="date"></label>
+            <button type="submit" class="primary-button">Показать</button>
+            <button type="button" class="ghost-button" id="anAll">Весь сезон</button>
+          </form>
+          <p role="status" id="anStatus"></p>
+          <div id="anReport"></div>
         </details>
         <details class="glass-panel" id="accessPanel">
           <summary>Доступность функций <small id="accessSummary"></small></summary>
@@ -548,11 +560,12 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213o" defer></script>
+  <script src="./architect.js?v=20261213p" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./analytics.js?v=1" defer></script>
   <script src="./readiness.js?v=1" defer></script>
   <script src="./music.js?v=1" defer></script>
   <script src="./awards.js?v=1" defer></script>

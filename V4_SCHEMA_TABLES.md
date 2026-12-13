@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0031**. Таблиц: **69**, явных индексов: **34**, триггеров: **7**.
+Последняя миграция: **0032**. Таблиц: **70**, явных индексов: **34**, триггеров: **15**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -41,6 +41,7 @@
 | 0026 | `0026_drop_disabled_at_scope_rooms.sql` | Two small schema defects, found while auditing the games work: a dead |
 | 0027 | `0027_beacons.sql` | Метки на кампусе (V4_GAMES.md §3.7): QR-табличка у каждой точки Захвата. |
 | 0031 | `0031_notices.sql` |  |
+| 0032 | `0032_game_participation.sql` | Keep participation when transient rooms are cleared. No answers, roles or room codes. |
 
 ## Таблицы
 
@@ -478,6 +479,8 @@ _создана в 0008_
 Индексы и уникальность:
 - `v4_game_room_players_one_room_uq`: уникальный индекс — (account_id)
 
+Триггеры: `v4_analytics_room`
+
 #### `v4_game_rooms`
 
 _создана в 0008, колонки, ключи или индексы последний раз менялись в 0026_
@@ -831,6 +834,8 @@ _создана в 0017_
 - `v4_capture_duels_a_idx`: индекс — (a_account_id, status)
 - `v4_capture_duels_b_idx`: индекс — (b_account_id, status)
 
+Триггеры: `v4_analytics_duel`
+
 ### Созданы в 0018 — `0018_capture_war.sql`
 
 #### `v4_capture_activity`
@@ -845,6 +850,8 @@ _создана в 0018_
 
 Внешние ключи:
 - (season_id, account_id) → `v4_season_memberships`(season_id, account_id) ON DELETE RESTRICT
+
+Триггеры: `v4_analytics_capture`
 
 #### `v4_capture_daily_bonus`
 
@@ -1006,6 +1013,8 @@ _создана в 0019_
 - (account_id) → `v4_accounts`(id) ON DELETE RESTRICT
 - (game_id) → `v4_royale_games`(id) ON DELETE CASCADE
 
+Триггеры: `v4_analytics_royale`
+
 #### `v4_royale_prize_days`
 
 _создана в 0019_
@@ -1093,6 +1102,8 @@ _создана в 0021_
 Внешние ключи:
 - (season_id, account_id) → `v4_season_memberships`(season_id, account_id) ON DELETE RESTRICT
 
+Триггеры: `v4_analytics_agent`
+
 #### `v4_agent_shifts`
 
 _создана в 0021_
@@ -1177,6 +1188,8 @@ _создана в 0022_
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (game_id, code)
 
+Триггеры: `v4_analytics_zombie`
+
 #### `v4_zombie_prize_days`
 
 _создана в 0022_
@@ -1245,6 +1258,8 @@ _создана в 0023_
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (game_id, code)
 
+Триггеры: `v4_analytics_sabotage`
+
 #### `v4_sabotage_prize_days`
 
 _создана в 0023_
@@ -1312,6 +1327,8 @@ _создана в 0025_
 
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (season_id, day, code)
+
+Триггеры: `v4_analytics_market`
 
 ### Созданы в 0027 — `0027_beacons.sql`
 
@@ -1382,3 +1399,20 @@ _создана в 0031_
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (author_id, request_key)
 - `v4_notices_history`: индекс — (season_id, id)
+
+### Созданы в 0032 — `0032_game_participation.sql`
+
+#### `v4_game_participation`
+
+_создана в 0032_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `game` | TEXT | да |  | 3 |
+| `stamp` | TEXT | да |  | 4 |
+
+Внешние ключи:
+- (account_id) → `v4_accounts`(id) ON DELETE CASCADE
+- (season_id) → `v4_seasons`(id) ON DELETE CASCADE

@@ -85,6 +85,7 @@ class V4MigrationTests(unittest.TestCase):
                 "0026_drop_disabled_at_scope_rooms.sql",
                 "0027_beacons.sql",
                 "0031_notices.sql",
+                "0032_game_participation.sql",
             ],
         )
         self.assertEqual(second, [])
@@ -211,6 +212,7 @@ print(json.dumps({
                 "0026_drop_disabled_at_scope_rooms.sql",
                 "0027_beacons.sql",
                 "0031_notices.sql",
+                "0032_game_participation.sql",
             ],
         )
         self.assertEqual(payload["health"]["status"], "ok")
