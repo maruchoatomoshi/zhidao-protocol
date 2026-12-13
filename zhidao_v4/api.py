@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from . import campus
 from .admin import architect_overview
+from .roster_api import register_roster
 from .cases_api import register_cases
 from .diary_api import register_diary
 from .economy_api import register_economy
@@ -799,5 +800,6 @@ def create_app(
     register_market(app, _current_principal, _csrf_principal)
     register_today(app, _current_principal)
     register_rep(app, _current_principal)
+    register_roster(app, _architect_reader, _architect_writer)
     register_games(app, _current_principal, _csrf_principal, _architect_writer)
     return app
