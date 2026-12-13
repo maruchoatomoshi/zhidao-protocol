@@ -136,6 +136,39 @@ const shopLive=(()=>{
   }
   return {
     active:()=>live&&Boolean(sid()),
+    reveal(x){
+      const doc=ui19,it=x.item
+      let box=doc.getElementById('reveal19')
+      if(box)box.remove()
+      box=mk19(doc,'div','rv19');box.id='reveal19';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true')
+      box.append(mk19(doc,'div','rays19'))
+      for(let i=0;i<14;i++)box.append(mk19(doc,'i','sp19'))
+      const card=mk19(doc,'div','card19')
+      const g=state.collection,n=g?g.codes.filter(c=>x.Me.bag[c]).length:0,total=g?g.codes.length:0
+      const full=Boolean(it.slot&&g&&g.codes.includes(it.code)&&n===total)
+      card.append(mk19(doc,'b','tag19',it.slot?'НОВОЕ!':'КУПОН ПОЛУЧЕН'))
+      const cv=doc.createElement('canvas');cv.className='art19'
+      card.append(cv)
+      if(it.slot==='sounds')x.Ml(it,0,cv);else x.yl(cv,it,x.Me.equipped)
+      card.append(mk19(doc,'h2',null,it.name_ru))
+      const han=mk19(doc,'p','han19');han.append(mk19(doc,'b',null,it.art[2]),doc.createTextNode(' '+(x.od[it.art[2]]||it.art[4]||'')))
+      card.append(han)
+      if(it.slot&&g&&g.codes.includes(it.code)){
+        const pr=mk19(doc,'p','prog19');pr.append(mk19(doc,'span',null,'Коллекция '+String(g.number).padStart(2,'0')+' · '+g.name+'  '))
+        const pips=mk19(doc,'span','pips19');for(let i=0;i<total;i++)pips.append(mk19(doc,'i',i<n?'on':''))
+        pr.append(pips,mk19(doc,'span',null,'  '+n+'/'+total));card.append(pr)
+        if(full)card.append(mk19(doc,'p','full19','Коллекция собрана ✓'))
+      }
+      const row=mk19(doc,'div','act19')
+      const close=()=>{box.remove();x.done()}
+      if(it.slot){const wear=mk19(doc,'button','gold19','Надеть');wear.type='button';wear.onclick=()=>{x.dd(it);close()};row.append(wear)}
+      const next=mk19(doc,'button',null,'Дальше');next.type='button';next.onclick=close;row.append(next)
+      card.append(row)
+      box.append(card);doc.body.append(box)
+      if(it.slot==='sounds')x.xt('open',it.code);else x.xt('open')
+      next.focus()
+      box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}})
+    },
     paint(c,code){if(!WP19.has(code))return false;paintWp19(c,code,512,300,0);return true},
     frame(c,code,s){paintFrame19(c,code,s)},
     ui(doc){

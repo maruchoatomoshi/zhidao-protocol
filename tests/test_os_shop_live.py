@@ -61,6 +61,17 @@ class OsShopLiveTests(unittest.TestCase):
         for needle in ("shopLive.ui(d)", "Собрана ✓", "Тайная коллекция", "note.hours"):
             self.assertIn(needle, signed)
 
+    def test_purchase_is_shown_before_the_item_leaves_the_tray(self):
+        mart = self.read("mart-1.js")
+        self.assertIn("parent.shopLive.reveal({item:Qr()", mart)
+        self.assertIn("done:()=>{_rv=2;pd();_rv=0}", mart)  # без этого выдача открывалась бы бесконечно
+        css = self.read("shop-live.css")
+        for needle in (".rv19", ".card19", "@keyframes pop19", "prefers-reduced-motion:no-preference"):
+            self.assertIn(needle, css)
+        signed = self.read("signed.js")
+        for needle in ("reveal(x)", "'НОВОЕ!'", "Коллекция собрана ✓", "'Надеть'", "'Дальше'"):
+            self.assertIn(needle, signed)
+
     def test_mart_source_is_shipped_for_the_signed_shell(self):
         self.assertGreater(len((OS / "mart-src.txt").read_text().strip()), 1000)
 
