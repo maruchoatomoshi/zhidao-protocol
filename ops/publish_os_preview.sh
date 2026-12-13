@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Install only /app/os-1.8/ from a pinned revision. Keep the V4 checkout intact.
+set -Eeuo pipefail
+umask 022
+revision=${1:?Pass a full Git commit SHA}
+[[ $revision =~ ^[0-9a-f]{40}$ ]]
+[[ $(git rev-parse --show-toplevel) == "$PWD" ]]
+[[ $(git rev-parse --verify "$revision^{commit}") == "$revision" ]]
+static="$PWD/zhidao_v4/static"
+dest="$static/app/os-1.8"
+[[ -f "$static/app/index.html" && ! -L "$static/app" ]]
+[[ ! -L "$dest" ]] || { echo "Refusing a symlink at $dest"; exit 1; }
+base=https://zhidao.marucho.icu
+url="$base/app/os-1.8/"
+get_public() { curl -fsS --connect-timeout 6 --max-time 20 "$@"; }
+get_public "$base/api/v4/health" >/dev/null
+get_public "$base/app/" >/dev/null
+work=$(mktemp -d "$static/.os-preview-XXXXXXXX")
+installed=0
+finish() {
+  rc=$?
+  trap - EXIT INT TERM
+  if (( rc && installed )); then
+    mv -T "$dest" "$work/rejected" || { echo "Check $dest manually"; exit 1; }
+    echo "Publication check failed. Only the new preview was withdrawn."
+  fi
+  # The directory came from mktemp and contains only this build's files.
+  python3 -I -c 'import shutil,sys; shutil.rmtree(sys.argv[1])' "$work"
+  exit "$rc"
+}
+trap finish EXIT
+trap 'exit 1' INT TERM
+git archive "$revision" design/zhidao-os | tar -x -C "$work"
+src="$work/design/zhidao-os"
+python3 -B "$src/build_v4.py" "$work/site"
+for file in index.html desktop-0.js desktop.css runtime.js island.mp3; do
+  test -s "$work/site/$file"
+done
+if [[ -e "$dest" ]]; then
+  diff -qr "$work/site" "$dest" || { echo "Existing preview differs. Left unchanged."; exit 1; }
+else
+  mv -T -n "$work/site" "$dest"
+  [[ ! -e "$work/site" ]]
+  installed=1
+fi
+for file in index.html desktop-0.js desktop.css runtime.js; do
+  path=$file
+  if [[ $file == index.html ]]; then path=''; fi
+  get_public "$url$path" | cmp - "$dest/$file"
+done
+get_public -r 0-31 "${url}island.mp3" -o "$work/part"
+head -c 32 "$dest/island.mp3" | cmp - "$work/part"
+get_public "$base/api/v4/health" >/dev/null
+get_public "$base/app/" >/dev/null
+installed=0
+printf 'Preview verified: %s\n' "$url"
