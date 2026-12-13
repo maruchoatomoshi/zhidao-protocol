@@ -193,6 +193,7 @@ function renderConsole() {
   renderSystem();
   tripCalendar.update();
   accessPanelView.load();
+  treasury.load();
 }
 
 function renderOverview() {
@@ -358,6 +359,7 @@ function showLogin() {
 function resetState() {
   tripCalendar.clear();
   accessPanelView.clear();
+  treasury.clear();
   clearDirectory();
   state.csrf = "";
   state.account = null;
@@ -422,6 +424,7 @@ function actionLabel(action) {
     "season.pause":"Сезон на паузе", "season.start":"Сезон запущен", "season.close":"Сезон завершён",
     "season.archive":"Сезон в архиве", "season.resume":"Сезон возобновлён",
     "season.save":"Расписание изменено", "season.remove":"Событие удалено",
+    "staff.grant":"Изменён баланс",
     "season.availability":"Изменён доступ к функциям",
     "season.created": "Создан черновик сезона",
     "season.updated": "Обновлена конфигурация сезона",

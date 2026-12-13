@@ -8,6 +8,7 @@
   <title>ZHIDAO V4 · Architect Console</title>
   <link rel="stylesheet" href="./availability.css?v=20261213f">
   <link rel="stylesheet" href="./architect.css?v=20261213e">
+  <link rel="stylesheet" href="./treasury.css?v=20261213g">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -222,6 +223,38 @@
             <p id="accessNote" role="status"></p>
           </form>
         </details>
+        <details class="glass-panel" id="treasury">
+          <summary>Экономика сезона <small id="ecoTotal"></small></summary>
+          <div class="ecoLine"><strong id="ecoTitle"></strong><button class="ghost-button" id="ecoSync">Обновить</button></div>
+          <p role="status" id="ecoNote"></p>
+          <div id="ecoData" hidden>
+            <div id="ecoMetrics"></div>
+            <div class="ecoGrid">
+              <form id="ecoForm">
+                <h3>Баланс участника</h3>
+                <label>Участник<select id="ecoPerson"></select></label>
+                <output id="ecoBalance"></output>
+                <fieldset id="ecoFields" disabled>
+                  <label>Операция<select id="ecoKind"><option value="1">Награда</option><option value="-1">Штраф</option></select></label>
+                  <div class="ecoAmounts">
+                    <label>Звёзды ★<input type="number" inputmode="numeric" id="ecoStars" min="0" value="0" required></label>
+                    <label>Репутация<input type="number" inputmode="numeric" id="ecoRep" min="0" value="0" required></label>
+                  </div>
+                  <label>Причина<textarea id="ecoWhy" minlength="3" maxlength="300" required placeholder="Например, помог группе на экскурсии"></textarea></label>
+                  <output id="ecoAfter"></output>
+                  <button class="primary-button" id="ecoApply" disabled>Начислить</button>
+                </fieldset>
+              </form>
+              <section>
+                <h3>История операций</h3>
+                <label class="ecoFilter"><input type="checkbox" id="ecoManual"> Только ручные изменения</label>
+                <p id="ecoInfo" role="status"></p>
+                <div id="ecoRows"></div>
+                <button class="ghost-button" id="ecoMore" hidden>Показать ещё</button>
+              </section>
+            </div>
+          </div>
+        </details>
         <article class="glass-panel tripAgenda">
           <p class="eyebrow" id="tripZone">ВРЕМЯ ПОЕЗДКИ</p>
           <div class="tripBar"><h2>Календарь</h2><button class="primary-button" id="newActivity" disabled>＋ Событие</button></div>
@@ -379,9 +412,10 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213f" defer></script>
+  <script src="./architect.js?v=20261213g" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
+  <script src="./treasury.js?v=20261213g" defer></script>
 </body>
 </html>
