@@ -33,6 +33,23 @@ class OsShopLiveTests(unittest.TestCase):
         for item in drops["items"]:
             self.assertIn(item["code"] + ":[", signed, item["code"])
 
+    def test_every_new_wallpaper_frame_and_sound_is_drawn(self):
+        import json
+        drops = json.loads((OS.parent / "drops.json").read_text(encoding="utf-8"))
+        signed = self.read("signed.js")
+        for item in drops["items"]:
+            code = item["code"]
+            if item["slot"] == "wallpaper":
+                self.assertIn(f"code==='{code}'", signed, code)
+            elif item["slot"] == "frame":
+                self.assertIn(f"code==='{code}'", signed, code)
+                self.assertIn(f"{code}:'#", signed, code)  # цвет рамки на рабочем столе
+            else:
+                self.assertIn(f"{code}:{{open:", signed, code)
+        mart = self.read("mart-1.js")
+        self.assertIn("parent.shopLive.paint(i,e)", mart)
+        self.assertIn("parent.shopLive.frame(i,e,s)", mart)
+
     def test_mart_source_is_shipped_for_the_signed_shell(self):
         self.assertGreater(len((OS / "mart-src.txt").read_text().strip()), 1000)
 
