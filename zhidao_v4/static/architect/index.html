@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#c8f5ff">
   <meta name="color-scheme" content="light">
   <title>ZHIDAO V4 · Architect Console</title>
-  <link rel="stylesheet" href="./architect.css?v=20261213d">
+  <link rel="stylesheet" href="./architect.css?v=20261213e">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -94,7 +94,7 @@
         </button>
         <button class="nav-item" type="button" data-view="accounts"><span class="nav-glyph">人</span><span>Аккаунты</span></button>
         <button class="nav-item" type="button" data-view="season">
-          <span class="nav-glyph">◎</span><span>Сезон Hainan</span>
+          <span class="nav-glyph">◎</span><span>Сезоны</span>
         </button>
         <button class="nav-item" type="button" data-view="system">
           <span class="nav-glyph">⌁</span><span>Система</span>
@@ -202,10 +202,22 @@
       </section>
 
       <section id="seasonPanel" class="view-panel" data-panel="season" hidden>
+        <div class="tripTools glass-panel">
+          <select aria-label="Выбрать поездку" id="tripSelect"></select>
+          <button class="ghost-button" id="newTrip">＋ Новый сезон</button>
+          <div id="tripActions"></div>
+          <strong id="tripCountdown"></strong>
+        </div>
+        <article class="glass-panel tripAgenda">
+          <p class="eyebrow" id="tripZone">ВРЕМЯ ПОЕЗДКИ</p>
+          <div class="tripBar"><h2>Календарь</h2><button class="primary-button" id="newActivity" disabled>＋ Событие</button></div>
+          <div id="tripDays" aria-label="Дни поездки"></div>
+          <div id="tripEvents" aria-live="polite"></div>
+        </article>
         <div class="season-layout">
           <article class="glass-panel season-form-card">
             <div class="panel-heading">
-              <div><p class="eyebrow">SEASON CONFIG</p><h3>Параметры Hainan</h3></div>
+              <div><p class="eyebrow">SEASON CONFIG</p><h3>Параметры сезона</h3></div>
               <span id="seasonStatusBadge" class="status-pill compact"><i></i>DRAFT</span>
             </div>
             <form id="seasonForm" class="season-form">
@@ -237,7 +249,7 @@
                 </label>
               </div>
               <div class="form-notice">
-                <span>i</span><p>Пока сезон находится в статусе DRAFT, настройки можно менять безопасно. Запуск сезона ещё не реализован.</p>
+                <span>i</span><p>Даты и оформление можно менять в черновике и на паузе. Расписание можно обновлять и во время поездки.</p>
               </div>
               <div class="form-actions">
                 <span id="seasonSaveState" class="save-state">Изменений нет</span>
@@ -279,11 +291,36 @@
     <nav class="mobile-nav" aria-label="Мобильная навигация">
       <button class="active" type="button" data-view="overview"><span>◈</span>Обзор</button>
       <button type="button" data-view="accounts"><span>人</span>Аккаунты</button>
-      <button type="button" data-view="season"><span>◎</span>Hainan</button>
+      <button type="button" data-view="season"><span>◎</span>Сезоны</button>
       <button type="button" data-view="system"><span>⌁</span>Система</button>
     </nav>
   </div>
 
+  <dialog id="tripDialog" aria-labelledby="tripTitle">
+    <form id="tripForm" method="post">
+      <p class="eyebrow">ZHIDAO / TRAVEL</p>
+      <h2 id="tripTitle"></h2>
+      <fieldset id="tripFields">
+        <label>Название<input required maxlength="120" id="tripName"></label>
+        <label>Код латиницей<input required pattern="[a-z0-9][a-z0-9\-]{1,63}" placeholder="hainan-2027" id="tripCode"></label>
+        <label>Начало<input type="date" id="tripStart" required></label>
+        <label>Завершение<input type="date" id="tripEnd" required></label>
+        <label>Часовой пояс<select id="tripTimezone"><option>Asia/Shanghai</option><option>Europe/Moscow</option><option>UTC</option></select></label>
+      </fieldset>
+      <fieldset id="activityFields">
+        <label>Название<input required id="activityName" maxlength="100"></label>
+        <label>Дата<input type="date" required id="activityDay"></label>
+        <div class="timePair"><label>С<input type="time" id="activityFrom" required></label><label>До<input type="time" id="activityTo" required></label></div>
+        <label>Вид события<select id="activityKind"><option value="tour">Экскурсия</option><option value="lesson">Занятие</option><option value="meal">Питание</option><option value="free">Свободное время</option><option value="other">Другое</option></select></label>
+        <label>Отряд<select id="activityGroup"></select></label>
+        <label>Место сбора<input maxlength="120" id="activityPlace"></label>
+      </fieldset>
+      <p id="tripPrompt"></p>
+      <p role="alert" id="tripError"></p>
+      <button type="button" class="ghost-button" id="tripCancel">Отмена</button>
+      <button class="primary-button" id="tripSubmit">Сохранить</button>
+    </form>
+  </dialog>
   <dialog id="enroll" aria-labelledby="enrollTitle">
     <div class="enrollHead"><p class="eyebrow">HAINAN / СЕЗОН</p><button id="exitEnroll" aria-label="Закрыть">×</button></div>
     <h2 id="enrollTitle">Участники поездки</h2>
@@ -328,7 +365,8 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213d" defer></script>
-  <script src="./enrollment.js?v=20261213d" defer></script>
+  <script src="./architect.js?v=20261213e" defer></script>
+  <script src="./enrollment.js?v=20261213e" defer></script>
+  <script src="./calendar.js?v=20261213e" defer></script>
 </body>
 </html>

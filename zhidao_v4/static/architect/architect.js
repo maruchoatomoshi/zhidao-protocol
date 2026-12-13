@@ -168,7 +168,9 @@ async function loadConsole(notify) {
     ]);
     state.seasons = seasonPayload.items || [];
     state.overview = overview;
-    state.selectedSeason = state.seasons.find((season) => season.code === "hainan-v4")
+    state.selectedSeason = state.seasons.find(s => s.id === state.selectedSeason?.id)
+      || state.seasons.find(s => s.status === "active")
+      || state.seasons.find(s => s.code === "hainan-v4")
       || state.seasons[0]
       || null;
     renderConsole();
@@ -189,6 +191,7 @@ function renderConsole() {
   renderOverview();
   renderSeasonForm();
   renderSystem();
+  tripCalendar.update();
 }
 
 function renderOverview() {
@@ -205,7 +208,8 @@ function renderOverview() {
     elements.heroSeasonStatus.textContent = season.status.toUpperCase();
     elements.heroSeasonMeta.textContent = `${formatDateRange(season)} · ${season.timezone}`;
     elements.heroRevision.textContent = `REV ${season.revision}`;
-    elements.editSeasonButton.disabled = season.status !== "draft";
+    elements.editSeasonButton.disabled = false;
+    elements.editSeasonButton.textContent = "Сезон и календарь";
   } else {
     elements.heroSeasonName.textContent = "Сезон не создан";
     elements.heroSeasonMeta.textContent = "Выполните bootstrap Architect";
@@ -248,6 +252,8 @@ function renderActivity(items) {
 function renderSeasonForm() {
   const season = state.selectedSeason;
   if (!season) return;
+  for (const field of elements.seasonForm.elements) field.disabled = season.status !== "draft";
+  elements.seasonCode.disabled = elements.seasonRevision.disabled = true;
   elements.seasonCode.value = season.code;
   elements.seasonRevision.value = String(season.revision);
   elements.seasonName.value = season.name;
@@ -301,7 +307,7 @@ async function handleSeasonSave(event) {
     state.selectedSeason = updated;
     state.seasons = state.seasons.map((item) => item.id === updated.id ? updated : item);
     renderConsole();
-    showToast("Конфигурация Hainan сохранена");
+    showToast("Сезон сохранён");
   } catch (error) {
     elements.seasonSaveState.textContent = "Не сохранено";
     if (error.status === 409) await loadConsole(false);
@@ -318,7 +324,7 @@ function switchView(view) {
   const titles = {
     overview: ["ZHIDAO / HAINAN", "Панель Архитектора"],
     accounts: ["ZHIDAO / ДОСТУП", "Аккаунты"],
-    season: ["SEASON CONFIG", "Сезон Hainan"],
+    season: ["SEASON CONFIG", "Сезоны и календарь"],
     system: ["SYSTEM STATUS", "Состояние системы"],
   };
   document.querySelectorAll("[data-panel]").forEach((panel) => {
@@ -349,6 +355,7 @@ function showLogin() {
 }
 
 function resetState() {
+  tripCalendar.clear();
   clearDirectory();
   state.csrf = "";
   state.account = null;
@@ -410,6 +417,9 @@ function actionLabel(action) {
     "auth.login_succeeded": "Вход в консоль",
     "auth.login_failed": "Неудачная попытка входа",
     "auth.logout": "Выход из консоли",
+    "season.pause":"Сезон на паузе", "season.start":"Сезон запущен", "season.close":"Сезон завершён",
+    "season.archive":"Сезон в архиве", "season.resume":"Сезон возобновлён",
+    "season.save":"Расписание изменено", "season.remove":"Событие удалено",
     "season.created": "Создан черновик сезона",
     "season.updated": "Обновлена конфигурация сезона",
   };

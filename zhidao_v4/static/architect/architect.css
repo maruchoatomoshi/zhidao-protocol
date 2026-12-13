@@ -485,3 +485,34 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 #reviewList p { margin:4px 0 14px; }
 #rosterNote { padding:12px 14px;border-radius:14px;background:#fffae7; }
 @media(max-width:480px) { .enrollActions button { flex:auto; } }
+
+.tripTools,.tripAgenda,#tripDialog { border-radius:24px;padding:clamp(16px,2vw,28px);margin-bottom:20px; }
+.tripTools,.tripBar,#tripActions,.timePair { display:flex;align-items:center;flex-wrap:wrap;gap:10px; }
+.tripBar { justify-content:space-between;margin:12px 0 16px; }
+.tripBar h2 { margin:0;letter-spacing:-.04em; }
+.tripTools select { flex:1;min-width:min(240px,100%);max-width:100%; }
+.tripTools button,#tripEvents button,#tripDays button,#tripDialog .ghost-button { border:1px solid #82bfdb;background:#edfcff;color:#034e72;font-weight:700;border-radius:16px;padding:0 14px;min-height:44px;cursor:pointer; }
+.tripTools button:disabled { opacity:.6;cursor:default; }
+#tripCountdown { font-size:14px;color:#00656a; }
+#tripDays { display:flex;gap:7px;overflow:auto;padding:4px 0 12px; }
+#tripDays button { flex:none; }
+#tripDays [aria-pressed=true] { background:#00696d;color:white; }
+#tripEvents>div { display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line); }
+#tripEvents>div>div { flex:1;min-width:135px;overflow-wrap:anywhere; }
+#tripEvents time { color:#006085;font-weight:750; }
+#tripEvents small { display:block;color:#365d72;margin-top:4px; }
+#tripEvents button:last-child { color:#93373e;background:white; }
+#tripDialog { margin:auto;width:min(450px,96vw);max-height:93dvh;border:2px solid white;color:var(--ink);background:linear-gradient(155deg,#fff,#daf6ff);overflow-wrap:anywhere; }
+#tripDialog::backdrop { background:#012448aa;backdrop-filter:blur(6px); }
+#tripDialog fieldset { margin:0;padding:0;min-width:0;border:0; }
+#tripDialog label { display:block;margin-bottom:12px;font-size:14px;font-weight:650;flex:1;min-width:0; }
+#tripDialog input,#tripDialog select,.tripTools select,#tripDays input { display:block;width:100%;margin-top:4px;min-width:0;min-height:44px;border-radius:12px;border:1px solid #84b8ce;padding:8px;background:white;color:var(--ink);font-size:16px; }
+.tripTools select { flex:1 1 225px;margin:0; }
+#tripError { color:#962729; }
+#tripForm button { margin:3px; }
+@media(max-width:600px) {
+  #tripEvents>div>div { flex:1 0 100%; }
+  .tripTools select { flex-basis:100%; }
+  .tripBar h2 { font-size:21px; }
+  .tripBar button { padding:0 12px; }
+}
