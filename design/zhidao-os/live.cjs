@@ -1,0 +1,40 @@
+const {chromium}=require('playwright'), assert=require('node:assert/strict')
+;(async()=>{
+for(const gl of [true,false]){
+ const b=await chromium.launch({executablePath:process.env.CHROME||'/tmp/chromium',args:['--no-sandbox','--disable-gpu',gl?'--enable-unsafe-swiftshader':'--disable-webgl']})
+ const p=await b.newPage({viewport:{width:375,height:780},hasTouch:true})
+ let errs=[]
+ p.on('pageerror',e=>errs.push(e.message.slice(0,140)))
+ const tap=s=>p.locator(s).first().tap({timeout:5000}), act=k=>tap('[data-arena="'+k+'"]')
+ await p.goto(process.env.ZHIDAO_PREVIEW||'file://'+process.cwd()+'/ZHIDAO-OS-1.8.html');await p.waitForFunction(()=>typeof finish==='function')
+ await p.evaluate(()=>{finish();cfg.sound=true})
+ await tap('#icons [data-open=rating]');await act('show')
+ if(gl){
+   await p.waitForTimeout(730)
+   assert.ok(await p.evaluate(()=>!podiumTrack.paused&&podiumTrack.currentTime>0))
+   await p.locator('.finish16 button').first().waitFor({state:'visible',timeout:9700})
+   await act('again')
+ }
+ await act('skip')
+ assert.ok(await p.evaluate(()=>podiumTrack.paused))
+ await act('shelf');await act('toggle')
+ assert.equal(await p.locator('.prizes16 button').count(),1)
+ await act('cup0')
+ assert.equal(await p.locator('#cup16 canvas').count(),Number(gl))
+ if(gl){
+  const r=await p.locator('#cup16').boundingBox()
+  await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down()
+  const yaw=await p.evaluate(()=>rot16)
+  await p.mouse.move(r.x+r.width/2+72,r.y+r.height/2-24,{steps:5})
+  await p.mouse.up()
+  assert.ok(await p.evaluate(()=>rot16)-yaw>1.3)
+ }else assert.equal(await p.locator('#cup16 img').count(),1)
+ await act('attach');await p.reload();await p.waitForFunction(()=>typeof finish==='function');await p.evaluate(()=>finish())
+ assert.equal(await p.evaluate(()=>collection16.pin),0)
+ await tap('#pilot');await act('profilecup');await act('attach')
+ assert.equal(await p.evaluate(()=>collection16.pin),null)
+ assert.deepEqual(errs,[])
+ console.log(gl?'Ceremony, replay, skip, drag and pin OK':'Fallback, filter, skip and pin OK')
+ await b.close()
+}
+})().catch(e=>{console.error(String(e).slice(0,480));process.exit(1)})
