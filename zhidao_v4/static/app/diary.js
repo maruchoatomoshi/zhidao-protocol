@@ -164,13 +164,19 @@
         $("diaryBoard").replaceChildren();
         return;
       }
-      const [board, r] = await Promise.all([api(`/api/v4/seasons/${season.id}/diary/leaderboard`), loadRules()]);
+      $("diaryBoard").replaceChildren();
+      const r = await loadRules();
       if (season.is_member) {
         drawMine(await api(`/api/v4/seasons/${season.id}/diary/mine`), r);
       } else {
         mineHost.replaceChildren(node("p", "diary-note", "Вы смотрите рейтинг как организатор: своих оценок у вас нет."));
       }
-      drawBoard(board.items);
+      try {
+        const board = await api(`/api/v4/seasons/${season.id}/diary/leaderboard`);
+        drawBoard(board.items);
+      } catch (error) {
+        $("diaryBoard").replaceChildren(node("p", "diary-note", error.message));
+      }
     } catch (error) {
       mineHost.replaceChildren(node("p", "diary-note", error.message));
     }
