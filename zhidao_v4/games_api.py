@@ -25,7 +25,7 @@ from typing import Any, Literal
 from fastapi import Body, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import agent, cipher, outage, rooms, shop, smuggle, spy
+from . import games_admin, agent, cipher, outage, rooms, shop, smuggle, spy
 from .db import connect_database, immediate_transaction
 
 
@@ -94,6 +94,8 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
         finally:
             conn.close()
 
+    games_admin.register(app, database, current_principal, architect_writer, MODULES)
+
     def seated_ids(conn, room_id: int) -> set[int]:
         return {int(p["account_id"]) for p in rooms.players(conn, room_id)}
 
@@ -129,6 +131,9 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
         settings = json.loads(room["settings_json"])
         state = json.loads(room["state_json"])
         frames = shop.frames_for(conn, seated)
+        config = games_admin.config(conn, room["season_id"])
+        maximum = games_admin.limit(config, room["game"])
+        enabled = config.get("enabled", {}).get(room["game"], True)
         return {
             "room": {
                 "code": room["code"],
@@ -138,9 +143,10 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
                 "host_account_id": int(room["host_account_id"]),
                 "is_host": int(room["host_account_id"]) == viewer,
                 "settings": settings,
-                "joinable": module.joinable(room["status"], state),
+                "joinable": enabled and len(seated) < maximum and module.joinable(room["status"], state),
                 "min_players": module.MIN_PLAYERS,
-                "max_players": rooms.MAX_PLAYERS,
+                "max_players": maximum,
+                "prize_stars": config.get("stars", 10) if room["game"] == "smuggle" else 0,
             },
             "you": viewer,
             "players": [
@@ -178,12 +184,12 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
                 seated = seated_ids(conn, int(room["id"]))
                 now = rooms.utcnow()
                 points = module.tick(state, seated, now)
-                status, new_settings, more = handler(module, room, state, settings, seated, now)
+                status, new_settings, more = handler(conn, module, room, state, settings, seated, now)
                 for pid, amount in (more or {}).items():
                     points[pid] = points.get(pid, 0) + amount
                 if room["game"] == smuggle.GAME:
                     # Приз Контрабанды — настоящие ★: пишется в той же транзакции, что последний ход.
-                    smuggle.award(conn, state, now)
+                    smuggle.award(conn, state, now, room["season_id"])
                 if module.in_round(state):
                     # Миссия Тайного агента «сыграйте с целью за одним столом».
                     agent.note_room(conn, seated)
@@ -203,7 +209,7 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
                 settle(conn, room)
                 room = rooms.room_for_account(conn, principal.account_id)
             if room is None:
-                return {"room": None, "switches": rooms.switches(conn)}
+                return {"room": None, "switches": games_admin.switches(conn, principal.account_id)}
             return room_view(conn, room, principal.account_id)
 
     @app.post("/api/v4/games/rooms")
@@ -212,6 +218,8 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
         module = MODULES[payload.game]
         with database() as conn:
             with immediate_transaction(conn):
+                sid = rooms.resolve_season(conn, principal.account_id)
+                games_admin.require_entry(games_admin.config(conn, sid), payload.game)
                 room = rooms.create_room(conn, principal.account_id, payload.game,
                                          dict(module.DEFAULT_SETTINGS), rooms.utcnow())
             return room_view(conn, room, principal.account_id)
@@ -222,6 +230,14 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
         mark_present(principal.account_id)
         with database() as conn:
             with immediate_transaction(conn):
+                existing = rooms.load_room(conn, payload.code)
+                if existing and rooms.is_season_member(conn, principal.account_id, existing["season_id"]):
+                    seats = seated_ids(conn, existing["id"])
+                    if principal.account_id not in seats:
+                        config = games_admin.config(conn, existing["season_id"])
+                        games_admin.require_entry(config, existing["game"])
+                        if len(seats) >= games_admin.limit(config, existing["game"]):
+                            raise rooms.GameError("Все места за столом заняты.", 409)
                 room = rooms.join_room(
                     conn, principal.account_id, payload.code, rooms.utcnow(),
                     joinable=lambda r: MODULES[r["game"]].joinable(r["status"], json.loads(r["state_json"])),
@@ -241,12 +257,12 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
             with immediate_transaction(conn):
                 member_room(conn, code, principal.account_id)
                 rooms.leave_current(conn, principal.account_id, rooms.utcnow())
-            return {"room": None, "switches": rooms.switches(conn)}
+            return {"room": None, "switches": games_admin.switches(conn, principal.account_id)}
 
     @app.post("/api/v4/games/rooms/{code}/settings")
     def room_settings(code: str, body: dict[str, Any] | None = Body(default=None),
                       principal=Depends(csrf_principal)):
-        def handler(module, room, state, settings, seated, now):
+        def handler(conn, module, room, state, settings, seated, now):
             if int(room["host_account_id"]) != principal.account_id:
                 raise rooms.GameError("Настройки меняет ведущий.", 403)
             if module.in_round(state):
@@ -258,13 +274,20 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
     def game_action(code: str, game: str, action: str,
                     body: dict[str, Any] | None = Body(default=None),
                     principal=Depends(csrf_principal)):
-        def handler(module, room, state, settings, seated, now):
+        def handler(conn, module, room, state, settings, seated, now):
             if room["game"] != game:
                 raise rooms.GameError("В этой комнате другая игра.", 404)
+            if action == "start":
+                config = games_admin.config(conn, room["season_id"])
+                games_admin.require_entry(config, game)
+                if len(seated) > games_admin.limit(config, game):
+                    raise rooms.GameError("Слишком много игроков для нового лимита мест.", 409)
             status, points = module.act(
                 action, state, principal.account_id, body,
                 seated=seated, host=int(room["host_account_id"]), now=now, settings=settings,
             )
+            if game == smuggle.GAME and action == "start":
+                state["prize_stars"] = config.get("stars", smuggle.content()["prize"]["stars"])
             return status, None, points
         return act(code, principal.account_id, handler)
 
@@ -272,9 +295,8 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
 
     @app.get("/api/v4/games/switches")
     def game_switches(principal=Depends(current_principal)):
-        del principal
         with database() as conn:
-            return {"switches": rooms.switches(conn)}
+            return {"switches": games_admin.switches(conn, principal.account_id)}
 
     @app.post("/api/v4/games/switches/{game}")
     def set_game_switch(game: str, payload: SwitchPayload, principal=Depends(architect_writer)):
