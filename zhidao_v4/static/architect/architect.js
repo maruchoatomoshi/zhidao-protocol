@@ -197,6 +197,7 @@ function renderConsole() {
   accessPanelView.load();
   treasury.load();
   storePanel.load();
+  casePanel.load();
 }
 
 function renderOverview() {
@@ -364,6 +365,7 @@ function resetState() {
   accessPanelView.clear();
   treasury.clear();
   storePanel.clear();
+  casePanel.clear();
   clearDirectory();
   state.csrf = "";
   state.account = null;

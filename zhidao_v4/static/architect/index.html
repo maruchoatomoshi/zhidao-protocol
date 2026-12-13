@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./architect.css?v=20261213e">
   <link rel="stylesheet" href="/app/cosmetics.css">
   <link rel="stylesheet" href="/app/drops.css?v=20261213i">
+  <link rel="stylesheet" href="./odds.css?v=1">
   <link rel="stylesheet" href="./treasury.css?v=20261213g">
 </head>
 <body>
@@ -226,6 +227,28 @@
             <p id="accessNote" role="status"></p>
           </form>
         </details>
+        <details class="glass-panel" id="odds">
+          <summary>Кейсы · шансы и попытки</summary>
+          <div class="ecoLine">
+            <button type="button" class="ghost-button" id="oddsReload">Обновить</button>
+            <a id="oddsGrant" hidden target="_blank" rel="noopener">Выдать попытки и открыть журнал ↗</a>
+          </div>
+          <form id="oddsForm" hidden>
+            <fieldset id="oddsFields">
+              <p>Чем больше вес, тем выше шанс. Укажите 0, чтобы убрать приз. Каждый кейс должен содержать награду.</p>
+              <div class="ecoLine">
+                <button type="button" class="ghost-button" id="oddsBase">Исходные веса</button>
+                <button type="button" class="ghost-button" id="oddsHainan">Хайнань · 18 дней</button>
+                <button type="button" class="ghost-button" id="oddsUndo">Отменить правки</button>
+              </div>
+              <div id="oddsEstimate" aria-live="polite"></div>
+              <small>Прогноз на 18 открытий с нулевым запасом Гарантов. Дополнительные попытки отдельно. Шансы в карточках указаны до переброса.</small>
+              <div id="oddsTiers"></div>
+              <button class="primary-button" id="oddsSave">Сохранить шансы сезона</button>
+            </fieldset>
+          </form>
+          <p role="status" id="oddsNote"></p>
+        </details>
         <details class="glass-panel" id="store">
           <summary>Магазин · 6 коллекций</summary>
           <p id="storeInfo"></p>
@@ -425,11 +448,12 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213i" defer></script>
+  <script src="./architect.js?v=20261213j" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./odds.js?v=1" defer></script>
   <script src="./store.js?v=20261213i" defer></script>
   <script src="./treasury.js?v=20261213g" defer></script>
 </body>
