@@ -196,6 +196,7 @@ function renderConsole() {
   tripCalendar.update();
   accessPanelView.load();
   treasury.load();
+  storePanel.load();
 }
 
 function renderOverview() {
@@ -362,6 +363,7 @@ function resetState() {
   tripCalendar.clear();
   accessPanelView.clear();
   treasury.clear();
+  storePanel.clear();
   clearDirectory();
   state.csrf = "";
   state.account = null;

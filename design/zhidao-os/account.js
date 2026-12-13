@@ -24,7 +24,10 @@ window.account19 = (() => {
   launcher.className='gold'
   launcher.hidden=true
   launcher.textContent='Панель вожатого'
-  el('admin19').before(launcher)
+  const shopLink=document.createElement('a')
+  shopLink.textContent='Магазин'
+  shopLink.hidden=true
+  el('admin19').before(shopLink,launcher)
   const tools19={counselor:'Вожатый',diaries:'Дневники',rollcall:'Переклички'}
   let frame, staffSeason
   function leaveStaff(){
@@ -186,7 +189,7 @@ window.account19 = (() => {
     picker.replaceChildren()
     for(const key of ['name19','holder19','role19','serial19','points19','rep19','scans19','stars','state19'])el(key).textContent=''
     leaveStaff()
-    launcher.hidden=el('admin19').hidden=el('wallet19').hidden=true
+    shopLink.hidden=launcher.hidden=el('admin19').hidden=el('wallet19').hidden=true
     screen('local',note)
     if(loaded)location.replace('./?signedout=1')
   }
@@ -211,6 +214,8 @@ window.account19 = (() => {
     const previous=current
     current=seasons.find(s=>String(s.id)===picker.value)
     role()
+    shopLink.hidden=!(current?.is_member && current.status==='active')
+    if(!shopLink.hidden)shopLink.href='/app/?open=shop&season='+current.id
     if(current?.id!==previous?.id)hideAgenda()
     itinerary(key)
     if(!current?.is_member||current.id!==previous?.id){

@@ -8,6 +8,8 @@
   <title>ZHIDAO V4 · Architect Console</title>
   <link rel="stylesheet" href="./availability.css?v=20261213f">
   <link rel="stylesheet" href="./architect.css?v=20261213e">
+  <link rel="stylesheet" href="/app/cosmetics.css">
+  <link rel="stylesheet" href="/app/drops.css?v=20261213i">
   <link rel="stylesheet" href="./treasury.css?v=20261213g">
 </head>
 <body>
@@ -224,6 +226,16 @@
             <p id="accessNote" role="status"></p>
           </form>
         </details>
+        <details class="glass-panel" id="store">
+          <summary>Магазин · 6 коллекций</summary>
+          <p id="storeInfo"></p>
+          <div class="ecoLine">
+            <select id="storePick" aria-label="Коллекция"></select>
+            <button type="button" class="ghost-button" id="storeRefresh">Обновить</button>
+          </div>
+          <p id="storeNote" role="status"></p>
+          <div id="storeCards"></div>
+        </details>
         <details class="glass-panel" id="treasury">
           <summary>Экономика сезона <small id="ecoTotal"></small></summary>
           <div class="ecoLine"><strong id="ecoTitle"></strong><button class="ghost-button" id="ecoSync">Обновить</button></div>
@@ -413,10 +425,12 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213h" defer></script>
+  <script src="./architect.js?v=20261213i" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
+  <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./store.js?v=20261213i" defer></script>
   <script src="./treasury.js?v=20261213g" defer></script>
 </body>
 </html>

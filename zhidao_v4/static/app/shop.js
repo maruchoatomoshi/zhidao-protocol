@@ -208,7 +208,7 @@
     if (!cosmetics.length) return;
     const list = node("article", "shop-list");
     const head = node("div", "shop-list-head");
-    head.append(node("span", "shop-label", "КОСМЕТИКА ДНЯ · 装饰"), node("span", "shop-refresh", `смена в ${refreshTime()}`));
+    head.append(node("span", "shop-label", "КОЛЛЕКЦИЯ · 装饰"), node("span", "shop-refresh", `запас в ${refreshTime()}`));
     list.append(head);
     for (const item of cosmetics) {
       const row = node("div", "shop-row");
@@ -268,7 +268,7 @@
     details.append(preview(item, false), text, actions);
     win.append(details);
     win.append(node("div", "case-statusbar shop-statusbar",
-      `Товаров: ${data.vitrine.length} · смена ${dayLabel(data.refresh_at)} в ${refreshTime()}`));
+      `Товаров: ${data.vitrine.length} · пополнение ${dayLabel(data.refresh_at)} в ${refreshTime()}`));
     host.append(win);
   }
 
@@ -277,8 +277,18 @@
     host.replaceChildren();
     if (!data) return;
     if (!data.vitrine.length) {
-      host.append(node("p", "case-message", "Витрина пуста: сезон ещё не активен."));
+      host.append(node("p", "case-message", "Сейчас нет товаров в продаже."));
       return;
+    }
+    const group = data.collection;
+    if (group) {
+      const banner = node("div", "dropBanner");
+      banner.dataset.wallpaperPreview = group.codes[1];
+      banner.append(node("span", null, "0" + group.number + " / 06   ·   " + group.cn),
+        node("strong", null, group.name),
+        node("span", null, "Следующая коллекция " + dayLabel(group.changes_at) + " в " +
+          group.changes_at.slice(11, 16) + " · время сезона"));
+      host.append(banner);
     }
     if (isXp()) drawXpVitrine(host);
     else drawAquaVitrine(host);
@@ -408,30 +418,40 @@
     window.dispatchEvent(new CustomEvent("zhidao:cosmetics", { detail: equipped }));
   }
 
+  let refreshTimer, generation=0;
   async function load() {
+    const id=++generation;
+    clearTimeout(refreshTimer);
     if (!signedIn()) {
       data = null;
       $("shopVitrine").replaceChildren();
       $("shopMine").replaceChildren(node("p", "case-message", "Покупки появятся здесь после входа."));
-      $("shopDay").textContent = "витрина дня";
-      setStatus("Войдите, чтобы увидеть витрину дня.");
+      $("shopDay").textContent = "коллекции";
+      setStatus("Войдите, чтобы увидеть витрину.");
       applyCosmetics({});
       return;
     }
     try {
       const list = await seasons();
-      season = list.find((s) => s.is_member && s.status === "active") || list.find((s) => s.is_member) || null;
+      if (id !== generation) return;
+      season = list.find((s) => s.is_member && s.status === "active" && String(s.id) === params.get("season")) || list.find((s) => s.is_member && s.status === "active") || list.find((s) => s.is_member) || null;
       if (!season) {
         setStatus("Витрина откроется, когда вас включат в сезон.");
         applyCosmetics({});
         return;
       }
-      data = await api(`/api/v4/seasons/${season.id}/shop`);
+      const result = await api(`/api/v4/seasons/${season.id}/shop`);
+      if (id !== generation) return;
+      data = result;
+      refreshTimer = setTimeout(() => {
+        if (document.documentElement.dataset.currentScreen === "shop" && !busy) load();
+      }, Math.max(60000, Date.parse(data.refresh_at) - Date.now() + 1000));
+      armed = null;
       applyCosmetics(data.equipped);
       setStatus(data.season_status === "active" ? "" : "Сезон не активен: витрина закрыта.");
       draw();
     } catch (error) {
-      setStatus(error.message);
+      if (id === generation) setStatus(error.message);
     }
   }
 
@@ -447,11 +467,11 @@
     busy = true;
     drawVitrine();
     const old = pending.get(item.code);
-    const key = old && old.day === data.shop_day ? old.key : newKey();
-    pending.set(item.code, { key, day: data.shop_day });
+    const key = old && old.day === data.shop_day && old.price === item.price ? old.key : newKey();
+    pending.set(item.code, { key, day: data.shop_day, price: item.price });
     try {
       await api(`/api/v4/seasons/${season.id}/shop/buy`,
-        { method: "POST", body: { item_code: item.code, shop_day: data.shop_day }, key });
+        { method: "POST", body: { item_code: item.code, shop_day: data.shop_day, expected_price: item.price }, key });
       pending.delete(item.code);
       if (window.ZhidaoSounds) window.ZhidaoSounds.play("buy");
       busy = false;
@@ -484,12 +504,19 @@
     }
   }
 
+  const params = new URLSearchParams(location.search);
+  let launchShop = params.get("open") === "shop";
   window.addEventListener("zhidao:auth", (event) => {
     session = event.detail;
     contextPromise = null;
     armed = null;
     selected = null;
     pending.clear();
+    if (launchShop && signedIn()) {
+      launchShop = false;
+      showScreen("shop");
+      return;
+    }
     // Косметику применяем сразу после входа, а не только при открытии магазина:
     // обои и рамка должны быть на месте с первой секунды.
     load();
