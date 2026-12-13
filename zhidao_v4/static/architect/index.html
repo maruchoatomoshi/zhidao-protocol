@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./architect.css?v=20261213e">
   <link rel="stylesheet" href="/app/cosmetics.css">
   <link rel="stylesheet" href="/app/drops.css?v=20261213i">
+  <link rel="stylesheet" href="./notices.css?v=1">
   <link rel="stylesheet" href="./games.css?v=1">
   <link rel="stylesheet" href="./odds.css?v=1">
   <link rel="stylesheet" href="./treasury.css?v=20261213g">
@@ -227,6 +228,28 @@
             </fieldset>
             <p id="accessNote" role="status"></p>
           </form>
+        </details>
+        <details class="glass-panel" id="noticePanel">
+          <summary>Уведомления · приложение и MAX</summary>
+          <div class="ecoLine"><strong id="ntSeason"></strong><button class="ghost-button" id="ntSync">Обновить историю</button></div>
+          <form id="ntForm">
+            <fieldset id="ntFields" disabled>
+              <label>Получатели<select id="ntTo" required></select></label>
+              <label>Заголовок<input id="ntTitle" maxlength="100" required placeholder="Утренний сбор"></label>
+              <label>Сообщение<textarea id="ntBody" required rows="4" maxlength="1800" placeholder="Укажи время и место встречи"></textarea></label>
+              <label class="ecoLine"><input type="checkbox" id="ntMax">Также отправить в личные сообщения MAX</label>
+              <small id="ntChannel"></small>
+              <button class="ghost-button">Предпросмотр</button>
+            </fieldset>
+          </form>
+          <article id="ntPreview" hidden>
+            <strong id="ntAudience"></strong>
+            <h3 id="ntHeading"></h3><p id="ntCopy"></p>
+            <button type="button" class="primary-button" id="ntSend">Опубликовать</button>
+          </article>
+          <p role="status" id="ntNote"></p>
+          <h3>Последние 50 объявлений</h3>
+          <div id="ntHistory"></div>
         </details>
         <details class="glass-panel" id="gamePanel">
           <summary>Игры · доступ и награды</summary>
@@ -470,11 +493,12 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213k" defer></script>
+  <script src="./architect.js?v=20261213l" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./notices.js?v=1" defer></script>
   <script src="./games.js?v=1" defer></script>
   <script src="./odds.js?v=1" defer></script>
   <script src="./store.js?v=20261213i" defer></script>

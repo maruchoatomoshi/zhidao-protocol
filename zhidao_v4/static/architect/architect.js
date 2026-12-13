@@ -199,6 +199,7 @@ function renderConsole() {
   storePanel.load();
   casePanel.load();
   gamePanel.load();
+  noticePanel.load();
 }
 
 function renderOverview() {
@@ -368,6 +369,7 @@ function resetState() {
   storePanel.clear();
   casePanel.clear();
   gamePanel.clear();
+  noticePanel.clear();
   clearDirectory();
   state.csrf = "";
   state.account = null;

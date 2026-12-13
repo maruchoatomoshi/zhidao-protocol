@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0027**. Таблиц: **67**, явных индексов: **32**, триггеров: **7**.
+Последняя миграция: **0031**. Таблиц: **69**, явных индексов: **34**, триггеров: **7**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -40,6 +40,7 @@
 | 0025 | `0025_smuggle_market.sql` | Рынок Контрабанды, этап 2 (V4_GAMES.md §4.12): торговля на весь кампус на один день. |
 | 0026 | `0026_drop_disabled_at_scope_rooms.sql` | Two small schema defects, found while auditing the games work: a dead |
 | 0027 | `0027_beacons.sql` | Метки на кампусе (V4_GAMES.md §3.7): QR-табличка у каждой точки Захвата. |
+| 0031 | `0031_notices.sql` |  |
 
 ## Таблицы
 
@@ -1335,3 +1336,49 @@ _создана в 0027_
 
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (season_id, token)
+
+### Созданы в 0031 — `0031_notices.sql`
+
+#### `v4_notice_recipients`
+
+_создана в 0031_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `notice_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `read_at` | TEXT |  |  |  |
+| `binding` | TEXT |  |  |  |
+| `delivery` | TEXT | да |  |  |
+
+Внешние ключи:
+- (account_id) → `v4_accounts`(id)
+- (notice_id) → `v4_notices`(id)
+
+Индексы и уникальность:
+- `v4_notice_inbox`: индекс — (account_id, notice_id)
+
+#### `v4_notices`
+
+_создана в 0031_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  |  | 1 |
+| `season_id` | INTEGER | да |  |  |
+| `author_id` | INTEGER | да |  |  |
+| `request_key` | TEXT | да |  |  |
+| `fingerprint` | TEXT | да |  |  |
+| `audience` | TEXT | да |  |  |
+| `title` | TEXT | да |  |  |
+| `body` | TEXT | да |  |  |
+| `via_max` | INTEGER | да |  |  |
+| `created_at` | TEXT | да | `strftime('%Y-%m-%dT%H:%M:%fZ','now')` |  |
+
+Внешние ключи:
+- (author_id) → `v4_accounts`(id)
+- (season_id) → `v4_seasons`(id)
+
+Индексы и уникальность:
+- из определения таблицы: UNIQUE-ограничение — (author_id, request_key)
+- `v4_notices_history`: индекс — (season_id, id)

@@ -180,6 +180,7 @@ window.account19 = (() => {
     revision++
     user=null
     seasons=[]
+    window.mountInbox?.(null)
     current=null
     desk.hidden=desk.inert=true
     if(pass.open)pass.close()
@@ -282,6 +283,10 @@ window.account19 = (() => {
       script.onerror=reject
       document.body.append(script)
     })
+    const notices=document.createElement('script')
+    notices.src='../inbox.js?v=1'
+    notices.onload=()=>window.mountInbox?.(user?.account.id)
+    document.body.append(notices)
     loaded=true
     gate.hidden=true
     desk.inert=false
