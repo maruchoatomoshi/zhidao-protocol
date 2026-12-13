@@ -1,4 +1,5 @@
 """Season announcements with timed visibility. No ledger or price changes."""
+import json
 from contextlib import closing
 from datetime import datetime
 from typing import Literal
@@ -58,7 +59,20 @@ def visible(db, account):
         now = clock(row["timezone"])
         if now < row["ends"]:
             result.append(dict(row, live=row["starts"] <= now))
-    return result
+    seasons = db.execute("""SELECT s.name, s.timezone, s.metadata_json FROM v4_seasons s
+        JOIN v4_season_memberships m ON m.season_id=s.id
+        WHERE m.account_id=? AND m.status='active' AND s.status='active'""", (account,))
+    for season in seasons:
+        now = clock(season["timezone"])
+        for event in json.loads(season["metadata_json"] or "{}").get("promotions", []):
+            if event["end"] <= now:
+                continue
+            result.append(dict(title=event["title"], body=event.get("text", ""), kind=event["kind"],
+                               starts=event["start"], ends=event["end"], season=season["name"],
+                               timezone=season["timezone"], live=event["start"] <= now,
+                               product=event.get("product", ""), percent=event.get("percent", 0),
+                               single=bool(event.get("item"))))
+    return sorted(result, key=lambda e: (not e["live"], e["starts"]))
 
 
 def audit(db, actor, sid, cid, action):

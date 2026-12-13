@@ -175,7 +175,22 @@ def weights(data):
 
 def season_rules(season):
     meta = json.loads(season['metadata_json'] or '{}')
-    return apply_weights(meta.get('case_weights', {}))
+    from copy import deepcopy
+    from .promotions import active
+
+    base = apply_weights(meta.get('case_weights', {}))
+    if not active(season, 'double'):
+        return base
+    data = deepcopy(base)
+    for tier in data['tiers']:
+        for prize in tier['prizes']:
+            reward = prize['reward']
+            if reward['kind'] == 'stars':
+                reward['amount'] *= 2
+                prize['name_ru'] = ('Джекпот · ' if prize['code'] == 'jackpot' else '') + f"+{reward['amount']}★ · ×2"
+    data['status_note'] = 'Двойные звёзды из кейсов'
+    data['rules_version'] = hashlib.sha256(encoded(data).encode()).hexdigest()[:16]
+    return data
 
 
 def apply_weights(values):

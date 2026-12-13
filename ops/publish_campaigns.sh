@@ -25,8 +25,8 @@ campaign=migrations/v4/0033_campaigns.sql
 for other in migrations/v4/003{1,2,3}_*.sql; do
   [[ ! -e $other || $other == "$migration" || $other == "$activity" || $other == "$campaign" ]] || { echo "Migration conflict. Nothing installed."; exit 1; }
 done
-files=("$migration" "$activity" "$campaign" zhidao_v4/{campaigns,participant_cards,analytics,readiness,music,awards,rep,notices,games_admin,games_api,smuggle,cases,cases_api,shop,shop_api,counselor,rollcall,diary_api,diary,availability,api,economy_api}.py
-       "$dir"/{campaigns.js,campaigns.css,cards.js,cards.css,analytics.js,analytics.css,readiness.js,readiness.css,music.js,music.css,awards.js,awards.css,notices.js,notices.css,games.js,games.css,odds.js,odds.css,store.js,treasury.css,treasury.js,availability.css,availability.js,architect.js,index.html}
+files=("$migration" "$activity" "$campaign" zhidao_v4/{campaigns,promotions,participant_cards,analytics,readiness,music,awards,rep,notices,games_admin,games_api,smuggle,cases,cases_api,shop,shop_api,counselor,rollcall,diary_api,diary,availability,api,economy_api}.py
+       "$dir"/{campaigns.js,campaigns.css,promotions.js,promotions.css,cards.js,cards.css,analytics.js,analytics.css,readiness.js,readiness.css,music.js,music.css,awards.js,awards.css,notices.js,notices.css,games.js,games.css,odds.js,odds.css,store.js,treasury.css,treasury.js,availability.css,availability.js,architect.js,index.html}
        "$app"/{inbox.js,inbox.css,games.js,game-smuggle.js,cases.js,case-play.js,drops.css,drops.json,guide.js,shop.js,cosmetics.js,counselor.html,counselor.js,counselor.css,counselor-shell.css,rollcall.html,rollcall.css,rollcall.js,diaries.html,diaries.js,diaries.css,availability.css,availability.js,diary.js,index.html} "$os/account.js" "$os/signed.js")
 stage=$(mktemp -d "$PWD/.notices-release-XXXXXXXX")
 echo "Backup: $stage/previous"
@@ -99,7 +99,9 @@ stats_import = b"from .analytics import register_analytics" + nl
 stats_call = b"    register_analytics(app, _architect_reader)" + nl
 cards_import = b"from .participant_cards import register_cards" + nl
 cards_call = b"    register_cards(app, _architect_reader)" + nl
-original = raw.replace(cards_import,b"").replace(cards_call,b"").replace(stats_import,b"").replace(stats_call,b"").replace(ready_import,b"").replace(ready_call,b"").replace(music_import,b"").replace(music_call,b"").replace(award_import,b"").replace(award_call,b"").replace(notice_import,b"").replace(notice_call,b"").replace(imp,b"").replace(hook,b"").replace(register,b"")
+promo_import = b"from .promotions import register_promotions" + nl
+promo_call = b"    register_promotions(app, _architect_reader, _architect_writer, _current_principal)" + nl
+original = raw.replace(promo_import,b"").replace(promo_call,b"").replace(cards_import,b"").replace(cards_call,b"").replace(stats_import,b"").replace(stats_call,b"").replace(ready_import,b"").replace(ready_call,b"").replace(music_import,b"").replace(music_call,b"").replace(award_import,b"").replace(award_call,b"").replace(notice_import,b"").replace(notice_call,b"").replace(imp,b"").replace(hook,b"").replace(register,b"")
 require(original.count(calendar) == original.count(call) == 1, "calendar")
 prior = original.replace(calendar,b"").replace(call,b"")
 bare = prior.replace(b"from .roster_api import register_roster"+nl,b"").replace(
@@ -125,7 +127,9 @@ prior_ready = result
 result = result.replace(ready_import,ready_import+stats_import).replace(ready_call,ready_call+stats_call)
 prior_stats = result
 result = result.replace(stats_import,stats_import+cards_import).replace(stats_call,stats_call+cards_call)
-require(raw in (original,previous,prior_notice,prior_award,prior_music,prior_ready,prior_stats,result), "partial installation")
+prior_cards = result
+result = result.replace(cards_import,cards_import+promo_import).replace(cards_call,cards_call+promo_call)
+require(raw in (original,previous,prior_notice,prior_award,prior_music,prior_ready,prior_stats,prior_cards,result), "partial installation")
 compile(result, "api.py", "exec")
 target.write_bytes(result)
 PY
@@ -197,7 +201,7 @@ PYTHON
       updated=8f95e6730018c0ce55d59333b9e979296298b009
       newindex=ef523e5433981e289a7a6839b8bd8a645980370f
       newsindex=4bd2089886d0c6121c2fe39b2c4b4759fb45473f
-      if [[ $actual == "$newsindex" || $(sed 's/inbox.js?v=003d2bb0ab/inbox.js?v=2abeb15fd7/' "$f" | git hash-object --stdin) == "$newsindex" ]]; then
+      if [[ $actual == "$newsindex" || $(sed -e 's/inbox.js?v=003d2bb0ab/inbox.js?v=2abeb15fd7/' -e 's/inbox.js?v=c7d35a9ab1/inbox.js?v=2abeb15fd7/' "$f" | git hash-object --stdin) == "$newsindex" ]]; then
         cp -p "$f" "$stage/previous/$f"
         cp "$f" "$stage/new/$f"
         continue
@@ -261,8 +265,17 @@ PYTHON
     fi
     if ! cmp -s "$f" "$stage/new/$f"; then
       actual=$(git hash-object "$f")
+      [[ $f == "$dir/index.html" && $actual == a90a9b359f3a290d1a1f7646d8845ab104e715f6 ]] ||
+      [[ $f == "$dir/architect.js" && $actual == b6403325b3a448c72835b6a9ca692a9ffe5c8084 ]] ||
+      [[ $f == "$app/inbox.js" && $actual == 003d2bb0abc59a0cead8cd4deee78ded9612a89e ]] ||
+      [[ $f == zhidao_v4/campaigns.py && $actual == ab9e8c3b58d7688734b25ddf96e032530a4628cd ]] ||
       [[ $f == "$dir/index.html" && $actual == e29e1f8b8d906c845dffe94e0b2f42beca2f0fe1 ]] ||
         [[ $f == "$dir/architect.js" && $actual == bdbb71c86826f72c54e53efa2824bba2dbf40251 ]] ||
+        [[ $f == "$dir/index.html" && $actual == 5b5456474f0da6db4ce60cac0fe7f3602c1da87c ]] ||
+        [[ $f == "$dir/architect.js" && $actual == 94ba43da3734fabe87536745679814dd6e4c5f20 ]] ||
+        [[ $f == "zhidao_v4/shop.py" && $actual == a0c63500f5c72c92e2b9c9db4a5a69d7fd445298 ]] ||
+        [[ $f == "zhidao_v4/cases.py" && $actual == 9a489b027fedfcf3074168158b28649cc5d51035 ]] ||
+        [[ $f == "$os/account.js" && $actual == 308ab8e5132df756a8753d565544769205435977 ]] ||
         [[ $f == "$app/inbox.js" && $actual == dcab10a9dfe80934ee89acca8243ebe704591ed9 ]] ||
         [[ $f == zhidao_v4/notices.py && $actual == b0bfcf514861f387a0a9b28288f868c6f460b258 ]] ||
         [[ $f == "$os/account.js" && $actual == 7b8c3bdf4beaa995dc2c1dcb31ac2e3986ab70cd ]] ||
@@ -308,11 +321,11 @@ PYTHON
         { echo "Unexpected version: $f ($actual). Nothing installed."; exit 1; }
     fi
     cp -p "$f" "$stage/previous/$f"
-  elif [[ $f != "$campaign" && $f != zhidao_v4/campaigns.py && $f != "$dir/campaigns.js" && $f != "$dir/campaigns.css" && $f != "$migration" && $f != "$activity" && $f != zhidao_v4/participant_cards.py && $f != "$dir/cards.js" && $f != "$dir/cards.css" && $f != zhidao_v4/analytics.py && $f != "$dir/analytics.js" && $f != "$dir/analytics.css" && $f != zhidao_v4/readiness.py && $f != "$dir/readiness.js" && $f != "$dir/readiness.css" && $f != zhidao_v4/music.py && $f != "$dir/music.js" && $f != "$dir/music.css" && $f != zhidao_v4/awards.py && $f != "$dir/awards.js" && $f != "$dir/awards.css" && $f != zhidao_v4/notices.py && $f != "$dir/notices.js" && $f != "$dir/notices.css" && $f != "$app/inbox.js" && $f != "$app/inbox.css" && $f != zhidao_v4/games_admin.py && $f != "$dir/games.js" && $f != "$dir/games.css" && $f != */odds.js && $f != */odds.css && $f != */store.js && $f != */drops.css && $f != */drops.json && $f != */counselor.* && $f != */counselor-shell.css && $f != */rollcall.* && $f != */diaries.* && $f != */availability.* && $f != */treasury.* ]]; then
+  elif [[ $f != "$campaign" && $f != zhidao_v4/campaigns.py && $f != "$dir/campaigns.js" && $f != "$dir/campaigns.css" && $f != "$migration" && $f != "$activity" && $f != zhidao_v4/promotions.py && $f != "$dir/promotions.js" && $f != "$dir/promotions.css" && $f != zhidao_v4/participant_cards.py && $f != "$dir/cards.js" && $f != "$dir/cards.css" && $f != zhidao_v4/analytics.py && $f != "$dir/analytics.js" && $f != "$dir/analytics.css" && $f != zhidao_v4/readiness.py && $f != "$dir/readiness.js" && $f != "$dir/readiness.css" && $f != zhidao_v4/music.py && $f != "$dir/music.js" && $f != "$dir/music.css" && $f != zhidao_v4/awards.py && $f != "$dir/awards.js" && $f != "$dir/awards.css" && $f != zhidao_v4/notices.py && $f != "$dir/notices.js" && $f != "$dir/notices.css" && $f != "$app/inbox.js" && $f != "$app/inbox.css" && $f != zhidao_v4/games_admin.py && $f != "$dir/games.js" && $f != "$dir/games.css" && $f != */odds.js && $f != */odds.css && $f != */store.js && $f != */drops.css && $f != */drops.json && $f != */counselor.* && $f != */counselor-shell.css && $f != */rollcall.* && $f != */diaries.* && $f != */availability.* && $f != */treasury.* ]]; then
     echo "Missing $f. Nothing installed."; exit 1
   fi
 done
-sed -i 's/inbox.js?v=2abeb15fd7/inbox.js?v=003d2bb0ab/' "$stage/new/$app/index.html"
+sed -i -e 's/inbox.js?v=003d2bb0ab/inbox.js?v=c7d35a9ab1/' -e 's/inbox.js?v=2abeb15fd7/inbox.js?v=c7d35a9ab1/' "$stage/new/$app/index.html"
 .venv/bin/python -m py_compile "$stage/new/zhidao_v4/"*.py
 for f in "${files[@]}"; do
   if ! cmp -s "$f" "$stage/new/$f"; then
@@ -328,7 +341,7 @@ for f in "${files[@]}"; do
 done
 if ((restart)); then systemctl restart "$service"; ready; fi
 get "$api/health" | .venv/bin/python -c 'import json,sys; assert json.load(sys.stdin)["schema_version"] >= 33'
-for endpoint in admin/campaigns/1 admin/cards/1 admin/cards/1/1 admin/analytics/1 admin/readiness/1 admin/music/1 seasons/1/music admin/awards/1 notices admin/notices/1 admin/games/1 admin/case-rules/1 admin/shop/1 admin/availability/1 availability seasons/1/balance seasons/1/economy/journal seasons/1/diary/day seasons/1/rollcalls seasons/1/counselor; do
+for endpoint in admin/campaigns/1 admin/promotions/1 seasons/1/promotions admin/cards/1 admin/cards/1/1 admin/analytics/1 admin/readiness/1 admin/music/1 seasons/1/music admin/awards/1 notices admin/notices/1 admin/games/1 admin/case-rules/1 admin/shop/1 admin/availability/1 availability seasons/1/balance seasons/1/economy/journal seasons/1/diary/day seasons/1/rollcalls seasons/1/counselor; do
   [[ $(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$api/$endpoint") == 401 ]]
 done
 for f in "${files[@]}"; do

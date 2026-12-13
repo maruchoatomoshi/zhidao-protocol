@@ -133,9 +133,12 @@ window.account19 = (() => {
   async function itinerary(key){
     if(!current?.is_member || current.status!=='active'){hideAgenda();return}
     try{
-      const data=await api('itinerary/'+current.id)
+      const [data,promo]=await Promise.all([
+        api('itinerary/'+current.id),
+        api('seasons/'+current.id+'/promotions').catch(()=>({events:[]}))
+      ])
       if(key!==revision)return
-      if(data.phase!=='active'||!data.events.length){hideAgenda();return}
+      if(data.phase!=='active'||(!data.events.length&&!promo.events.length)){hideAgenda();return}
       const upcoming=data.events.find(e=>e.day>data.today||(e.day===data.today&&e.end>data.time))
       const dayText=d=>d===data.today?'Сегодня':new Date(d+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'})
       const ongoing=e=>e.day===data.today&&e.start<=data.time&&data.time<e.end
@@ -149,6 +152,9 @@ window.account19 = (() => {
       if(upcoming){
         add(next,'small',(ongoing(upcoming)?'Сейчас':dayText(upcoming))+' · '+upcoming.start)
         add(next,'strong',upcoming.title)
+      }else if(promo.events.length){
+        add(next,'small',promo.events[0].start<=promo.now?'Сейчас':'Скоро')
+        add(next,'strong',promo.events[0].title)
       }else add(next,'strong','Расписание')
       next.hidden=false
       el('weather17').hidden=true
@@ -159,6 +165,18 @@ window.account19 = (() => {
       close.onclick=()=>agenda.close()
       add(agenda,'h2',data.name)
       add(agenda,'small','Время поездки · '+data.timezone)
+      if(promo.events.length){
+        add(agenda,'h3','Праздники и акции')
+        const stamp=s=>s.slice(8,10)+'.'+s.slice(5,7)+' '+s.slice(11)
+        for(const e of promo.events){
+          const box=add(agenda,'article','')
+          add(box,'b',(e.start<=promo.now?'Сейчас · ':'')+e.title)
+          add(box,'p',stamp(e.start)+' – '+stamp(e.end))
+          if(e.kind==='double')add(box,'p','Звёзды из кейсов ×2')
+          if(e.kind==='sale')add(box,'p','−'+e.percent+'% · '+(e.product||'вся витрина')+(e.product?' · при наличии на витрине':''))
+          if(e.text)add(box,'small',e.text)
+        }
+      }
       let last=''
       const events=upcoming?data.events.filter(e=>e.day>=data.today):data.events
       for(const e of events){

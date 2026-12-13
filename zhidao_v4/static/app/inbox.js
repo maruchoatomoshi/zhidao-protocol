@@ -60,7 +60,8 @@
   function campaign(row){
     const details=document.createElement("details"), title=document.createElement("summary"),
       stamp=document.createElement("small"), body=document.createElement("p");
-    const kind={holiday:"Праздник",challenge:"Испытание",shop:"Магазин"}[row.kind];
+    const kind={holiday:"Праздник",challenge:"Испытание",shop:"Магазин",double:"×2 звёзд из кейсов",
+      sale:"Скидка "+row.percent+"%"+(row.single?(row.product?" · "+row.product:" на один товар"):" на всю витрину")}[row.kind];
     title.textContent=(row.live?"Сейчас":"Скоро")+" · "+kind+" · "+row.title;
     stamp.textContent=row.season+" · "+row.starts.replace("T"," ")+" — "+row.ends.replace("T"," ")+" · "+row.timezone;
     body.textContent=row.body;

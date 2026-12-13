@@ -126,12 +126,21 @@ def offers(season):
 
 
 def _ensure_stock(conn, season, day, group):
+    from .promotions import active
     available = offers(season)
+    sales = active(season, "sale")
     chosen = {}
     for code in [WALK_CODE, *group["codes"]]:
         item = available[code]
         if not item["enabled"]:
             continue
+        sale = next((s for s in sales if not s["item"] or s["item"] == code), None)
+        if sale:
+            original = item["price"]
+            item["price"] = max(1, original * (100 - sale["percent"]) // 100)
+            item["note_ru"] = f'{sale["title"]} · было {original}★. ' + item["note_ru"]
+            item["promo_id"] = sale["id"]
+            item["regular_price"] = original
         chosen[code] = item
         conn.execute(
             """INSERT OR IGNORE INTO v4_shop_stock(season_id, shop_day, item_code, stock, sold)
@@ -247,6 +256,8 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     )
     details = {"item_code": item_code, "price": item["price"], "shop_day": today,
                "catalogue_version": catalogue()["catalogue_version"]}
+    if "promo_id" in item:
+        details.update(promo_id=item["promo_id"], regular_price=item["regular_price"])
     cursor = conn.execute(
         """INSERT INTO v4_economy_operations(season_id, account_id, actor_account_id, operation,
                stars_delta, scans_delta, rep_delta, stars_after, scans_after, rep_after, details_json)

@@ -30,6 +30,7 @@ class CampaignTests(unittest.TestCase):
         CREATE TABLE v4_audit_log(actor_account_id,season_id,action,entity_type,entity_id);
         """)
         db.executescript((Path(__file__).resolve().parents[1]/"migrations/v4/0033_campaigns.sql").read_text())
+        db.execute("ALTER TABLE v4_seasons ADD COLUMN metadata_json TEXT")
         self.allowed = True
         def principal():
             if not self.allowed:
@@ -67,6 +68,19 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(self.client.post(self.url+"/1/publish").status_code,409)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM v4_audit_log").fetchone()[0],3)
 
+    def test_promotions_in_inbox(self):
+        import json
+        event = dict(title="Скидка", start=self.item["starts"], end=self.item["ends"],
+                     kind="sale", percent=20, item="gift")
+        self.db.execute("UPDATE v4_seasons SET metadata_json=?", (json.dumps({"promotions":[event]}),))
+        self.assertEqual(visible(self.db,3), [])
+        row, = visible(self.db,2)
+        self.assertTrue(row["single"])
+        self.assertEqual(row["percent"], 20)
+        self.assertFalse(row["live"])
+        self.now.return_value = event["end"]
+        self.assertEqual(visible(self.db,2), [])
+
     def test_limits(self):
         for end in ("2027-01-19T13:00","2027-01-02T18:00","2027-01-03T25:00"):
             self.assertEqual(self.client.post(self.url,json=dict(self.item,ends=end)).status_code,422)
@@ -74,3 +88,44 @@ class CampaignTests(unittest.TestCase):
         self.allowed = False
         self.assertEqual(self.client.get(self.url).status_code,403)
         self.assertEqual(self.client.post(self.url,json=self.item).status_code,403)
+
+    def test_inbox_and_economy_share_window(self):
+        import json
+        from zhidao_v4 import shop, cases
+        timer = self.enterContext(patch("zhidao_v4.promotions.clock"))
+        self.db.execute("""CREATE TABLE v4_shop_stock(season_id,shop_day,item_code,stock,sold,
+                         PRIMARY KEY(season_id,shop_day,item_code))""")
+        group = shop.catalogue()["sets"][0]
+        code = group["codes"][0]
+        name = shop.items_by_code()[code]["name_ru"]
+        window = dict(start=self.item["starts"], end=self.item["ends"], title="Праздник")
+        sale = dict(window, id="s", kind="sale", item=code, percent=50, product=name)
+        bonus = dict(window, id="b", kind="double")
+        baseline = shop.offers({"metadata_json":"{}"})
+        def prizes(data):
+            return [p["reward"] for tier in data["tiers"] for p in tier["prizes"]]
+        regular = prizes(cases.rules())
+        self.assertTrue(any(r["kind"] == "stars" for r in regular))
+        for target in (code, ""):
+            sale.update(item=target, product=name if target else "")
+            meta = json.dumps({"promotions":[sale,bonus]})
+            self.db.execute("UPDATE v4_seasons SET metadata_json=? WHERE id=1", (meta,))
+            season = self.db.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()
+            for now, live in [("2027-01-02T17:59",False),(window["start"],True),
+                              ("2027-01-03T00:59",True),(window["end"],False)]:
+                timer.return_value = self.now.return_value = now
+                rows = visible(self.db,2)
+                if now == window["end"]:
+                    self.assertEqual(rows, [])
+                else:
+                    self.assertEqual([r["live"] for r in rows], [live,live])
+                    self.assertEqual(rows[0]["product"],sale["product"])
+                stock = shop._ensure_stock(self.db,season,now[:10],group)
+                self.assertIn(code,stock)
+                for key, item in stock.items():
+                    price = baseline[key]["price"]
+                    expected = max(1,price//2) if live and target in ("",key) else price
+                    self.assertEqual(item["price"],expected)
+                expected = [dict(r,amount=r["amount"]*2) if live and r["kind"]=="stars" else r
+                            for r in regular]
+                self.assertEqual(prizes(cases.season_rules(season)),expected)
