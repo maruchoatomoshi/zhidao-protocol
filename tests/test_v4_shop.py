@@ -213,8 +213,30 @@ class ShopTests(unittest.TestCase):
             note = shop.announcement(season, groups, current, late)
             self.assertEqual(note["number"], 2)
             self.assertEqual(note["name"], groups[1]["name"])
+            self.assertEqual(note["hours"], 18)  # 05.01 05:00 UTC → смена в 23:00 UTC
             groups, finale = shop.rotation(conn, season, "2027-01-17")
             self.assertIsNone(shop.announcement(season, groups, finale, late))
+        finally:
+            conn.close()
+
+    def test_schedule_hides_future_names_and_marks_a_complete_collection(self):
+        self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-18' WHERE id=1")
+        conn = connect_database(self.path)
+        try:
+            season = conn.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()
+            groups, current = shop.rotation(conn, season, "2027-01-06")
+            owned = {code: 1 for code in groups[0]["codes"]}
+            owned[groups[1]["codes"][0]] = 1
+            rows = shop.schedule(groups, current, None, owned)
+            self.assertEqual([r["status"] for r in rows], ["past", "now", "next", "next", "next", "next"])
+            self.assertTrue(rows[0]["complete"])
+            self.assertEqual((rows[1]["owned"], rows[1]["total"], rows[1]["complete"]), (1, 5, False))
+            self.assertEqual([r["name"] for r in rows[2:]], [None] * 4)
+            self.assertEqual([r["owned"] for r in rows[2:]], [None] * 4)
+            note = {"number": 3, "name": groups[2]["name"], "cn": groups[2]["cn"], "starts_at": "x"}
+            rows = shop.schedule(groups, current, note, owned)
+            self.assertEqual(rows[2]["name"], groups[2]["name"])
+            self.assertIsNone(rows[3]["name"])
         finally:
             conn.close()
 

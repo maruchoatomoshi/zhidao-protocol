@@ -1,0 +1,24 @@
+/* Магазин OS в сезоне: убираем демо-метки, добавляем плашку коллекции. Подключается в окно автомата (CSP: только свои файлы). */
+#day,#wallet small{display:none!important}
+#season19{background:linear-gradient(#0f4a8f,#06234f 55%,#041a3d);border:1px solid #aceaff;border-radius:18px;color:#fff;padding:12px;box-shadow:0 0 0 2px #002361bf,0 10px 30px #000f3fb0,inset 0 2px 3px #71daff70}
+#season19 .ribbon b{font:700 15px Arial,SC,sans-serif;color:#ffe27a;letter-spacing:.02em}
+#coll19{position:absolute;top:calc(var(--nav) + 6px);left:50%;transform:translateX(-50%);z-index:3;width:auto;max-width:92vw;min-height:34px;padding:0 14px;gap:9px;font-size:13px;border-radius:20px;white-space:nowrap}
+#coll19 .pips19{display:inline-flex;gap:4px}
+.pips19 i{width:9px;height:9px;border-radius:50%;background:#ffffff22;border:1px solid #9fdcff;display:inline-block}
+.pips19 i.on{background:linear-gradient(#fffbd0,#ffc92e);border-color:#fff6b0;box-shadow:0 0 5px #ffd24d}
+#coll19.done{box-shadow:var(--line),0 0 14px #ffd24d}
+#coll19 b.new19{width:9px;height:9px;border-radius:50%;background:#ff5d5d;box-shadow:0 0 6px #ff5d5d;min-height:0;padding:0}
+#season19{width:360px}
+#season19 .ribbon{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row19{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;align-items:center;padding:9px 10px;margin:6px 0;border-radius:14px;background:#0a2a63aa;border:1px solid #6fc3f866;color:#fff}
+.row19.now{border-color:#ffd24d;background:linear-gradient(#19579bcc,#0a2f6bdd);box-shadow:0 0 10px #ffd24d55}
+.row19.next{opacity:.8}
+.row19.done19{border-color:#ffd24d}
+.row19 .n19{grid-row:1/3;font:700 18px Arial,sans-serif;color:#ffe27a;text-align:center}
+.row19 .nm19{font:700 14px Arial,SC,sans-serif}
+.row19 .nm19 small{font-weight:400;color:#9fdcff;margin-left:4px}
+.row19 .dt19{font-size:12px;color:#9fdcff}
+.row19 .st19{grid-row:1/3;grid-column:3;text-align:right;font-size:12px}
+.row19 .st19 .tag19{display:block;margin-top:3px;font-weight:700;color:#ffe27a}
+.tease19{margin:6px 0 2px;padding:9px 10px;border-radius:14px;background:linear-gradient(#5a2c9acc,#2a1260cc);border:1px solid #d6b3ff;color:#fff;font-size:13px}
+@media(max-width:360px){#coll19 .lb19{display:none}}

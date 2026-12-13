@@ -127,6 +127,27 @@ def rotation(conn, season, day):
     return groups, groups[current]
 
 
+def schedule(groups, current, announce, owned: dict[str, int]):
+    """Шесть коллекций сезона для экрана: прошлые и текущая открыты, будущие — только даты.
+
+    Название будущей коллекции появляется вместе с анонсом. «Собрана» — все пять
+    вещей у человека; отметка считается по купленному, отдельно её не храним."""
+    rows = []
+    for group in groups:
+        number = group["number"]
+        shown = number <= current["number"] or bool(announce and announce["number"] == number)
+        have = sum(1 for code in group["codes"] if owned.get(code))
+        known = number <= current["number"]
+        rows.append({
+            "number": number, "starts_on": group["starts_on"], "ends_on": group["ends_on"],
+            "status": "past" if number < current["number"] else "now" if number == current["number"] else "next",
+            "name": group["name"] if shown else None, "cn": group["cn"] if shown else None,
+            "total": len(group["codes"]), "owned": have if known else None,
+            "complete": known and have == len(group["codes"]),
+        })
+    return rows
+
+
 def announcement(season, groups, current, now: datetime | None = None):
     """Следующая коллекция — только за сутки до запуска; раньше её не видно."""
     if current["number"] >= len(groups):
@@ -136,7 +157,7 @@ def announcement(season, groups, current, now: datetime | None = None):
     if left > timedelta(hours=ANNOUNCE_HOURS):
         return None
     return {"number": following["number"], "name": following["name"], "cn": following["cn"],
-            "starts_at": current["changes_at"]}
+            "starts_at": current["changes_at"], "hours": max(1, -(-int(left.total_seconds()) // 3600))}
 
 
 def offers(season):
@@ -192,6 +213,7 @@ def state(conn, account_id: int, season_id: int) -> dict:
     groups, group = rotation(conn, season, day)
     chosen = _ensure_stock(conn, season, day, group) if season["status"] == "active" else {}
     owned = _owned(conn, account_id, season_id)
+    announce = announcement(season, groups, group)
     catalogue_items = items_by_code()
     vitrine = []
     for row in conn.execute(
@@ -213,7 +235,8 @@ def state(conn, account_id: int, season_id: int) -> dict:
         "season_status": season["status"],
         "shop_day": day,
         "collection": group,
-        "announce": announcement(season, groups, group),
+        "announce": announce,
+        "schedule": schedule(groups, group, announce, owned),
         "refresh_at": refresh_at(season, day),
         "stars": full_wallet(conn, account_id, season_id)["stars"],
         "vitrine": vitrine,

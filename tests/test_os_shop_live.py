@@ -50,6 +50,17 @@ class OsShopLiveTests(unittest.TestCase):
         self.assertIn("parent.shopLive.paint(i,e)", mart)
         self.assertIn("parent.shopLive.frame(i,e,s)", mart)
 
+    def test_collection_screen_ships_its_own_stylesheet_because_of_csp(self):
+        # CSP: style-src 'self' — встроенные <style> в окне автомата не работают.
+        signed = self.read("signed.js")
+        self.assertIn("shop-live.css", signed)
+        self.assertNotIn("createElement('style')", signed[signed.index("const shopLive"):])
+        css = self.read("shop-live.css")
+        for needle in ("#coll19", "#season19", ".row19", ".tease19"):
+            self.assertIn(needle, css)
+        for needle in ("shopLive.ui(d)", "Собрана ✓", "Тайная коллекция", "note.hours"):
+            self.assertIn(needle, signed)
+
     def test_mart_source_is_shipped_for_the_signed_shell(self):
         self.assertGreater(len((OS / "mart-src.txt").read_text().strip()), 1000)
 

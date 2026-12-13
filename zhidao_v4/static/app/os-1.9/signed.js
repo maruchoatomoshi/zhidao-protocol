@@ -105,8 +105,11 @@ function paintFrame19(c,code,s){
   else if(code==='fr_lantern')ring(8,()=>{dot(0,s*.02,s*.075,'#e31c2c');c.fillStyle='#ffd24d';c.fillRect(-s*.035,-s*.07,s*.07,s*.025);c.fillRect(-s*.035,s*.09,s*.07,s*.025)})
   else if(code==='fr_sun')ring(16,i=>{c.fillStyle=i%2?'#ffed88':'#ff9116';c.beginPath();c.moveTo(-s*.045,s*.05);c.lineTo(0,-s*.1);c.lineTo(s*.045,s*.05);c.fill()})
 }
+
+const hh19=iso=>iso.slice(8,10)+'.'+iso.slice(5,7)
+const mk19=(doc,tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
 const shopLive=(()=>{
-  let cat=null, state=null, order=[], chain=Promise.resolve(), live=false
+  let cat=null, state=null, order=[], chain=Promise.resolve(), live=false, ui19=null, chip19=null, dlg19=null
   const known=c=>catalog[c]&&catalog[c].kind!=='award'
   const sid=()=>window.account19?.shop?.sid?.()||null
   const rank=(a,b)=>(catalog[a].price-catalog[b].price)||a.localeCompare(b)
@@ -135,6 +138,50 @@ const shopLive=(()=>{
     active:()=>live&&Boolean(sid()),
     paint(c,code){if(!WP19.has(code))return false;paintWp19(c,code,512,300,0);return true},
     frame(c,code,s){paintFrame19(c,code,s)},
+    ui(doc){
+      ui19=doc
+      chip19=mk19(doc,'button',null);chip19.id='coll19';chip19.type='button'
+      dlg19=doc.createElement('dialog');dlg19.id='season19'
+      doc.body.append(chip19,dlg19)
+      chip19.onclick=()=>{this.dialog();dlg19.showModal()}
+      this.paintUi()
+    },
+    owned19(group){const bag=shop?.bag||{};return group.codes.filter(c=>bag[c]).length},
+    paintUi(){
+      if(!ui19||!chip19||!state?.collection)return
+      const g=state.collection,doc=ui19,n=this.owned19(g),total=g.codes.length
+      const lead=mk19(doc,'span',null,String(g.number).padStart(2,'0')+' · '+g.name);lead.prepend(mk19(doc,'span','lb19','Коллекция '))
+      chip19.replaceChildren(lead)
+      const pips=mk19(doc,'span','pips19')
+      for(let i=0;i<total;i++)pips.append(mk19(doc,'i',i<n?'on':''))
+      chip19.append(pips,mk19(doc,'span',null,n===total?'Собрана ✓':n+'/'+total))
+      if(state.announce)chip19.append(mk19(doc,'b','new19'))
+      chip19.classList.toggle('done',n===total)
+      if(dlg19?.open)this.dialog()
+    },
+    dialog(){
+      const doc=ui19,d=dlg19,rows=state.schedule||[]
+      d.replaceChildren()
+      const head=mk19(doc,'div','ribbon');head.append(mk19(doc,'b',null,'Коллекции сезона · 系列'))
+      const x=mk19(doc,'button',null,'✕');x.type='button';x.onclick=()=>d.close();head.append(x)
+      d.append(head)
+      const note=state.announce
+      if(note){
+        d.append(mk19(doc,'div','tease19','Новая коллекция через '+note.hours+' ч: «'+note.name+'» '+note.cn))
+      }
+      for(const r of rows){
+        const cur=r.status==='now',n=cur?this.owned19(state.collection):r.owned,done=n!=null&&n===r.total
+        const row=mk19(doc,'div','row19 '+r.status+(done?' done19':''))
+        row.append(mk19(doc,'span','n19',String(r.number).padStart(2,'0')))
+        const nm=mk19(doc,'span','nm19',r.name||'Тайная коллекция');if(r.cn)nm.append(mk19(doc,'small',null,r.cn))
+        row.append(nm)
+        const st=mk19(doc,'span','st19')
+        if(n!=null){const pips=mk19(doc,'span','pips19');for(let i=0;i<r.total;i++)pips.append(mk19(doc,'i',i<n?'on':''));st.append(pips)}
+        st.append(mk19(doc,'span','tag19',done?'Собрана ✓':cur?'Сейчас':r.status==='past'?'Закончилась':'Скоро'))
+        row.append(mk19(doc,'span','dt19',hh19(r.starts_on)+' – '+hh19(r.ends_on)+(r.name||r.status==='past'?'':' · название позже')),st)
+        d.append(row)
+      }
+    },
     announce:()=>state?.announce||null,
     collection:()=>state?.collection||null,
     sets:()=>cat?.sets||[],
@@ -171,7 +218,7 @@ const shopLive=(()=>{
       const bought=Object.keys(now.bag||{}).filter(c=>(now.bag[c]||0)>(was.bag?.[c]||0))
       const worn=SLOTS19.filter(sl=>(now.equipped?.[sl]||null)!==(was.equipped?.[sl]||null))
       shop=merge(prev,{...next,date:prev.date,index:prev.index,day:prev.day,sold:{}})
-      save('shop',shop);syncCups()
+      save('shop',shop);syncCups();this.paintUi()
       if(!bought.length&&!worn.length)return
       const day=state.shop_day
       chain=chain.then(async()=>{
@@ -2038,10 +2085,11 @@ function launchNow(k){
  if(name==='cases')html=html.replaceAll('localStorage','parent.capsuleStore')
  if(name==='royale')html=html.replace('if(!ok||index===6){', 'if(ok&&index===6)parent.winSix();if(!ok||index===6){')
  if(name==='mart')html=html.replaceAll('localStorage','parent.shopStore')
- if(name==='mart'&&shopLive.active())html=html.replace('<body>','<style>#day,#wallet small{display:none!important}</style><body>')
+ if(name==='mart'&&shopLive.active())html=html.replace('<body>','<link rel="stylesheet" href="shop-live.css"><body>')
  f.onload=async()=>{try{
  await f.contentWindow.ready;if(!f.isConnected)return
  const d=f.contentDocument,n=d.getElementById('night')
+ if(name==='mart'&&shopLive.active())shopLive.ui(d)
  if(name==='mart'&&n&&((cfg.base===1||cfg.base===3&&isNight17()))!==n.textContent.includes('Вернуть'))n.click()
  if(name==='mart'&&fromFiles&&purchaseCode){
    const idx=(shop?.day||firstStock).indexOf(purchaseCode)
