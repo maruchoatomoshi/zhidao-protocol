@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install only /app/os-1.8/ from a pinned revision. Keep the V4 checkout intact.
+# Install one OS preview from a pinned revision. Keep the V4 checkout intact.
 set -Eeuo pipefail
 umask 022
 revision=${1:?Pass a full Git commit SHA}
@@ -7,11 +7,19 @@ revision=${1:?Pass a full Git commit SHA}
 [[ $(git rev-parse --show-toplevel) == "$PWD" ]]
 [[ $(git rev-parse --verify "$revision^{commit}") == "$revision" ]]
 static="$PWD/zhidao_v4/static"
-dest="$static/app/os-1.8"
+version=${2:-1.8}
+extra=()
+case "$version" in
+  1.8) builder=build_v4.py ;;
+  1.9) builder=build_account.py
+       extra=(signed.js account.css account.js max-web-app.js demo.html) ;;
+  *) echo "Unsupported OS preview"; exit 1 ;;
+esac
+dest="$static/app/os-$version"
 [[ -f "$static/app/index.html" && ! -L "$static/app" ]]
 [[ ! -L "$dest" ]] || { echo "Refusing a symlink at $dest"; exit 1; }
 base=https://zhidao.marucho.icu
-url="$base/app/os-1.8/"
+url="$base/app/os-$version/"
 get_public() { curl -fsS --connect-timeout 6 --max-time 20 "$@"; }
 get_public "$base/api/v4/health" >/dev/null
 get_public "$base/app/" >/dev/null
@@ -35,14 +43,15 @@ finish() {
 }
 trap finish EXIT
 trap 'exit 1' INT TERM
-git archive "$revision" design/zhidao-os zhidao_v4/static/app/{intro.css,intro.js,intro-sound.js,intro-schedule.js,motion-kit.js,assets/intro/logo.webp} | tar -x -C "$work"
+git archive "$revision" design/zhidao-os zhidao_v4/static/app/{vendor/max-web-app.js,intro.css,intro.js,intro-sound.js,intro-schedule.js,motion-kit.js,assets/intro/logo.webp} | tar -x -C "$work"
 src="$work/design/zhidao-os"
-python3 -B "$src/build_v4.py" "$work/site"
-for file in index.html desktop-0.js desktop.css runtime.js island.mp3; do
+python3 -B "$src/$builder" "$work/site"
+for file in index.html desktop-0.js desktop.css runtime.js island.mp3 "${extra[@]}"; do
   test -s "$work/site/$file"
 done
 # Upgrade only the exact original OS 1.8 output. Keep any other site intact.
 if [[ -e "$dest" ]] && ! diff -qr "$work/site" "$dest" >/dev/null; then
+  [[ $version == 1.8 ]] || { echo "Existing preview differs. Left unchanged."; exit 1; }
   expected=d03afb49b4e2c9256a1a11ee4c133bc4a22e921eec7d279da6d4f33d2340eb98
   [[ -d "$dest" && -z $(find "$dest" -mindepth 1 \( ! -type f -o -name '.*' \) -print -quit) ]]
   actual=$(cd "$dest"; export LC_ALL=C; sha256sum -- * | sha256sum | cut -d' ' -f1)
@@ -56,7 +65,7 @@ if [[ ! -e "$dest" ]]; then
   [[ ! -e "$work/site" ]]
   installed=1
 fi
-for file in index.html desktop-0.js desktop.css runtime.js intro.js intro.css assets/intro/logo.webp; do
+for file in index.html desktop-0.js desktop.css runtime.js intro.js intro.css assets/intro/logo.webp "${extra[@]}"; do
   path=$file
   if [[ $file == index.html ]]; then path=''; fi
   get_public "$url$path" | cmp - "$dest/$file"
