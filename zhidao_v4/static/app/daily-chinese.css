@@ -1,0 +1,26 @@
+#daily19 {box-sizing:border-box;width:min(94vw,480px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;
+  margin:auto;padding:0 16px 18px;border:1px solid white;border-radius:26px;
+  color:#083953;background:linear-gradient(145deg,#dcfaff,#abe4ee 55%,#e0f9ee);
+  box-shadow:0 20px 70px #00355566,inset 0 1px 5px white;font:15px/1.45 system-ui,sans-serif}
+#daily19::backdrop {background:#002a4b99;backdrop-filter:blur(5px)}
+#daily19 header {display:flex;align-items:center;justify-content:space-between;gap:6px;position:sticky;top:0;z-index:1;
+  margin:0 -16px;padding:10px 16px;background:linear-gradient(#078eaa,#07527e);color:white;font-size:17px}
+#daily19 button {font:600 16px system-ui;color:#073a55;background:linear-gradient(white,#d8f4ff);
+  border:1px solid #78bcda;border-radius:14px;padding:9px 13px;min-height:44px;cursor:pointer;white-space:normal}
+#daily19 header button {font-size:13px}
+#daily19 button:disabled {opacity:.46}
+#daily19 button:active:not(:disabled),#daily19 button.check {color:white;background:linear-gradient(#00828a,#035d70)}
+#daily19 p {margin:10px 0;white-space:pre-wrap}
+#daily19 h2,#daily19 h3 {margin:6px 0;color:#073c5e;font-weight:750}
+#daily19 article {padding:14px;margin:12px 0;border-radius:18px;background:#ffffffce;display:grid;gap:7px}
+#daily19 article strong {font-size:19px;color:#085f59}
+#daily19 article h3 {font-size:22px;line-height:1.35}
+#daily19 small {font-size:13px;color:#24576a}
+#daily19 output {text-align:center;background:#e1f7fa;border-radius:9px;padding:10px;font-size:17px}
+#daily19 .tiles {display:flex;flex-wrap:wrap;gap:5px}
+#daily19 .tiles button {flex:auto;font-size:19px;padding:6px}
+#daily19 section {display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px}
+#daily19 section div {display:grid;justify-items:center;align-content:start;text-align:center;gap:4px;
+  background:#fff8e6;border-radius:14px;padding:10px 5px;color:#823a21;font-size:13px}
+#daily19 section b {font:800 32px/1.3 system-ui;border:4px double currentColor;border-radius:9px;
+  color:#b63821;width:44px;transform:rotate(-6deg);margin:4px}

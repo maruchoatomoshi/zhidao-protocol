@@ -94,6 +94,120 @@ window.account19 = (() => {
       status.textContent=e.status===403?'Коллекция недоступна.':'Не удалось загрузить медали. Закрой и открой коллекцию ещё раз.'
     }
   }
+  const dailyLink=document.createElement('button'), daily=document.createElement('dialog')
+  const dailyStyle=document.createElement('link')
+  dailyStyle.rel='stylesheet'
+  dailyStyle.href='../daily-chinese.css?v=1'
+  document.head.append(dailyStyle)
+  dailyLink.textContent='Китайский на сегодня'
+  dailyLink.type='button'
+  dailyLink.hidden=true
+  medalLink.before(dailyLink)
+  daily.id='daily19'
+  daily.setAttribute('aria-label','Китайский на сегодня')
+  document.body.append(daily)
+  let dailySerial=0
+  function closeDaily(){
+    dailySerial++
+    if(daily.open)daily.close()
+    daily.replaceChildren()
+  }
+  daily.addEventListener('cancel',closeDaily)
+  function dailyButton(parent,text,action){
+    const button=medalNode(parent,'button',text)
+    button.type='button'
+    button.onclick=action
+    return button
+  }
+  dailyLink.onclick=()=>{
+    if(!current?.is_member||!user||dailyLink.hidden)return
+    const sid=current.id, owner=user.account.id
+    daily.replaceChildren()
+    const heading=medalNode(daily,'header','')
+    medalNode(heading,'strong','每日中文 · Китайский на сегодня')
+    dailyButton(heading,'Закрыть',closeDaily)
+    const status=medalNode(daily,'p','Загружаем…')
+    status.setAttribute('role','status')
+    const body=medalNode(daily,'div','')
+    daily.showModal()
+    daily.scrollTop=0
+    async function request(answer){
+      const token=++dailySerial
+      body.inert=true
+      status.textContent=answer?'Проверяем…':'Загружаем…'
+      try{
+        const headers={}
+        if(answer){
+          const cookie=document.cookie.split('; ').find(x=>x.startsWith('zhidao_v4_csrf='))
+          headers['X-CSRF-Token']=decodeURIComponent(cookie?.split('=')[1]||'')
+          headers['X-Idempotency-Key']=crypto.randomUUID()
+        }
+        const data=await api('seasons/'+sid+'/daily-chinese',answer,headers)
+        if(token!==dailySerial||!daily.open||current?.id!==sid||user?.account.id!==owner)return
+        if(data.account_id!==owner||data.season_id!==sid)return reset('Аккаунт изменился.')
+        body.replaceChildren()
+        const count=data.tasks.filter(t=>t.done).length
+        status.textContent=!data.tasks.length?'Сейчас доступны только собранные печати.':
+          count===3?'Все три задания выполнены. Печать в коллекции!':
+          data.correct===false?'Попробуй ещё раз. Прогресс сохранён.':
+          (data.correct?'Верно! ':'')+'Выполнено '+count+' из 3. Собери печать дня.'
+        medalNode(body,'small',data.name+' · '+data.day.split('-').reverse().join('.')+' · '+data.timezone)
+        medalNode(body,'h2',data.theme||'Моя коллекция')
+        medalNode(body,'p','Дней подряд · '+data.streak+'     Рекорд · '+data.best)
+        const task=data.tasks.findIndex(t=>!t.done)
+        if(task>=0){
+          const t=data.tasks[task]
+          const box=medalNode(body,'article','')
+          medalNode(box,'small',['01   Выбери перевод','02   Собери фразу по-китайски','03   Выбери ответ на реплику'][task])
+          medalNode(box,'h3',t.prompt)
+          const send=choices=>request({day:data.day,lesson:data.lesson,task,choices})
+          if(task===1){
+            const line=medalNode(box,'output','Нажимай на слова по порядку')
+            const tiles=medalNode(box,'div','')
+            tiles.className='tiles'
+            const ids=[]
+            const buttons=t.options.map((word,i)=>dailyButton(tiles,word,()=>{
+              ids.push(i)
+              update()
+            }))
+            const undo=dailyButton(box,'Убрать последнее',()=>{ids.pop();update()})
+            const check=dailyButton(box,'Проверить',()=>send(ids))
+            check.className='check'
+            function update(){
+              line.textContent=ids.map(i=>t.options[i]).join('')||'Нажимай на слова по порядку'
+              buttons.forEach((b,i)=>b.disabled=ids.includes(i))
+              undo.disabled=!ids.length
+              check.disabled=ids.length!==3
+            }
+            update()
+          }else t.options.forEach((word,i)=>dailyButton(box,word,()=>send([i])))
+        }
+        for(const t of data.tasks)if(t.done){
+          const row=medalNode(body,'article','')
+          medalNode(row,'small','✓ '+t.prompt)
+          medalNode(row,'strong',t.solution)
+        }
+        medalNode(body,'h3','Печати поездки · '+data.stamps.length)
+        if(!data.stamps.length)medalNode(body,'p','Здесь появится первая печать за полный день.')
+        const stamps=medalNode(body,'section','')
+        for(const stamp of data.stamps){
+          const tile=medalNode(stamps,'div','')
+          medalNode(tile,'b',stamp.symbol)
+          medalNode(tile,'span',stamp.theme)
+          medalNode(tile,'small',stamp.day.slice(5).split('-').reverse().join('.'))
+        }
+        daily.scrollTop=0
+      }catch(e){
+        if(token!==dailySerial)return
+        if(e.status===401)return reset('Сессия завершилась.')
+        body.replaceChildren()
+        status.textContent=e.status===409?'День сменился или задания закрыты.':
+          e.status===403?'Проверь доступ к сезону.':'Не удалось получить ответ. Обнови прогресс.'
+        dailyButton(body,'Обновить',()=>request())
+      }finally{if(token===dailySerial)body.inert=false}
+    }
+    request()
+  }
   const tools19={counselor:'Вожатый',diaries:'Дневники',rollcall:'Переклички'}
   let frame, staffSeason
   function leaveStaff(){
@@ -260,6 +374,8 @@ window.account19 = (() => {
     }
   }
   function reset(note){
+    closeDaily()
+    dailyLink.hidden=true
     hideMedals()
     medalLink.hidden=true
     hideAgenda()
@@ -309,6 +425,8 @@ window.account19 = (() => {
     }
     role()
     medalLink.hidden=!(current?.is_member&&['active','closed','archived'].includes(current.status))
+    dailyLink.hidden=medalLink.hidden
+    if(dailyLink.hidden||current?.id!==previous?.id)closeDaily()
     if(medalLink.hidden||current?.id!==previous?.id)hideMedals()
     shopLink.hidden=!(current?.is_member && current.status==='active')
     if(!shopLink.hidden)shopLink.href='/app/?open=shop&season='+current.id
