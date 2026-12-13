@@ -202,6 +202,7 @@ function renderConsole() {
   readiness.load();
   tripAnalytics.change();
   participantCards.change();
+  promotionCenter.change();
   musicPanel.load();
   awardPanel.load();
   noticePanel.load();
@@ -378,6 +379,7 @@ function resetState() {
   readiness.clear();
   tripAnalytics.clear();
   participantCards.clear();
+  promotionCenter.clear();
   musicPanel.clear();
   awardPanel.clear();
   noticePanel.clear();
