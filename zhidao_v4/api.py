@@ -19,6 +19,7 @@ from .roster_api import register_roster
 from .calendar_api import register_calendar
 from .availability import enforce, register_availability
 from .notices import register_notices
+from .awards import register_awards
 from .cases_api import register_cases
 from .diary_api import register_diary
 from .economy_api import register_economy
@@ -807,6 +808,7 @@ def create_app(
     register_roster(app, _architect_reader, _architect_writer)
     register_availability(app, _architect_reader, _architect_writer, _current_principal)
     register_notices(app, _architect_reader, _architect_writer, _current_principal, _csrf_principal)
+    register_awards(app, _architect_reader, _architect_writer)
     register_calendar(app, _architect_reader, _architect_writer, _current_principal)
     register_games(app, _current_principal, _csrf_principal, _architect_writer)
     return app

@@ -197,7 +197,7 @@ def register_notices(app, reader, writer, current, csrf):
             scope = """FROM v4_notice_recipients r JOIN v4_notices n ON n.id=r.notice_id
                 JOIN v4_seasons s ON s.id=n.season_id
                 JOIN v4_season_memberships m ON m.season_id=s.id AND m.account_id=r.account_id
-                WHERE r.account_id=? AND m.status='active' AND s.status='active'"""
+                WHERE r.account_id=? AND ((m.status='active' AND s.status='active') OR (n.request_key LIKE 'awards/%' AND m.status IN ('active','completed')))"""
             unread = db.execute("SELECT count(*) "+scope+" AND r.read_at IS NULL",(user.account_id,)).fetchone()[0]
             if count_only:
                 return dict(account_id=user.account_id, unread=unread)
@@ -213,7 +213,7 @@ def register_notices(app, reader, writer, current, csrf):
                  WHERE notice_id=? AND account_id=? AND EXISTS(
                  SELECT 1 FROM v4_notices n JOIN v4_seasons s ON s.id=n.season_id
                  JOIN v4_season_memberships m ON m.season_id=s.id
-                 WHERE n.id=? AND s.status='active' AND m.status='active' AND m.account_id=?)""",
+                 WHERE n.id=? AND ((m.status='active' AND s.status='active') OR (n.request_key LIKE 'awards/%' AND m.status IN ('active','completed'))) AND m.account_id=?)""",
                  (utc_text(),nid,user.account_id,nid,user.account_id)).rowcount:
                 raise HTTPException(404, "Уведомление недоступно")
             return {"ok":True}
