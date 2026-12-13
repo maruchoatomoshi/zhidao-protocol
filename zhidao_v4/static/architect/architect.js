@@ -337,10 +337,12 @@ function switchView(view) {
   state.view = view;
   if (view === "season" || view === "overview") readiness.load();
   if (view === "accounts") loadPeople();
+  if (view === "campaign" && typeof loadCampaign === "function") loadCampaign();
   const titles = {
     overview: ["ZHIDAO / HAINAN", "Панель Архитектора"],
     accounts: ["ZHIDAO / ДОСТУП", "Аккаунты"],
     season: ["SEASON CONFIG", "Сезоны и календарь"],
+    campaign: ["ZHIDAO / КАМПАНИЯ", "Кампания"],
     system: ["SYSTEM STATUS", "Состояние системы"],
   };
   document.querySelectorAll("[data-panel]").forEach((panel) => {

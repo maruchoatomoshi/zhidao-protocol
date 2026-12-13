@@ -1,0 +1,53 @@
+/* Architect console in the look of ZHIDAO OS 1.9: dark glass, aqua edge, gold action.
+   Loaded after every other stylesheet; overrides colour and surface only, no layout. */
+@font-face{font-family:"Oswald OS";font-weight:200 700;font-display:swap;src:url(/app/os-1.9/oswald-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Oswald OS";font-weight:200 700;font-display:swap;src:url(/app/os-1.9/oswald-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+:root{color-scheme:dark;--ink:#eaf8ff;--ink-deep:#ffffff;--ink-soft:#b4d4ee;--ink-faint:#8db4d6;--sky:#80eeff;--sky-deep:#a9f3ff;--aqua:#80eeff;--aqua-deep:#80eeff;--pearl:#04214b;--line:#7fc4f044;--glass:linear-gradient(#0b3a6bd9,#04214bd9 45%,#021433e6);--glass-strong:#04214bf2;--shadow:inset 0 1px 0 #ffffff33,0 14px 44px #00102c99;background:#021233;
+  --os-gold:linear-gradient(#fffed6,#fff28d 12%,#ffda53 44%,#ffb700 48%,#fa8704 90%,#ffd12e);--os-glass:linear-gradient(#3f8fcb,#245c97 12%,#0a3260 48%,#042250 51%,#031a40 80%,#0a3f78);--os-panel:linear-gradient(#0b3a6bf2,#04214bf7 40%,#021433fa)}
+html{background:#021233}
+body{background:linear-gradient(#03163bd9,#021233f2),url(/app/os-1.9/bg.jpg) center/cover fixed #021233;color:var(--ink)}
+.ambient .orb,.ambient .grid{opacity:.18}
+h1,h2,h3,.metric-card strong,.terminal-code strong,.season-preview h3{font-family:"Oswald OS",system-ui,sans-serif;font-weight:600;letter-spacing:.01em}
+.arrival-copy h1,.login-card h1,.login-card h2{color:inherit}
+.login-card,.glass-panel,.metric-card,.system-card,.season-preview,.hero-card:not(.hero-card *),.scope-card,.sidebar .scope-card,dialog{background:var(--os-panel);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink)}
+.hero-card::before{background:linear-gradient(90deg,#021a3cf0 0%,#02386a99 55%,#02386a22 100%)}
+.hero-card p:not(.eyebrow),.login-card p,.field span,label{color:var(--ink-soft)}
+.sidebar{background:linear-gradient(#03163bf2,#021233f7);border-right:1px solid var(--line);backdrop-filter:blur(18px)}
+.nav-item{color:var(--ink-soft)}
+.nav-item:hover,.sidebar .nav-item:hover{background:#7fc4f022;color:var(--ink)}
+.nav-item.active{background:var(--os-glass);color:#fff;border:1px solid #9fdcff59;box-shadow:inset 0 1px 0 #ffffff59}
+.nav-item.active span,.nav-item span{color:inherit}
+.topbar h1{color:#fff;text-shadow:0 1px 8px #01123a}
+.ghost-button,.icon-button,.weather-chip,.identity-chip,.os-link,.logout-button,.sidebar .logout-button,.mobile-nav button{background:var(--os-glass);color:var(--ink);border:1px solid #9fdcff59;box-shadow:inset 0 1px 0 #ffffff59;text-shadow:0 1px 2px #01123a;text-decoration:none}
+.ghost-button:hover,.icon-button:hover,.os-link:hover{border-color:var(--aqua);color:#fff;filter:brightness(1.12);background:var(--os-glass)}
+.primary-button,.hero-actions .primary-button,.hero-actions button:first-child,button.primary,[aria-pressed=true],.mobile-nav button.active{background:var(--os-gold);border:1px solid #fff8b8;color:#3b2000;text-shadow:0 1px 0 #fff9;box-shadow:inset 0 1px 0 #fff,0 2px 8px #ff9a0055}
+.primary-button::before{display:none}
+input,select,textarea,.field input,.field select,.password-field{background:linear-gradient(#010d26,#052454);color:var(--ink);border:1px solid #9fdcff59;box-shadow:inset 0 2px 5px #000a}
+.password-field input{background:transparent;border:0;box-shadow:none}
+input::placeholder,textarea::placeholder{color:#7da7cc}
+input:disabled,.field input:disabled{background:#04214b;color:var(--ink-faint)}
+option{background:#052454;color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,.nav-item:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.status-pill,.orbit-caption,.eyebrow{color:var(--aqua)}
+.status-pill{background:#0c5d5a99;border:1px solid #58f8bf66;color:#d6fff1}
+.metric-icon,.activity-mark,.system-glyph,.core-symbol{background:#05306199;border:1px solid var(--line);color:var(--aqua);box-shadow:inset 0 1px 0 #ffffff33}
+.hero-wordmark{color:#ffffff1f}
+.toast{background:var(--os-panel);border:1px solid var(--line);color:var(--ink)}
+.form-error{background:#6a2b1099;border-color:#ffb08a66;color:#ffe1d2}
+hr,.activity li,.boundary-list li{border-color:var(--line)}
+#people span,.enrollActions .ghost-button,#enroll .ghost-button,.tripTools button,#tripEvents button,#tripDays button,#tripDialog .ghost-button{background:#05306199;color:var(--ink);border:1px solid var(--line)}
+#rosterNote{background:#6b4f0f99;color:#ffeeb8}
+@media (max-width:900px){.hero-card::before{background:linear-gradient(180deg,#021a3cf2,#02386acc)}.mobile-nav{background:#03163bf2;border:1px solid var(--line)}}
+.metric-icon.mint,.metric-icon.blue,.metric-icon.lilac,.metric-icon.pearl{background:#05306199;color:var(--aqua)}
+.metric-icon.mint{color:#7bf7d2}.metric-icon.lilac{color:#c9b8ff}
+.field input,.field select,.tripTools input,.tripTools select,main input:not([type=checkbox]):not([type=radio]),main select,dialog input:not([type=checkbox]):not([type=radio]),dialog select,dialog textarea,main textarea{background:linear-gradient(#010d26,#052454) !important;color:var(--ink) !important;border:1px solid #9fdcff59}
+main small,main p:not(.eyebrow),.field span{color:var(--ink-soft) !important}
+main th{background:#05306199 !important;color:var(--ink) !important}
+main td,main li{border-color:var(--line) !important}
+main article,main form,main details{background:#05306166 !important;border-color:var(--line) !important;color:var(--ink) !important}
+main article strong,main article b,main form strong{color:var(--ink) !important}
+main details>summary{color:var(--ink) !important}
+#tripCountdown,#accessSummary,#ecoBalance,.anGain,main output{color:#7bf7d2 !important}
+main output{background:#0c5d5a99 !important;border:1px solid #58f8bf66 !important}
+.hero-card small,.hero-card p:not(.eyebrow){color:inherit}
+.camp-row{background:#05306199 !important;color:var(--ink) !important}

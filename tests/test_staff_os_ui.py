@@ -22,3 +22,18 @@ class StaffOsSkinTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArchitectOsSkinTests(unittest.TestCase):
+    """Консоль Архитектора в стиле OS: отдельный файл стилей, вкладка «Кампания» грузится."""
+
+    ARCH = Path(__file__).resolve().parents[1] / "zhidao_v4" / "static" / "architect"
+
+    def test_skin_is_linked_last_and_campaign_tab_loads(self):
+        html = (self.ARCH / "index.html").read_text(encoding="utf-8")
+        self.assertTrue((self.ARCH / "architect-os.css").exists())
+        links = [ln for ln in html.splitlines() if 'rel="stylesheet"' in ln]
+        self.assertIn("architect-os.css", links[-1])
+        js = (self.ARCH / "architect.js").read_text(encoding="utf-8")
+        self.assertIn('campaign: ["ZHIDAO / КАМПАНИЯ", "Кампания"]', js)
+        self.assertIn('view === "campaign"', js)
