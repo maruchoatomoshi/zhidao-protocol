@@ -184,6 +184,40 @@ class ShopTests(unittest.TestCase):
         self.assertEqual(self.equip(wrong_slot, item["code"]).status_code, 400)
         self.assertIsNone(self.equip(item["slot"], None).json()["equipped"][item["slot"]])
 
+    def test_collections_fit_the_trip_and_the_finale_is_not_left_for_one_day(self):
+        # Поездка 3–18 января: шесть коллекций по 3-3-3-3-2-2 дня, финал 17–18.
+        self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-18' WHERE id=1")
+        conn = connect_database(self.path)
+        try:
+            season = conn.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()
+            groups, _ = shop.rotation(conn, season, "2027-01-03")
+            self.assertEqual([(g["starts_on"], g["ends_on"]) for g in groups], [
+                ("2027-01-03", "2027-01-05"), ("2027-01-06", "2027-01-08"), ("2027-01-09", "2027-01-11"),
+                ("2027-01-12", "2027-01-14"), ("2027-01-15", "2027-01-16"), ("2027-01-17", "2027-01-18")])
+            for day, number in (("2027-01-05", 1), ("2027-01-06", 2), ("2027-01-16", 5),
+                                ("2027-01-17", 6), ("2027-01-18", 6)):
+                self.assertEqual(shop.rotation(conn, season, day)[1]["number"], number, day)
+        finally:
+            conn.close()
+
+    def test_next_collection_is_announced_only_a_day_before(self):
+        self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-18' WHERE id=1")
+        conn = connect_database(self.path)
+        try:
+            season = conn.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()
+            groups, current = shop.rotation(conn, season, "2027-01-05")
+            # Коллекция 1 меняется 06.01 в 07:00 по Шанхаю (= 05.01 23:00 UTC).
+            early = datetime(2027, 1, 4, 5, 0, tzinfo=timezone.utc)
+            late = datetime(2027, 1, 5, 5, 0, tzinfo=timezone.utc)
+            self.assertIsNone(shop.announcement(season, groups, current, early))
+            note = shop.announcement(season, groups, current, late)
+            self.assertEqual(note["number"], 2)
+            self.assertEqual(note["name"], groups[1]["name"])
+            groups, finale = shop.rotation(conn, season, "2027-01-17")
+            self.assertIsNone(shop.announcement(season, groups, finale, late))
+        finally:
+            conn.close()
+
     def test_bought_cosmetics_do_not_break_the_collection(self):
         # Косметика лежит в той же таблице, что и призы кейсов. Коллекция её не
         # знает и падала с KeyError на первом же купленном предмете.

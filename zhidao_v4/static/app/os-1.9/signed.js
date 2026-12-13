@@ -13,7 +13,110 @@ const memory={},reduced=matchMedia('(prefers-reduced-motion:reduce)')
 function load(k,f){try{return JSON.parse(localStorage.getItem('os-account19-'+k))??memory[k]??f}catch{return memory[k]??f}}
 function save(k,v){memory[k]=v;try{localStorage.setItem('os-account19-'+k,JSON.stringify(v))}catch{}}
 let cfg=load('prefs',{base:3,sound:true,move:true}), shop=load('shop',null)
-window.shopStore={getItem(){return JSON.stringify(shop)},setItem(k,s){shop=JSON.parse(s);save('shop',shop);syncCups()}}
+// Магазин. Без сезона — локальное демо. В сезоне автомат читает и пишет через API:
+// витрина, цены, остатки и звёзды приходят с сервера, покупка идёт на сервер.
+fetch('mart-src.txt').then(r=>r.ok?r.text():'').then(x=>{if(x)apps.mart=x.trim()}).catch(()=>{})
+const SLOTS19=['wallpaper','frame','sounds']
+const ART19={ // цвет банки, иероглиф, подпись — для вещей, которых нет в демо-автомате
+ wp_sunrise:['#ffd27a','#ff7a59','日','旭日','rì · солнце'],fr_shell:['#ffd6e8','#d067a6','贝','贝壳','bèi · ракушка'],wp_terrace:['#9be26b','#1b7a4a','田','梯田','tián · поле'],
+ fr_fern:['#b0f779','#0c845c','蕨','蕨叶','jué · папоротник'],wp_reef:['#22e2db','#92266f','礁','珊瑚礁','jiāo · риф'],fr_sunset:['#ffac44','#eb41ef','霞','晚霞','xiá · закат'],
+ wp_orbit:['#88deff','#3847bb','轨','轨道','guǐ · орбита'],fr_saturn:['#ccfaff','#416bff','环','土星环','huán · кольцо'],wp_lantern:['#ffdd5e','#e01439','灯','灯笼','dēng · фонарь'],
+ fr_lantern:['#ffcf52','#e01439','红','红灯','hóng · красный'],wp_fireworks:['#fff6ab','#891744','花','烟花','huā · салют'],fr_sun:['#ffed88','#ff9116','阳','太阳','yáng · солнце'],
+ snd_flute:['#bdf5c0','#1d7a5b','笛','竹笛','dí · флейта'],snd_chime:['#ffe27a','#d4531c','铃','风铃','líng · колокольчик'],snd_finale:['#ffe27a','#9b2d8e','终','终章','zhōng · финал']}
+const shopLive=(()=>{
+  let cat=null, state=null, order=[], chain=Promise.resolve(), live=false
+  const known=c=>catalog[c]&&catalog[c].kind!=='award'
+  const sid=()=>window.account19?.shop?.sid?.()||null
+  const rank=(a,b)=>(catalog[a].price-catalog[b].price)||a.localeCompare(b)
+  function view(x){ // то, что видит автомат: без наград
+    const pick=o=>Object.fromEntries(Object.entries(o||{}).filter(([c])=>known(c)))
+    return {...x,bag:pick(x.bag),equipped:pick(x.equipped)}
+  }
+  function merge(prev,next){ // награды и чужие вещи автомату не показываются, но не теряются
+    const keep=o=>Object.fromEntries(Object.entries(o||{}).filter(([c])=>!known(c)))
+    return {...next,bag:{...keep(prev.bag),...next.bag},equipped:{...keep(prev.equipped),...next.equipped}}
+  }
+  function build(){
+    for(const it of cat.items)catalog[it.code]??={...it}
+    for(const v of state.vitrine)if(catalog[v.code])catalog[v.code].price=v.price
+    order=cat.sets.map(g=>[...g.codes].filter(known).sort(rank).concat('walk'))
+    const n=state.collection?state.collection.number-1:0
+    const bag={}
+    for(const it of state.cosmetics)if(it.kind==='cosmetic')bag[it.code]=1
+    if(state.walk_coupons)bag.walk=state.walk_coupons
+    const equipped={}
+    for(const sl of SLOTS19)if(state.equipped[sl])equipped[sl]=state.equipped[sl]
+    shop={date:state.shop_day,index:n,stars:state.stars,day:order[n],sold:{},bag,equipped,mute:shop?.mute||false,night:shop?.night}
+    save('shop',shop)
+  }
+  return {
+    active:()=>live&&Boolean(sid()),
+    announce:()=>state?.announce||null,
+    collection:()=>state?.collection||null,
+    sets:()=>cat?.sets||[],
+    left(code){const v=state?.vitrine.find(x=>x.code===code);return v?v.remaining:0},
+    async sync(){
+      if(!sid()){live=false;document.body.classList.remove('live19');return false}
+      const [c,st]=await Promise.all([cat||account19.shop.catalogue(),account19.shop.state()])
+      cat=c;state=st;live=true
+      document.body.classList.add('live19')
+      build()
+      account19.shop.setStars(st.stars)
+      syncCups()
+      return true
+    },
+    // Автомат зовёт один раз при загрузке: новые вещи, шесть наборов, цены с сервера.
+    extend({Wr,ni,Qc,Jx,ih,cv}){
+      for(const it of cat.items){
+        if(it.kind==='award')continue
+        if(!ni[it.code]){
+          Wr.items.push(it)
+          Qc[it.code]??=ART19[it.code]||['#9cd8ff','#2b5fa8','新','新品']
+          ni[it.code]={...it,type:Jx[it.slot],art:Qc[it.code]}
+        }
+        if(it.code.startsWith('snd_')&&!cv[it.code])cv[it.code]=cv.snd_crystal
+      }
+      for(const v of state.vitrine)if(ni[v.code])ni[v.code].price=v.price
+      ih.splice(0,ih.length,...order)
+      return true
+    },
+    // Вызов из автомата при каждом сохранении: что поменялось, то уходит на сервер.
+    store(next){
+      const prev=shop
+      const was=view(prev), now=next
+      const bought=Object.keys(now.bag||{}).filter(c=>(now.bag[c]||0)>(was.bag?.[c]||0))
+      const worn=SLOTS19.filter(sl=>(now.equipped?.[sl]||null)!==(was.equipped?.[sl]||null))
+      shop=merge(prev,{...next,date:prev.date,index:prev.index,day:prev.day,sold:{}})
+      save('shop',shop);syncCups()
+      if(!bought.length&&!worn.length)return
+      const day=state.shop_day
+      chain=chain.then(async()=>{
+        try{
+          for(const code of bought){
+            const r=await account19.shop.buy(code,day,catalog[code].price)
+            account19.shop.setStars(r.stars)
+            const v=state.vitrine.find(x=>x.code===code);if(v)v.remaining=r.remaining
+          }
+          for(const sl of worn)await account19.shop.equip(sl,now.equipped?.[sl]||null)
+        }catch(e){
+          const msg=e.status===409?'Витрина изменилась — обновляю автомат':'Не получилось: нет связи с сервером'
+          toast(msg)
+          try{await this.sync()}catch{}
+          if(game==='mart')launchNow('mart')
+        }
+      })
+    }
+  }
+})()
+window.shopLive=shopLive
+window.shopStore={
+ getItem(){return JSON.stringify(shopLive.active()?view19(shop):shop)},
+ setItem(k,s){
+  const next=JSON.parse(s)
+  if(shopLive.active())return shopLive.store(next)
+  shop=next;save('shop',shop);syncCups()
+ }}
+function view19(x){const keep=o=>Object.fromEntries(Object.entries(o||{}).filter(([c])=>catalog[c]&&catalog[c].kind!=='award'));return {...x,bag:keep(x.bag),equipped:keep(x.equipped)}}
 function equip(){return shop?.equipped||{}}
 function tone(boot=false,sample=''){
  if(!cfg.sound)return
@@ -1812,7 +1915,7 @@ function update(){stereo18.sync(); $('now').hidden=fold;$('windows').classList.t
 function hide(){if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
 function openPanel(k){
  if(k==='profile'||k==='day'){account19.show();return}
- if(!['menu','stereo','prefs','windows','motion','sound','boot','info'].includes(k)&&!/^base[0-3]$/.test(k))return
+ if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock'].includes(k)&&!/^base[0-3]$/.test(k))return
  if(animating)return
  if(k==='sound'){cfg.sound=!cfg.sound;stereo18.sync();save('prefs',cfg);if(cfg.sound)tone(true);k='prefs'}
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
@@ -1837,6 +1940,13 @@ $('close').onclick=()=>{if(page==='profile'){flipped=false;word=0}hide()}
 $('hub').onclick=()=>openPanel('menu')
 $('fold').onclick=()=>openPanel('fold')
 function launch(k){
+ if((k==='mart'||k==='stock')&&window.account19?.shop?.sid?.()){
+  shopLive.sync().then(()=>launchNow(k),()=>toast('Магазин не открылся: нет связи'))
+  return
+ }
+ launchNow(k)
+}
+function launchNow(k){
  const name=k==='stock'?'mart':k==='album'?'cases':k
  $('home').textContent=awardReturn?'‹ Награды':fromFiles?'‹ Мои вещи':fromRoom?'‹ Лобби':prevScreen?'‹ Ивенты':'‹ Домой';game=name;hide();$('app').hidden=false;$('title').textContent=icons[k][0]
  const f=document.createElement('iframe');cancelAnimationFrame(raf);f.title=icons[k][0];f.allow='fullscreen';f.allowFullscreen=true
@@ -1844,6 +1954,7 @@ function launch(k){
  if(name==='cases')html=html.replaceAll('localStorage','parent.capsuleStore')
  if(name==='royale')html=html.replace('if(!ok||index===6){', 'if(ok&&index===6)parent.winSix();if(!ok||index===6){')
  if(name==='mart')html=html.replaceAll('localStorage','parent.shopStore')
+ if(name==='mart'&&shopLive.active())html=html.replace('<body>','<style>#day,#wallet small{display:none!important}</style><body>')
  f.onload=async()=>{try{
  await f.contentWindow.ready;if(!f.isConnected)return
  const d=f.contentDocument,n=d.getElementById('night')

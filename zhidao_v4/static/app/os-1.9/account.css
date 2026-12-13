@@ -34,3 +34,4 @@ dialog.card19{max-height:90dvh;max-width:93vw;overscroll-behavior:contain}
 #agenda19 article b { color:#ffdc76; }
 #agenda19 article p { margin:4px 0; }
 #agenda19 small { color:#b9f9ff; }
+body.live19 #ribbon span:last-child{visibility:hidden}

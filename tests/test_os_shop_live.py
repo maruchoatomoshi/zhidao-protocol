@@ -1,0 +1,41 @@
+import unittest
+from pathlib import Path
+
+OS = Path(__file__).resolve().parents[1] / "zhidao_v4" / "static" / "app" / "os-1.9"
+
+
+class OsShopLiveTests(unittest.TestCase):
+    """Автомат OS 1.9 в сезоне работает с сервером; без сезона остаётся демо."""
+
+    def read(self, name):
+        return (OS / name).read_text(encoding="utf-8")
+
+    def test_mart_patches_are_guarded_so_the_demo_keeps_working(self):
+        mart = self.read("mart-1.js")
+        self.assertIn("_L=parent.shopLive&&parent.shopLive.active()?", mart)
+        self.assertIn("function sd(){if(_L)return;", mart)
+        self.assertIn("function rd(i){if(_L)return parent.shopLive.left(i.code)", mart)
+        self.assertIn("!_L&&Me.date!==ph()", mart)
+
+    def test_purchases_and_equipping_go_to_the_server(self):
+        signed = self.read("signed.js")
+        for needle in ("account19.shop.buy(code,day,catalog[code].price)", "account19.shop.equip(sl,",
+                       "shopLive.sync()", "'mart','stock']"):
+            self.assertIn(needle, signed)
+        account = self.read("account.js")
+        for needle in ("/shop/buy", "/shop/equip", "X-Idempotency-Key", "expected_price"):
+            self.assertIn(needle, account)
+
+    def test_every_new_drop_has_art_for_the_machine(self):
+        import json
+        drops = json.loads((OS.parent / "drops.json").read_text(encoding="utf-8"))
+        signed = self.read("signed.js")
+        for item in drops["items"]:
+            self.assertIn(item["code"] + ":[", signed, item["code"])
+
+    def test_mart_source_is_shipped_for_the_signed_shell(self):
+        self.assertGreater(len((OS / "mart-src.txt").read_text().strip()), 1000)
+
+
+if __name__ == "__main__":
+    unittest.main()

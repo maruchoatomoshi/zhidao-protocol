@@ -600,13 +600,29 @@ window.account19 = (() => {
   setInterval(()=>{if(!document.hidden&&user&&loaded)refresh()},120000)
   try{window.WebApp?.ready?.()}catch{}
   login()
+  const csrfHeaders=extra=>{
+    const token=document.cookie.split('; ').find(x=>x.startsWith('zhidao_v4_csrf='))?.split('=')[1]
+    if(!token)throw Object.assign(new Error('csrf'),{status:403})
+    return {'X-CSRF-Token':decodeURIComponent(token),...extra}
+  }
+  // Магазин OS работает с настоящим сезоном, только если ты в нём участвуешь.
+  const shopApi={
+    sid:()=>current?.is_member&&current.status==='active'?current.id:null,
+    catalogue:()=>api('shop/catalogue'),
+    state:()=>api('seasons/'+shopApi.sid()+'/shop'),
+    buy:(code,day,price)=>api('seasons/'+shopApi.sid()+'/shop/buy',{item_code:code,shop_day:day,expected_price:price},
+      csrfHeaders({'X-Idempotency-Key':'shop-'+crypto.randomUUID()})),
+    equip:(slot,code)=>api('seasons/'+shopApi.sid()+'/shop/equip',{slot,item_code:code},csrfHeaders()),
+    setStars(n){stars=n;el('stars').textContent=el('points19').textContent=n}
+  }
   return {
+    shop:shopApi,
     get stars(){return stars},
     show(){if(user){pass.showModal();refresh()}},
     shortcuts(){
       return [
         ['data-open="profile"','desktop-person.svg','Пропуск'],
-        ['href="/app/"','nav-schedule.png','Сезон'],
+        ['data-open="mart"','nav-shop.png','Магазин'],
         ['data-open="stereo"','desktop-music.svg','Музыка'],
         ['href="demo.html"','desktop-spy.svg','Демо'],
         ['data-open="prefs"','desktop-archive.svg','Система'],

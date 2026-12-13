@@ -1,4 +1,4 @@
-"""Коллекции по три дня: косметика и «+30 минут». Все записи — внутри BEGIN IMMEDIATE.
+"""Шесть коллекций за 16 дней (3-3-3-3-2-2): косметика и «+30 минут». Все записи — внутри BEGIN IMMEDIATE.
 
 Витрина — главная трата сезона (V4_GAMES.md §5). Её обещания:
 
@@ -44,7 +44,7 @@ def catalogue() -> dict:
     drops = json.loads((CATALOGUE_PATH.parents[2] / "drops.json").read_text(encoding="utf-8"))
     data["items"].extend(drops["items"])
     data["sets"] = drops["sets"]
-    data["note_ru"] = "Шесть коллекций по три дня. Пополнение ежедневно в 07:00 по времени сезона."
+    data["note_ru"] = "Шесть коллекций за 16 дней: 3, 3, 3, 3, 2 и 2 дня. Пополнение ежедневно в 07:00 по времени сезона."
     codes = set()
     cosmetics = 0
     for item in data["items"]:
@@ -102,20 +102,41 @@ def refresh_at(season, day: str) -> str:
     return (start + timedelta(days=1, hours=catalogue()["refresh_hour"])).isoformat()
 
 
+# Сколько дней живёт каждая из шести коллекций. Сумма — 16 дней, как поездка
+# 3–18 января: финал идёт 17–18-го, а не один день после отъезда.
+DURATIONS = (3, 3, 3, 3, 2, 2)
+CYCLE_DAYS = sum(DURATIONS)
+ANNOUNCE_HOURS = 24
+
+
 def rotation(conn, season, day):
     first = season["starts_on"] or conn.execute(
         "SELECT min(shop_day) FROM v4_shop_stock WHERE season_id=?", (season["id"],)
     ).fetchone()[0]
     start = date.fromisoformat(first or day)
     elapsed = max(0, (date.fromisoformat(day) - start).days)
-    cycle, offset = divmod(elapsed, 18)
-    groups = []
+    cycle, offset = divmod(elapsed, CYCLE_DAYS)
+    groups, current, begin = [], 0, start + timedelta(days=cycle * CYCLE_DAYS)
     for i, group in enumerate(catalogue()["sets"]):
-        begin = start + timedelta(days=cycle * 18 + i * 3)
-        end = begin + timedelta(days=2)
-        groups.append(dict(group, number=i+1, starts_on=begin.isoformat(), ends_on=end.isoformat(),
+        end = begin + timedelta(days=DURATIONS[i] - 1)
+        if date.fromisoformat(day) >= begin:
+            current = i
+        groups.append(dict(group, number=i + 1, starts_on=begin.isoformat(), ends_on=end.isoformat(),
                            changes_at=refresh_at(season, end.isoformat())))
-    return groups, groups[offset // 3]
+        begin = end + timedelta(days=1)
+    return groups, groups[current]
+
+
+def announcement(season, groups, current, now: datetime | None = None):
+    """Следующая коллекция — только за сутки до запуска; раньше её не видно."""
+    if current["number"] >= len(groups):
+        return None
+    following = groups[current["number"]]
+    left = datetime.fromisoformat(current["changes_at"]) - (now or utcnow())
+    if left > timedelta(hours=ANNOUNCE_HOURS):
+        return None
+    return {"number": following["number"], "name": following["name"], "cn": following["cn"],
+            "starts_at": current["changes_at"]}
 
 
 def offers(season):
@@ -168,7 +189,7 @@ def state(conn, account_id: int, season_id: int) -> dict:
     """Витрина дня и то, что у человека уже есть."""
     season = authorize(conn, account_id, season_id)
     day = shop_day(season)
-    _, group = rotation(conn, season, day)
+    groups, group = rotation(conn, season, day)
     chosen = _ensure_stock(conn, season, day, group) if season["status"] == "active" else {}
     owned = _owned(conn, account_id, season_id)
     catalogue_items = items_by_code()
@@ -192,6 +213,7 @@ def state(conn, account_id: int, season_id: int) -> dict:
         "season_status": season["status"],
         "shop_day": day,
         "collection": group,
+        "announce": announcement(season, groups, group),
         "refresh_at": refresh_at(season, day),
         "stars": full_wallet(conn, account_id, season_id)["stars"],
         "vitrine": vitrine,
