@@ -23,6 +23,7 @@ from .awards import register_awards
 from .music import register_music
 from .readiness import register_readiness
 from .analytics import register_analytics
+from .participant_cards import register_cards
 from .cases_api import register_cases
 from .diary_api import register_diary
 from .economy_api import register_economy
@@ -815,6 +816,7 @@ def create_app(
     register_music(app, _architect_reader, _architect_writer, _current_principal)
     register_readiness(app, _architect_reader)
     register_analytics(app, _architect_reader)
+    register_cards(app, _architect_reader)
     register_calendar(app, _architect_reader, _architect_writer, _current_principal)
     register_games(app, _current_principal, _csrf_principal, _architect_writer)
     return app
