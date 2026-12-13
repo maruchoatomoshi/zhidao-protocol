@@ -198,6 +198,7 @@ function renderConsole() {
   treasury.load();
   storePanel.load();
   casePanel.load();
+  gamePanel.load();
 }
 
 function renderOverview() {
@@ -366,6 +367,7 @@ function resetState() {
   treasury.clear();
   storePanel.clear();
   casePanel.clear();
+  gamePanel.clear();
   clearDirectory();
   state.csrf = "";
   state.account = null;

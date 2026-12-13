@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 from . import campus, diary
 from .auth import utc_text
+from . import games_admin
 from .db import connect_database, immediate_transaction
 
 
@@ -133,6 +134,9 @@ def enforce(request, user):
                 raise HTTPException(422, "Некорректный сезон") from None
         else:
             sid = campus.active_season_id(db, user.account_id)
+        game = games_admin.ROUTES.get(request.scope["route"].path)
+        if game and sid is not None:
+            games_admin.require_entry(games_admin.config(db, sid), game)
         if sid is None or staff(user, sid):
             return
         row = db.execute("""SELECT timezone, json_extract(metadata_json,'$.availability') AS rules

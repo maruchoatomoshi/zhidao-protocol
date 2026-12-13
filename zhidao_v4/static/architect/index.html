@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./architect.css?v=20261213e">
   <link rel="stylesheet" href="/app/cosmetics.css">
   <link rel="stylesheet" href="/app/drops.css?v=20261213i">
+  <link rel="stylesheet" href="./games.css?v=1">
   <link rel="stylesheet" href="./odds.css?v=1">
   <link rel="stylesheet" href="./treasury.css?v=20261213g">
 </head>
@@ -226,6 +227,27 @@
             </fieldset>
             <p id="accessNote" role="status"></p>
           </form>
+        </details>
+        <details class="glass-panel" id="gamePanel">
+          <summary>Игры · доступ и награды</summary>
+          <div class="ecoLine">
+            <strong id="gpSummary"></strong>
+            <button type="button" class="ghost-button" id="gpReload">Обновить</button>
+          </div>
+          <p>Пауза закрывает новые старты и вход. Текущие партии можно закончить. Общее расписание и глобальные запреты остаются в силе.</p>
+          <form id="gpForm" hidden>
+            <fieldset id="gpFields">
+              <h3>Вечерние игры</h3>
+              <div id="gpTables" class="gpGrid"></div>
+              <h3>События и игры сезона</h3>
+              <div id="gpEvents" class="gpGrid"></div>
+              <div class="ecoLine">
+                <button class="primary-button" id="gpSave">Сохранить изменения</button>
+                <button class="ghost-button" type="button" id="gpUndo">Отменить правки</button>
+              </div>
+            </fieldset>
+          </form>
+          <p id="gpNote" role="status"></p>
         </details>
         <details class="glass-panel" id="odds">
           <summary>Кейсы · шансы и попытки</summary>
@@ -448,11 +470,12 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213j" defer></script>
+  <script src="./architect.js?v=20261213k" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./games.js?v=1" defer></script>
   <script src="./odds.js?v=1" defer></script>
   <script src="./store.js?v=20261213i" defer></script>
   <script src="./treasury.js?v=20261213g" defer></script>
