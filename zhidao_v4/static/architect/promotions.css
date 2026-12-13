@@ -1,0 +1,13 @@
+#promoPanel {min-width:0;overflow-wrap:anywhere}
+#pmFields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;border:0;margin:0;padding:0;min-width:0}
+#pmFields .pmWide {grid-column:1/-1}
+#pmFields label:not([hidden]) {display:grid;gap:.35rem;min-width:0;font-weight:600}
+#pmFields :is(input,select,textarea) {width:100%;min-width:0;padding:.65rem;background:#f8ffff;color:#063a5b;border-radius:12px;border:1px solid #6fb7cf;font:inherit;font-size:16px}
+#pmPreview,#pmEvents article {border-radius:16px;padding:.9rem;background:linear-gradient(125deg,#ffffff8a,#55d8eb2e);border:1px solid #59bac775}
+#pmEvents {display:grid;gap:.7rem;margin-top:1rem}
+#pmEvents article {display:grid;gap:.4rem}
+#pmEvents article[data-live=true] {border-left:5px solid #009c75;background:#44ddb52b}
+#pmEvents button {justify-self:start}
+#pmEvents span,#pmPreview {white-space:pre-line}
+#pmStatus {font-weight:600}
+@media(max-width:680px){#pmFields {grid-template-columns:minmax(0,1fr)}}

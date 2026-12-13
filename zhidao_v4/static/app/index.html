@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="./games.css?v=3dc63ae93f">
   <link rel="stylesheet" href="./diary.css?v=662b9bb247">
   <link rel="stylesheet" href="./economy.css?v=a4d218897e">
+  <link rel="stylesheet" href="./drops.css?v=470ecab8d0">
   <link rel="stylesheet" href="./shop.css?v=526e058a62">
   <link rel="stylesheet" href="./cosmetics.css?v=3d17d4894e">
   <link rel="stylesheet" href="./meet.css?v=e396112639">
@@ -71,6 +72,7 @@
   <link rel="stylesheet" href="./capture-intro.css?v=bc764c8a6e">
   <link rel="stylesheet" href="./home-finale.css?v=efeb37170c">
   <link rel="stylesheet" href="./home-campaign.css?v=b6b7ae5c3f">
+  <link rel="stylesheet" href="./availability.css?v=b7953f24ea">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
   </head>
 <body>
@@ -332,7 +334,7 @@
            ============================================================ -->
       <section class="screen case-workstation shop-screen" data-screen="shop" aria-labelledby="shopTitle" hidden>
         <div class="screen-intro">
-          <div><h1 id="shopTitle" class="display-title">Магазин<span class="title-cn" lang="zh" aria-hidden="true">商店</span></h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> shāng diàn <span class="screen-sub-sep">//</span> <span id="shopDay">витрина дня</span></p></div>
+          <div><h1 id="shopTitle" class="display-title">Магазин<span class="title-cn" lang="zh" aria-hidden="true">商店</span></h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> shāng diàn <span class="screen-sub-sep">//</span> <span id="shopDay">коллекции</span></p></div>
         </div>
 
         <!-- Магазин по макету 2026-09-16: «Витрина» и «Моё» — вкладками. Баланса
@@ -342,7 +344,7 @@
           <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="vitrine">Витрина <span lang="zh" aria-hidden="true">橱窗</span></button>
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="mine">Моё <span lang="zh" aria-hidden="true">我的</span></button>
         </div>
-        <p class="case-message shop-status" id="shopStatus" role="status">Войдите, чтобы увидеть витрину дня.</p>
+        <p class="case-message shop-status" id="shopStatus" role="status">Войдите, чтобы увидеть витрину.</p>
 
         <div class="shop-panel" id="shopVitrine" data-tab-panel="shop:vitrine"></div>
         <div class="shop-panel" id="shopMine" data-tab-panel="shop:mine" hidden><p class="case-message">Покупки появятся здесь после входа.</p></div>
@@ -1209,7 +1211,7 @@
           <button type="button" class="more-tile wide" data-open-screen="shop">
             <img class="more-ic" src="./assets/icons/nav-shop.png" alt="">
             <span class="more-name">Магазин</span>
-            <small class="more-sub">витрина дня · смена в 07:00</small>
+            <small class="more-sub">новая коллекция каждые 3 дня</small>
           </button>
         </div>
 
@@ -1325,11 +1327,11 @@
     <div class="case-titlebar"><h2 id="caseGrantTitle">Подтвердить выдачу</h2></div>
     <div class="case-result-body"><p id="caseGrantSummary"></p><p>Запас каждого участника ограничен семью попытками. Фактическая выдача будет записана в журнал.</p><button type="button" class="btn btn-primary" id="caseGrantConfirm">Выдать</button><button type="button" class="btn btn-secondary" id="caseGrantCancel">Отмена</button></div>
   </dialog>
-  <script src="./cases.js?v=4344700dac" defer></script>
-  <script src="./case-play.js?v=52e707ceae" defer></script>
+  <script src="./cases.js?v=2ba85d26fe" defer></script>
+  <script src="./case-play.js?v=9b8cf71d71" defer></script>
   <script src="./implants.js?v=73ec2fe38d" defer></script>
   <script src="./admin.js?v=0625b47f1a" defer></script>
-  <script src="./games.js?v=a2ef896b1c" defer></script>
+  <script src="./games.js?v=9ec05ad487" defer></script>
   <script src="./tutorial.js?v=bb0a5f1507" defer></script>
   <script src="./spy-wardrobe.js?v=d738a2feef" defer></script>
   <script src="./spy-stage.js?v=3454dd0ce9" defer></script>
@@ -1341,14 +1343,14 @@
   <script src="./game-cipher.js?v=89fb76c79c" defer></script>
   <script src="./smuggle-scene.js?v=c95334516c" defer></script>
   <script src="./smuggle-fx.js?v=c71272e9c9" defer></script>
-  <script src="./game-smuggle.js?v=287de4c47f" defer></script>
+  <script src="./game-smuggle.js?v=e587107083" defer></script>
   <script src="./outage-stage.js?v=c958e3dce8" defer></script>
   <script src="./game-outage.js?v=149483b18e" defer></script>
-  <script src="./diary.js?v=eb60833406" defer></script>
+  <script src="./diary.js?v=69fa36d52e" defer></script>
   <script src="./rep.js?v=c8173f90ef" defer></script>
   <script src="./economy.js?v=7b2308d451" defer></script>
-  <script src="./cosmetics.js?v=67da2917b9" defer></script>
-  <script src="./shop.js?v=2a634192a9" defer></script>
+  <script src="./cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./shop.js?v=6cf59270ca" defer></script>
   <script src="./meet.js?v=44e02e65d4" defer></script>
   <script src="./trade.js?v=f1748536b7" defer></script>
   <script src="./virus.js?v=e1285fcef3" defer></script>
@@ -1359,7 +1361,7 @@
   <script src="./auth.js?v=8d29d373f2" defer></script>
   <script src="./aero-motion.js?v=7840a08380" defer></script>
   <script src="./motion-polish.js?v=8d261c2c66" defer></script>
-  <script src="./guide.js?v=2320488fbb" defer></script>
+  <script src="./guide.js?v=6ad0c06aed" defer></script>
   <script src="./retro.js?v=9f6ba5dc8d" defer></script>
   <script src="./campus-marks.js?v=0cb06daa30" defer></script>
   <script src="./story.js?v=4f9b3a5cdd" defer></script>
@@ -1382,5 +1384,7 @@
   <script src="./home-finale.js?v=85a8539513" defer></script>
   <script src="./home-campaign.js?v=fa10f54b3f" defer></script>
   <script src="./home-sky.js?v=ebc646fd77" defer></script>
+  <script src="./availability.js?v=a1c8e4ff03" defer></script>
+  <script src="./inbox.js?v=c7d35a9ab1" defer></script>
 </body>
 </html>

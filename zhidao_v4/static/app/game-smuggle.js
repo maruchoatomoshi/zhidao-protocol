@@ -153,7 +153,7 @@
       wrap.append(node("p", "spy-lead", `Режим: ${(MODE_NAMES[room.settings.mode] || "").toLowerCase()}. Партию запускает ведущий.`));
     }
     wrap.append(node("p", "spy-hint",
-      "Купцы тайно собирают сумки и заявляют разрешённый товар. Таможенник пропускает за взятку или вскрывает. Юани — только на эту партию; победитель партии от 4 игроков получает 10★ раз в день"));
+      "Купцы тайно собирают сумки и заявляют разрешённый товар. Таможенник пропускает за взятку или вскрывает. Юани — только на эту партию; " + ((room.prize_stars ?? 10) ? "победитель партии от 4 игроков получает " + (room.prize_stars ?? 10) + "★ раз в день" : "партия без награды ★")));
     const count = c.view.players.length;
     if (room.is_host) {
       const start = button("btn btn-primary", game.phase === "over" ? "Новая партия" : "Начать партию", () => c.act("start"));
@@ -210,7 +210,7 @@
       if (result.winners.includes(Number(pid)) || result.winners.includes(pid)) item.classList.add("is-winner");
       item.append(title,
         node("small", null, `юани ${s.money} · товары ${s.goods} · короли рынка ${s.king} · наборы ${s.sets} · запрещёнки ${s.contraband}`));
-      if (result.prizes[pid] === "granted") item.append(node("span", "smuggle-prize", "+10★"));
+      if (result.prizes[pid] === "granted") item.append(node("span", "smuggle-prize", "+" + (result.stars ?? 10) + "★"));
       else if (result.prizes[pid] === "limited") item.append(node("span", "spy-hint", "приз сегодня уже был"));
       list.append(item);
     });
