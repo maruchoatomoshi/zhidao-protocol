@@ -107,9 +107,31 @@ PY
   test -s "$stage/new/$f"
   if [[ -e $f ]]; then
     [[ -f $f ]]
+    # Keep the deployed campaign, finale and game assets. Only change the
+    # three asset references introduced in #15. Pin both sides for retries.
+    if [[ $f == "$app/index.html" ]]; then
+      actual=$(git hash-object "$f")
+      patched=bb30896277ba6235b07efd6d5e5c0371a0d99ffd
+      if [[ $actual == "$patched" || $actual == f017fb4e33ccb6164367203740683aab18899bc8 ]]; then
+        cp -p "$f" "$stage/previous/$f"
+        if [[ $actual == "$patched" ]]; then
+          cp "$stage/previous/$f" "$stage/new/$f"
+        else
+          sed -e '/motion-kit\.css?v=/i\  <link rel="stylesheet" href="./availability.css?v=b7953f24ea">' \
+              -e 's/diary\.js?v=eb60833406/diary.js?v=69fa36d52e/' \
+              -e '/^<\/body>$/i\  <script src="./availability.js?v=a1c8e4ff03" defer></script>' \
+              "$stage/previous/$f" >"$stage/new/$f"
+        fi
+        [[ $(git hash-object "$stage/new/$f") == "$patched" ]] ||
+          { echo "Unexpected patched index. Nothing installed."; exit 1; }
+        continue
+      fi
+    fi
     if ! cmp -s "$f" "$stage/new/$f"; then
       actual=$(git hash-object "$f")
-      [[ $f == "$os/account.js" && $actual == 26b8fe0ac6df658a1cdad359190f371230cd4894 ]] ||
+      [[ $f == "$app/index.html" && $actual == de2a406e7a4eb83a6ae49d2feae131eab343d25f ]] ||
+        [[ $f == "$app/diaries.css" && $actual == 94aefdac7f5281f9c60d5a95d674c331eb6e48b7 ]] ||
+        [[ $f == "$os/account.js" && $actual == 26b8fe0ac6df658a1cdad359190f371230cd4894 ]] ||
         [[ $f == "$dir/index.html" && $actual == 0fafb854459c570e3791e47858011c695f466286 ]] ||
         [[ $f == "$dir/architect.js" && $actual == 4d82cfd24e9375ac845b984571ae7a32cd0a518f ]] ||
         [[ $actual == "$(git rev-parse --verify "$base:$src" 2>/dev/null || true)" ]] ||

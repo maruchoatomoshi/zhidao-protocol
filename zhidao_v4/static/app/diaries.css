@@ -48,4 +48,4 @@ label{display:flex;gap:9px;align-items:center;font-size:15px;margin-bottom:12px}
 #scan{margin:10px 0}
 #error{color:#a53617}
 #save{flex:1}
-@media(max-width:540px){main{padding:0}header{border-radius:0;padding:12px 15px 38px}.paper,dialog{padding:14px}#tabs button{font-size:13px}#progress{font-size:14px}nav span{font-size:10px}}
+@media(max-width:540px){main{padding:0}header{border-radius:0;padding:12px 15px 38px}.paper,dialog{padding:14px}#tabs button{font-size:13px}#progress{font-size:14px}nav span{font-size:11px}}
