@@ -1,0 +1,12 @@
+/ZHIDAO-OS-*.html
+# Local output from the preview and Playwright scripts
+/fast/
+/covers/
+/*.wav
+/*.mp4
+/*.pdf
+/letters
+/*.jpg
+!/bg.jpg
+!/coast0.jpg
+!/coast1.jpg
