@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 from build import ASSET, GAMES, ROOT, compile_page, read
@@ -58,33 +59,77 @@ def script_text(code, key):
     return code.replace(' style="', ' data-os-paint="')
 
 
-def externalize(out, key, html):
+class TemplateBlocks(HTMLParser):
+    """Find inline blocks in our source templates without rewriting the HTML."""
+
+    def __init__(self, html):
+        super().__init__(convert_charrefs=False)
+        self.html = html
+        self.starts = [0] + [i + 1 for i, char in enumerate(html) if char == "\n"]
+        self.open_block = None
+        self.blocks = []
+        self.feed(html)
+        self.close()
+        if self.open_block:
+            raise ValueError("Unclosed template block")
+
+    def position_in_source(self):
+        line, column = self.getpos()
+        return self.starts[line - 1] + column
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            if attrs or self.open_block:
+                raise ValueError("Expected plain inline template block")
+            start = self.position_in_source()
+            self.open_block = tag, start, start + len(self.get_starttag_text())
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            if not self.open_block or self.open_block[0] != tag:
+                raise ValueError("Mismatched template block")
+            _, start, content = self.open_block
+            end = self.position_in_source()
+            self.blocks.append((tag, start, self.html.index(">", end) + 1, self.html[content:end]))
+            self.open_block = None
+
+
+def externalize(out, key, html, loader=None):
     def font(match):
         data = base64.b64decode(match[2], validate=True)
         name = "font-" + hashlib.sha256(data).hexdigest()[:24] + "." + match[1]
         (out / name).write_bytes(data)
         return name
 
-    def stylesheet(match):
+    def stylesheet(css):
         name = key + ".css"
-        write(out, name, FONT.sub(font, match[1]))
+        write(out, name, FONT.sub(font, css))
         return '<link rel="stylesheet" href="' + name + '">'
 
     scripts = []
 
-    def script(match):
+    def script(source):
         name = key + "-" + str(len(scripts)) + ".js"
         scripts.append(name)
-        code = script_text(match[1], key)
+        code = script_text(source, key)
         write(out, name, code)
         helper = '<script src="paint.js"></script>' if key in ("desktop", "cases") else ""
         return helper + '<script src="' + name + '"></script>'
 
-    html, styles = re.subn(r"<style>(.*?)</style>", stylesheet, html, flags=re.S)
-    html = re.sub(r"<script>(.*?)</script>", script, html, flags=re.S)
-    if styles != 1 or not scripts or "<script>" in html or "<style>" in html:
+    parts = []
+    cursor = styles = 0
+    for tag, start, end, content in TemplateBlocks(html).blocks:
+        parts.append(html[cursor:start])
+        if tag == "style":
+            styles += 1
+            parts.append(stylesheet(content))
+        else:
+            parts.append(script(loader if loader is not None else content))
+        cursor = end
+    if styles != 1 or not scripts or (loader is not None and len(scripts) != 1):
         raise ValueError("Unexpected markup in " + key)
-    return html
+    parts.append(html[cursor:])
+    return "".join(parts)
 
 
 def build_preview(out):
@@ -104,13 +149,10 @@ def build_preview(out):
     boot = ("window.gameSources = " + json.dumps(frames) + ";\n"
             "const runtime = document.createElement('script');\n"
             "runtime.src = 'runtime.js';\ndocument.body.appendChild(runtime);")
-    page, count = re.subn(r"<script>.*?</script>", lambda _: "<script>" + boot + "</script>",
-                          read("index.html"), flags=re.S)
-    if count != 1:
-        raise ValueError("Expected a single loader")
+    page = read("index.html")
     page = page.replace("<title>ZHIDAO OS", "<title>Демо · ZHIDAO OS")
     page = page.replace("Игрок 07", "Демо · 07")
-    write(out, "index.html", externalize(out, "desktop", page))
+    write(out, "index.html", externalize(out, "desktop", page, loader=boot))
     code = re.sub(r"window\.trackUrls\[('[\w-]+\.mp3')\]", r"\1", read("runtime.js"))
     if "window.trackUrls" in code:
         raise ValueError("Unresolved audio path")
