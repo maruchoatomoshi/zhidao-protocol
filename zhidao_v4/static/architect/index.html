@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./architect.css?v=20261213e">
   <link rel="stylesheet" href="/app/cosmetics.css">
   <link rel="stylesheet" href="/app/drops.css?v=20261213i">
+  <link rel="stylesheet" href="./readiness.css?v=1">
   <link rel="stylesheet" href="./music.css?v=1">
   <link rel="stylesheet" href="./awards.css?v=1">
   <link rel="stylesheet" href="./notices.css?v=1">
@@ -159,6 +160,9 @@
           <span class="hero-wordmark" aria-hidden="true">HAI<br>NAN</span>
         </article>
 
+        <button type="button" class="glass-panel" id="readyJump" hidden>
+          <strong>Готовность поездки</strong><span id="readyBrief"></span><b>Проверить →</b>
+        </button>
         <div class="metric-grid" aria-label="Состояние системы">
           <article class="metric-card"><span class="metric-icon mint">◌</span><div><strong id="metricSeasons">—</strong><span>Сезоны</span></div></article>
           <article class="metric-card"><span class="metric-icon blue">◇</span><div><strong id="metricDrafts">—</strong><span>Черновики</span></div></article>
@@ -218,6 +222,14 @@
           <div id="tripActions"></div>
           <strong id="tripCountdown"></strong>
         </div>
+        <details class="glass-panel" id="readyPanel">
+          <summary>Готовность поездки · <span id="readySummary"></span></summary>
+          <div class="ecoLine"><strong id="readyName"></strong><button type="button" class="ghost-button" id="readyReload">Проверить снова</button></div>
+          <p id="readyStatus" role="status"></p>
+          <div id="readyStats"></div>
+          <div id="readyIssues"></div>
+          <div id="readyGroups"></div>
+        </details>
         <details class="glass-panel" id="accessPanel">
           <summary>Доступность функций <small id="accessSummary"></small></summary>
           <p>Настройки действуют ежедневно для участников выбранного сезона. У организаторов сохраняется доступ. Расписание поездки и личный баланс доступны всегда.</p>
@@ -536,11 +548,12 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213n" defer></script>
+  <script src="./architect.js?v=20261213o" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./readiness.js?v=1" defer></script>
   <script src="./music.js?v=1" defer></script>
   <script src="./awards.js?v=1" defer></script>
   <script src="./notices.js?v=1" defer></script>

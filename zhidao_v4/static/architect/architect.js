@@ -199,6 +199,7 @@ function renderConsole() {
   storePanel.load();
   casePanel.load();
   gamePanel.load();
+  readiness.load();
   musicPanel.load();
   awardPanel.load();
   noticePanel.load();
@@ -330,6 +331,7 @@ async function handleSeasonSave(event) {
 function switchView(view) {
   clearDirectory();
   state.view = view;
+  if (view === "season" || view === "overview") readiness.load();
   if (view === "accounts") loadPeople();
   const titles = {
     overview: ["ZHIDAO / HAINAN", "Панель Архитектора"],
@@ -371,6 +373,7 @@ function resetState() {
   storePanel.clear();
   casePanel.clear();
   gamePanel.clear();
+  readiness.clear();
   musicPanel.clear();
   awardPanel.clear();
   noticePanel.clear();
