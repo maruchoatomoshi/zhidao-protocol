@@ -1,0 +1,1 @@
+if(!document.getElementById("view").getContext("webgl2",{alpha:true,antialias:true,depth:true,stencil:false,powerPreference:"high-performance"})) document.getElementById("fallback").hidden=false

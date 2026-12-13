@@ -1,0 +1,70 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=contain"><meta name="theme-color" content="#052445"><title>ZHIDAO OS 1.9 · 海南</title><link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="intro.css"><script src="motion-kit.js"></script><script src="intro-schedule.js"></script><script src="intro-sound.js"></script><script src="intro.js"></script><link rel="stylesheet" href="account.css"><script defer src="max-web-app.js"></script><script defer src="account.js"></script></head>
+<body><div id="appIntro" class="app-intro" aria-hidden="true"></div><section id="login19" class="veil19" aria-labelledby="title19">
+ <div class="card19">
+  <img class="seal19" src="zhidao-dragon-logo-256.png" alt="">
+  <div class="tag19">海南　/　ZHIDAO OS　1.9</div>
+  <h1 id="title19">Вход в ZHIDAO</h1>
+  <p id="status19" role="status">Проверяем сессию…</p>
+  <form method="post" id="local19" hidden>
+   <label>Логин<input required name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+   <label>Пароль<input required type="password" name="password" autocomplete="current-password"></label>
+   <button class="gold" type="submit">Войти</button>
+  </form>
+  <form method="post" id="pair19" hidden>
+   <label>Код от вожатого<input required name="code" maxlength="12" inputmode="numeric" autocomplete="one-time-code" placeholder="0000 0000"></label>
+   <button class="gold" type="submit">Связать аккаунт</button>
+  </form>
+  <p id="error19" role="alert" hidden></p>
+  <button id="max19" hidden>Войти через MAX</button>
+  <button id="other19" hidden>Войти по логину</button>
+  <a id="external19" href="/app/os-1.9/" target="_blank" rel="noopener noreferrer" hidden>Открыть в отдельной вкладке ↗</a>
+  <a href="demo.html">Деморежим без входа</a>
+ </div>
+</section>
+<dialog id="passport19" class="card19" aria-labelledby="holder19">
+ <button id="close19" aria-label="Закрыть профиль">×</button>
+ <div class="tag19">通行证　/　ЛИЧНЫЙ ПРОПУСК</div>
+ <img class="seal19" src="zhidao-dragon-logo-256.png" alt="">
+ <h2 id="holder19"></h2>
+ <strong id="role19"></strong><small id="serial19"></small>
+ <select id="season19" aria-label="Сезон" hidden></select>
+ <p id="state19" role="status"></p>
+ <div id="wallet19" hidden><span>Звёзды<b id="points19"></b></span><span>REP<b id="rep19"></b></span><span>Сканы<b id="scans19"></b></span></div>
+ <a href="/app/" class="gold">Открыть сезон</a>
+ <a href="/architect/" id="admin19" hidden>Панель Архитектора</a>
+ <button id="refresh19">Обновить профиль</button>
+ <button id="logout19">Выйти из аккаунта</button>
+ <p id="problem19" role="alert" hidden></p>
+</dialog>
+<div id="device" inert hidden>
+<div id="scene"><div id="scape"></div><canvas id="water"></canvas><canvas id="bay17" aria-hidden="true"></canvas><div id="mist"></div></div>
+<header>
+<button class="glass" id="pilot" data-open="profile"><img src="desktop-person.svg" alt=""><span id="name19"></span></button>
+<button class="glass" id="discKey" aria-label="Музыка" data-open="stereo"><img src="desktop-music.svg" alt=""></button>
+<button class="glass" id="pay" data-open="profile" aria-label="Баланс и профиль"><i>★</i><span id="stars">—</span></button>
+<button id="ring" class="glass" data-open="inbox" aria-label="Уведомления"><img alt="" src="desktop-bell.svg"></button>
+</header>
+<main>
+<div id="desk">
+<div id="icons"></div>
+<div id="station17"><button id="clock" data-open="day"><b id="time">18:40</b><span>海南　ХАЙНАНЬ</span></button><button id="weather17" data-climate="open"></button></div>
+</div>
+<div id="mini18" hidden></div>
+<section id="now" class="trim">
+<div class="event">
+<button id="fold" aria-label="Свернуть событие"><svg viewBox="0 0 24 24"><path d="M5 8l7 7 7-7"/></svg></button>
+<div class="kicker"><em></em>СЕГОДНЯ　今天</div>
+<h1>Тайный агент</h1>
+<div class="caption">Досье готово к выдаче</div>
+<button class="gold" data-open="agent">Открыть досье <span>❯</span></button>
+</div></section>
+</main>
+<footer>
+<button data-open="windows" id="windows"><svg viewBox="0 0 24 24"><path d="M6 8V4h15v12h-3M2 9h14v11H2zM2 12h14"/></svg>Окна</button>
+<button id="hub" aria-label="Меню программ"><img alt="" src="zhidao-dragon-logo-256.png"><span>МЕНЮ</span></button>
+<button data-open="prefs" id="prefs"><svg viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 17h12m4 0h4"/><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>Система</button></footer>
+<section id="sheet" hidden class="trim"><div class="glass"><div id="bar"><b></b><button aria-label="Свернуть окно" id="min"><svg viewBox="0 0 24 24"><path d="M5 8l7 7 7-7"/></svg></button><button aria-label="Закрыть окно" id="close">×</button></div><div id="content"></div></div></section>
+<section id="app" hidden><div id="ribbon"><button id="home">‹ Домой</button><span id="title"></span><span>ДЕМО</span></div><div id="inner"></div></section>
+<button id="boot" hidden aria-label="Пропустить заставку"><div><div class="splash"><img src="zhidao-dragon-logo-256.png" alt=""></div><div class="word">ZHIDAO <i>OS</i></div><div class="ed">海南　•　H A I N A N　 /　 0 4</div><div class="load"></div></div></button>
+<section id="studio17" hidden aria-label="Живые обои Хайнаня"></section><aside id="alertBox" hidden aria-live="polite"></aside><div id="toast" role="status" hidden></div>
+</div><script src="paint.js"></script></body></html>
