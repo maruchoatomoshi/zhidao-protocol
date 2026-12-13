@@ -537,7 +537,7 @@ window.account19 = (() => {
     })
     const notices=document.createElement('script')
     notices.src='../inbox.js?v=1'
-    notices.onload=()=>window.mountInbox?.(user?.account.id)
+    notices.onload=()=>{window.mountInbox?.(user?.account.id);const skin=document.createElement('link');skin.rel='stylesheet';skin.href='windows-os.css?v=d15950a4';document.head.append(skin)}
     document.body.append(notices)
     loaded=true
     gate.hidden=true

@@ -37,3 +37,16 @@ class ArchitectOsSkinTests(unittest.TestCase):
         js = (self.ARCH / "architect.js").read_text(encoding="utf-8")
         self.assertIn('campaign: ["ZHIDAO / КАМПАНИЯ", "Кампания"]', js)
         self.assertIn('view === "campaign"', js)
+
+
+class WindowsOsSkinTests(unittest.TestCase):
+    """Медали, «Китайский на сегодня» и входящие в OS 1.9 берут тёмную тему."""
+
+    def test_skin_exists_and_is_loaded_after_inbox_css(self):
+        os19 = APP / "os-1.9"
+        css = (os19 / "windows-os.css").read_text(encoding="utf-8")
+        for sel in ("#medals19", "#daily19", "#noticeInbox"):
+            self.assertIn(sel, css)
+        account = (os19 / "account.js").read_text(encoding="utf-8")
+        # inbox.js добавляет inbox.css при монтировании, поэтому тема подключается после него
+        self.assertLess(account.index("window.mountInbox?.("), account.index("windows-os.css"))
