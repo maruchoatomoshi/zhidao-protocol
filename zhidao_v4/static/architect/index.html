@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#c8f5ff">
   <meta name="color-scheme" content="light">
   <title>ZHIDAO V4 · Architect Console</title>
-  <link rel="stylesheet" href="./architect.css?v=20261213c">
+  <link rel="stylesheet" href="./architect.css?v=20261213d">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -180,6 +180,11 @@
           <p class="eyebrow">ZHIDAO / MAX</p>
           <h2>Привязка MAX</h2>
           <p>Все аккаунты V4, включая организаторов. Перед выдачей кода сверьте имя и логин.</p>
+          <div class="enrollActions">
+            <button type="button" class="primary-button" data-enroll="create">+ Новый аккаунт</button>
+            <button type="button" class="ghost-button" data-enroll="import">Импорт списка</button>
+            <button type="button" class="ghost-button" data-enroll="assign">Распределить</button>
+          </div>
           <form id="lookup" class="lookup">
             <input type="search" id="person" placeholder="Имя или логин" aria-label="Имя или логин" autocomplete="off" maxlength="100">
             <select id="filterMax" aria-label="Статус MAX">
@@ -279,6 +284,40 @@
     </nav>
   </div>
 
+  <dialog id="enroll" aria-labelledby="enrollTitle">
+    <div class="enrollHead"><p class="eyebrow">HAINAN / СЕЗОН</p><button id="exitEnroll" aria-label="Закрыть">×</button></div>
+    <h2 id="enrollTitle">Участники поездки</h2>
+    <form id="rosterForm" autocomplete="off" method="post">
+      <fieldset id="editor">
+        <label>Сезон<select id="trip" required></select></label>
+        <section id="singleEntry">
+          <label>Имя и фамилия<input id="newName" maxlength="100" placeholder="Имя участника"></label>
+          <label>Логин<input id="newLogin" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="Например, hainan.01"></label>
+        </section>
+        <label id="choosePerson">Существующий аккаунт<select id="accountChoice"></select></label>
+        <section id="singleGroup">
+          <label>Отряд<input id="team" list="teamNames" maxlength="64" placeholder="Выберите или введите название"></label>
+          <datalist id="teamNames"></datalist>
+          <label class="checkStaff"><input id="staff" type="checkbox"> Вожатый на весь выбранный сезон</label>
+        </section>
+        <section id="bulk">
+          <p>Вставьте три столбца из Excel или загрузите CSV в UTF-8. До 50 учеников за раз. Разделители — табуляция, запятая или точка с запятой.</p>
+          <label>Имя · Логин · Отряд<textarea rows="5" maxlength="32000" id="sheet" spellcheck="false" placeholder="Имя;Логин;Отряд&#10;Анна;hainan.01;Море&#10;Иван;hainan.02;Горы"></textarea></label>
+          <input id="upload" type="file" accept=".csv,.tsv,.txt" aria-label="Загрузить список">
+        </section>
+        <div id="squads"></div>
+      </fieldset>
+      <section id="reviewList" hidden></section>
+      <p id="rosterNote" role="status"></p>
+      <button type="button" class="ghost-button" id="revise" hidden>Исправить</button>
+      <button type="submit" class="primary-button" id="commitRoster">Проверить</button>
+    </form>
+    <section id="credentials" hidden>
+      <p>Пароли доступны только сейчас. Передайте каждому участнику его собственные данные лично. Для входа через MAX выдайте код в разделе «Аккаунты».</p>
+      <div id="secrets"></div>
+      <button id="doneEnroll" class="primary-button">Готово</button>
+    </section>
+  </dialog>
   <dialog id="pairDialog" aria-labelledby="pairTitle">
     <p class="eyebrow">MAX / ПРИВЯЗКА</p>
     <h2 id="pairTitle"></h2>
@@ -289,6 +328,7 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213c" defer></script>
+  <script src="./architect.js?v=20261213d" defer></script>
+  <script src="./enrollment.js?v=20261213d" defer></script>
 </body>
 </html>
