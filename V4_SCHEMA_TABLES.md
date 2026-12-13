@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0031**. Таблиц: **76**, явных индексов: **34**, триггеров: **7**.
+Последняя миграция: **0035**. Таблиц: **81**, явных индексов: **37**, триггеров: **15**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -43,7 +43,11 @@
 | 0028 | `0028_campaign.sql` | Кампания поездки: Дома, Приказы штаба, серия (V4_CAMPAIGN.md). |
 | 0029 | `0029_finale.sql` | Финал поездки: аукцион Архитектора и Кубок поездки (V4_CAMPAIGN.md §3). |
 | 0030 | `0030_capture_stats.sql` | Личные счётчики Захвата за войну: сколько точек человек взял и сколько дуэлей выиграл. |
-| 0031 | `0031_map_places.sql` | Свои точки на карте и карта вожатых. |
+| 0031 | `0031_notices.sql` |  |
+| 0032 | `0032_game_participation.sql` | Keep participation when transient rooms are cleared. No answers, roles or room codes. |
+| 0033 | `0033_campaigns.sql` |  |
+| 0034 | `0034_daily_chinese.sql` | Only correct completions. No submitted answers, names or device information. |
+| 0035 | `0035_map_places.sql` | Свои точки на карте и карта вожатых. |
 
 ## Таблицы
 
@@ -481,6 +485,8 @@ _создана в 0008_
 Индексы и уникальность:
 - `v4_game_room_players_one_room_uq`: уникальный индекс — (account_id)
 
+Триггеры: `v4_analytics_room`
+
 #### `v4_game_rooms`
 
 _создана в 0008, колонки, ключи или индексы последний раз менялись в 0026_
@@ -834,6 +840,8 @@ _создана в 0017_
 - `v4_capture_duels_a_idx`: индекс — (a_account_id, status)
 - `v4_capture_duels_b_idx`: индекс — (b_account_id, status)
 
+Триггеры: `v4_analytics_duel`
+
 ### Созданы в 0018 — `0018_capture_war.sql`
 
 #### `v4_capture_activity`
@@ -848,6 +856,8 @@ _создана в 0018_
 
 Внешние ключи:
 - (season_id, account_id) → `v4_season_memberships`(season_id, account_id) ON DELETE RESTRICT
+
+Триггеры: `v4_analytics_capture`
 
 #### `v4_capture_daily_bonus`
 
@@ -1009,6 +1019,8 @@ _создана в 0019_
 - (account_id) → `v4_accounts`(id) ON DELETE RESTRICT
 - (game_id) → `v4_royale_games`(id) ON DELETE CASCADE
 
+Триггеры: `v4_analytics_royale`
+
 #### `v4_royale_prize_days`
 
 _создана в 0019_
@@ -1096,6 +1108,8 @@ _создана в 0021_
 Внешние ключи:
 - (season_id, account_id) → `v4_season_memberships`(season_id, account_id) ON DELETE RESTRICT
 
+Триггеры: `v4_analytics_agent`
+
 #### `v4_agent_shifts`
 
 _создана в 0021_
@@ -1180,6 +1194,8 @@ _создана в 0022_
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (game_id, code)
 
+Триггеры: `v4_analytics_zombie`
+
 #### `v4_zombie_prize_days`
 
 _создана в 0022_
@@ -1248,6 +1264,8 @@ _создана в 0023_
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (game_id, code)
 
+Триггеры: `v4_analytics_sabotage`
+
 #### `v4_sabotage_prize_days`
 
 _создана в 0023_
@@ -1315,6 +1333,8 @@ _создана в 0025_
 
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (season_id, day, code)
+
+Триггеры: `v4_analytics_market`
 
 ### Созданы в 0027 — `0027_beacons.sql`
 
@@ -1445,11 +1465,119 @@ _создана в 0030_
 Внешние ключи:
 - (season_id, account_id) → `v4_season_memberships`(season_id, account_id) ON DELETE RESTRICT
 
-### Созданы в 0031 — `0031_map_places.sql`
+### Созданы в 0031 — `0031_notices.sql`
+
+#### `v4_notice_recipients`
+
+_создана в 0031_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `notice_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `read_at` | TEXT |  |  |  |
+| `binding` | TEXT |  |  |  |
+| `delivery` | TEXT | да |  |  |
+
+Внешние ключи:
+- (account_id) → `v4_accounts`(id)
+- (notice_id) → `v4_notices`(id)
+
+Индексы и уникальность:
+- `v4_notice_inbox`: индекс — (account_id, notice_id)
+
+#### `v4_notices`
+
+_создана в 0031_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  |  | 1 |
+| `season_id` | INTEGER | да |  |  |
+| `author_id` | INTEGER | да |  |  |
+| `request_key` | TEXT | да |  |  |
+| `fingerprint` | TEXT | да |  |  |
+| `audience` | TEXT | да |  |  |
+| `title` | TEXT | да |  |  |
+| `body` | TEXT | да |  |  |
+| `via_max` | INTEGER | да |  |  |
+| `created_at` | TEXT | да | `strftime('%Y-%m-%dT%H:%M:%fZ','now')` |  |
+
+Внешние ключи:
+- (author_id) → `v4_accounts`(id)
+- (season_id) → `v4_seasons`(id)
+
+Индексы и уникальность:
+- из определения таблицы: UNIQUE-ограничение — (author_id, request_key)
+- `v4_notices_history`: индекс — (season_id, id)
+
+### Созданы в 0032 — `0032_game_participation.sql`
+
+#### `v4_game_participation`
+
+_создана в 0032_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `game` | TEXT | да |  | 3 |
+| `stamp` | TEXT | да |  | 4 |
+
+Внешние ключи:
+- (account_id) → `v4_accounts`(id) ON DELETE CASCADE
+- (season_id) → `v4_seasons`(id) ON DELETE CASCADE
+
+### Созданы в 0033 — `0033_campaigns.sql`
+
+#### `v4_campaigns`
+
+_создана в 0033_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  |  | 1 |
+| `season_id` | INTEGER | да |  |  |
+| `author_id` | INTEGER | да |  |  |
+| `request_key` | TEXT | да |  |  |
+| `kind` | TEXT | да |  |  |
+| `title` | TEXT | да |  |  |
+| `body` | TEXT | да |  |  |
+| `starts` | TEXT | да |  |  |
+| `ends` | TEXT | да |  |  |
+| `state` | TEXT | да | `'draft'` |  |
+
+Внешние ключи:
+- (author_id) → `v4_accounts`(id)
+- (season_id) → `v4_seasons`(id)
+
+Индексы и уникальность:
+- из определения таблицы: UNIQUE-ограничение — (author_id, request_key)
+- `v4_campaign_window`: индекс — (season_id, state, ends)
+
+### Созданы в 0034 — `0034_daily_chinese.sql`
+
+#### `v4_daily_chinese`
+
+_создана в 0034_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `day` | TEXT | да |  | 3 |
+| `task` | INTEGER | да |  | 4 |
+| `lesson` | INTEGER | да |  |  |
+
+Внешние ключи:
+- (account_id) → `v4_accounts`(id) ON DELETE CASCADE
+- (season_id) → `v4_seasons`(id) ON DELETE CASCADE
+
+### Созданы в 0035 — `0035_map_places.sql`
 
 #### `v4_map_places`
 
-_создана в 0031_
+_создана в 0035_
 
 | Колонка | Тип | NOT NULL | По умолчанию | PK |
 |---|---|---|---|---|

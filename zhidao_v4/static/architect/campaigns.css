@@ -1,0 +1,13 @@
+#announcementsPanel { padding:clamp(14px,2vw,28px); border-radius:24px; margin-bottom:20px; overflow-wrap:anywhere; }
+#announcementsPanel>summary { cursor:pointer; font-size:clamp(18px,2vw,24px); font-weight:750; }
+#announcementsPanel .ecoLine { margin:14px 0; }
+#cpFields { min-width:0; border:0; margin:0; padding:0; }
+#cpFields label { font-size:14px; font-weight:650; }
+#cpFields input:not([type=checkbox]),#cpFields select,#cpFields textarea { box-sizing:border-box; display:block; min-width:0; width:100%; min-height:44px; margin:5px 0 12px; padding:10px; font:16px system-ui; border:1px solid #9dbccd; border-radius:12px; background:white; color:#123758; }
+#cpFields input[type=checkbox] { width:22px; height:22px; accent-color:#007d78; }
+#announcementsPanel small { display:block; color:#30516c; font-size:14px; line-height:1.55; margin:8px 0; }
+
+#cpList article {padding:16px;border:1px solid #97cdda;border-radius:18px;margin:12px 0;background:#ffffffa8}
+#cpList p {white-space:pre-wrap}
+#cpList button {margin:4px}
+#cpDates {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}

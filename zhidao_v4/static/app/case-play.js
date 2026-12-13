@@ -83,6 +83,7 @@
         const token = document.cookie.split("; ").find(v => v.startsWith("zhidao_v4_csrf="));
         headers["X-CSRF-Token"] = token ? decodeURIComponent(token.slice(token.indexOf("=") + 1)) : "";
         headers["X-Idempotency-Key"] = options.key;
+        if (options.payload?.rules_version) headers["X-Case-Version"] = options.payload.rules_version;
         headers["Content-Type"] = "application/json";
       }
       const response = await fetch(path, { method: options.key ? "POST" : "GET",
@@ -113,6 +114,7 @@
   }
 
   function clearPersonal() {
+    window.updateCaseRules?.(null);
     snapshot = null;
     $("caseHistory").replaceChildren(node("p", "", "Открытий пока нет."));
     historyExpanded = false;
@@ -392,6 +394,7 @@
       ]);
       if (version !== epoch) return;
       snapshot = data;
+      if (data?.rules || roster?.rules) window.updateCaseRules?.(data?.rules || roster.rules);
       if (data) {
         document.querySelectorAll("[data-case-stars]").forEach(n => { n.textContent = `${data.stars} ★`; });
         document.querySelectorAll("[data-case-scans]").forEach(n => { n.textContent = `${data.scans} / 7`; });
@@ -442,14 +445,21 @@
       seasons = data.seasons;
       let lastSeason;
       try { lastSeason = Number(localStorage.getItem(`zhidao.cases.${session.account.id}.season`)); } catch (_) { /* optional preference */ }
-      selected = seasons.find(s => s.id === lastSeason) || seasons.find(s => s.status === "active") || seasons[0] || null;
+      const grantSeason = Number(new URLSearchParams(location.search).get("grantSeason"));
+      const target = seasons.find(s => s.id === grantSeason && s.can_manage);
+      if (grantSeason && !target) throw new Error("Сезон для выдачи недоступен.");
+      selected = target || seasons.find(s => s.id === lastSeason) || seasons.find(s => s.status === "active") || seasons[0] || null;
       document.querySelectorAll("[data-case-season]").forEach(n => {
         n.replaceChildren();
         for (const season of seasons) { const o = node("option", "", `${season.name} · ${season.status}`); o.value = season.id; n.append(o); }
         if (selected) n.value = selected.id;
         else n.append(node("option", "", "Нет доступных сезонов"));
       });
-      if (selected) await loadSelected();
+      if (selected) {
+        if (target) showScreen("cases");
+        await loadSelected();
+        if (target && selected === target && !$("caseAdmin").hidden) $("caseAdmin").scrollIntoView();
+      }
       else { status("Организатор ещё не включил вас в состав сезона."); $("collectionStatus").textContent = "Нет доступного сезона. Обратитесь к организатору."; }
     } catch (error) { if (version === epoch) status(error.message || "Нет связи. Нажмите «Обновить»."); }
     controls();
@@ -458,14 +468,14 @@
   async function scan() {
     if (busy || !signedIn() || !selected) return;
     const version = epoch, path = base(), recovery = Boolean(pending("open")); let request;
-    try { request = remember("open", {}); }
+    try { request = remember("open", {rules_version: snapshot?.rules_version}); }
     catch (_) { status("Хранилище браузера недоступно. Разрешите данные сайта для безопасного восстановления открытия."); return; }
     busy = true; controls(); $("scanWindow").classList.add("is-scanning");
     $("scanWindow").setAttribute("aria-busy", "true");
     document.querySelector(".scanner-progress").hidden = false;
     status("Сканирование… результат сохраняется на сервере.");
     const motion = window.ZhidaoMotion?.beginScan(recovery);
-    let savedResult = null;
+    let savedResult = null, outdated = false;
     try {
       const result = await api(`${path}/open`, request);
       if (version !== epoch) return;
@@ -476,12 +486,21 @@
       if (version !== epoch) return;
       // Only definitive rejection permits a new request key. Network/5xx keep it.
       if ([400, 403, 404, 409, 422].includes(error.status)) forget("open");
+      outdated = error.status === 409;
       status(error.status ? error.message : "Связь прервалась. Нажмите «Восстановить результат»: повтор безопасен.");
     } finally {
       motion?.finish();
       $("scanWindow").classList.remove("is-scanning"); $("scanWindow").removeAttribute("aria-busy");
       document.querySelector(".scanner-progress").hidden = true;
       if (version === epoch) { busy = false; controls(); }
+    }
+    if (outdated && version === epoch) {
+      const prior = snapshot?.rules_version;
+      await loadSelected();
+      if (version + 1 === epoch && snapshot && prior !== snapshot.rules_version) {
+        $("caseRules").closest("details").open = true;
+        status("Шансы обновились. Проверьте их перед открытием. Попытка сохранена.");
+      }
     }
     if (savedResult) {
       await loadSelected();

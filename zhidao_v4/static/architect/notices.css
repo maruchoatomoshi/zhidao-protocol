@@ -1,0 +1,14 @@
+#noticePanel { padding:clamp(14px,2vw,28px); border-radius:24px; margin-bottom:20px; overflow-wrap:anywhere; }
+#noticePanel>summary { cursor:pointer; font-size:clamp(18px,2vw,24px); font-weight:750; }
+#noticePanel .ecoLine { margin:14px 0; }
+#ntFields { min-width:0; border:0; margin:0; padding:0; }
+#ntFields label { font-size:14px; font-weight:650; }
+#ntFields input:not([type=checkbox]),#ntFields select,#ntFields textarea { box-sizing:border-box; display:block; min-width:0; width:100%; min-height:44px; margin:5px 0 12px; padding:10px; font:16px system-ui; border:1px solid #9dbccd; border-radius:12px; background:white; color:#123758; }
+#ntFields input[type=checkbox] { width:22px; height:22px; accent-color:#007d78; }
+#noticePanel small { display:block; color:#30516c; font-size:14px; line-height:1.55; margin:8px 0; }
+#ntPreview { padding:18px; border-radius:18px; background:linear-gradient(125deg,#113659,#006a71); color:white; margin-top:14px; }
+#ntPreview h3 { color:white; }
+#ntPreview strong { color:#ffe6a1; }
+#ntCopy,#ntHistory p { white-space:pre-wrap; }
+#ntHistory details { border-top:1px solid #97cdda; padding:14px 0; }
+#ntHistory summary { font-weight:650; cursor:pointer; }
