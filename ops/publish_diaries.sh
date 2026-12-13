@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+# Hainan V4 + OS 1.9. Only replace recognized, tracked versions or our own release.
+set -Eeuo pipefail
+umask 022
+rev=${1:?Expected a full revision}
+cd /opt/zhidao-v4
+[[ $rev =~ ^[0-9a-f]{40}$ && $(git rev-parse --show-toplevel) == "$PWD" ]]
+[[ $(git rev-parse --verify "$rev^{commit}") == "$rev" ]]
+service=zhidao-v4
+systemctl is-active --quiet "$service"
+[[ $(systemctl show "$service" -p WorkingDirectory --value) == "$PWD" ]]
+origin=https://zhidao.marucho.icu
+api=http://127.0.0.1:8770/api/v4
+get() { curl -fsS --max-time 15 "$1"; }
+get "$api/health" >/dev/null
+get "$origin/app/os-1.9/" >/dev/null
+dir=zhidao_v4/static/architect
+os=zhidao_v4/static/app/os-1.9
+[[ -d $os && ! -L $os && -d $dir && ! -L $dir && -x .venv/bin/python ]]
+app=zhidao_v4/static/app
+base=25e7df0f92cd384bf699bf51561c5eec6c4fdb08
+files=(zhidao_v4/{diary,availability,api,economy_api}.py
+       "$dir"/{treasury.css,treasury.js,availability.css,availability.js,architect.js,index.html}
+       "$app"/{diaries.html,diaries.js,diaries.css,availability.css,availability.js,diary.js,index.html} "$os/account.js")
+stage=$(mktemp -d "$PWD/.diaries-release-XXXXXXXX")
+echo "Backup: $stage/previous"
+changed=()
+restart=0
+ready() {
+  for attempt in {1..20}; do
+    if get "$api/health" >/dev/null 2>&1; then return 0; fi
+    sleep 1
+  done
+  get "$api/health" >/dev/null
+}
+finish() {
+  rc=$?
+  trap - EXIT INT TERM
+  if ((rc && ${#changed[@]})); then
+    echo "Verification failed. Restoring previous files."
+    for f in "${changed[@]}"; do
+      if [[ -f $stage/previous/$f ]]; then
+        cp -p "$stage/previous/$f" "$stage/restore"
+        mv -fT "$stage/restore" "$f"
+      elif [[ -f $f ]]; then
+        mv -fT "$f" "$stage/rejected-${f//\//-}"
+      fi
+    done
+    if ((restart)); then systemctl restart "$service"; ready; fi
+  fi
+  exit "$rc"
+}
+trap finish EXIT
+trap 'exit 1' INT TERM
+for f in "${files[@]}"; do
+  mkdir -p "$stage/previous/$(dirname "$f")" "$stage/new/$(dirname "$f")"
+  [[ ! -L $f ]]
+  # The VPS may have local API changes. Preserve every byte except for
+  # inserting missing registrations. Never substitute the upstream api.py.
+  if [[ $f == zhidao_v4/api.py ]]; then
+    [[ -f $f ]]
+    cp -p "$f" "$stage/previous/$f"
+    .venv/bin/python - "$stage/previous/$f" "$stage/new/$f" <<'PY'
+import ast
+import hashlib
+import sys
+from pathlib import Path
+
+source, target = map(Path, sys.argv[1:])
+raw = source.read_bytes()
+nl = b"\r\n" if b"\r\n" in raw else b"\n"
+def sha(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+def require(ok, detail):
+    if not ok:
+        raise SystemExit(f"Unexpected API layout ({detail}, {sha(raw)}). Nothing installed.")
+
+calendar = b"from .calendar_api import register_calendar" + nl
+call = b"    register_calendar(app, _architect_reader, _architect_writer, _current_principal)" + nl
+imp = b"from .availability import enforce, register_availability" + nl
+hook = b"    enforce(request, principal)" + nl
+register = b"    register_availability(app, _architect_reader, _architect_writer, _current_principal)" + nl
+original = raw.replace(imp,b"").replace(hook,b"").replace(register,b"")
+require(original.count(calendar) == original.count(call) == 1, "calendar")
+prior = original.replace(calendar,b"").replace(call,b"")
+bare = prior.replace(b"from .roster_api import register_roster"+nl,b"").replace(
+    b"    register_roster(app, _architect_reader, _architect_writer)"+nl,b"")
+known = {"d9c0c7e21209e13ce865071714eb6272fe1a1c3a", "358e4c6ac5da975bdb88d15b39814352823b4b19",
+         "aa02deccc7ade01394f5be05b9bd6285d78f6590", "426faa165d1fb839c3eeb4a7ab404c3803e79b8c"}
+require(any(sha(b) in known for b in (original,prior,bare)), "source")
+lines = original.splitlines(keepends=True)
+fn = next(n for n in ast.parse(original).body if getattr(n, "name", "") == "_current_principal")
+i = fn.body[-1].lineno - 1
+require(lines[i] == b"    return principal"+nl, "authentication")
+lines.insert(i,hook)
+result = b"".join(lines).replace(calendar,calendar+imp).replace(call,register+call)
+require(raw in (original,result), "partial installation")
+compile(result, "api.py", "exec")
+target.write_bytes(result)
+PY
+    continue
+  fi
+  src=$f
+  if [[ $f == "$os/"* ]]; then src=design/zhidao-os/${f##*/}; fi
+  git show "$rev:$src" >"$stage/new/$f"
+  test -s "$stage/new/$f"
+  if [[ -e $f ]]; then
+    [[ -f $f ]]
+    # Keep the deployed campaign, finale and game assets. Only change the
+    # three asset references introduced in #15. Pin both sides for retries.
+    if [[ $f == "$app/index.html" ]]; then
+      actual=$(git hash-object "$f")
+      patched=bb30896277ba6235b07efd6d5e5c0371a0d99ffd
+      if [[ $actual == "$patched" || $actual == f017fb4e33ccb6164367203740683aab18899bc8 ]]; then
+        cp -p "$f" "$stage/previous/$f"
+        if [[ $actual == "$patched" ]]; then
+          cp "$stage/previous/$f" "$stage/new/$f"
+        else
+          sed -e '/motion-kit\.css?v=/i\  <link rel="stylesheet" href="./availability.css?v=b7953f24ea">' \
+              -e 's/diary\.js?v=eb60833406/diary.js?v=69fa36d52e/' \
+              -e '/^<\/body>$/i\  <script src="./availability.js?v=a1c8e4ff03" defer></script>' \
+              "$stage/previous/$f" >"$stage/new/$f"
+        fi
+        [[ $(git hash-object "$stage/new/$f") == "$patched" ]] ||
+          { echo "Unexpected patched index. Nothing installed."; exit 1; }
+        continue
+      fi
+    fi
+    if ! cmp -s "$f" "$stage/new/$f"; then
+      actual=$(git hash-object "$f")
+      [[ $f == "$app/index.html" && $actual == de2a406e7a4eb83a6ae49d2feae131eab343d25f ]] ||
+        [[ $f == "$app/diaries.css" && $actual == 94aefdac7f5281f9c60d5a95d674c331eb6e48b7 ]] ||
+        [[ $f == "$os/account.js" && $actual == 26b8fe0ac6df658a1cdad359190f371230cd4894 ]] ||
+        [[ $f == "$dir/index.html" && $actual == 0fafb854459c570e3791e47858011c695f466286 ]] ||
+        [[ $f == "$dir/architect.js" && $actual == 4d82cfd24e9375ac845b984571ae7a32cd0a518f ]] ||
+        [[ $actual == "$(git rev-parse --verify "$base:$src" 2>/dev/null || true)" ]] ||
+        { echo "Unexpected version: $f ($actual). Nothing installed."; exit 1; }
+    fi
+    cp -p "$f" "$stage/previous/$f"
+  elif [[ $f != */diaries.* && $f != */availability.* && $f != */treasury.* ]]; then
+    echo "Missing $f. Nothing installed."; exit 1
+  fi
+done
+.venv/bin/python -m py_compile "$stage/new/zhidao_v4/"*.py
+for f in "${files[@]}"; do
+  if ! cmp -s "$f" "$stage/new/$f"; then
+    if [[ -f $stage/previous/$f ]]; then
+      cmp -s "$f" "$stage/previous/$f" || { echo "Changed during installation: $f"; exit 1; }
+    else
+      [[ ! -e $f && ! -L $f ]]
+    fi
+    changed+=("$f")
+    mv -fT "$stage/new/$f" "$f"
+    if [[ $f == *.py ]]; then restart=1; fi
+  fi
+done
+if ((restart)); then systemctl restart "$service"; ready; fi
+for endpoint in admin/availability/1 availability seasons/1/balance seasons/1/economy/journal seasons/1/diary/day; do
+  [[ $(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$api/$endpoint") == 401 ]]
+done
+for f in "${files[@]}"; do
+  if [[ $f == *.py ]]; then continue; fi
+  path=${f#zhidao_v4/static/}
+  get "$origin/${path%index.html}?v=$rev" | cmp - "$f"
+done
+get "$origin/api/v4/health" >/dev/null
+echo "Diaries verified: $origin/app/diaries.html"

@@ -1,0 +1,22 @@
+#accessPanel { margin-bottom:20px; border-radius:24px; padding:clamp(16px,2vw,28px); }
+#accessPanel summary { font-size:clamp(18px,2vw,24px); font-weight:750; cursor:pointer; }
+#accessPanel summary small { display:inline-block; font-size:13px; color:#006869; margin:4px 0 0 12px; }
+#accessPanel p { font-size:14px; color:#365872; line-height:1.55; }
+#accessFields { padding:0; margin:0; border:0; min-width:0; }
+#hoursRows section { border-top:1px solid #b4d7e5; padding:13px 0; }
+#hoursRows section:first-child { color:#fff; background:linear-gradient(120deg,#0b325b,#155977); border-radius:18px; padding:12px 18px; border:0; margin-bottom:15px; }
+#hoursRows div { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; }
+#hoursRows section>div:first-child { justify-content:space-between; font-weight:700; font-size:17px; }
+#hoursRows strong { font-size:12px; color:#6b4614; background:#fff1d2; padding:6px 11px; border-radius:20px; }
+#hoursRows strong.available { color:#025240; background:#b9f4e3; }
+#hoursRows label { display:flex; align-items:center; gap:7px; min-height:44px; cursor:pointer; }
+#hoursRows section>div+div { font-size:14px; }
+#hoursRows input[type=checkbox] { width:21px; height:21px; accent-color:#007d78; margin:0; }
+#hoursRows input[type=time] { padding:5px; background:white; border:1px solid #83b9cc; border-radius:10px; min-height:42px; font-size:16px; color:#07456a; }
+#hoursRows div div label { flex-direction:row-reverse; }
+#undoAccess { padding:0 12px; margin:5px 0; }
+@media(max-width:540px){
+  #hoursRows div {gap:3px 9px;}
+  #hoursRows div div {width:100%;order:1;}
+  #accessPanel summary small {display:block;margin-left:0;}
+}
