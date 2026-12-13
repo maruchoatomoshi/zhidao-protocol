@@ -75,6 +75,13 @@ class OsShopLiveTests(unittest.TestCase):
     def test_mart_source_is_shipped_for_the_signed_shell(self):
         self.assertGreater(len((OS / "mart-src.txt").read_text().strip()), 1000)
 
+    def test_mart_has_per_type_shapes(self):
+        """Не только банки: открытка, капсула, кассета; купон остаётся банкой."""
+        mart = self.read("mart-1.js")
+        self.assertIn("userData.alts={can:_c,post:_p,cap:_q,cas:_s}", mart)
+        self.assertIn('e.slot=="wallpaper"?"post":e.slot=="frame"?"cap":e.slot=="sounds"?"cas":"can"', mart)
+
 
 if __name__ == "__main__":
     unittest.main()
+
