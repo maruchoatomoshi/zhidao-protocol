@@ -205,6 +205,7 @@ function renderConsole() {
   musicPanel.load();
   awardPanel.load();
   noticePanel.load();
+  campaignPanel.load();
 }
 
 function renderOverview() {
@@ -381,6 +382,7 @@ function resetState() {
   musicPanel.clear();
   awardPanel.clear();
   noticePanel.clear();
+  campaignPanel.clear();
   clearDirectory();
   state.csrf = "";
   state.account = null;

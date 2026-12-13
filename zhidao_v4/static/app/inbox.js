@@ -57,6 +57,16 @@
     };
     return details;
   }
+  function campaign(row){
+    const details=document.createElement("details"), title=document.createElement("summary"),
+      stamp=document.createElement("small"), body=document.createElement("p");
+    const kind={holiday:"Праздник",challenge:"Испытание",shop:"Магазин"}[row.kind];
+    title.textContent=(row.live?"Сейчас":"Скоро")+" · "+kind+" · "+row.title;
+    stamp.textContent=row.season+" · "+row.starts.replace("T"," ")+" — "+row.ends.replace("T"," ")+" · "+row.timezone;
+    body.textContent=row.body;
+    details.append(title,stamp,body);
+    return details;
+  }
   async function load(show=false,before=null){
     if(!owner)return;
     const id=generation;
@@ -73,7 +83,7 @@
       if(!show&&dialog.open)return;
       badge(data.unread);
       if(!show)return;
-      if(!before)list.replaceChildren();
+      if(!before)list.replaceChildren(...(data.campaigns||[]).map(campaign));
       list.append(...data.items.map(entry));
       note.textContent=list.childElementCount?"":"Новых объявлений пока нет.";
       cursor=data.next_before;

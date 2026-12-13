@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./architect.css?v=20261213e">
   <link rel="stylesheet" href="/app/cosmetics.css">
   <link rel="stylesheet" href="/app/drops.css?v=20261213i">
+  <link rel="stylesheet" href="./campaigns.css?v=1">
   <link rel="stylesheet" href="./cards.css?v=1">
   <link rel="stylesheet" href="./analytics.css?v=1">
   <link rel="stylesheet" href="./readiness.css?v=1">
@@ -231,6 +232,21 @@
           <div id="readyStats"></div>
           <div id="readyIssues"></div>
           <div id="readyGroups"></div>
+        </details>
+        <details class="glass-panel" id="campaignPanel">
+          <summary>Центр событий · 活动</summary>
+          <div class="ecoLine"><strong id="cpZone"></strong><button class="ghost-button" type="button" id="cpSync">Обновить</button></div>
+          <p>После публикации событие появится в уведомлениях у всего сезона. В конце срока оно исчезнет. Цены и награды остаются прежними.</p>
+          <form id="cpForm">
+            <fieldset id="cpFields" disabled>
+              <label>Категория<select name="kind"><option value="holiday">Праздник</option><option value="challenge">Испытание</option><option value="shop">Анонс магазина</option></select></label>
+              <label>Название<input name="title" maxlength="80" required></label>
+              <label>Что нужно сделать<textarea name="body" rows="3" maxlength="800" required></textarea></label>
+              <div id="cpDates"><label>Начало<input type="datetime-local" name="starts" required></label><label>Окончание<input type="datetime-local" name="ends" required></label></div>
+              <button class="primary-button" type="submit">Сохранить черновик</button>
+            </fieldset>
+          </form>
+          <p id="cpNote" role="status"></p><div id="cpList"></div>
         </details>
         <details class="glass-panel" id="cardsPanel">
           <summary>Участники · личные карточки</summary>
@@ -574,11 +590,12 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213q" defer></script>
+  <script src="./architect.js?v=20261213r" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./campaigns.js?v=1" defer></script>
   <script src="./cards.js?v=1" defer></script>
   <script src="./analytics.js?v=1" defer></script>
   <script src="./readiness.js?v=1" defer></script>

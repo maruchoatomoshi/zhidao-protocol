@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import utc_text
 from .bot.max_api import MaxApiError, MaxBotApi
+from .campaigns import register_campaigns, visible
 from .db import connect_database, immediate_transaction
 
 
@@ -120,6 +121,7 @@ def deliver(path, token, nid):
 
 
 def register_notices(app, reader, writer, current, csrf):
+    register_campaigns(app, reader, writer)
     def database():
         return closing(connect_database(app.state.db_path))
 
@@ -203,7 +205,7 @@ def register_notices(app, reader, writer, current, csrf):
                 return dict(account_id=user.account_id, unread=unread)
             rows = db.execute("SELECT n.id,n.title,n.body,n.created_at,s.name AS season,r.read_at "+scope+
                               " AND (? IS NULL OR n.id<?) ORDER BY n.id DESC LIMIT 31", (user.account_id,before,before)).fetchall()
-            return dict(account_id=user.account_id, unread=unread, items=[dict(r) for r in rows[:30]],
+            return dict(account_id=user.account_id, unread=unread, campaigns=visible(db, user.account_id), items=[dict(r) for r in rows[:30]],
                         next_before=rows[29]["id"] if len(rows)>30 else None)
 
     @app.post("/api/v4/notices/{nid}/read")
