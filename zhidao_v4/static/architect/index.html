@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#c8f5ff">
   <meta name="color-scheme" content="light">
   <title>ZHIDAO V4 · Architect Console</title>
+  <link rel="stylesheet" href="./availability.css?v=20261213f">
   <link rel="stylesheet" href="./architect.css?v=20261213e">
 </head>
 <body>
@@ -208,6 +209,19 @@
           <div id="tripActions"></div>
           <strong id="tripCountdown"></strong>
         </div>
+        <details class="glass-panel" id="accessPanel">
+          <summary>Доступность функций <small id="accessSummary"></small></summary>
+          <p>Настройки действуют ежедневно для участников выбранного сезона. У организаторов сохраняется доступ. Расписание поездки и личный баланс доступны всегда.</p>
+          <form id="accessForm">
+            <fieldset id="accessFields" disabled>
+              <div id="hoursRows"></div>
+              <p>Время окончания раньше начала означает переход через полночь. Ночной режим имеет приоритет над часами доступа. Таймеры игр не останавливаются.</p>
+              <button class="primary-button" type="submit" id="saveAccess">Сохранить доступ</button>
+              <button class="ghost-button" type="button" id="undoAccess">Отменить правки</button>
+            </fieldset>
+            <p id="accessNote" role="status"></p>
+          </form>
+        </details>
         <article class="glass-panel tripAgenda">
           <p class="eyebrow" id="tripZone">ВРЕМЯ ПОЕЗДКИ</p>
           <div class="tripBar"><h2>Календарь</h2><button class="primary-button" id="newActivity" disabled>＋ Событие</button></div>
@@ -365,8 +379,9 @@
     <button type="button" class="ghost-button" id="closePair">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20261213e" defer></script>
+  <script src="./architect.js?v=20261213f" defer></script>
   <script src="./enrollment.js?v=20261213e" defer></script>
   <script src="./calendar.js?v=20261213e" defer></script>
+  <script src="./availability.js?v=20261213f" defer></script>
 </body>
 </html>

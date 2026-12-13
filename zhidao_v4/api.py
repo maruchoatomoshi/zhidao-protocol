@@ -17,6 +17,7 @@ from . import campus
 from .admin import architect_overview
 from .roster_api import register_roster
 from .calendar_api import register_calendar
+from .availability import enforce, register_availability
 from .cases_api import register_cases
 from .diary_api import register_diary
 from .economy_api import register_economy
@@ -160,6 +161,7 @@ def _current_principal(request: Request) -> Principal:
     )
     if principal is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
+    enforce(request, principal)
     return principal
 
 
@@ -802,6 +804,7 @@ def create_app(
     register_today(app, _current_principal)
     register_rep(app, _current_principal)
     register_roster(app, _architect_reader, _architect_writer)
+    register_availability(app, _architect_reader, _architect_writer, _current_principal)
     register_calendar(app, _architect_reader, _architect_writer, _current_principal)
     register_games(app, _current_principal, _csrf_principal, _architect_writer)
     return app

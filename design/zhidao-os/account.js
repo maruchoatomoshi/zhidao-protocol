@@ -136,11 +136,11 @@ window.account19 = (() => {
     message('state19','Обновляем данные…')
     try{
       const prefix='seasons/'+current.id+'/'
-      const [money,diary]=await Promise.all([api(prefix+'cases/state'),api(prefix+'diary/mine')])
+      const money=await api(prefix+'balance')
       if(key!==revision)return
       stars=money.stars
       el('stars').textContent=el('points19').textContent=stars
-      el('rep19').textContent=diary.rep
+      el('rep19').textContent=money.rep
       el('scans19').textContent=money.scans
       el('wallet19').hidden=false
       message('state19',({active:'Сезон открыт',draft:'Черновик сезона',closed:'Сезон завершён',archived:'Архив'})[current.status]||'Данные сезона')
