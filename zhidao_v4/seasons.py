@@ -298,6 +298,13 @@ def update_draft_season(
     if int(row["revision"]) != expected_revision:
         raise SeasonRevisionConflict("Season was changed in another session")
 
+    raw = conn.execute("SELECT metadata_json FROM v4_seasons WHERE id=?", (season_id,)).fetchone()[0]
+    meta = json.loads(raw or "{}")
+    if isinstance(meta, dict):
+        for event in meta.get("trip_events", []):
+            if not (editable["starts_on"] and editable["ends_on"] and
+                    editable["starts_on"] <= event["day"] <= editable["ends_on"]):
+                raise SeasonValidationError("Сначала перенесите события за пределами новых дат")
     before = _row_to_dict(row)
     now = utc_text()
     cursor = conn.execute(
