@@ -1,0 +1,2 @@
+button[data-closed-reason] { opacity:.63; filter:grayscale(.85); }
+button[data-closed-reason]:focus-visible { opacity:1; outline:2px solid currentColor; }

@@ -1,0 +1,37 @@
+<section id="login19" class="veil19" aria-labelledby="title19">
+ <div class="card19">
+  <img class="seal19" src="zhidao-dragon-logo-256.png" alt="">
+  <div class="tag19">海南　/　ZHIDAO OS　1.9</div>
+  <h1 id="title19">Вход в ZHIDAO</h1>
+  <p id="status19" role="status">Проверяем сессию…</p>
+  <form method="post" id="local19" hidden>
+   <label>Логин<input required name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+   <label>Пароль<input required type="password" name="password" autocomplete="current-password"></label>
+   <button class="gold" type="submit">Войти</button>
+  </form>
+  <form method="post" id="pair19" hidden>
+   <label>Код от вожатого<input required name="code" maxlength="12" inputmode="numeric" autocomplete="one-time-code" placeholder="0000 0000"></label>
+   <button class="gold" type="submit">Связать аккаунт</button>
+  </form>
+  <p id="error19" role="alert" hidden></p>
+  <button id="max19" hidden>Войти через MAX</button>
+  <button id="other19" hidden>Войти по логину</button>
+  <a id="external19" href="/app/os-1.9/" target="_blank" rel="noopener noreferrer" hidden>Открыть в отдельной вкладке ↗</a>
+  <a href="demo.html">Деморежим без входа</a>
+ </div>
+</section>
+<dialog id="passport19" class="card19" aria-labelledby="holder19">
+ <button id="close19" aria-label="Закрыть профиль">×</button>
+ <div class="tag19">通行证　/　ЛИЧНЫЙ ПРОПУСК</div>
+ <img class="seal19" src="zhidao-dragon-logo-256.png" alt="">
+ <h2 id="holder19"></h2>
+ <strong id="role19"></strong><small id="serial19"></small>
+ <select id="season19" aria-label="Сезон" hidden></select>
+ <p id="state19" role="status"></p>
+ <div id="wallet19" hidden><span>Звёзды<b id="points19"></b></span><span>REP<b id="rep19"></b></span><span>Сканы<b id="scans19"></b></span></div>
+ <a href="/app/" class="gold">Открыть сезон</a>
+ <a href="/architect/" id="admin19" hidden>Панель Архитектора</a>
+ <button id="refresh19">Обновить профиль</button>
+ <button id="logout19">Выйти из аккаунта</button>
+ <p id="problem19" role="alert" hidden></p>
+</dialog>
