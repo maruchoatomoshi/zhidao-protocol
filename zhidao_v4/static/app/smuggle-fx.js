@@ -272,6 +272,7 @@
 
   function run(c, extra) {
     const g = c.game;
+    if (window.ZhidaoSmuggleScene && window.ZhidaoSmuggleScene.warm) window.ZhidaoSmuggleScene.warm(); // 3D-сцена грузится заранее
     const now = snapshot(c);
     const was = prev;
     if (!was || !full() || document.hidden || !body()) {

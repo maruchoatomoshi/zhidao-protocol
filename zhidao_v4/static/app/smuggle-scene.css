@@ -157,3 +157,8 @@
 .s3-skip:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.s3-overlay{display:none}}
 @keyframes s3-prog{to{width:100%}}
+
+/* 3D-сцена BlueJoy 2.1 во фрейме: прогрета за экраном, при показе занимает весь экран. */
+.s3-film{position:fixed;left:-200vw;top:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:451;background:#050912}
+.s3-film.s3-on{left:0}
+.s3-filmskip{position:fixed;z-index:452;left:12px;top:max(12px,env(safe-area-inset-top));margin:0;padding:0 18px;min-height:44px;background:#26344fe6}

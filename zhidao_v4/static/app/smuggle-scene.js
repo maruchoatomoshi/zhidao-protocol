@@ -198,7 +198,118 @@
   const sign = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)} 元`;
   const clip = (s) => (s.length > 11 ? `${s.slice(0, 10)}…` : s);
 
+  // --- 3D-сцена BlueJoy 2.1 (customs-scene.html) ---------------------------------------------
+  // Настоящий WebGL из демо Codex. Играет тот же план, что и ролик из кубиков;
+  // без WebGL 2 или если сцена не успела загрузиться, играет ролик ниже.
+  const hasWebgl2 = (() => {
+    try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch (_) { return false; }
+  })();
+  const film = { frame: null, ready: false, loading: false, done: null, wait: null };
+
+  function filmSend(message) {
+    if (film.frame && film.frame.contentWindow) film.frame.contentWindow.postMessage({ zhidao: "customs", ...message }, location.origin);
+  }
+
+  function filmWarm() {
+    if (!hasWebgl2 || film.frame) return;
+    const frame = document.createElement("iframe");
+    frame.className = P + "film";
+    frame.title = "Таможня";
+    frame.src = "./customs-scene.html?v=773ff4cfb7";
+    frame.setAttribute("aria-hidden", "true");
+    film.frame = frame;
+    film.ready = false;
+    window.addEventListener("message", (event) => {
+      const msg = event.data;
+      if (event.origin !== location.origin || !msg || msg.zhidao !== "customs") return;
+      if (!film.frame || event.source !== film.frame.contentWindow) return;
+      if (msg.type === "ready") { film.ready = true; if (film.wait) film.wait(); }
+      if (msg.type === "done" && film.done) film.done();
+    });
+    document.body.append(frame);
+  }
+
+  // Сценарии сцены: 0 изъятие, 1 ошибка таможни, 2 проход, 3 взятка, 4 сбой сканера (хакер), 5 досмотр без изъятия.
+  function filmPlan(data, pl) {
+    const decl = data.good(data.declared.declared) || { zh: "?", ru: "", pinyin: "", weight: 0 };
+    const count = data.declared.count;
+    const scenario = { hack: 4, bribe: 3, pass: 2, mistake: 1 }[pl.type] ?? (pl.conf.length ? 0 : 5);
+    const first = pl.conf[0];
+    const bribe = Number((data.d && data.d.bribe) || 0);
+    const tally = new Map();
+    pl.conf.forEach((g) => tally.set(g.ru, (tally.get(g.ru) || 0) + 1));
+    const names = [...tally].map(([ru, n]) => (n > 1 ? `${n} × ${ru}` : ru)).join(", ");
+    const m = clip(data.merchantName), o = clip(data.officerName);
+    const caption = [
+      `${names} изъят. Штраф ${pl.fine} 元.`,
+      `Всё честно. ${o} возмещает ${pl.paid} 元.`,
+      "Багаж пропущен без досмотра.",
+      `${m} отдаёт ${o} ${bribe} 元. Багаж пропущен.`,
+      "Сигнал потерян. Досмотр отменён.",
+      "Ничего не изъяли.",
+    ][scenario];
+    return {
+      scenario, m, o, caption, bribe,
+      m0: data.money.m - pl.dm, o0: data.money.o - pl.dof, dm: pl.dm, dof: pl.dof,
+      expected: pl.expected, shown: pl.known ? pl.actual : pl.expected,
+      say: `${m} заявляет: ${count} × ${decl.ru} · ${decl.zh}`,
+      decl: `${decl.zh}  ·  ${decl.pinyin || ""}  ·  ${count} × ${decl.ru}`,
+      conf: first ? `${first.zh}  ·  ${first.pinyin || ""}  ·  ${first.ru}` : "",
+    };
+  }
+
+  function playFilm(data, done) {
+    filmWarm();
+    const pl = plan(data);
+    const skip = mk("button", "skip filmskip", "", "Пропустить");
+    skip.type = "button";
+    let finished = false;
+    let timer = 0;
+    const close = () => {
+      document.removeEventListener("keydown", onKey, true);
+      skip.remove();
+      film.done = null;
+      film.wait = null;
+      if (film.frame) {
+        film.frame.classList.remove(P + "on");
+        film.frame.setAttribute("aria-hidden", "true");
+      }
+    };
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      filmSend({ type: "stop" });
+      close();
+      done && done();
+    };
+    const onKey = (e) => { if (e.key === "Escape" || e.key === " " || e.key === "Enter") { e.preventDefault(); finish(); } };
+    const start = () => {
+      clearTimeout(timer);
+      film.wait = null;
+      film.done = finish;
+      film.frame.classList.add(P + "on");
+      film.frame.setAttribute("aria-hidden", "false");
+      filmSend({ type: "play", plan: filmPlan(data, pl) });
+      timer = setTimeout(finish, 20000);
+    };
+    skip.addEventListener("click", finish);
+    document.addEventListener("keydown", onKey, true);
+    document.body.append(skip);
+    if (film.ready) start();
+    else {
+      film.wait = start;
+      timer = setTimeout(() => { // сцена не загрузилась — играем ролик из кубиков
+        finished = true;
+        close();
+        film.broken = true;
+        play(data, done);
+      }, 8000);
+    }
+  }
+
   function play(data, done) {
+    if (hasWebgl2 && !film.broken) return playFilm(data, done);
     const pl = plan(data);
     const s = { items: pl.items, tag: pl.tag };
     const overlay = mk("div", "overlay");
@@ -365,5 +476,6 @@
       return true;
     },
     busy: () => playing || queue.length > 0,
+    warm() { if (full()) filmWarm(); },
   };
 }());

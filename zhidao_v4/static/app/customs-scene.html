@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BlueJoy · Таможня</title><link rel="stylesheet" href="customs-scene.css?v=525945ffb6"></head>
+<body>
+    <canvas id="cv" aria-label="3D-сцена таможни BlueJoy"></canvas>
+    <div id="veil"></div>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 40">
+          <path fill="#67fff5" d="M0 10Q14 9 23 17L46 3 22 28Q16 16 0 10Z" />
+          <path fill="#fff" d="M7 21Q15 20 22 25L48 8 21 36Q17 26 7 21" /></svg
+        ><b>ZHIDAO<small>PROTOCOL</small></b>
+      </div>
+      <div class="row">
+        <button
+          class="round"
+          id="quality"
+          title="Отражения и детализация"
+          aria-label="Высокая детализация"
+        >
+          HD</button
+        ><button class="round" id="audio" title="Звук" aria-label="Звук"></button
+        ><button class="round" id="full" title="Во весь экран" aria-label="Во весь экран">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" /></svg>
+        </button>
+      </div>
+    </header>
+    <footer id="menu" hidden>
+      <div id="controls">
+        <button class="pill" id="scenario">
+          <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M3 6h1M3 12h1M3 18h1" /></svg
+          ><span id="caseName"></span><svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5" /></svg>
+        </button>
+        <button class="pill go" id="go">
+          <svg viewBox="0 0 24 24"><path d="M5 3Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 21Z" /></svg
+          >Начать досмотр
+        </button>
+        <button id="next" class="round" aria-label="Следующий ракурс" title="Сменить ракурс">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h4l2-3h6l2 3h4v14H3Z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg></button
+        ><button class="round" id="reset" aria-label="Общий план" title="Общий план">
+          <svg viewBox="0 0 24 24"><path d="M5 10a8 8 0 1 1 2 8M4 4v7h7" /></svg>
+        </button>
+      </div>
+      <span id="hint">Поверни сцену пальцем или мышью · Сведи пальцы для отдаления</span>
+    </footer>
+    <section id="film" hidden>
+      <div id="hud">
+        <div id="caption">
+          <span id="step"></span>
+          <div id="msg"></div>
+          <div id="progress"><i id="bar"></i></div>
+        </div>
+        <div class="row">
+          <button class="round" id="pause"></button><button class="round" id="skip"></button>
+        </div>
+      </div>
+    </section>
+    <dialog id="picker">
+      <small>BlueJoy Customs · 07</small>
+      <h2>Сценарий досмотра</h2>
+      <button id="close" aria-label="Закрыть">×</button><button id="role"></button>
+      <div id="cases"></div>
+    </dialog>
+    <div id="failure" hidden>
+      Для сцены нужен WebGL 2. Открой файл в Chrome или Edge с аппаратным ускорением.
+    </div>
+    <script src="customs-scene.js?v=6b1d23aba7"></script>
+</body></html>
