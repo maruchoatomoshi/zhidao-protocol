@@ -1,0 +1,29 @@
+/* Сцена Протокола 60 в стилистике автомата из «Магазина» (токены — os-1.9/mart.css).
+   Вся разметка лежит в royale-stage.html; встроенных стилей нет (CSP style-src 'self'). */
+@font-face { font-family: OS; src: url(os-1.9/font-92867238f947d9b25b2d22c0.woff2); unicode-range: U+0400-052f; }
+@font-face { font-family: OS; src: url(os-1.9/font-aae665c75af89ea7cb7d8ccc.woff2); unicode-range: U+0000-00ff, U+2000-206f; }
+@font-face { font-family: SC; src: url(os-1.9/font-12296dc609db093dc1d39305.otf); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root {
+  --key: linear-gradient(#64cbff, #258fef 44%, #0469ca 46%, #0341a0 90%, #16aeff);
+  --deep: linear-gradient(#19579b, #0c3871 40%, #062358 42%, #061a46 93%, #075398);
+  --plate: 0 0 0 2px #002361bf, 0 4px 13px #000f3f73, inset 0 2px 3px #71daff70;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1148; color: #fff; font: 15px OS, Arial, sans-serif; user-select: none; }
+canvas { display: block; width: 100%; height: 100%; }
+#hud { position: absolute; inset: 0 0 auto 0; height: 64px; display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 12px; pointer-events: none; background: linear-gradient(#020e3cb5, transparent); z-index: 2; }
+#hl { font: 700 12px/1 Arial; letter-spacing: 1.4px; color: #bcffff; background: var(--deep); border: 1px solid #aceaff; border-radius: 20px; padding: 9px 13px; box-shadow: var(--plate); }
+#wal { display: flex; align-items: center; gap: 7px; background: var(--deep); border: 1px solid #aceaff; border-radius: 24px; padding: 3px 14px 3px 3px; box-shadow: var(--plate); }
+.coin { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(125deg, #ffbd14, #fff993, #ffbd03, #ed6b00); color: #fff; box-shadow: inset 0 0 0 2px #ffec72, 0 0 8px #ffc23482; text-shadow: 0 1px 3px #954003; font: 22px/30px Arial; text-align: center; }
+#hs { font: 700 23px OS, Arial; min-width: 26px; text-align: right; }
+#tl { position: absolute; left: 14px; right: 14px; top: 58px; height: 22px; z-index: 2; border-radius: 14px; background: #021633cc; border: 1px solid #aceaff; box-shadow: 0 0 0 2px #002361bf, 0 3px 8px #000f3f80; padding: 3px; display: flex; align-items: center; }
+#tlf { height: 100%; width: 100%; border-radius: 10px; background: linear-gradient(#fff, #73e7ff 45%, #24c7ff 49%, #00a4f9 95%, #d3ffff); box-shadow: 0 0 10px #009aff, inset 0 -2px 4px #127ecd; }
+#tlf.hot { background: linear-gradient(#fff, #ffa0a0 45%, #ff4a4a 49%, #d71a2a 95%, #ffd0d0); box-shadow: 0 0 12px #ff3b3b, inset 0 -2px 4px #8a0e1c; }
+#tlt { position: absolute; right: 12px; line-height: 22px; font: 700 14px OS, Arial; color: #021f4d; text-shadow: 0 1px #ffffffb0; }
+#title { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 700 36px/1 OS, Arial; letter-spacing: 2px; text-shadow: 0 3px 0 #b3151f, 0 6px 10px #0009; pointer-events: none; z-index: 2; }
+#title b { color: #ffe44c; text-shadow: 0 3px 0 #c06a00, 0 6px 10px #0009; }
+#pop { position: absolute; left: 0; right: 0; bottom: 36%; text-align: center; pointer-events: none; z-index: 3; }
+#pop span { display: inline-block; font: 700 52px/1 OS, Arial; -webkit-text-stroke: 2px #0b2a66; paint-order: stroke fill; text-shadow: 0 4px 0 #0b2a66, 0 8px 14px #0008; animation: pop 1.3s ease-out forwards; }
+@keyframes pop { 0% { transform: translateY(16px) scale(.5); opacity: 0; } 15% { transform: translateY(0) scale(1.18); opacity: 1; } 25% { transform: scale(1); } 70% { opacity: 1; } 100% { transform: translateY(-80px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #pop span { animation-duration: .01s; } }

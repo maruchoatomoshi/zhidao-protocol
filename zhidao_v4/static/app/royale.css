@@ -306,3 +306,12 @@
 .royale-stage .royale-board { max-width: 520px; margin-inline: auto; }
 .royale-stage .royale-board li { background: #ffffff1c; color: #fff; font-size: 18px; }
 .royale-stage .royale-timebar { max-width: 760px; margin-inline: auto; }
+
+/* 3D-сцена режима «по очкам» (royale-stage.html) */
+.royale-stage-holder, .royale-stage-rest { min-width: 0; max-width: 100%; }
+.royale-stage-holder { margin: 0 0 10px; border-radius: 14px; overflow: hidden; border: 2px solid #d3feff; box-shadow: 0 0 0 2px #184881, 0 6px 0 #051e53; background: #2a1148; }
+.royale-stage3d { display: block; width: 100%; height: min(52vh, 400px); border: 0; }
+.royale-stage-holder.is-big { width: min(100%, calc(56vh * 16 / 9)); margin-inline: auto; }
+.royale-stage-holder.is-big { height: 56vh; min-height: 300px; }
+.royale-stage-holder.is-big .royale-stage3d { height: 100%; }
+.royale-window[data-stage3d] .royale-timebar, .royale-stage[data-stage3d] .royale-timebar { display: none; }

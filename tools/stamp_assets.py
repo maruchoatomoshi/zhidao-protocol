@@ -47,6 +47,14 @@ IN_CODE = {
         re.compile(r'(?P<prefix>SOURCE = "\./)(?P<path>[^"?]+)\?v=(?P<version>[^"]*)"'),
         None,
     ),
+    APP_DIR / "royale-stage.html": (
+        re.compile(r'(?P<prefix>(?:src|href)=")(?P<path>[^"?]+)\?v=(?P<version>[^"]*)"'),
+        None,
+    ),
+    APP_DIR / "royale.js": (
+        re.compile(r'(?P<prefix>STAGE_SOURCE = "\./)(?P<path>[^"?]+)\?v=(?P<version>[^"]*)"'),
+        None,
+    ),
     APP_DIR / "cases.js": (
         re.compile(r'(?P<prefix>SOURCE = "\./)(?P<path>[^"?]+)\?v=(?P<version>[^"]*)"'),
         None,

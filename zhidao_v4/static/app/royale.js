@@ -84,6 +84,64 @@
   let fx = null;
   let shuffledAt = 0;
   let quietRefresh = true;
+  // --- 3D-сцена режима «по очкам» (royale-stage.html): отдельный iframe на панель и на большой экран ---
+  const STAGE_SOURCE = "./royale-stage.html?v=fe1f2ebba4";
+  const hasWebgl2 = (() => { try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch (_) { return false; } })();
+  let stage3dBroken = false;
+  const stageCtx = { panel: { frame: null, holder: null, rest: null, ready: false, big: false },
+                     big: { frame: null, holder: null, rest: null, ready: false, big: true, lead: null } };
+
+  function stageOk(game) { return hasWebgl2 && !stage3dBroken && Boolean(game && game.mode === "score"); }
+
+  function stagePayload(game) {
+    const q = game.question;
+    return { ...game, t: {
+      open: q ? timeOf(q.opens_at) : 0, deadline: q ? timeOf(q.deadline) : 0,
+      intro: game.intro_until ? timeOf(game.intro_until) : 0, until: game.reveal ? timeOf(game.reveal.until) : 0 } };
+  }
+
+  function stagePush(ctx) {
+    const game = data && data.game;
+    if (ctx.frame && ctx.ready && ctx.frame.contentWindow && stageOk(game)) {
+      ctx.frame.contentWindow.postMessage({ zhidao: "royale-stage", type: "state", game: stagePayload(game) }, location.origin);
+    }
+  }
+
+  function onStageMessage(event) {
+    const msg = event.data;
+    if (event.origin !== location.origin || !msg || msg.zhidao !== "royale-stage") return;
+    const ctx = Object.values(stageCtx).find((c) => c.frame && c.frame.contentWindow === event.source);
+    if (!ctx) return;
+    if (msg.type === "ready") { ctx.ready = true; stagePush(ctx); }
+    if (msg.type === "nogl") { stage3dBroken = true; stageDrop(stageCtx.panel); stageDrop(stageCtx.big); draw(); }
+  }
+  window.addEventListener("message", onStageMessage);
+
+  // iframe нельзя переносить (он перезагрузится), поэтому он лежит в постоянном holder, а перерисовывается только rest.
+  function stageMount(ctx, container, parts, lead) {
+    if (!ctx.frame) {
+      const frame = document.createElement("iframe");
+      frame.className = "royale-stage3d";
+      frame.title = "Протокол 60 — сцена";
+      frame.src = STAGE_SOURCE;
+      frame.setAttribute("loading", "eager");
+      ctx.frame = frame;
+      ctx.ready = false;
+      ctx.holder = node("div", `royale-stage-holder${ctx.big ? " is-big" : ""}`);
+      ctx.holder.append(frame);
+      ctx.rest = node("div", "royale-stage-rest");
+    }
+    const first = lead ? lead[0] : ctx.holder;
+    if (container.firstChild !== first) container.replaceChildren(...(lead || []), ctx.holder, ctx.rest);
+    ctx.rest.replaceChildren(...parts);
+    stagePush(ctx);
+  }
+
+  function stageDrop(ctx) {
+    ctx.frame = ctx.holder = ctx.rest = null;
+    ctx.ready = false;
+  }
+
   let lobbyLevel = 1;           // уровень, выбранный в лобби до входа
   let riskOn = false;           // «Рискнуть ×2» в текущем раунде
   let riskRound = null;
@@ -406,8 +464,8 @@
   }
 
   function drawScoreLobby(game) {
-    const parts = [logo(false), ...door("open", "Игра открыта", game.me ? "Вы в игре. Ждём старта" : "Выберите уровень и входите"), marquee(),
-      node("b", "royale-count", `В лобби: ${game.players}`)];
+    const parts = [...(stageOk(game) ? [] : [logo(false)]), ...door("open", "Игра открыта", game.me ? "Вы в игре. Ждём старта" : "Выберите уровень и входите"),
+      ...(stageOk(game) ? [] : [marquee()]), node("b", "royale-count", `В лобби: ${game.players}`)];
     if (data.can_play) {
       parts.push(node("span", "capture-label", "Ваш уровень"), levelPicker(game));
       const actions = node("div", "capture-actions game-actionbar door-cta");
@@ -436,7 +494,7 @@
   }
 
   function drawIntro(game) {
-    const parts = [logo(false), intro(game.intro_until, false)];
+    const parts = stageOk(game) ? [] : [logo(false), intro(game.intro_until, false)];
     if (isScore(game)) parts.push(node("p", "royale-meta", game.me ? `Приготовьтесь: ${stars(game.me.level)} · ${game.rounds} раундов, очки общие` : "Игра начинается — смотрите со стороны"));
     else parts.push(node("p", "royale-meta", game.me ? "Приготовьтесь: одна ошибка — и вы выбыли" : "Битва начинается — смотрите со стороны"));
     return parts;
@@ -595,7 +653,14 @@
     }
     if (data.can_host) parts.push(staffControls(game));
     parts.push(node("p", "case-message royale-note", note));
-    body.replaceChildren(...parts);
+    if (stageOk(game)) {
+      stageMount(stageCtx.panel, body, parts);
+      $("royaleWindow").dataset.stage3d = "1";
+    } else {
+      stageDrop(stageCtx.panel);
+      delete $("royaleWindow").dataset.stage3d;
+      body.replaceChildren(...parts);
+    }
     window.ZhidaoGameShell?.settle(body);
     $("royaleWindow").dataset.phase = game && (game.status === "question" || game.status === "reveal") && game.me ? "live" : (game ? game.status : "idle");
   }
@@ -685,7 +750,20 @@
       game.results.slice(3).forEach((r) => rest.append(node("li", null, isScore(game) ? `${r.name} · ${r.score} очк.` : r.name)));
       parts.push(logo(true), node("p", "royale-stage-title", "Победители"), podium, rest);
     }
-    stage.replaceChildren(...parts);
+    if (stageOk(game)) {
+      if (!stageCtx.big.lead) {
+        stageCtx.big.lead = [bar];
+        const close = bar.querySelector(".royale-stage-close");
+        if (close) close.disabled = false;
+      }
+      stage.dataset.stage3d = "1";
+      stageMount(stageCtx.big, stage, parts.slice(1), stageCtx.big.lead);
+    } else {
+      stageDrop(stageCtx.big);
+      stageCtx.big.lead = null;
+      delete stage.dataset.stage3d;
+      stage.replaceChildren(...parts);
+    }
   }
 
   function openStage() {
@@ -701,6 +779,9 @@
   function closeStage() {
     stageOpen = false;
     $("royaleStage").hidden = true;
+    stageDrop(stageCtx.big);
+    stageCtx.big.lead = null;
+    $("royaleStage").replaceChildren();
     if (fx) fx.replaceChildren();
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     schedule();
