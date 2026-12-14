@@ -289,7 +289,7 @@ footer button{position:relative;width:37%;display:flex;gap:6px;align-items:cente
 .printFront.vol-royale .coverTitle b+b{font-size:29cqw!important}
 .printFront.vol-customs .coverTitle,.printFront.vol-cipher .coverTitle{transform:rotate(-6deg) scaleY(1.2);bottom:12%}
 .printFront.vol-cipher .coverTitle b{font-size:10.2cqw!important}
-.printFront.vol-zombie .coverTitle b{letter-spacing:.1cqw}
+
 .printFront.vol-fault .coverTitle b{transform:skewX(-11deg) scaleX(.93);text-shadow:.65cqw 0 #00d9ff,-.65cqw 0 #c72569,0 .9cqw #000}
 .printFront .coverTitle strong{letter-spacing:1.35cqw;font-size:4.35cqw;font-family:cn;padding-block:.1cqw;line-height:1.5}
 .printFront .stripe,.printFront .folio,.backStrip,.imprintBack,.stamps{display:flex!important;align-items:center}

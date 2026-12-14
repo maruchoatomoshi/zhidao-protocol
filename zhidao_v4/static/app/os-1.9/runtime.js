@@ -140,7 +140,6 @@ const shelf=[
  ['spy','Шпион Протокола','间谍','ШПИОН|ПРОТОКОЛА','cover-spy.webp','48%','#57efff','За столом','Задавай вопросы и найди того, кто не знает место.','Один игрок создаёт комнату и передаёт код остальным. Всем, кроме шпиона, открывается одно место. Слушайте ответы и решайте, кого подозревать.','4–8 игроков · 5–12 минут'],
  ['cipher','Шифровальщики','密码','ШИФРОВАЛЬЩИКИ','cover-cipher.webp','49%','#ff92ee','За столом','Найди слова своей команды по подсказке капитана.','Две команды видят 25 китайских слов. Капитан называет одно слово и число. Его команда открывает подходящие клетки, стараясь обойти вирус.','4–8 игроков · две команды'],
  ['capture','Захват кампуса','占领校园','ЗАХВАТ|КАМПУСА','cover-capture.webp','47%','#6effc3','Фракции','Возьми под контроль точки кампуса вместе с командой.','В игровое окно подойди к точке на карте и ответь на вопрос по китайскому. Участник другой фракции может вызвать тебя на дуэль. Демоверсия не запрашивает геолокацию.','Три фракции · нужен GPS'],
- ['zombie','Зомби-протокол','丧尸','ЗОМБИ|ПРОТОКОЛ','cover-zombie.webp','60%','#bdff61','Общий раунд','Продержись до конца раунда в кампусе.','Ведущий запускает раунд. У каждого есть роль. При встрече с зомби отвечай на вопрос по китайскому, чтобы остаться среди выживших.','Ведёт вожатый · 20 минут'],
  ['market','Рынок Контрабанды','黑市','РЫНОК|КОНТРАБАНДЫ','cover-market.webp','41%','#ffcc58','Обмен','Договорись о сделке и собери полный набор.','Участники получают товары и игровые юани. Предлагай свой обмен, проверяй, что отдаёшь и получаешь. Патруль меняет ход торгов.','По времени Хайнаня · 09–21 ч'],
  ['sabotage','Саботаж','破坏行动','САБОТАЖ','cover-sabotage.webp','15%','#ff9077','Общий раунд','Выполни задания и вычисли саботажника.','Команда выполняет задания кампуса. На собрании сравните версии и решите, кого подозревать. Свою роль держи в секрете.','Ведёт вожатый · 30 минут']
 ].map(([key,name,hz,title,img,x,color,tag,about,info,button],i)=>({key,name,hz,title,img,x,color,tag,about,info,button,i,play:i<4,num:String(i+1).padStart(2,'0')}))
@@ -158,7 +157,7 @@ function leaveShelf(){joining=false;clearTimeout(spinTimer);spinTimer=0;drag=nul
 function eventView(){
  return '<div id="hall"><div id="tools"><button id="catalog">'+ico.list+' Каталог</button><button id="flagGame" aria-label="Избранное">'+ico.star+'</button><button id="tune">'+ico.music+'<i></i></button></div><div id="deck"><div class="rails"></div><div class="spot"></div><div id="ringBase"></div><div id="rack">'+shelf.map(pack).join('')+'</div><div id="track"><button id="prevGame" aria-label="Предыдущая игра">'+ico.left+'</button><div id="points"></div><button id="nextGame" aria-label="Следующая игра">'+ico.right+'</button></div></div><div id="sleeve" class="trim"><div id="liner"></div></div><div id="extra" hidden></div><button id="skipIntro" hidden>Пропустить　›</button></div>'
 }
-const editionArt=['label-agent.webp','label-fault.webp','label-customs.webp','label-royale.webp','label-spy.webp','label-cipher.webp','label-capture.webp','label-zombie.webp','label-market.webp','label-sabotage.webp']
+const editionArt=['label-agent.webp','label-fault.webp','label-customs.webp','label-royale.webp','label-spy.webp','label-cipher.webp','label-capture.webp','label-market.webp','label-sabotage.webp']
 const titles=[
  ['Миссия под прикрытием','ТАЙНЫЙ|АГЕНТ','Досье','Личная цель'],
  ['Четыре модуля. Одна команда.','СБОЙ|СИСТЕМЫ','2–8 игроков','4–5 минут'],
@@ -167,7 +166,6 @@ const titles=[
  ['Чужой за вашим столом','ШПИОН|ПРОТОКОЛА','4–8 игроков','5–12 минут'],
  ['Одно слово. Две команды.','ШИФРОВАЛЬЩИКИ','4–8 игроков','25 слов'],
  ['Битва за точки кампуса','ЗАХВАТ|КАМПУСА','Фракции','Геолокация'],
- ['Двадцать минут до спасения','ЗОМБИ|ПРОТОКОЛ','Кампус','20 минут'],
  ['У каждой сделки своя цена','РЫНОК|КОНТРАБАНДЫ','Обмен','Торговля'],
  ['Кому можно доверять?','САБОТАЖ','Командная игра','30 минут']
 ]
@@ -203,7 +201,7 @@ function updateInspect(k){
 }
 function showcase(){
  const g=shelf[picked]
- showExtra('Издание '+g.num+' / 10','<section id="exhibit" data-face="front" data-os-paint="'+pair(g)+'"><div class="showStage"><div class="turntable"><div class="model vol-'+g.key+'">'+caseBody(g,true)+'</div></div></div><div class="exControls"><h2>'+g.name+'</h2><div id="clue"></div><div class="views">'+[['front','Обложка'],['back','Оборот'],['inside','Внутри'],['disc','Диск']].map(([face,label])=>'<button data-face="'+face+'">'+label+'</button>').join('')+'</div><div class="gameBtns"><button class="how" id="book">Инструкция</button>'+(g.play?'<button class="gold" id="startDisc">'+g.button+' ›</button>':'<button class="gold" id="backRack">На полку ›</button>')+'</div></div></section>')
+ showExtra('Издание '+g.num+' / '+shelf.length,'<section id="exhibit" data-face="front" data-os-paint="'+pair(g)+'"><div class="showStage"><div class="turntable"><div class="model vol-'+g.key+'">'+caseBody(g,true)+'</div></div></div><div class="exControls"><h2>'+g.name+'</h2><div id="clue"></div><div class="views">'+[['front','Обложка'],['back','Оборот'],['inside','Внутри'],['disc','Диск']].map(([face,label])=>'<button data-face="'+face+'">'+label+'</button>').join('')+'</div><div class="gameBtns"><button class="how" id="book">Инструкция</button>'+(g.play?'<button class="gold" id="startDisc">'+g.button+' ›</button>':'<button class="gold" id="backRack">На полку ›</button>')+'</div></div></section>')
  $('extra').classList.add('viewing');updateInspect('front')
  const stage=q('.showStage'),obj=q('.turntable');let origin
  stage.onpointerdown=e=>{
@@ -237,7 +235,7 @@ function arrange(instant=false){
   const dist=(+el.dataset.num-picked+15)%10-5
   el.dataset.d=dist;el.disabled=Math.abs(dist)>1;el.tabIndex=dist===0?0:-1;el.setAttribute('aria-current',dist===0)
  }
- $('points').innerHTML='<b>'+g.num+'</b><span>'+shelf.map(a=>'<i class="'+(a.i===picked?'sel':'')+'"></i>').join('')+'</span>10'
+ $('points').innerHTML='<b>'+g.num+'</b><span>'+shelf.map(a=>'<i class="'+(a.i===picked?'sel':'')+'"></i>').join('')+'</span>'+shelf.length
  $('liner').innerHTML='<div class="genre"><span class="'+(g.play?'ready':'look')+'">'+(g.play?'ДОСТУПНО':'ОБЗОР')+'</span>'+g.tag+'</div><h2 aria-live="polite">'+g.name+'</h2><div class="blurb">'+g.about+'</div><div class="gameBtns">'+(g.play?'<button class="how" id="rules">Коробка</button><button class="gold" id="startDisc">'+g.button+'　›</button>':'<button id="rules" class="gold">Рассмотреть коробку　›</button>')+'</div>'
  $('flagGame').setAttribute('aria-pressed',stars.has(g.key));save('shelf',g.key)
 }
@@ -1476,7 +1474,7 @@ const stereo18=(()=>{
  const discs=[
   ['Остров грёз','梦之岛','Mèng zhī dǎo','island.mp3',editionArt[5],'#62efff',49.50,120],
   ['Скорость','极速','Jísù','speed.mp3',editionArt[0],'#9eff65',46.786,168],
-  ['Ночной рынок','夜市','Yèshì','market.mp3',editionArt[8],'#ffb45c',51.875,96],
+  ['Ночной рынок','夜市','Yèshì','market.mp3',editionArt[7],'#ffb45c',51.875,96],
   ['Лунный свет','月光','Yuèguāng','moon.mp3',editionArt[4],'#b3a5ff',52.895,76],
   ['Голубая бухта','蓝色海湾','Lánsè hǎiwān',song.src,landscapes[2],'#43ffe6',17.143,112],
   ['Чемпион','冠军','Guànjūn',podiumTrack.src,editionArt[3],'#ffe85e',8.60,150]
