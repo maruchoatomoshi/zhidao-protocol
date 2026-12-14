@@ -33,13 +33,4 @@
 #medals19 progress::-webkit-progress-value{background:linear-gradient(#fff28d,#ffb700)}
 #medals19 progress::-moz-progress-bar{background:#ffb700}
 
-#live19{padding:12px;display:grid;gap:10px;background:linear-gradient(#02122b,#053068);min-height:100%}
-#live19 .hint19{margin:0;color:#9fd2ff;font-size:13px}
-#live19 .game19{display:flex;align-items:center;gap:12px;text-align:left;padding:8px;border-radius:14px;border:1px solid #296097;background:linear-gradient(90deg,#123861,#021c3e);color:#fff}
-#live19 .game19 img{width:84px;height:56px;object-fit:cover;border-radius:9px;flex:none}
-#live19 .game19 span{display:grid;gap:2px;min-width:0}
-#live19 .game19 em{font-style:normal;color:#8fe1ff;font-weight:400;font-size:13px}
-#live19 .game19 small{color:#b4d4f2}
-#live19 .game19 i{margin-left:auto;font-style:normal;font-size:12px;background:#ffcc20;color:#3a2600;border-radius:999px;padding:3px 9px;flex:none}
-#live19 .game19.on19{border-color:#ffcc20}
-#ribbon.live19>span:last-child{visibility:hidden}
+#ribbon.game19>span:last-child{visibility:hidden}

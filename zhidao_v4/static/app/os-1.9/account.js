@@ -530,14 +530,14 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=a47e822f'
+      script.src='signed.js?v=da2228a5'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
     })
     const notices=document.createElement('script')
     notices.src='../inbox.js?v=1'
-    notices.onload=()=>{window.mountInbox?.(user?.account.id);const skin=document.createElement('link');skin.rel='stylesheet';skin.href='windows-os.css?v=1931eda0';document.head.append(skin)}
+    notices.onload=()=>{window.mountInbox?.(user?.account.id);const skin=document.createElement('link');skin.rel='stylesheet';skin.href='windows-os.css?v=aebe3bd6';document.head.append(skin)}
     document.body.append(notices)
     loaded=true
     gate.hidden=true

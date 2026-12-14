@@ -560,7 +560,9 @@ function eject(){
  if(!spinTimer||page!=='events')return
  clearTimeout(spinTimer);spinTimer=0
  if(joining){joining=false;openPanel('lounge');return}
- const g=shelf[picked];prevScreen=true;launch(g.key)
+ const g=shelf[picked];prevScreen=true
+ if(eventsLive.active()){openLiveGame(eventsLive.open(g.key));return}
+ launch(g.key)
 }
 function startDisc(){
  if(spinTimer||!shelf[picked].play)return
@@ -1280,24 +1282,22 @@ const GAMES19=[
  ['sabotage','Саботаж','破坏','Кампус · 30 минут · запускает вожатый'],
  ['market','Рынок Контрабанды','黑市','Обмен · с 09:00 до 21:00'],
  ['table','Игры за столом','游戏','Шпион, Шифровальщики, Сбой, Контрабанда · по коду комнаты']]
+const LIVEKEY={fault:'table',customs:'table',spy:'table',cipher:'table'}
 const eventsLive=(()=>{
   let items=[]
   const sid=()=>window.account19?.shop?.sid?.()||null
   return {
     active:()=>Boolean(sid()),
-    async sync(){items=sid()?(await window.account19.today.snapshot()).items||[]:[]},
-    view(){
-      const st=k=>items.find(x=>x.key===k)
-      const label=x=>!x?'':x.state==='lobby'?'Идёт набор':'Идёт сейчас'
-      return '<div id="live19"><p class="hint19">Игры открываются на весь экран. Правила и ход игры считает сервер.</p>'+
-        [...GAMES19].sort((a,b)=>Boolean(st(b[0]))-Boolean(st(a[0]))).map(([k,t,zh,note])=>
-        `<button class="game19 ${st(k)?'on19':''}" data-live-game="${k}"><img alt="" src="../assets/games/cover-${k==='table'?'spy':k}.webp"><span><b>${t} <em>${zh}</em></b><small>${note}</small></span>${st(k)?'<i>'+label(st(k))+'</i>':''}</button>`).join('')+'</div>'
-    }
+    async sync(){
+      items=sid()?(await window.account19.today.snapshot()).items||[]:[]
+      if(sid())shelf.forEach(g=>{g.play=true;g.button='Играть'})
+    },
+    open(k){return LIVEKEY[k]||k}
   }
 })()
 function openLiveGame(k){
  const g=GAMES19.find(x=>x[0]===k);if(!g)return
- $('home').textContent='‹ Ивенты';prevScreen=true;fromRoom=false;game='live';hide();$('app').hidden=false;$('ribbon').classList.add('live19');$('title').textContent=g[1]
+ $('home').textContent='‹ Ивенты';prevScreen=true;fromRoom=false;game='live';hide();$('app').hidden=false;$('ribbon').classList.add('game19');$('title').textContent=g[1]
  const f=document.createElement('iframe');f.title=g[1];f.allow='fullscreen; geolocation';f.allowFullscreen=true
  f.onload=()=>{
   const w=f.contentWindow,d=f.contentDocument
@@ -2283,7 +2283,7 @@ function render(k){
  switch(k){
  case 'menu':return cn('海南　 /　 ZHIDAO OS　1.9')+'<div class="grid">'+account19.shortcuts(true)+'</div>'+line('info')
  case 'stereo':return stereo18.view()
- case 'events':return eventsLive.active()?eventsLive.view():eventView()
+ case 'events':return eventView()
  case 'day':return organizer()
  case 'rating':return scoreView()
  case 'inbox':return messenger()
@@ -2340,7 +2340,7 @@ function openPanel(k){
  if(page==='inbox')chat=''
  if(page==='day'){sheetDay=0;detail=-1}
  minimized=minimized.filter(id=>id!==k);page=k
- $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events'&&!eventsLive.active())initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
+ $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
 }
 $('min').onclick=minimize
 $('close').onclick=()=>{if(page==='profile'){flipped=false;word=0}hide()}
@@ -2382,7 +2382,7 @@ function launchNow(k){
  }catch{if(f.isConnected)toast('Для этой сцены нужен WebGL 2')}}
  f.srcdoc=html;$('inner').replaceChildren(f)
 }
-function home(){$('ribbon').classList.remove('live19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel('events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
+function home(){$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel('events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
 $('home').onclick=home
 document.addEventListener('click',e=>{
  const lg=e.target.closest('[data-live-game]');if(lg){openLiveGame(lg.dataset.liveGame);return}
