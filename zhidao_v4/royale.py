@@ -42,7 +42,7 @@ from .diary import full_wallet
 
 CONFIG_PATH = Path(__file__).parent / "static" / "app" / "assets" / "games" / "royale.json"
 SURPRISES = ("fast", "hanzi", "more", "mirror", "shuffle")
-SPECIAL_KINDS = ("tone", "number", "odd", "pair")
+SPECIAL_KINDS = ("tone", "number", "odd", "pair", "seq", "tf")
 TONES = {"a": "āáǎà", "e": "ēéěè", "i": "īíǐì", "o": "ōóǒò", "u": "ūúǔù", "ü": "ǖǘǚǜ"}
 MARKED = {mark: (vowel, tone) for vowel, marks in TONES.items() for tone, mark in enumerate(marks, start=1)}
 DIGITS = "零一二三四五六七八九"
@@ -262,6 +262,35 @@ def _make_question(state: dict, round_no: int, now: datetime, *, final: bool = F
         prompt = {"task": "odd"}
         direction = "odd"
         explain = f"Лишнее — {right} ({by_zh[right]['ru']}), остальные — {topics[code]['ru']}."
+    elif kind == "seq":
+        # «Продолжи ряд»: арифметическая прогрессия иероглифами, нужен следующий член.
+        step = _rng.choice([1, 2, 3, 5, 10] if options >= 4 else [1, 2, 5])
+        start = _rng.randint(1, 9) if step < 10 else _rng.randint(1, 5)
+        row = [start + step * i for i in range(4)]
+        nxt = start + step * 4
+        near = {nxt + 1, nxt - 1, nxt + step, nxt - step, nxt + 2}
+        pool = sorted(x for x in near if 1 <= x <= 99 and x != nxt and x not in row)
+        picks = _rng.sample(pool, min(options - 1, len(pool)))
+        while len(picks) < options - 1:
+            extra = _rng.randint(1, 99)
+            if extra != nxt and extra not in picks and extra not in row:
+                picks.append(extra)
+        right = _number_hanzi(nxt)
+        choices = [_number_hanzi(x) for x in picks] + [right]
+        prompt = {"zh": " ".join(_number_hanzi(x) for x in row) + " ？", "pinyin": None}
+        direction = "number"
+        explain = f"Ряд растёт на {step}: {row[-1]} + {step} = {nxt} — {right}."
+    elif kind == "tf":
+        # «Правда или блеф»: утверждение о переводе слова; в блефе подставлен перевод другого слова.
+        word = _rng.choice([w for w in words if w["zh"] not in used] or words)
+        state.setdefault("used", []).append(word["zh"])
+        truth = _rng.random() < 0.5
+        claim = word["ru"] if truth else _rng.choice(sorted({w["ru"] for w in words} - {word["ru"]}))
+        prompt = {"zh": word["zh"], "ru": claim, "pinyin": word["pinyin"] if pinyin else None}
+        choices = ["Правда", "Блеф"]
+        right = choices[0] if truth else choices[1]
+        direction = "tf"
+        explain = f"{word['zh']} {word['pinyin']} — {word['ru']}."
     elif kind == "pair":
         # «Собери слово»: первый знак и перевод, выбрать второй. Ловушка не должна складываться в другое слово словаря.
         twos = [w for w in words if len(w["zh"]) == 2]
@@ -292,7 +321,8 @@ def _make_question(state: dict, round_no: int, now: datetime, *, final: bool = F
             others = sorted({w["zh"] for w in words} - {right})
             prompt = {"ru": word["ru"]}
         choices = _rng.sample(others, min(options - 1, len(others))) + [right]
-    _rng.shuffle(choices)
+    if kind != "tf":
+        _rng.shuffle(choices)
     if kind == "odd" and pinyin:
         hints = [by_zh[choice]["pinyin"] for choice in choices]
     # explain — пояснение к разбору; на телефон оно уходит только после конца раунда.

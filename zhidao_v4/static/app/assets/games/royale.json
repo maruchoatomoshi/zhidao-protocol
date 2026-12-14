@@ -19,7 +19,9 @@
     {"kind": "tone", "from_round": 3, "every": 4},
     {"kind": "number", "from_round": 5, "every": 4},
     {"kind": "odd", "from_round": 4, "every": 8},
-    {"kind": "pair", "from_round": 8, "every": 8}
+    {"kind": "pair", "from_round": 8, "every": 8},
+    {"kind": "seq", "from_round": 6, "every": 4},
+    {"kind": "tf", "from_round": 2, "every": 100}
   ],
   "odd_topics_note_ru": "Темы «лишнего слова» — черновик Claude 2026-09-14, reviewed: false. Слова берутся из словаря Шифровальщиков; неоднозначные (鸡, 鱼 — и животное, и еда; 老师, 学生 — и люди, и школа) в темы не взяты или стоят только в одной.",
   "odd_topics": {
@@ -39,9 +41,9 @@
   "score": {
     "rounds": 12, "base_points": 10, "speed_points": 5, "risk_penalty": 5, "reveal_seconds": 6,
     "levels": {
-      "1": {"name": "Первый шаг", "seconds": 25, "options": 3, "pinyin": true, "direction": "zh", "mult_x10": 10, "kinds": ["word", "number"]},
-      "2": {"name": "Средний", "seconds": 20, "options": 4, "pinyin": true, "direction": "zh", "mult_x10": 12, "kinds": ["word", "number", "tone", "odd", "pair"]},
-      "3": {"name": "Эксперт", "seconds": 12, "options": 5, "pinyin": false, "direction": "zh", "mult_x10": 15, "kinds": ["word", "number", "tone", "odd", "pair"]}
+      "1": {"name": "Первый шаг", "seconds": 25, "options": 3, "pinyin": true, "direction": "zh", "mult_x10": 10, "kinds": ["word", "number", "seq", "tf"]},
+      "2": {"name": "Средний", "seconds": 20, "options": 4, "pinyin": true, "direction": "zh", "mult_x10": 12, "kinds": ["word", "number", "tone", "odd", "pair", "seq", "tf"]},
+      "3": {"name": "Эксперт", "seconds": 12, "options": 5, "pinyin": false, "direction": "zh", "mult_x10": 15, "kinds": ["word", "number", "tone", "odd", "pair", "seq", "tf"]}
     }
   },
   "keep_minutes": 30

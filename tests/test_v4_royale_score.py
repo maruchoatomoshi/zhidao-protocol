@@ -146,6 +146,43 @@ class RoyaleScoreTests(unittest.TestCase):
 
 del Base   # чтобы pytest не гонял базовые тесты ещё раз
 
+class RoyaleNewKindsTests(unittest.TestCase):
+    """«Продолжи ряд» и «Правда или блеф»: вопрос собирается, ответ один, ряд действительно продолжается."""
+
+    def make(self, kind, options=4):
+        from datetime import datetime, timezone
+        from zhidao_v4 import royale
+        state = {}
+        royale._make_question(state, 1, datetime(2027, 1, 5, tzinfo=timezone.utc),
+                              params={"seconds": 20, "options": options, "pinyin": True, "direction": "zh"}, kind=kind)
+        return state["question"]
+
+    def test_seq_answer_continues_row(self):
+        from zhidao_v4 import royale
+        digits = {c: i for i, c in enumerate(royale.DIGITS)}
+
+        def num(t):
+            if "十" in t:
+                a, _, b = t.partition("十")
+                return (digits[a] if a else 1) * 10 + (digits[b] if b else 0)
+            return digits[t]
+        for _ in range(60):
+            q = self.make("seq", options=_ % 2 + 4)
+            row = [num(t) for t in q["prompt"]["zh"].replace("？", "").split()]
+            step = row[1] - row[0]
+            self.assertEqual([row[i + 1] - row[i] for i in range(3)], [step] * 3)
+            self.assertEqual(num(q["options"][q["answer"]]), row[-1] + step)
+            self.assertEqual(len(set(q["options"])), len(q["options"]))
+
+    def test_tf_has_two_fixed_options(self):
+        seen = set()
+        for _ in range(40):
+            q = self.make("tf")
+            self.assertEqual(q["options"], ["Правда", "Блеф"])
+            seen.add(q["answer"])
+        self.assertEqual(seen, {0, 1})
+
+
 
 if __name__ == "__main__":
     unittest.main()

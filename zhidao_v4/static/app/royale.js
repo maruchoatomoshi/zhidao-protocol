@@ -85,7 +85,7 @@
   let shuffledAt = 0;
   let quietRefresh = true;
   // --- 3D-сцена режима «по очкам» (royale-stage.html): отдельный iframe на панель и на большой экран ---
-  const STAGE_SOURCE = "./royale-stage.html?v=fe1f2ebba4";
+  const STAGE_SOURCE = "./royale-stage.html?v=c386ab413e";
   const hasWebgl2 = (() => { try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch (_) { return false; } })();
   let stage3dBroken = false;
   const stageCtx = { panel: { frame: null, holder: null, rest: null, ready: false, big: false },
@@ -294,10 +294,10 @@
   // Классы вариантов по типу раунда: иероглифы, пиньинь с тонами, числа.
   function kindClass(question) {
     const kind = question.kind || "word";
-    const hanzi = question.direction === "ru" || kind === "odd" || kind === "pair";
+    const hanzi = question.direction === "ru" || kind === "odd" || kind === "pair" || kind === "seq";
     // В «лишнем слове» нет иероглифа-вопроса: зеркальный сюрприз переворачивает варианты.
     const mirror = kind === "odd" && question.surprise === "mirror";
-    return `${hanzi ? " is-hanzi" : ""}${kind === "tone" ? " is-pinyin" : ""}${kind === "number" ? " is-number" : ""}${mirror ? " is-mirror" : ""}`;
+    return `${hanzi ? " is-hanzi" : ""}${kind === "tone" ? " is-pinyin" : ""}${kind === "number" || kind === "seq" || kind === "tf" ? " is-number" : ""}${mirror ? " is-mirror" : ""}`;
   }
 
   // Пиньинь под вариантом — в «лишнем слове» на ранних ступенях.
@@ -317,7 +317,11 @@
       box.append(node("b", `royale-hanzi${question.surprise === "mirror" ? " is-mirror" : ""}`, question.prompt.zh));
       if (kind === "tone") box.append(node("p", "royale-pinyin", "Как это читается? Угадайте тон"));
       else if (kind === "number") box.append(node("p", "royale-pinyin", "Какое это число?"));
-      else if (kind === "pair") box.append(node("p", "royale-pinyin", `«${question.prompt.ru}» — какого знака не хватает?`));
+      else if (kind === "seq") box.append(node("p", "royale-pinyin", "Какой знак стоит следующим?"));
+      else if (kind === "tf") {
+        box.append(node("p", "royale-pinyin", `Это значит «${question.prompt.ru}»?`));
+        if (question.prompt.pinyin) box.append(node("p", "royale-pinyin", question.prompt.pinyin));
+      } else if (kind === "pair") box.append(node("p", "royale-pinyin", `«${question.prompt.ru}» — какого знака не хватает?`));
       else if (question.prompt.pinyin) box.append(node("p", "royale-pinyin", question.prompt.pinyin));
     } else {
       box.append(node("b", "royale-word", question.prompt.ru), node("p", "royale-pinyin", "Найдите иероглиф"));

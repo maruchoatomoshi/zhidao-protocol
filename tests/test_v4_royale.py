@@ -241,7 +241,7 @@ class RoyaleTests(unittest.TestCase):
         options = royale._number_options(75, 4)
         self.assertEqual((len(set(options)), "75" in options), (4, True))
         schedule = [royale._kind_for(n) for n in range(1, 10)]
-        self.assertEqual(schedule, ["word", "word", "tone", "odd", "number", "word", "tone", "pair", "number"])
+        self.assertEqual(schedule, ["word", "tf", "tone", "odd", "number", "seq", "tone", "pair", "number"])
 
     def test_odd_word_and_pair_rounds_are_built_right(self):
         topic_of = {zh: code for code, topic in RULES["odd_topics"].items() for zh in topic["words"]}
