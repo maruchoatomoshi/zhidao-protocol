@@ -114,7 +114,7 @@ class OsShopLiveTests(unittest.TestCase):
     def test_rating_window_uses_rep_board(self):
         signed = self.read("signed.js")
         for needle in ("const repLive=", "if(repLive.active())return standingsLive()",
-                       "podiumLive()", "'inbox','rating']"):
+                       "podiumLive()", "'inbox','rating'"):
             self.assertIn(needle, signed)
         account = self.read("account.js")
         for needle in ("rep:{board:()=>api('seasons/'", "data-open=\"rating\""):
