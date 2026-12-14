@@ -203,3 +203,6 @@
 @keyframes out-tear { 0% { top: -40px; } 100% { top: 100%; } }
 :root[data-motion="full"] .out-reboot i { animation: out-boot 20s linear both; transform-origin: left; }
 @keyframes out-boot { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* 3D-станция техника (outage-station.html): фрейм на всю ширину окна игры. */
+.out-station { display: block; width: 100%; height: min(76vh, 560px); border: 0; border-radius: 14px; background: #02122b; }

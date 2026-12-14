@@ -59,4 +59,4 @@ def test_no_stale_module_rules_left_in_games_css() -> None:
 def test_experts_never_get_modules_from_the_stage() -> None:
     # Эксперты рисуют табло без стойки: rack:true только у техника и в итоге.
     source = read("game-outage.js")
-    assert source.count("rack: true") == 2 and source.count("rack: false") == 1
+    assert source.count("rack: true") == 2 and source.count("rack: false") == 2  # техник: станция или стойка; эксперт: без стойки

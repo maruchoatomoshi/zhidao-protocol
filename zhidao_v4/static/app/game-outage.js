@@ -196,15 +196,69 @@
     return finCache.node;
   }
 
+
+  // --- 3D-станция техника ------------------------------------------------------------
+  // Страница станции (outage-station.html) рисует модули из ответа сервера и
+  // отдаёт нажатия сюда. Ответов у неё нет. Фрейм создаётся один раз и остаётся
+  // на месте между опросами (reconcile не пересаживает узел), иначе он
+  // перезагружался бы. Без WebGL 2 остаётся прежняя стойка.
+  const station = { frame: null, c: null, ready: false };
+  const hasWebgl2 = (() => {
+    try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch { return false; }
+  })();
+
+  function stationSend(message) {
+    if (station.frame && station.frame.contentWindow) station.frame.contentWindow.postMessage({ zhidao: "station", ...message }, location.origin);
+  }
+
+  function stationPush() {
+    if (station.ready && station.c) stationSend({ type: "view", game: station.c.game });
+  }
+
+  function onStationMessage(event) {
+    const data = event.data;
+    if (event.origin !== location.origin || !data || data.zhidao !== "station") return;
+    if (!station.frame || event.source !== station.frame.contentWindow) return;
+    if (data.type === "ready") { station.ready = true; stationPush(); }
+    if (data.type === "act" && station.c) {
+      Promise.resolve(station.c.act(data.action, data.body)).finally(() => stationSend({ type: "ack" }));
+    }
+  }
+
+  function stationNode(c) {
+    station.c = c;
+    if (!station.frame) {
+      const frame = document.createElement("iframe");
+      frame.className = "out-station";
+      frame.title = "Станция BlueJoy: модули системы";
+      frame.src = "./outage-station.html?v=dddd9cdbff";
+      frame.allow = "fullscreen";
+      window.addEventListener("message", onStationMessage);
+      station.frame = frame;
+      station.ready = false;
+    }
+    stationPush();
+    return station.frame;
+  }
+
+  function stationDrop() {
+    if (station.frame) window.removeEventListener("message", onStationMessage);
+    station.frame = null;
+    station.ready = false;
+    station.c = null;
+  }
+
   function draw(c) {
     const { game, room } = c;
     const stage = window.ZhidaoOutageStage;
     const parts = [];
     if (game.phase === "defuse") {
       if (game.you_technician) {
-        parts.push(...stage.draw(c, { rack: true }));
-        parts.splice(1, 0, c.banner("Вы техник. Описывайте экспертам, что видите на модулях, и делайте, что они скажут."));
+        if (hasWebgl2) { stage.draw(c, { rack: false }); parts.push(stationNode(c)); } // табло у станции своё
+        else { parts.push(...stage.draw(c, { rack: true })); stationDrop(); }
+        parts.splice(hasWebgl2 ? 0 : 1, 0, c.banner("Вы техник. Описывайте экспертам, что видите на модулях, и делайте, что они скажут."));
       } else {
+        stationDrop();
         parts.push(...stage.draw(c, { rack: false }));
         parts.push(c.banner(`Техник: ${c.nameOf(game.technician)}. Модулей вы не видите — спрашивайте, что на них, и ищите ответ в инструкции.`));
         parts.push(drawManual(c));
@@ -214,6 +268,7 @@
         parts.push(drawResult(c));
         if (game.modules) parts.push(...stage.draw(c, { rack: true }));
       } else stage.drop();
+      stationDrop();
       parts.push(drawLobby(c));
     }
     const selecting = game.phase !== "defuse" && room.is_host;

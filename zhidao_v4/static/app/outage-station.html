@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>Сбой системы · ZHIDAO</title
+  ><link rel="stylesheet" href="outage-station.css?v=d6e169f34a">
+  <body>
+    <canvas id="view"></canvas>
+    <div id="loading">Загрузка станции…</div>
+    <div id="veil"></div>
+    <div id="burn"></div>
+    <div id="hits"></div>
+    <div id="touch"></div>
+    <header id="head" hidden>
+      <div class="mark">
+        <svg viewBox="0 0 48 40">
+          <path fill="#67fff5" d="M0 10Q14 9 23 17L46 3 22 28Q16 16 0 10Z" />
+          <path fill="#fff" d="M7 21Q15 20 22 25L48 8 21 36Q17 26 7 21" /></svg
+        ><b>ZHIDAO<small>PROTOCOL</small></b>
+      </div>
+      <div class="hud" id="hud" hidden>
+        <div class="info"><small>Модули</small><strong id="score"></strong></div>
+        <b id="clock">04:00</b>
+        <div class="info">
+          <small>Ошибки</small>
+          <div id="faults"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="circ" id="sound" aria-label="Звук" title="Звук"></button>
+        <button class="circ" id="expand" aria-label="Во весь экран" title="Во весь экран">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" /></svg>
+        </button>
+        <button class="circ" id="pause" aria-label="Пауза" title="Пауза" hidden>
+          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3" /></svg>
+        </button>
+      </div>
+    </header>
+    <footer id="dock" hidden>
+      <div id="intro">
+        <div id="title">
+          <h1>Сбой системы <span>系统故障</span></h1>
+          <div id="settingsLabel"></div>
+        </div>
+        <div id="tips"></div>
+        <div class="row" id="launch">
+          <button class="pill" id="setup">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+              <circle cx="8.5" cy="7" r="2.5" />
+              <circle cx="15.5" cy="17" r="2.5" /></svg
+            >Настройки</button
+          ><button class="pill yellow" id="start">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4 19 12 6 20Z" /></svg>Начать раунд
+          </button>
+        </div>
+      </div>
+      <div id="roundUI" hidden>
+        <div id="msg" role="status"></div>
+        <div id="playbar">
+          <button class="circ" id="wide" title="Вся панель" aria-label="Вся панель">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+            </svg>
+          </button>
+          <div id="switcher"></div>
+          <button class="circ" id="help" aria-label="Инструкция эксперта" title="Инструкция эксперта">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 0-5-2-9 0ZM12 6v14" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+    <dialog id="settings">
+      <button class="circ close" aria-label="Закрыть" data-close>×</button>
+      <div class="kicker">BlueJoy · 04</div>
+      <h2>Параметры раунда</h2>
+      <p>Восстанови все модули до конца отсчёта. Третья ошибка завершает раунд.</p>
+      <div id="difficulty"></div>
+      <p class="kicker">Режим</p>
+      <button class="choice" id="solo">Тренировка<small>Инструкция в игре</small></button>
+      <button class="choice" id="team">Техник<small>С экспертами</small></button>
+      <p id="info"></p>
+      <button class="pill yellow full" id="apply">Готово</button>
+    </dialog>
+    <dialog id="book">
+      <button class="circ close" aria-label="Вернуться на панель" data-close>×</button>
+      <div class="kicker">Тренировка · время остановлено</div>
+      <h2>Инструкция эксперта</h2>
+      <div id="manual"></div>
+    </dialog>
+    <dialog id="break">
+      <div class="kicker">BlueJoy · Пауза</div>
+      <h2>Раунд приостановлен</h2>
+      <button class="pill yellow full" data-close>Продолжить</button
+      ><button class="pill full" id="leave">Завершить раунд</button>
+    </dialog>
+    <dialog id="summary">
+      <div class="kicker" id="stamp"></div>
+      <h2 id="outcome"></h2>
+      <p id="stats"></p>
+      <div id="answers"></div>
+      <div class="row">
+        <button id="menu" class="pill">В меню</button
+        ><button id="again" class="pill yellow">Ещё раунд</button>
+      </div>
+    </dialog>
+    <script src="outage-station.js?v=59d26c54a3"></script>
+  </body>
+</html>
