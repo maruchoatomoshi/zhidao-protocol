@@ -26,6 +26,42 @@
   const MARQUEE = "ЗАХОДИТЕ: ИВЕНТЫ → ПРОТОКОЛ 60 · 大逃杀 · ОДНА ОШИБКА — И ВЫ ВЫБЫЛИ · ПОСЛЕДНИЙ ВЫЖИВШИЙ ЗАБИРАЕТ ГЛАВНЫЙ ПРИЗ · ";
   const CONFETTI = ["#ffd54a", "#ff7ab8", "#7dffb0", "#6ec3ff", "#b58cff"];
 
+  // --- Тренировка (royale-training.html): одиночный раунд из демо OS, без звёзд и сервера ---
+  let trainer = null;
+  function closeTraining() {
+    if (!trainer) return;
+    document.removeEventListener("keydown", onTrainerKey, true);
+    trainer.remove();
+    trainer = null;
+  }
+  function onTrainerKey(event) {
+    if (event.key === "Escape") { event.preventDefault(); closeTraining(); }
+  }
+  function openTraining() {
+    if (trainer) return;
+    trainer = document.createElement("div");
+    trainer.className = "royale-train";
+    trainer.setAttribute("role", "dialog");
+    trainer.setAttribute("aria-modal", "true");
+    trainer.setAttribute("aria-label", "Тренировка: Протокол 60");
+    const frame = document.createElement("iframe");
+    frame.className = "royale-train-frame";
+    frame.title = "Тренировка";
+    frame.src = "./royale-training.html?v=6ed1f2c16c";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "royale-train-close";
+    close.textContent = "‹ Выйти";
+    close.addEventListener("click", closeTraining);
+    trainer.append(frame, close);
+    document.body.append(trainer);
+    document.addEventListener("keydown", onTrainerKey, true);
+    close.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-royale-train]")) openTraining();
+  });
+
   let session = window.ZhidaoSession || null;
   let data = null;
   let signature = "";
