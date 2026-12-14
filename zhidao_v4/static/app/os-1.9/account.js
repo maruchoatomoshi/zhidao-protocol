@@ -615,8 +615,14 @@ window.account19 = (() => {
     equip:(slot,code)=>api('seasons/'+shopApi.sid()+'/shop/equip',{slot,item_code:code},csrfHeaders()),
     setStars(n){stars=n;el('stars').textContent=el('points19').textContent=n}
   }
+  const casesApi={
+    state:()=>api('seasons/'+shopApi.sid()+'/cases/state'),
+    open:version=>api('seasons/'+shopApi.sid()+'/cases/open',{},
+      csrfHeaders({'X-Idempotency-Key':'case-'+crypto.randomUUID(),'X-Case-Version':version}))
+  }
   return {
     shop:shopApi,
+    cases:casesApi,
     get stars(){return stars},
     show(){if(user){pass.showModal();refresh()}},
     shortcuts(){
@@ -624,7 +630,7 @@ window.account19 = (() => {
         ['data-open="profile"','desktop-person.svg','Пропуск'],
         ['data-open="mart"','nav-shop.png','Магазин'],
         ['data-open="stereo"','desktop-music.svg','Музыка'],
-        ['href="demo.html"','desktop-spy.svg','Демо'],
+        ['data-open="cases"','nav-cases.png','Кейсы'],
         ['data-open="prefs"','desktop-archive.svg','Система'],
         ['data-climate="open"','desktop-weather.svg','Обои']
       ].map(([attr,img,label])=>{

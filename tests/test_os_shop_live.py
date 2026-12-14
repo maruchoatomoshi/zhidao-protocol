@@ -81,6 +81,23 @@ class OsShopLiveTests(unittest.TestCase):
         self.assertIn("userData.alts={can:_c,post:_p,cap:_q,cas:_s}", mart)
         self.assertIn('e.slot=="wallpaper"?"post":e.slot=="frame"?"cap":e.slot=="sounds"?"cas":"can"', mart)
 
+    def test_cases_open_on_the_server_and_demo_stays_local(self):
+        cases = self.read("cases-0.js")
+        self.assertIn("var _L=!la&&parent.casesLive&&parent.casesLive.active()?parent.casesLive:0", cases)
+        self.assertIn("_L?_op():Ah(fv(),!1)", cases)
+        self.assertIn("function xh(){if(_L)return;", cases)
+        signed = self.read("signed.js")
+        for needle in ("const casesLive=", "window.casesLive=casesLive", "window.account19.cases.open(st.rules_version)",
+                       "'cases','album']", "fetch('cases-src.txt')"):
+            self.assertIn(needle, signed)
+        account = self.read("account.js")
+        self.assertIn("/cases/open", account)
+        self.assertIn("X-Case-Version", account)
+        self.assertIn("data-open=\"cases\"", account)
+        import base64
+        page = base64.b64decode(self.read("cases-src.txt")).decode()
+        self.assertIn("cases-0.js", page)
+
 
 if __name__ == "__main__":
     unittest.main()

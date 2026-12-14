@@ -16,6 +16,7 @@ let cfg=load('prefs',{base:3,sound:true,move:true}), shop=load('shop',null)
 // Магазин. Без сезона — локальное демо. В сезоне автомат читает и пишет через API:
 // витрина, цены, остатки и звёзды приходят с сервера, покупка идёт на сервер.
 fetch('mart-src.txt').then(r=>r.ok?r.text():'').then(x=>{if(x)apps.mart=x.trim()}).catch(()=>{})
+fetch('cases-src.txt').then(r=>r.ok?r.text():'').then(x=>{if(x)apps.cases=x.trim()}).catch(()=>{})
 const SLOTS19=['wallpaper','frame','sounds']
 const ART19={ // цвет банки, иероглиф, подпись — для вещей, которых нет в демо-автомате
  wp_sunrise:['#ffd27a','#ff7a59','日','旭日','rì · солнце'],fr_shell:['#ffd6e8','#d067a6','贝','贝壳','bèi · ракушка'],wp_terrace:['#9be26b','#1b7a4a','田','梯田','tián · поле'],
@@ -108,6 +109,37 @@ function paintFrame19(c,code,s){
 
 const hh19=iso=>iso.slice(8,10)+'.'+iso.slice(5,7)
 const mk19=(doc,tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+const casesLive=(()=>{
+  // Кейсы OS работают с сервером, только если ты участник активного сезона; иначе остаётся демо.
+  let st=null
+  const sid=()=>window.account19?.shop?.sid?.()||null
+  const stars=n=>{window.account19?.shop?.setStars?.(n)}
+  return {
+    active:()=>Boolean(st&&sid()),
+    async sync(){
+      if(!sid()){st=null;document.body.classList.remove('live19');return}
+      st=await window.account19.cases.state()
+      document.body.classList.add('live19')
+      stars(st.stars)
+    },
+    rules:()=>st.rules,
+    initial(cap){
+      const items={};let guard=0
+      for(const it of st.inventory){
+        if(it.item_code==='fate_guard')guard=it.quantity
+        else items[it.item_code]=it.quantity
+      }
+      const log=st.history.items.slice(0,40).map(o=>({code:o.details.prize.code,guarded:Boolean(o.details.guard_used)}))
+      return {scans:st.scans,stars:st.stars,guard,items,log}
+    },
+    async open(){
+      const r=await window.account19.cases.open(st.rules_version)
+      st.scans=r.scans;st.stars=r.stars
+      stars(r.stars)
+      return r
+    }
+  }
+})()
 const shopLive=(()=>{
   let cat=null, state=null, order=[], chain=Promise.resolve(), live=false, ui19=null, chip19=null, dlg19=null
   const known=c=>catalog[c]&&catalog[c].kind!=='award'
@@ -273,6 +305,7 @@ const shopLive=(()=>{
   }
 })()
 window.shopLive=shopLive
+window.casesLive=casesLive
 window.shopStore={
  getItem(){return JSON.stringify(shopLive.active()?view19(shop):shop)},
  setItem(k,s){
@@ -2077,7 +2110,7 @@ function update(){stereo18.sync(); $('now').hidden=fold;$('windows').classList.t
 function hide(){if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
 function openPanel(k){
  if(k==='profile'||k==='day'){account19.show();return}
- if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock'].includes(k)&&!/^base[0-3]$/.test(k))return
+ if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album'].includes(k)&&!/^base[0-3]$/.test(k))return
  if(animating)return
  if(k==='sound'){cfg.sound=!cfg.sound;stereo18.sync();save('prefs',cfg);if(cfg.sound)tone(true);k='prefs'}
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
@@ -2102,6 +2135,10 @@ $('close').onclick=()=>{if(page==='profile'){flipped=false;word=0}hide()}
 $('hub').onclick=()=>openPanel('menu')
 $('fold').onclick=()=>openPanel('fold')
 function launch(k){
+ if((k==='cases'||k==='album')&&window.account19?.shop?.sid?.()){
+  casesLive.sync().then(()=>launchNow(k),()=>toast('Кейсы не открылись: нет связи'))
+  return
+ }
  if((k==='mart'||k==='stock')&&window.account19?.shop?.sid?.()){
   shopLive.sync().then(()=>launchNow(k),()=>toast('Магазин не открылся: нет связи'))
   return
