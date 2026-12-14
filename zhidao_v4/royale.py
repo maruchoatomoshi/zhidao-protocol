@@ -13,7 +13,14 @@
 Защита экономики, добавленная Claude (числа — royale.json): призы только в
 играх от 10 участников, и один человек получает приз не чаще раза в сезон-день.
 
-Места: выжившие выше выбывших; выбывшие позже выше выбывших раньше; при
+Режим «по очкам» (решения пользователя 2026-12-14, миграция 0036): без выбывания, три
+уровня (royale.json → score.levels), игрок выбирает уровень в лобби; в раунде у всех одно
+расписание заданий, но параметры по уровню (время, число вариантов, подсказка пиньинем);
+верно — 10 очков + до 5 за скорость, «рискнуть» — ×2 при верном и −5 при ошибке; общий
+рейтинг — очки × коэффициент уровня (1 / 1,2 / 1,5); игра идёт всю смену, фиксированное
+число раундов; призы и REP — топ-3 по рейтингу (те же 30/20/10★, экономика не менялась).
+
+Места (режим «битва»): выжившие выше выбывших; выбывшие позже выше выбывших раньше; при
 равенстве выше тот, кто суммарно отвечал быстрее (молчание считается полным
 временем раунда).
 
@@ -89,6 +96,17 @@ def config() -> dict:
                 if zh not in known or zh in seen:
                     raise ValueError(f"royale.json: слова {zh} (тема {code}) нет в словаре или оно уже в другой теме")
                 seen.add(zh)
+    score = data.get("score") or {}
+    for key in ("rounds", "base_points", "speed_points", "risk_penalty", "reveal_seconds"):
+        if type(score.get(key)) is not int or score[key] <= 0:
+            raise ValueError(f"royale.json: score.{key} должно быть положительным целым")
+    if set(score.get("levels") or {}) != {"1", "2", "3"}:
+        raise ValueError("royale.json: score.levels — уровни 1, 2 и 3")
+    for code, lvl in score["levels"].items():
+        if (lvl["direction"] not in ("zh", "ru") or not 2 <= lvl["options"] <= 8 or lvl["seconds"] < 3
+                or type(lvl["mult_x10"]) is not int or lvl["mult_x10"] < 10
+                or not lvl["kinds"] or "word" not in lvl["kinds"] or set(lvl["kinds"]) - set(SPECIAL_KINDS) - {"word"}):
+            raise ValueError(f"royale.json: уровень {code} задан неверно")
     if type(data.get("final_seconds")) is not int or data["final_seconds"] < 3:
         raise ValueError("royale.json: final_seconds — целое не меньше 3")
     return data
@@ -205,12 +223,13 @@ def _number_options(n: int, count: int) -> list[str]:
     return [str(x) for x in picks] + [str(n)]
 
 
-def _make_question(state: dict, round_no: int, now: datetime, *, final: bool = False) -> None:
-    params = _stage(round_no)
+def _make_question(state: dict, round_no: int, now: datetime, *, final: bool = False,
+                   params: dict | None = None, kind: str | None = None) -> None:
+    params = dict(params) if params else _stage(round_no)
     rules = config()["surprises"]
     surprise = state.get("surprise")
     seconds, options, pinyin = params["seconds"], params["options"], params["pinyin"]
-    direction, kind = params["direction"], _kind_for(round_no)
+    direction, kind = params["direction"], kind or _kind_for(round_no)
     if final:
         seconds = config()["final_seconds"]
     if surprise == "fast":
@@ -285,6 +304,82 @@ def _make_question(state: dict, round_no: int, now: datetime, *, final: bool = F
     state.pop("reveal", None)
 
 
+# --- режим «по очкам» -----------------------------------------------------------------------
+
+def _score_conf() -> dict:
+    return config()["score"]
+
+
+def _level_conf(level: int) -> dict:
+    return _score_conf()["levels"][str(level)]
+
+
+def weighted(score: int, level: int) -> int:
+    """Очки для общего рейтинга: сырые очки × коэффициент уровня, округление вниз."""
+    return int(score) * _level_conf(int(level))["mult_x10"] // 10
+
+
+def _make_score_round(state: dict, round_no: int, now: datetime) -> None:
+    """Одно расписание заданий на всех, параметры — по уровню. Раунд кончается по самому долгому уровню."""
+    scheduled = _kind_for(round_no)
+    state.setdefault("used", [])
+    state["questions"] = {}
+    longest = 0
+    for code, lvl in _score_conf()["levels"].items():
+        kind = scheduled if scheduled in lvl["kinds"] else "word"
+        scratch = {"used": state["used"]}
+        _make_question(scratch, round_no, now, params={k: lvl[k] for k in ("seconds", "options", "pinyin", "direction")}, kind=kind)
+        question = scratch["question"]
+        question["deadline"] = scratch["deadline"]
+        state["questions"][code] = question
+        longest = max(longest, int(question["seconds"]))
+    state["started_at"] = rooms.iso(now)
+    state["deadline"] = rooms.iso(now + timedelta(seconds=longest))
+    state.pop("reveal", None)
+
+
+def _points(question: dict, ms: int, correct: bool, risk: bool) -> int:
+    rules = _score_conf()
+    if not correct:
+        return -rules["risk_penalty"] if risk else 0
+    left = max(0.0, 1 - ms / (int(question["seconds"]) * 1000))
+    gained = rules["base_points"] + int(rules["speed_points"] * left + .5)
+    return gained * 2 if risk else gained
+
+
+def _ranked(conn, game_id: int) -> list[dict]:
+    rows = [dict(p) for p in _players(conn, game_id)]
+    for row in rows:
+        row["weighted"] = weighted(row["score"], row["level"])
+    rows.sort(key=lambda r: (-r["weighted"], r["total_ms"], r["account_id"]))
+    return rows
+
+
+def _close_score_round(conn, game, state: dict, now: datetime) -> None:
+    answers = _answers(conn, game["id"], game["round"])
+    for player in conn.execute("SELECT account_id, level, score FROM v4_royale_players WHERE game_id=?", (game["id"],)).fetchall():
+        pid, question = int(player["account_id"]), state["questions"][str(player["level"])]
+        given = answers.get(pid)
+        ms = min(given["ms"], int(question["seconds"]) * 1000) if given else int(question["seconds"]) * 1000
+        points = _points(question, ms, bool(given and given["correct"]), bool(given and given["risk"])) if given else 0
+        if given:
+            conn.execute("UPDATE v4_royale_answers SET points=? WHERE game_id=? AND round=? AND account_id=?",
+                         (points, game["id"], game["round"], pid))
+        conn.execute("UPDATE v4_royale_players SET score = MAX(0, score + ?), total_ms = total_ms + ? WHERE game_id=? AND account_id=?",
+                     (points, ms, game["id"], pid))
+    state["reveal"] = {"answers": {code: q["answer"] for code, q in state["questions"].items()}}
+    state["reveal_until"] = rooms.iso(now + timedelta(seconds=_score_conf()["reveal_seconds"]))
+    _save(conn, game["id"], status="reveal", round_no=game["round"], state=state, now=now)
+
+
+def _next_score_round(conn, game, state: dict, now: datetime) -> None:
+    if game["round"] >= _score_conf()["rounds"]:
+        _finish(conn, game, state, now)
+        return
+    _make_score_round(state, game["round"] + 1, now)
+    _save(conn, game["id"], status="question", round_no=game["round"] + 1, state=state, now=now)
+
+
 # --- ход игры -------------------------------------------------------------------------------
 
 def _due(conn, game, now: datetime) -> bool:
@@ -304,6 +399,8 @@ def _due(conn, game, now: datetime) -> bool:
 
 
 def _close_round(conn, game, state: dict, now: datetime) -> None:
+    if game["mode"] == "score":
+        return _close_score_round(conn, game, state, now)
     question = state["question"]
     answers = _answers(conn, game["id"], game["round"])
     eliminated = 0
@@ -326,6 +423,8 @@ def _close_round(conn, game, state: dict, now: datetime) -> None:
 
 
 def _next_or_finish(conn, game, state: dict, now: datetime) -> None:
+    if game["mode"] == "score":
+        return _next_score_round(conn, game, state, now)
     if _alive_count(conn, game["id"]) <= 1 or game["round"] >= config()["max_rounds"]:
         _finish(conn, game, state, now)
         return
@@ -361,14 +460,18 @@ def _credit(conn, season_id: int, account_id: int, *, stars: int, rep: int, oper
 def _finish(conn, game, state: dict, now: datetime) -> None:
     season = conn.execute("SELECT * FROM v4_seasons WHERE id=?", (game["season_id"],)).fetchone()
     last = game["round"] + 1
-    ordered = sorted(_players(conn, game["id"]),
-                     key=lambda p: (0 if p["alive"] else 1, -(last if p["alive"] else (p["out_round"] or 0)), p["total_ms"]))
+    scored = game["mode"] == "score"
+    ordered = _ranked(conn, game["id"]) if scored else sorted(
+        _players(conn, game["id"]),
+        key=lambda p: (0 if p["alive"] else 1, -(last if p["alive"] else (p["out_round"] or 0)), p["total_ms"]))
     prizes = config()["prizes"] if state.get("starters", 0) >= config()["prize_min_players"] else []
     day = shop.shop_day(season, now)
     results = []
-    for place, player in enumerate(ordered[:10], start=1):
+    for place, player in enumerate(ordered if scored else ordered[:10], start=1):
         pid = int(player["account_id"])
         entry = {"place": place, "account_id": pid, "name": player["display_name"], "prize": None, "limited": False}
+        if scored:
+            entry.update(score=int(player["weighted"]), raw=int(player["score"]), level=int(player["level"]))
         if place <= len(prizes):
             prize = prizes[place - 1]
             taken = conn.execute("INSERT OR IGNORE INTO v4_royale_prize_days(season_id, account_id, prize_day) VALUES (?,?,?)",
@@ -410,6 +513,8 @@ def _public_question(state: dict) -> dict:
 
 
 def _view(conn, game, viewer: int, staff: bool, now: datetime) -> dict:
+    if game["mode"] == "score":
+        return _score_view(conn, game, viewer, staff, now)
     state = json.loads(game["state_json"])
     # Заставка 3-2-1 перед первым вопросом: слово не уходит на телефон, пока идёт отсчёт.
     intro = game["status"] == "question" and now < rooms.parse(state["started_at"])
@@ -463,6 +568,59 @@ def _view(conn, game, viewer: int, staff: bool, now: datetime) -> dict:
     return view
 
 
+def _public_score_question(state: dict, level: int) -> dict:
+    q = state["questions"][str(level)]
+    return {"prompt": q["prompt"], "options": q["options"], "seconds": q["seconds"], "direction": q["direction"],
+            "deadline": q["deadline"], "opens_at": state["started_at"], "kind": q.get("kind", "word"),
+            "hints": q.get("hints"), "level": level}
+
+
+def _score_view(conn, game, viewer: int, staff: bool, now: datetime) -> dict:
+    state = json.loads(game["state_json"])
+    intro = game["status"] == "question" and now < rooms.parse(state["started_at"])
+    players = _ranked(conn, game["id"])
+    answers = _answers(conn, game["id"], game["round"]) if game["status"] in ("question", "reveal") else {}
+    me = next((p for p in players if int(p["account_id"]) == viewer), None)
+    rules = _score_conf()
+    view = {"id": int(game["id"]), "mode": "score", "status": game["status"], "round": int(game["round"]),
+            "rounds": rules["rounds"], "players": len(players), "cancelled": bool(state.get("cancelled")),
+            "board": [{"name": p["display_name"], "level": int(p["level"]), "score": p["weighted"]} for p in players[:7]]}
+    level = int(me["level"]) if me else 2        # зритель и вожатый видят задание среднего уровня
+    if game["status"] in ("question", "reveal") and "questions" in state:
+        if intro:
+            view["intro_until"] = state["started_at"]
+        else:
+            view["question"] = _public_score_question(state, level)
+        if game["status"] == "question":
+            view["answered"] = len(answers)
+        else:
+            if state["questions"][str(level)].get("explain"):
+                view.setdefault("question", _public_score_question(state, level))["explain"] = state["questions"][str(level)]["explain"]
+            view["reveal"] = {"answer": state["reveal"]["answers"][str(level)], "until": state["reveal_until"]}
+    if me is not None:
+        mine = answers.get(viewer)
+        view["me"] = {"level": level, "raw": int(me["score"]), "score": me["weighted"], "mult_x10": _level_conf(level)["mult_x10"],
+                      "place": next(i for i, p in enumerate(players, start=1) if int(p["account_id"]) == viewer),
+                      "answered": mine is not None, "choice": mine["choice"] if mine else None,
+                      "risk": bool(mine["risk"]) if mine else False}
+        if mine is not None and game["status"] == "reveal":
+            view["me"].update(correct=bool(mine["correct"]), points=int(mine["points"]))
+        elif game["status"] == "reveal":
+            view["me"].update(correct=False, points=0)
+    if game["status"] == "over":
+        results = json.loads(game["results_json"])
+        view["results"] = [{k: r[k] for k in ("place", "name", "prize", "limited", "score", "level")} for r in results[:10]]
+        mine_row = next((r for r in results if r["account_id"] == viewer), None)
+        if mine_row:
+            view.setdefault("me", {}).update(place=mine_row["place"], score=mine_row["score"], level=mine_row["level"], prize=mine_row["prize"])
+    if staff:
+        frames = shop.frames_for(conn, [p["account_id"] for p in players])
+        view["grid"] = [{"name": p["display_name"], "level": int(p["level"]), "score": p["weighted"], "alive": True, "revived": False,
+                         "answered": int(p["account_id"]) in answers and game["status"] == "question",
+                         "frame": frames.get(int(p["account_id"]))} for p in players]
+    return view
+
+
 def current(conn, actor: int, season_id: int, *, allow_write: bool) -> dict:
     now = utcnow()
     game = _latest(conn, season_id)
@@ -482,12 +640,15 @@ def current(conn, actor: int, season_id: int, *, allow_write: bool) -> dict:
         (season_id, actor)).fetchone() is not None
     return {"game": _view(conn, game, actor, staff, now) if game else None, "can_host": staff, "can_play": member,
             "revive_price": config()["revive_price"], "prizes": config()["prizes"],
-            "prize_min_players": config()["prize_min_players"]}
+            "prize_min_players": config()["prize_min_players"],
+            "score": {"rounds": config()["score"]["rounds"], "levels": {
+                code: {"name": lvl["name"], "seconds": lvl["seconds"], "options": lvl["options"], "pinyin": lvl["pinyin"],
+                       "mult_x10": lvl["mult_x10"]} for code, lvl in config()["score"]["levels"].items()}}}
 
 
 # --- действия участников ------------------------------------------------------------------------
 
-def join(conn, actor: int, season_id: int) -> dict:
+def join(conn, actor: int, season_id: int, level: int | None = None) -> dict:
     authorize(conn, actor, season_id, write=True, staff_may_play=True)
     game = _active(conn, season_id)
     if game is None:
@@ -499,6 +660,10 @@ def join(conn, actor: int, season_id: int) -> dict:
         raise CaseError("Лобби заполнено.", 409)
     conn.execute("INSERT OR IGNORE INTO v4_royale_players(game_id, account_id, joined_at) VALUES (?,?,?)",
                  (game["id"], actor, rooms.iso(utcnow())))
+    if level is not None and game["mode"] == "score":
+        if level not in (1, 2, 3):
+            raise CaseError("Такого уровня нет.")
+        conn.execute("UPDATE v4_royale_players SET level=? WHERE game_id=? AND account_id=?", (level, game["id"], actor))
     return current(conn, actor, season_id, allow_write=True)
 
 
@@ -527,7 +692,7 @@ def _in_play(conn, actor: int, season_id: int, now: datetime):
     return game, player, moved
 
 
-def answer(conn, actor: int, season_id: int, choice: int) -> dict:
+def answer(conn, actor: int, season_id: int, choice: int, risk: bool = False) -> dict:
     now = utcnow()
     game, player, moved = _in_play(conn, actor, season_id, now)
     if game["status"] != "question":
@@ -541,14 +706,18 @@ def answer(conn, actor: int, season_id: int, choice: int) -> dict:
                     (game["id"], game["round"], actor)).fetchone():
         raise CaseError("Ответ уже принят.", 409)
     state = json.loads(game["state_json"])
-    question = state["question"]
+    scored = game["mode"] == "score"
+    question = state["questions"][str(player["level"])] if scored else state["question"]
     if now < rooms.parse(state["started_at"]):
         raise CaseError("Вопрос ещё не открыт: идёт отсчёт.", 409)
+    if scored and now > rooms.parse(question["deadline"]) + timedelta(milliseconds=config()["grace_ms"]):
+        raise CaseError("Время вашего уровня вышло.", 409)
     if not 0 <= choice < len(question["options"]):
         raise CaseError("Такого варианта нет.")
     ms = max(0, int((now - rooms.parse(state["started_at"])).total_seconds() * 1000))
-    conn.execute("INSERT INTO v4_royale_answers(game_id, round, account_id, choice, ms, correct) VALUES (?,?,?,?,?,?)",
-                 (game["id"], game["round"], actor, choice, ms, 1 if choice == question["answer"] else 0))
+    conn.execute("INSERT INTO v4_royale_answers(game_id, round, account_id, choice, ms, correct, risk) VALUES (?,?,?,?,?,?,?)",
+                 (game["id"], game["round"], actor, choice, ms, 1 if choice == question["answer"] else 0,
+                  1 if (scored and risk) else 0))
     advance(conn, game["id"], now)   # ответили все живые — раунд закрывается сразу
     return current(conn, actor, season_id, allow_write=True)
 
@@ -558,6 +727,8 @@ def vote(conn, actor: int, season_id: int, surprise: str) -> dict:
     game, player, moved = _in_play(conn, actor, season_id, now)
     if surprise not in SURPRISES:
         raise CaseError("Такого сюрприза нет.")
+    if game["mode"] == "score":
+        raise CaseError("В режиме по очкам сюрпризов нет.", 409)
     if game["status"] != "reveal":
         if moved:
             return current(conn, actor, season_id, allow_write=True)
@@ -580,6 +751,8 @@ def revive(conn, actor: int, season_id: int, key: str, request_id=None):
         return old, True
     now = utcnow()
     game, player, _ = _in_play(conn, actor, season_id, now)
+    if game["mode"] == "score":
+        raise CaseError("В режиме по очкам никто не выбывает.", 409)
     if game["status"] != "reveal":
         raise CaseError("Воскреснуть можно только между раундами.", 409)
     if player is None or player["alive"]:
@@ -620,15 +793,16 @@ def revive(conn, actor: int, season_id: int, key: str, request_id=None):
 
 # --- вожатый ---------------------------------------------------------------------------------------
 
-def create(conn, actor: int, season_id: int) -> dict:
+def create(conn, actor: int, season_id: int, mode: str = "score") -> dict:
     authorize(conn, actor, season_id, manage=True, write=True)
     if _active(conn, season_id):
         raise CaseError("Игра уже идёт или ждёт игроков.", 409)
     now = utcnow()
     conn.execute(
-        """INSERT INTO v4_royale_games(season_id, host_account_id, status, round, state_json, created_at, updated_at)
-           VALUES (?,?, 'lobby', 0, ?, ?, ?)""",
-        (season_id, actor, json.dumps({"used": [], "history": []}), rooms.iso(now), rooms.iso(now)))
+        """INSERT INTO v4_royale_games(season_id, host_account_id, status, round, state_json, created_at, updated_at, mode)
+           VALUES (?,?, 'lobby', 0, ?, ?, ?, ?)""",
+        (season_id, actor, json.dumps({"used": [], "history": []}), rooms.iso(now), rooms.iso(now),
+         "score" if mode == "score" else "battle"))
     return current(conn, actor, season_id, allow_write=True)
 
 
@@ -644,7 +818,10 @@ def start(conn, actor: int, season_id: int) -> dict:
     state = json.loads(game["state_json"])
     state.update(starters=count, surprise=None)
     # Первый вопрос открывается после заставки: отсчёт не съедает время на ответ.
-    _make_question(state, 1, now + timedelta(seconds=config()["intro_seconds"]))
+    if game["mode"] == "score":
+        _make_score_round(state, 1, now + timedelta(seconds=config()["intro_seconds"]))
+    else:
+        _make_question(state, 1, now + timedelta(seconds=config()["intro_seconds"]))
     _save(conn, game["id"], status="question", round_no=1, state=state, now=now)
     conn.execute(
         """INSERT INTO v4_audit_log(actor_account_id, season_id, action, entity_type, entity_id, after_json)

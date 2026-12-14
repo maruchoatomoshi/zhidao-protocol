@@ -98,7 +98,7 @@ class RoyaleTests(unittest.TestCase):
         return response.json()
 
     def begin(self, players=KIDS):
-        self.assertEqual(self.post("architect", "create").status_code, 200)
+        self.assertEqual(self.post("architect", "create", {"mode": "battle"}).status_code, 200)
         for name in players:
             self.assertEqual(self.post(name, "join").status_code, 200)
         started = self.post("architect", "start")
@@ -134,8 +134,8 @@ class RoyaleTests(unittest.TestCase):
     def test_staff_open_the_lobby_and_season_members_join(self):
         self.assertEqual(self.post("kid01", "create").status_code, 403)
         self.assertEqual(self.post("kid01", "join").status_code, 404)
-        self.assertEqual(self.post("architect", "create").status_code, 200)
-        self.assertEqual(self.post("architect", "create").status_code, 409)
+        self.assertEqual(self.post("architect", "create", {"mode": "battle"}).status_code, 200)
+        self.assertEqual(self.post("architect", "create", {"mode": "battle"}).status_code, 409)
         self.assertEqual(self.post("kid01", "join").json()["game"]["players"], 1)
         self.assertEqual(self.post("kid01", "join").json()["game"]["players"], 1)
         self.assertEqual(self.post("outsider", "join").status_code, 409)
@@ -149,7 +149,7 @@ class RoyaleTests(unittest.TestCase):
     # --- раунды ------------------------------------------------------------------------------
 
     def test_the_intro_hides_the_first_word_and_does_not_eat_the_answer_time(self):
-        self.assertEqual(self.post("architect", "create").status_code, 200)
+        self.assertEqual(self.post("architect", "create", {"mode": "battle"}).status_code, 200)
         for name in ("kid01", "kid02"):
             self.post(name, "join")
         self.post("architect", "start")

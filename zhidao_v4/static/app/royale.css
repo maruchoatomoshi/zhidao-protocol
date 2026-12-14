@@ -286,3 +286,23 @@
 .royale-train{position:fixed;inset:0;z-index:460;background:#020e27}
 .royale-train-frame{display:block;width:100%;height:100%;border:0}
 .royale-train-close{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));min-height:44px;padding:0 16px;border:1px solid #74cafa;border-radius:14px;background:#09294fe6;color:#fff;font:700 15px/1 system-ui,sans-serif;cursor:pointer}
+
+/* Режим «по очкам» (2026-12-14): шкала времени, выбор уровня, рейтинг */
+.royale-timebar { height: 16px; margin: 6px 0 10px; padding: 3px; border: 2px solid #2f7fe0; border-radius: 10px; background: #02102a; }
+.royale-timebar-fill { display: block; height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(#fff, #73e7ff 45%, #24c7ff 49%, #00a4f9 95%, #d3ffff); box-shadow: 0 0 8px #009aff; }
+.royale-timebar.is-hot .royale-timebar-fill { background: linear-gradient(#fff, #ffa0a0 45%, #ff4a4a 49%, #d71a2a 95%, #ffd0d0); box-shadow: 0 0 10px #ff3b3b; }
+.royale-levels { display: grid; gap: 8px; margin: 6px 0 10px; }
+.royale-level { display: grid; gap: 2px; justify-items: start; text-align: left; min-height: 58px; }
+.royale-level b { font-size: 17px; }
+.royale-level small { font-size: 12px; opacity: .85; }
+.royale-level[aria-pressed="true"] { outline: 3px solid #ffd54a; outline-offset: 1px; }
+.royale-risk { width: 100%; margin: 4px 0 8px; }
+.royale-risk[aria-pressed="true"] { outline: 3px solid #ffd54a; outline-offset: 1px; font-weight: 700; }
+.royale-board { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; counter-reset: place; }
+.royale-board li { counter-increment: place; display: flex; justify-content: space-between; gap: 8px; padding: 5px 9px; border-radius: 8px; background: #0b2c5f14; font: 14px/1.2 Tahoma, "Trebuchet MS", sans-serif; }
+.royale-board li::before { content: counter(place) "."; width: 22px; font-weight: 700; }
+.royale-board-name { flex: 1; }
+.royale-board li.is-you { background: #ffd54a55; font-weight: 700; }
+.royale-stage .royale-board { max-width: 520px; margin-inline: auto; }
+.royale-stage .royale-board li { background: #ffffff1c; color: #fff; font-size: 18px; }
+.royale-stage .royale-timebar { max-width: 760px; margin-inline: auto; }

@@ -22,6 +22,17 @@ ACTIONS_PER_MINUTE = 60
 class AnswerPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     choice: int = Field(strict=True, ge=0, le=9)
+    risk: bool = Field(default=False, strict=True)
+
+
+class JoinPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    level: int | None = Field(default=None, strict=True, ge=1, le=3)
+
+
+class CreatePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mode: Literal["battle", "score"] = "score"
 
 
 class VotePayload(BaseModel):
@@ -88,8 +99,9 @@ def register_royale(app, current_principal, csrf_principal):
                 return royale.current(conn, principal.account_id, season_id, allow_write=True)
 
     @app.post("/api/v4/royale/create")
-    def royale_create(principal=Depends(csrf_principal)):
-        return write(principal, royale.create)
+    def royale_create(payload: CreatePayload | None = None, principal=Depends(csrf_principal)):
+        mode = payload.mode if payload else "score"
+        return write(principal, lambda conn, actor, season_id: royale.create(conn, actor, season_id, mode))
 
     @app.post("/api/v4/royale/start")
     def royale_start(principal=Depends(csrf_principal)):
@@ -100,8 +112,9 @@ def register_royale(app, current_principal, csrf_principal):
         return write(principal, royale.cancel)
 
     @app.post("/api/v4/royale/join")
-    def royale_join(principal=Depends(csrf_principal)):
-        return write(principal, royale.join)
+    def royale_join(payload: JoinPayload | None = None, principal=Depends(csrf_principal)):
+        level = payload.level if payload else None
+        return write(principal, lambda conn, actor, season_id: royale.join(conn, actor, season_id, level))
 
     @app.post("/api/v4/royale/leave")
     def royale_leave(principal=Depends(csrf_principal)):
@@ -109,7 +122,7 @@ def register_royale(app, current_principal, csrf_principal):
 
     @app.post("/api/v4/royale/answer")
     def royale_answer(payload: AnswerPayload, principal=Depends(csrf_principal)):
-        return write(principal, lambda conn, actor, season_id: royale.answer(conn, actor, season_id, payload.choice))
+        return write(principal, lambda conn, actor, season_id: royale.answer(conn, actor, season_id, payload.choice, payload.risk))
 
     @app.post("/api/v4/royale/vote")
     def royale_vote(payload: VotePayload, principal=Depends(csrf_principal)):

@@ -35,5 +35,14 @@
   },
   "final_seconds": 8,
   "surprises": {"fast_seconds": 3, "min_seconds": 5, "max_options": 6},
+  "score_note_ru": "Режим «по очкам», решения пользователя 2026-12-14: без выбывания, три уровня, общий рейтинг с коэффициентами, игра всей сменой, призы и REP по очкам (prizes выше, экономика не менялась). Числа — черновик Claude: 12 раундов; верно 10 очков + до 5 за скорость; «рискнуть» ×2 при верном и −5 при ошибке; коэффициенты 1 / 1,2 / 1,5.",
+  "score": {
+    "rounds": 12, "base_points": 10, "speed_points": 5, "risk_penalty": 5, "reveal_seconds": 6,
+    "levels": {
+      "1": {"name": "Первый шаг", "seconds": 25, "options": 3, "pinyin": true, "direction": "zh", "mult_x10": 10, "kinds": ["word", "number"]},
+      "2": {"name": "Средний", "seconds": 20, "options": 4, "pinyin": true, "direction": "zh", "mult_x10": 12, "kinds": ["word", "number", "tone", "odd", "pair"]},
+      "3": {"name": "Эксперт", "seconds": 12, "options": 5, "pinyin": false, "direction": "zh", "mult_x10": 15, "kinds": ["word", "number", "tone", "odd", "pair"]}
+    }
+  },
   "keep_minutes": 30
 }
