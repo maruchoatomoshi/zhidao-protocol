@@ -530,7 +530,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=2a827dcd'
+      script.src='signed.js?v=e1d612f4'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -623,18 +623,20 @@ window.account19 = (() => {
   return {
     shop:shopApi,
     cases:casesApi,
+    rep:{board:()=>api('seasons/'+shopApi.sid()+'/rep/board')},
     today:{itinerary:()=>api('itinerary/'+shopApi.sid()),snapshot:()=>api('today'),seasons:()=>api('seasons')},
     get season(){return current},
     get stars(){return stars},
     show(){if(user){pass.showModal();refresh()}},
-    shortcuts(){
+    shortcuts(all){
       return [
         ['data-open="profile"','desktop-person.svg','Пропуск'],
         ['data-open="mart"','nav-shop.png','Магазин'],
         ['data-open="stereo"','desktop-music.svg','Музыка'],
         ['data-open="cases"','nav-cases.png','Кейсы'],
         ['data-open="day"','nav-schedule.png','Сегодня'],
-        ['data-climate="open"','desktop-weather.svg','Обои']
+        ['data-climate="open"','desktop-weather.svg','Обои'],
+        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг']]:[])
       ].map(([attr,img,label])=>{
         if(attr==='href="demo.html"')return staffShortcut()
         const tag=attr.startsWith('href')?'a':'button'

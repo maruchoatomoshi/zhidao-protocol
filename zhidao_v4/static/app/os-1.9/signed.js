@@ -1270,6 +1270,26 @@ const cups16=[
 const cupPictures=['award0.webp','award1.webp','award2.webp','award3.webp','award4.webp','award5.webp']
 const podiumTrack=new Audio('podium.mp3')
 podiumTrack.volume=.67
+const repLive=(()=>{
+  // Рейтинг OS показывает настоящий REP сезона; без сезона остаётся демо.
+  let st=null,at=0
+  const sid=()=>window.account19?.shop?.sid?.()||null
+  return {
+    active:()=>Boolean(st&&sid()),
+    fresh:()=>Boolean(st&&Date.now()-at<20000),
+    async sync(){
+      if(!sid()){st=null;return}
+      st=await window.account19.rep.board();at=Date.now()
+    },
+    rows(){
+      const map=new Map()
+      ;[...st.leaders,...st.around].forEach(r=>map.set(r.rank,r))
+      return [...map.values()].sort((x,y)=>x.rank-y.rank)
+    },
+    me:()=>st.me,
+    total:()=>st.total
+  }
+})()
 let arenaMode='table',awardReturn=false,cupId=0,rot16=-.14,pitch16=.12,storeY=0,onlyMine=false,animateCup=0,prizeCanvas,render16,arenaTime=0
 const collection16=load('collection16',{won:[],read:[],pin:null})
 const owns16=i=>collection16.won.includes(i)
@@ -1298,6 +1318,7 @@ const crest16=i=>badge(i===self16?symbol:players16[i][2])
 const player16=i=>'Игрок '+pad(players16[i][0])
 const cupAwarded=()=>collection16.won.length
 function arenaTabs(){
+ if(repLive.active())return ''
  return `<div class="aTabs16">${btn16('table','Рейтинг',arenaMode==='table'?'chosen16':'')}${btn16('shelf','Награды　'+cupAwarded()+'/6',arenaMode!=='table'?'chosen16':'')}</div>`
 }
 const keys16=[0,1,2].map(i=>{
@@ -1309,11 +1330,38 @@ const keys16=[0,1,2].map(i=>{
 function stadium16(){
  return `<div class="stadium16" aria-hidden="true"><div class="stands16"></div><div class="lamps16"></div><div class="lamps16 right16"></div><i></i><i></i><i></i><i></i><u></u></div>`
 }
+const crestLive=r=>r.is_you?badge(symbol):badge(r.rank%5)
+function podiumLive(){
+ const rows=repLive.rows()
+ return [0,1,2].map(i=>{
+  const r=rows.find(x=>x.rank===i+1)
+  let petals=''
+  for(let j=0;j<9;j++)for(let dir of [-1,1])petals+=`<i data-os-paint="--j:${dir*(12+j*9)}deg;--b:${dir*35}deg"></i>`
+  return `<div class="stand16 step16-${i}"><div class="champ16">${r?crestLive(r):''}<div class="laurel16">${petals}</div></div>
+ <div class="block16"><div class="cap16"></div><b>${i+1}</b><strong>${r?esc16(r.display_name):'—'}</strong><small>${r?rep16(r.rep)+' REP':'пока пусто'}</small></div></div>`
+ }).join('')
+}
+const esc16=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 function platform16(){
- return `<div class="arena16">${stadium16()}<div class="stageName16"><span>海南杯</span> ХАЙНАНЬ　/　04 <span>ДЕМО</span></div>
- <div class="floor16"></div><div class="pod16">${keys16}</div></div>`
+ const live=repLive.active()
+ return `<div class="arena16">${stadium16()}<div class="stageName16"><span>海南杯</span> ХАЙНАНЬ${live?'':'　/　04 <span>ДЕМО</span>'}</div>
+ <div class="floor16"></div><div class="pod16">${live?podiumLive():keys16}</div></div>`
+}
+function standingsLive(){
+ const rows=repLive.rows(),me=repLive.me()
+ let prev=0,body=''
+ rows.forEach(r=>{
+  if(prev&&r.rank>prev+1)body+='<div class="rank16 gap19"><i>…</i><span></span><b></b></div>'
+  prev=r.rank
+  body+=`<div class="rank16 ${r.is_you?'mine16':''}"><i>${pad(r.rank)}</i>${crestLive(r)}<span>${esc16(r.display_name)} ${r.is_you?'<small>ЭТО ТЫ</small>':''}</span><b>${rep16(r.rep)}</b></div>`
+ })
+ if(!rows.length)body='<div class="rank16 gap19"><i></i><span>Пока никто не набрал REP</span><b></b></div>'
+ const foot=me?btn16('me',crestLive({is_you:1,rank:me.rank})+`<span>${me.rank}-е место из ${repLive.total()}<small>${me.next_rep?'До следующего места ещё '+Math.max(0,me.next_rep-me.rep)+' REP':'Ты впереди всех'}</small></span><b>${rep16(me.rep)} <small>REP</small></b>`,'mySpot16','Показать моё место в таблице'):''
+ return `<div class="standings16">${platform16()}
+ <div class="table16"><div class="trhead16"><span>Место</span><b>Участник</b><span>REP</span></div><div id="teams16">${body}</div></div>${foot}</div>`
 }
 function standings16(){
+ if(repLive.active())return standingsLive()
  const pts=players16[self16][1],diff=players16[self16-1][1]-pts
  return `<div class="standings16">${platform16()}${btn16('show',medalImage(5)+'<b>Церемония награждения</b>'+fileIcons.play,'showBtn16')}
  <div class="table16"><div class="trhead16"><span>Место</span><b>Участник</b><span>REP</span></div><div id="teams16">${players16.map(([id,rep],i)=>`<div id="rank16-${i}" class="rank16 ${i===self16?'mine16':''}"><i>${pad(i+1)}</i>${crest16(i)}<span>${player16(i)} ${i===self16?'<small>ЭТО ТЫ</small>':''}</span><b>${rep16(rep)}</b></div>`).join('')}</div></div>
@@ -1411,7 +1459,8 @@ function arenaClick(e){
  if(page!=='rating')return true
  if(k==='skip'){q('.ceremony16').classList.add('fast16');podiumTrack.pause();return true}
  if(k==='me'){
-  const a=$('teams16'),r=$('rank16-'+self16)
+  const a=$('teams16'),r=repLive.active()?q('.rank16.mine16'):$('rank16-'+self16)
+  if(!r)return true
   a.scrollTo({top:r.getBoundingClientRect().top-a.getBoundingClientRect().top+a.scrollTop-(a.clientHeight-r.offsetHeight)/2,behavior:reduced.matches?'instant':'smooth'})
  }else if(k==='toggle'){onlyMine=!onlyMine;goto16('shelf')}
  else if(k.startsWith('cup')){cupId=+k.slice(3);goto16('prize')}
@@ -2186,7 +2235,7 @@ const stereo18=(()=>{
 function render(k){
  const eq=equip()
  switch(k){
- case 'menu':return cn('海南　 /　 ZHIDAO OS　1.9')+'<div class="grid">'+account19.shortcuts()+'</div>'+line('info')
+ case 'menu':return cn('海南　 /　 ZHIDAO OS　1.9')+'<div class="grid">'+account19.shortcuts(true)+'</div>'+line('info')
  case 'stereo':return stereo18.view()
  case 'events':return eventView()
  case 'day':return organizer()
@@ -2215,7 +2264,11 @@ function openPanel(k){
   todayLive.sync().then(()=>openPanel(k),()=>toast('Сегодня не открылось: нет связи'))
   return
  }
- if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox'].includes(k)&&!/^base[0-3]$/.test(k))return
+ if(k==='rating'&&window.account19?.shop?.sid?.()&&!repLive.fresh()){
+  repLive.sync().then(()=>openPanel(k),()=>toast('Рейтинг не открылся: нет связи'))
+  return
+ }
+ if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating'].includes(k)&&!/^base[0-3]$/.test(k))return
  if(animating)return
  if(k==='sound'){cfg.sound=!cfg.sound;stereo18.sync();save('prefs',cfg);if(cfg.sound)tone(true);k='prefs'}
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
