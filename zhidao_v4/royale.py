@@ -42,7 +42,7 @@ from .diary import full_wallet
 
 CONFIG_PATH = Path(__file__).parent / "static" / "app" / "assets" / "games" / "royale.json"
 SURPRISES = ("fast", "hanzi", "more", "mirror", "shuffle")
-SPECIAL_KINDS = ("tone", "number", "odd", "pair", "seq", "tf")
+SPECIAL_KINDS = ("tone", "number", "odd", "pair", "seq", "tf", "ded")
 TONES = {"a": "āáǎà", "e": "ēéěè", "i": "īíǐì", "o": "ōóǒò", "u": "ūúǔù", "ü": "ǖǘǚǜ"}
 MARKED = {mark: (vowel, tone) for vowel, marks in TONES.items() for tone, mark in enumerate(marks, start=1)}
 DIGITS = "零一二三四五六七八九"
@@ -96,6 +96,12 @@ def config() -> dict:
                 if zh not in known or zh in seen:
                     raise ValueError(f"royale.json: слова {zh} (тема {code}) нет в словаре или оно уже в другой теме")
                 seen.add(zh)
+    known_zh = {word["zh"] for word in cipher.content()["words"]}
+    for riddle in data.get("riddles", []):
+        if riddle.get("zh") not in known_zh or not 2 <= len(riddle.get("clues") or []) <= 4:
+            raise ValueError(f"royale.json: загадка {riddle.get('zh')} — слова нет в словаре или подсказок не 2–4")
+    if "ded" in {special["kind"] for special in data.get("specials", [])} and len(data.get("riddles", [])) < 8:
+        raise ValueError("royale.json: для «дедукции» нужно хотя бы 8 загадок")
     score = data.get("score") or {}
     for key in ("rounds", "base_points", "speed_points", "risk_penalty", "reveal_seconds"):
         if type(score.get(key)) is not int or score[key] <= 0:
@@ -280,6 +286,17 @@ def _make_question(state: dict, round_no: int, now: datetime, *, final: bool = F
         prompt = {"zh": " ".join(_number_hanzi(x) for x in row) + " ？", "pinyin": None}
         direction = "number"
         explain = f"Ряд растёт на {step}: {row[-1]} + {step} = {nxt} — {right}."
+    elif kind == "ded":
+        # «Дедукция»: три подсказки по-русски, нужно угадать слово; ловушки — ответы других загадок.
+        riddles = config()["riddles"]
+        riddle = _rng.choice([r for r in riddles if r["zh"] not in used] or riddles)
+        state.setdefault("used", []).append(riddle["zh"])
+        right = riddle["zh"]
+        others = sorted({r["zh"] for r in riddles} - {right})
+        choices = _rng.sample(others, min(options - 1, len(others))) + [right]
+        prompt = {"clues": list(riddle["clues"])}
+        direction = "ded"
+        explain = f"{right} {by_zh[right]['pinyin']} — {by_zh[right]['ru']}."
     elif kind == "tf":
         # «Правда или блеф»: утверждение о переводе слова; в блефе подставлен перевод другого слова.
         word = _rng.choice([w for w in words if w["zh"] not in used] or words)
@@ -323,7 +340,7 @@ def _make_question(state: dict, round_no: int, now: datetime, *, final: bool = F
         choices = _rng.sample(others, min(options - 1, len(others))) + [right]
     if kind != "tf":
         _rng.shuffle(choices)
-    if kind == "odd" and pinyin:
+    if kind in ("odd", "ded") and pinyin:
         hints = [by_zh[choice]["pinyin"] for choice in choices]
     # explain — пояснение к разбору; на телефон оно уходит только после конца раунда.
     state["question"] = {"prompt": prompt, "options": choices, "answer": choices.index(right), "seconds": seconds,

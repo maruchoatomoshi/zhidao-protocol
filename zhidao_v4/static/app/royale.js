@@ -85,7 +85,7 @@
   let shuffledAt = 0;
   let quietRefresh = true;
   // --- 3D-сцена режима «по очкам» (royale-stage.html): отдельный iframe на панель и на большой экран ---
-  const STAGE_SOURCE = "./royale-stage.html?v=c386ab413e";
+  const STAGE_SOURCE = "./royale-stage.html?v=817becb929";
   const hasWebgl2 = (() => { try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch (_) { return false; } })();
   let stage3dBroken = false;
   const stageCtx = { panel: { frame: null, holder: null, rest: null, ready: false, big: false },
@@ -294,7 +294,7 @@
   // Классы вариантов по типу раунда: иероглифы, пиньинь с тонами, числа.
   function kindClass(question) {
     const kind = question.kind || "word";
-    const hanzi = question.direction === "ru" || kind === "odd" || kind === "pair" || kind === "seq";
+    const hanzi = question.direction === "ru" || kind === "odd" || kind === "pair" || kind === "seq" || kind === "ded";
     // В «лишнем слове» нет иероглифа-вопроса: зеркальный сюрприз переворачивает варианты.
     const mirror = kind === "odd" && question.surprise === "mirror";
     return `${hanzi ? " is-hanzi" : ""}${kind === "tone" ? " is-pinyin" : ""}${kind === "number" || kind === "seq" || kind === "tf" ? " is-number" : ""}${mirror ? " is-mirror" : ""}`;
@@ -311,7 +311,12 @@
     const box = node("div", `royale-question${big ? " is-big" : ""}${fresh ? " is-new" : ""}`);
     const kind = question.kind || "word";
     if (question.final) box.append(node("span", "royale-final", "ФИНАЛЬНАЯ ДУЭЛЬ"));
-    if (kind === "odd") {
+    if (kind === "ded") {
+      box.append(node("b", "royale-word", "Что это?"));
+      const list = node("ul", "royale-clues");
+      question.prompt.clues.forEach((c) => list.append(node("li", null, c)));
+      box.append(list);
+    } else if (kind === "odd") {
       box.append(node("b", "royale-word", "Какое слово лишнее?"), node("p", "royale-pinyin", "Все, кроме одного, — из одной темы"));
     } else if (question.prompt.zh) {
       box.append(node("b", `royale-hanzi${question.surprise === "mirror" ? " is-mirror" : ""}`, question.prompt.zh));

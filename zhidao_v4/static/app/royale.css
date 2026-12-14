@@ -315,3 +315,5 @@
 .royale-stage-holder.is-big { height: 56vh; min-height: 300px; }
 .royale-stage-holder.is-big .royale-stage3d { height: 100%; }
 .royale-window[data-stage3d] .royale-timebar, .royale-stage[data-stage3d] .royale-timebar { display: none; }
+.royale-clues { margin: 6px 0 0; padding: 0 0 0 22px; text-align: left; font: 700 18px/1.5 Tahoma, sans-serif; }
+.royale-stage .royale-clues { font-size: clamp(18px, 2.2vw, 30px); }

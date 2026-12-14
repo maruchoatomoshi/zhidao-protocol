@@ -174,6 +174,14 @@ class RoyaleNewKindsTests(unittest.TestCase):
             self.assertEqual(num(q["options"][q["answer"]]), row[-1] + step)
             self.assertEqual(len(set(q["options"])), len(q["options"]))
 
+    def test_ded_riddle_has_one_right_answer(self):
+        from zhidao_v4 import royale
+        riddles = {r["zh"]: r["clues"] for r in royale.config()["riddles"]}
+        for _ in range(40):
+            q = self.make("ded")
+            self.assertEqual(q["prompt"]["clues"], riddles[q["options"][q["answer"]]])
+            self.assertEqual(len(set(q["options"])), len(q["options"]))
+
     def test_tf_has_two_fixed_options(self):
         seen = set()
         for _ in range(40):
