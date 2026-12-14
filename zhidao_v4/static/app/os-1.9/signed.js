@@ -976,7 +976,7 @@ function journal15(){
 function display15(a){
  let art=art15(a)
  if(a.k==='wallpaper')art=`<span class="mock15">${art}<i>${hh(Date.now())}</i>${['day','events','mart','files'].map((n,i)=>'<img src="'+icons[n][1]+'" class="p'+i+'" alt="">').join('')}<b>海南</b></span>`
- if(a.k==='frame')art=`<div class="badge15">${art}<b>Игрок 07</b><small>海南　/　04</small></div>`
+ if(a.k==='frame')art=`<div class="badge15">${art}<b>${esc16(document.getElementById('name19')?.textContent||'Игрок 07')}</b><small>海南　/　04</small></div>`
  if(a.k==='discs')art='<span class="box15">'+art+'</span>'
  return art
 }
@@ -989,7 +989,7 @@ function detail15(a){
   msg=(a.legend?'Легендарный':'Редкий')+' имплант. '+(a.qty?'Хранится в коллекции. Эффекты в демо отключены.':'Может выпасть при сканировании капсулы.')
   act='cases';text='Открыть кейсы'
  }else if(k==='coupons'){
-  msg='Из магазина — '+(shop?.bag?.walk||0)+', из кейсов — '+(capsule.items.walk||0)+'. В поездке купон погашает вожатый. В демо списания нет.'
+  msg='Из магазина — '+(shop?.bag?.walk||0)+', из кейсов — '+(capsule.items.walk||0)+'. В поездке купон погашает вожатый.'+(shopLive.active()?'':' В демо списания нет.')
   act='mart';text='В магазин · 120 ★'
  }else{
   msg=a.base===3?'Освещение, погоду и цвет панелей можно менять в «Системе».':a.base!=null?'Стандартный фон рабочего стола.':a.cn.replace(/^.*?: /,'').replace(/^./,s=>s.toUpperCase())
@@ -1070,12 +1070,15 @@ function filesClick(e){
   else{tone(false,a.id);if(!reduced.matches)q('.sound15').animate([{scale:1},{scale:1.12},{scale:1}],{duration:480})}
  }
  else if(k==='equip'&&a.qty){
-  if(a.base!=null){cfg.base=a.base;save('prefs',cfg);if(shop)delete shop.equipped.wallpaper}
-  else if(shop&&shop.bag[a.id]){
-   if(equipped15(a))delete shop.equipped[a.k]
-   else shop.equipped[a.k]=a.id
+  const live=shopLive.active()&&shop
+  const next=live?{...shop,equipped:{...shop.equipped}}:shop
+  if(a.base!=null){cfg.base=a.base;save('prefs',cfg);if(next)delete next.equipped.wallpaper}
+  else if(next&&next.bag[a.id]){
+   if(equipped15(a))delete next.equipped[a.k]
+   else next.equipped[a.k]=a.id
   }
-  if(shop)save('shop',shop)
+  if(live)shopLive.store(next)
+  else if(shop)save('shop',shop)
   syncCups();update();refresh15();toast(equipped15(a)?'Применено · '+a.title:'Снято · '+a.title)
  }
  return true
@@ -1270,6 +1273,7 @@ const cups16=[
 const cupPictures=['award0.webp','award1.webp','award2.webp','award3.webp','award4.webp','award5.webp']
 const podiumTrack=new Audio('podium.mp3')
 podiumTrack.volume=.67
+let filesAt=0
 const repLive=(()=>{
   // Рейтинг OS показывает настоящий REP сезона; без сезона остаётся демо.
   let st=null,at=0
@@ -2264,11 +2268,15 @@ function openPanel(k){
   todayLive.sync().then(()=>openPanel(k),()=>toast('Сегодня не открылось: нет связи'))
   return
  }
+ if(k==='files'&&window.account19?.shop?.sid?.()&&Date.now()-filesAt>15000){
+  Promise.all([shopLive.sync(),casesLive.sync()]).then(()=>{capsule=casesLive.initial();filesAt=Date.now();openPanel(k)},()=>toast('Мои вещи не открылись: нет связи'))
+  return
+ }
  if(k==='rating'&&window.account19?.shop?.sid?.()&&!repLive.fresh()){
   repLive.sync().then(()=>openPanel(k),()=>toast('Рейтинг не открылся: нет связи'))
   return
  }
- if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating'].includes(k)&&!/^base[0-3]$/.test(k))return
+ if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files'].includes(k)&&!/^base[0-3]$/.test(k))return
  if(animating)return
  if(k==='sound'){cfg.sound=!cfg.sound;stereo18.sync();save('prefs',cfg);if(cfg.sound)tone(true);k='prefs'}
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}

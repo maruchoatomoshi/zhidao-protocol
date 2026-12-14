@@ -530,7 +530,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=e1d612f4'
+      script.src='signed.js?v=7a9fb86a'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -636,7 +636,7 @@ window.account19 = (() => {
         ['data-open="cases"','nav-cases.png','Кейсы'],
         ['data-open="day"','nav-schedule.png','Сегодня'],
         ['data-climate="open"','desktop-weather.svg','Обои'],
-        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг']]:[])
+        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи']]:[])
       ].map(([attr,img,label])=>{
         if(attr==='href="demo.html"')return staffShortcut()
         const tag=attr.startsWith('href')?'a':'button'

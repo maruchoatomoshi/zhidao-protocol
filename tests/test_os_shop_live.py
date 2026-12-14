@@ -122,6 +122,13 @@ class OsShopLiveTests(unittest.TestCase):
         # демо-таблица остаётся для аккаунтов без сезона
         self.assertIn("const players16=", signed)
 
+    def test_my_things_window_syncs_shop_and_cases(self):
+        signed = self.read("signed.js")
+        for needle in ("Promise.all([shopLive.sync(),casesLive.sync()])", "capsule=casesLive.initial()",
+                       "if(live)shopLive.store(next)", "'rating','files']"):
+            self.assertIn(needle, signed)
+        self.assertIn("data-open=\"files\"", self.read("account.js"))
+
 
 if __name__ == "__main__":
     unittest.main()
