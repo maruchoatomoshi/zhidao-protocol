@@ -136,6 +136,8 @@ class OsShopLiveTests(unittest.TestCase):
             self.assertIn(needle, signed)
         self.assertIn("data-open=\"events\"", self.read("account.js"))
         self.assertTrue((OS / "game-frame.css").exists())
+        # игры открываются в ночной теме приложения, не трогая сохранённый выбор темы
+        self.assertIn("d.documentElement.dataset.theme='dark'", signed)
 
 
 if __name__ == "__main__":

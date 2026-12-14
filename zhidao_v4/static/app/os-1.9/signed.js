@@ -1301,7 +1301,7 @@ function openLiveGame(k){
  const f=document.createElement('iframe');f.title=g[1];f.allow='fullscreen; geolocation';f.allowFullscreen=true
  f.onload=()=>{
   const w=f.contentWindow,d=f.contentDocument
-  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css';d.head.append(css)
+  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css';d.head.append(css);d.documentElement.dataset.theme='dark'
   let tries=0
   const go=()=>{
    const nav=d.querySelector('[data-target="games"]')
