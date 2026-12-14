@@ -125,9 +125,17 @@ class OsShopLiveTests(unittest.TestCase):
     def test_my_things_window_syncs_shop_and_cases(self):
         signed = self.read("signed.js")
         for needle in ("Promise.all([shopLive.sync(),casesLive.sync()])", "capsule=casesLive.initial()",
-                       "if(live)shopLive.store(next)", "'rating','files']"):
+                       "if(live)shopLive.store(next)", "'rating','files'"):
             self.assertIn(needle, signed)
         self.assertIn("data-open=\"files\"", self.read("account.js"))
+
+    def test_events_window_opens_real_games(self):
+        signed = self.read("signed.js")
+        for needle in ("const eventsLive=", "const GAMES19=", "function openLiveGame(k)",
+                       "eventsLive.active()?eventsLive.view():eventView()", "'rating','files','events']"):
+            self.assertIn(needle, signed)
+        self.assertIn("data-open=\"events\"", self.read("account.js"))
+        self.assertTrue((OS / "game-frame.css").exists())
 
 
 if __name__ == "__main__":

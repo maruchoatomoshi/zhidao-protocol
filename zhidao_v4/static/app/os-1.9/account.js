@@ -530,14 +530,14 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=7a9fb86a'
+      script.src='signed.js?v=a47e822f'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
     })
     const notices=document.createElement('script')
     notices.src='../inbox.js?v=1'
-    notices.onload=()=>{window.mountInbox?.(user?.account.id);const skin=document.createElement('link');skin.rel='stylesheet';skin.href='windows-os.css?v=d15950a4';document.head.append(skin)}
+    notices.onload=()=>{window.mountInbox?.(user?.account.id);const skin=document.createElement('link');skin.rel='stylesheet';skin.href='windows-os.css?v=1931eda0';document.head.append(skin)}
     document.body.append(notices)
     loaded=true
     gate.hidden=true
@@ -636,7 +636,7 @@ window.account19 = (() => {
         ['data-open="cases"','nav-cases.png','Кейсы'],
         ['data-open="day"','nav-schedule.png','Сегодня'],
         ['data-climate="open"','desktop-weather.svg','Обои'],
-        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи']]:[])
+        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','desktop-spy.svg','Ивенты']]:[])
       ].map(([attr,img,label])=>{
         if(attr==='href="demo.html"')return staffShortcut()
         const tag=attr.startsWith('href')?'a':'button'
