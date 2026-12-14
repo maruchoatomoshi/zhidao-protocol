@@ -3,83 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Протокол 60 · 3D-сцена: кафедры и силуэты</title>
-<meta name="claude:search" content="Трёхмерный макет игры-викторины «Протокол 60»: тёмная телестудия с большим экраном и гигантскими часами, семь кафедр, за которыми стоят чёрные силуэты участников, лучи прожекторов. Выбираешь уровень китайского, отвечаешь на задания, и твоя кафедра загорается зелёным или красным, а счёт растёт. Похоже на телевизионное квиз-шоу в стиле аркады.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@700&family=Pixelify+Sans:wght@700&display=swap">
+<title>Протокол 60 · сцена в стиле автомата</title>
+<meta name="claude:search" content="Макет игры-викторины «Протокол 60» в стиле торгового автомата из магазина ZHIDAO: закат на Хайнане, красные кафедры-автоматы, силуэты игроков, стеклянный экран с заданием, шкала времени, три уровня сложности.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@700&family=Oswald:wght@600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#eaf6ff;--mut:#9fc4ee;--gold:#ffda60;--cy:#71f9ff;--pk:#ff7ac8;--gr:#7dffb0;--bg:#020a1d}
-body{margin:0;background:var(--bg) repeating-linear-gradient(0deg,#031433 0 2px,#020a1d 2px 4px);color:var(--ink);font:16px/1.4 Arial,"Noto Sans SC",sans-serif}
-main{max-width:520px;margin:0 auto;padding-bottom:30px}
-.px{font-family:"Pixelify Sans","Courier New",monospace;font-weight:700}
-#stage{position:relative;width:100%;height:min(56vh,470px);background:#020a1d;overflow:hidden;border-bottom:3px solid #000;box-shadow:0 3px 0 #2f7fe0}
-#stage canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
-#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px),radial-gradient(ellipse at 50% 45%,#0000 55%,#000b 100%)}
-#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:8px 10px;pointer-events:none;z-index:2}
-#hl{font:700 12px/1 "Pixelify Sans","Courier New",monospace;letter-spacing:2px;color:#b4f5ff;text-shadow:2px 2px 0 #000;background:#000a;border:1px solid #2f7fe0;padding:5px 7px}
-#hud .score{font:700 30px/1 "Pixelify Sans","Courier New",monospace;color:var(--gold);text-shadow:3px 3px 0 #000;background:#000a;border:1px solid #8a6b10;padding:3px 8px;min-width:54px;text-align:right}
-#title{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 34px/1 "Pixelify Sans","Courier New",monospace;letter-spacing:3px;text-shadow:3px 3px 0 #001235,-1px -1px 0 #001235;pointer-events:none;z-index:2}
-#title b{color:var(--gold)}
-#pop{position:absolute;left:0;right:0;bottom:34%;text-align:center;pointer-events:none;z-index:3}
-#pop span{display:inline-block;font:700 44px/1 "Pixelify Sans","Courier New",monospace;text-shadow:3px 3px 0 #000;animation:pop 1.3s steps(14) forwards}
-@keyframes pop{0%{transform:translateY(14px) scale(.6);opacity:0}15%{transform:translateY(0) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translateY(-70px) scale(1);opacity:0}}
+[hidden],.hidden{display:none!important}
+:root{--edge:#81dfff;--ice:#89f5ff;
+--key:linear-gradient(#64cbff,#258fef 44%,#0469ca 46%,#0341a0 90%,#16aeff);
+--line:inset 0 0 0 1px #cdf9ff85,inset 0 -2px 4px #021633aa,0 2px 2px #00083b8f;
+--deep:linear-gradient(#19579b,#0c3871 40%,#062358 42%,#061a46 93%,#075398);
+--gold:linear-gradient(#fffbb7,#ffe44c 42%,#ffb100 45%,#ff9012 92%,#ffee62)}
+body{margin:0;background:#2a1148;color:#fff;font:15px Arial,"Noto Sans SC",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding-bottom:28px;background:linear-gradient(#2a1148,#0b2a66 40%,#012158)}
+.os{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-weight:700}
+/* сцена */
+#stage{position:relative;width:100%;height:min(58vh,490px);background:#2a1148;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:0;right:0;top:0;height:64px;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none;z-index:2;background:linear-gradient(#020e3cb5,transparent)}
+#hl{font:700 12px/1 Arial;letter-spacing:1.4px;color:#bcffff;background:var(--deep);border:1px solid #aceaff;border-radius:20px;padding:9px 13px;box-shadow:0 0 0 2px #002361bf,0 4px 13px #000f3f73,inset 0 2px 3px #71daff70}
+#wal{display:flex;align-items:center;gap:7px;background:var(--deep);border:1px solid #aceaff;border-radius:24px;padding:3px 14px 3px 3px;box-shadow:0 0 0 2px #002361bf,0 4px 13px #000f3f73,inset 0 2px 3px #71daff70}
+.coin{border-radius:50%;background:linear-gradient(125deg,#ffbd14,#fff993,#ffbd03,#ed6b00);color:#fff;box-shadow:inset 0 0 0 2px #ffec72,0 0 8px #ffc23482;text-shadow:0 1px 3px #954003,-1px -1px #c76400;font:22px/30px Arial;text-align:center;width:30px;height:30px}
+#hs{font:700 23px Oswald,Arial;min-width:26px;text-align:right}
+/* шкала времени */
+#tl{position:absolute;left:14px;right:14px;top:58px;height:22px;z-index:2;border-radius:14px;background:#021633cc;border:1px solid #aceaff;box-shadow:0 0 0 2px #002361bf,0 3px 8px #000f3f80;padding:3px;display:flex;align-items:center}
+#tlf{height:100%;width:100%;border-radius:10px;background:linear-gradient(#fff,#73e7ff 45%,#24c7ff 49%,#00a4f9 95%,#d3ffff);box-shadow:0 0 10px #009aff,inset 0 -2px 4px #127ecd;transition:width .12s linear}
+#tlf.hot{background:linear-gradient(#fff,#ffa0a0 45%,#ff4a4a 49%,#d71a2a 95%,#ffd0d0);box-shadow:0 0 12px #ff3b3b,inset 0 -2px 4px #8a0e1c}
+#tlt{position:absolute;right:12px;top:0;line-height:22px;font:700 14px Oswald,Arial;color:#021f4d;text-shadow:0 1px #ffffffb0}
+#title{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 38px/1 Oswald,Arial;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 #b3151f,0 6px 10px #0009;pointer-events:none;z-index:2}
+#title b{color:#ffe44c;text-shadow:0 3px 0 #c06a00,0 6px 10px #0009}
+#pop{position:absolute;left:0;right:0;bottom:36%;text-align:center;pointer-events:none;z-index:3}
+#pop span{display:inline-block;font:700 54px/1 Oswald,Arial;-webkit-text-stroke:2px #0b2a66;paint-order:stroke fill;text-shadow:0 4px 0 #0b2a66,0 8px 14px #0008;animation:pop 1.3s ease-out forwards}
+@keyframes pop{0%{transform:translateY(16px) scale(.5);opacity:0}15%{transform:translateY(0) scale(1.18);opacity:1}25%{transform:scale(1)}70%{opacity:1}100%{transform:translateY(-80px);opacity:0}}
 #nogl{display:none;padding:30px;text-align:center}
-/* панели в духе меню PS2 */
-.panel{position:relative;margin:12px 10px;padding:14px 12px 14px;background:repeating-linear-gradient(0deg,#0000 0 3px,#0002 3px 4px),linear-gradient(#0b2a66,#041434);border:2px solid #6fd6ff;box-shadow:0 0 0 2px #020a1d,5px 5px 0 2px #000c,inset 0 0 0 2px #14407f}
-.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;border:3px solid var(--gold);pointer-events:none}
-.panel::before{left:-5px;top:-5px;border-right:0;border-bottom:0}.panel::after{right:-5px;bottom:-5px;border-left:0;border-top:0}
-.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.cat{font:700 13px/1 "Pixelify Sans","Courier New",monospace;letter-spacing:2px;padding:5px 9px;border:2px solid;background:#000a}
-.c-ЯЗЫК{color:var(--gr)}.c-ЛОГИКА{color:#6ec3ff}.c-ХИТРОСТЬ{color:#ff9bd0}
-.mark{color:var(--gold);font:700 14px "Pixelify Sans","Courier New",monospace;letter-spacing:1px}
-#tbar{height:14px;background:#02102a;border:2px solid #2f7fe0;padding:2px;margin:2px 0 10px}
-#tfill{height:100%;width:100%;background:repeating-linear-gradient(90deg,var(--cy) 0 9px,#0000 9px 11px)}
-#tfill.hot{background:repeating-linear-gradient(90deg,#ff5d73 0 9px,#0000 9px 11px)}
-.rule{color:var(--mut);font-size:14px;margin:0 0 8px}
-.qbox{background:#06122e;border:2px solid #3a78d6;border-left:6px solid var(--gold);padding:10px 12px;margin:0 0 12px;text-align:left;box-shadow:3px 3px 0 #000a}
-.qbox .big{font-size:20px;font-weight:700;line-height:1.3;margin:0}.qbox .big+.big{margin-top:6px;color:#cfe8ff}
-.opts{display:grid;gap:9px}.opts.two{grid-template-columns:1fr 1fr}
-.opt{display:grid;grid-template-columns:36px 1fr 18px;align-items:center;gap:10px;text-align:left;width:100%;min-height:56px;padding:6px 10px;color:#fff;font:700 18px/1.2 Arial,"Noto Sans SC",sans-serif;background:linear-gradient(#1a4d9f,#0a2a66 52%,#07224f);border:2px solid #3a8ae8;box-shadow:0 4px 0 #010a1f,inset 0 1px 0 #9fd8ff66;cursor:pointer;transition:none}
-.opt .g{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#000b;border:2px solid currentColor;font:700 17px/1 Arial}
-.opt:nth-child(1) .g{color:#6ea8ff}.opt:nth-child(2) .g{color:#ff6b7a}.opt:nth-child(3) .g{color:#ff9bd0}.opt:nth-child(4) .g{color:#7dffb0}.opt:nth-child(5) .g{color:var(--gold)}
-.opt .ar{opacity:0;color:var(--gold);font-size:16px}
-.opt:hover,.opt:focus-visible{border-color:var(--gold);outline:0;background:linear-gradient(#2a62c4,#12398a 52%,#0b2c6a)}.opt:hover .ar,.opt:focus-visible .ar{opacity:1}
-.opt:active{transform:translateY(3px);box-shadow:0 1px 0 #010a1f}
-.opts.two .opt{grid-template-columns:30px 1fr;min-height:60px;justify-items:start}.opts.two .ar{display:none}
-.opt.ok{background:linear-gradient(#10936c,#08573f);border-color:var(--gr)}.opt.ok .ar{opacity:1;color:#fff}
-.opt.bad{background:linear-gradient(#b42a50,#6a1431);border-color:#ffada6}
-.opt.dim{opacity:.45;filter:saturate(.5)}
-.han{font:700 30px/1.15 "Noto Sans SC",sans-serif}
-.btn{font:700 16px "Pixelify Sans","Courier New",monospace;letter-spacing:1px;color:#fff;background:linear-gradient(#1a4d9f,#0a2a66);border:2px solid #3a8ae8;box-shadow:0 4px 0 #010a1f;min-height:44px;padding:0 14px;cursor:pointer}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #010a1f}.btn:focus-visible{outline:3px solid var(--gold)}
-.btn.on{background:linear-gradient(#fff4b0,#ffd23c 48%,#ffa200);color:#401800;border-color:#ffee97}
-.btn.go{width:100%;margin-top:12px;min-height:52px;font-size:19px;animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{box-shadow:0 4px 0 #010a1f,0 0 0 3px var(--gold)}}
-.risk{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--mut);font-size:13px}
-.fb{min-height:22px;text-align:center;margin-top:8px;font:700 20px "Pixelify Sans","Courier New",monospace;color:var(--gold)}
-.note{color:#d3e8ff;font-size:14px;margin:6px 0}
-.big{font-size:19px;font-weight:700;margin:0}
-.lvl{display:grid;gap:10px;margin-top:10px}.lvl .opt{grid-template-columns:70px 1fr;min-height:74px;font-size:18px}
-.lvl .st{font:700 20px "Pixelify Sans","Courier New",monospace;color:var(--gold);letter-spacing:1px}
-.lvl small{display:block;font:400 13px Arial;color:#cfe8ff;margin-top:2px}
-.hidden{display:none!important}
-.crowd{display:grid;gap:5px;margin-top:8px}.crowd div{display:grid;grid-template-columns:44px 1fr 38px;gap:6px;align-items:center;font-size:14px}.crowd i{display:block;height:12px;background:#2b92ce}.crowd .mine i{background:var(--gold)}
-.rank{display:grid;gap:5px;margin-top:8px}
-.rank div{display:grid;grid-template-columns:30px 1fr 46px;gap:8px;align-items:center;padding:5px 8px;background:#06122e;border:2px solid #14407f;font-size:15px}
-.rank .me{border-color:var(--gold);background:#2a2208}
-.rank b{font:700 18px "Pixelify Sans","Courier New",monospace;color:var(--gold)}
-.rank em{display:block;height:6px;margin-top:4px;background:repeating-linear-gradient(90deg,var(--cy) 0 5px,#0000 5px 7px)}
-.rank span.sc{text-align:right;font:700 18px "Pixelify Sans","Courier New",monospace}
+/* панели — как карточка товара в магазине */
+.pane{position:relative;margin:14px 12px 0;padding:14px 16px 17px;color:#fff;
+ background:radial-gradient(ellipse at 20% -15%,#218cd4,transparent 59%),repeating-linear-gradient(0deg,#222b611e 0 2px,#0b14372e 2px 4px),linear-gradient(145deg,#084688f5,#041440f7 83%);
+ border:2px solid #d3feff;border-radius:26px 11px 26px 11px;
+ box-shadow:inset 0 0 0 3px #318ecb,inset 0 0 0 5px #052768,inset 0 0 20px #057cea,0 0 0 2px #184881,0 7px 0 #051e53,0 16px 30px #01103c80}
+.ribbon{display:flex;align-items:center;justify-content:space-between;color:#bcffff;font:700 12px Arial;letter-spacing:1.1px;min-height:25px;padding:0 4px}
+.ribbon .dot:before{content:"";display:inline-block;width:8px;height:8px;background:#9eff4c;box-shadow:0 0 9px #afff56;border-radius:50%;margin-right:7px}
+.ribbon .stock{letter-spacing:0;color:#efffff;font-weight:500}
+.cat.c-ЯЗЫК .dot:before{background:#9eff4c}.cat.c-ЛОГИКА .dot:before{background:#6ec3ff;box-shadow:0 0 9px #6ec3ff}.cat.c-ХИТРОСТЬ .dot:before{background:#ff9bd0;box-shadow:0 0 9px #ff9bd0}
+h1,h2{font:700 25px/1.18 Oswald,Arial;margin:6px 0 4px;text-align:center;text-shadow:0 2px 2px #00173b}
+.sub{text-align:center;color:#cef3ff;font-size:14px;margin:0 0 10px}
+button{font:700 15px Arial,"Noto Sans SC",sans-serif;color:#fff;text-shadow:0 1px 2px #052459;border:1px solid #03234a;background:var(--key);border-radius:13px;box-shadow:var(--line);min-height:44px;padding:4px 14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:filter .15s,transform .14s;touch-action:manipulation}
+button:active:enabled{transform:translateY(2px) scale(.98)}
+button:hover:enabled{filter:brightness(1.15)}button:focus-visible{outline:3px solid #fff966;outline-offset:1px}
+button:disabled{filter:saturate(.35);opacity:.8;cursor:default}
+.deep{background:var(--deep);border-color:#73cfff}
+.gold{background:var(--gold);border:1px solid #fff0a6;color:#401d00;text-shadow:0 1px #fff6;box-shadow:inset 0 -3px 5px #c26d00,0 3px 8px #0006}
+.gold.go{width:100%;min-height:52px;font-size:19px;margin-top:12px}
+.rule{color:#cef3ff;font-size:13px;margin:2px 4px 10px;text-align:center}
+.qbox{background:#020f333f;border-radius:15px 7px 15px 7px;border:1px solid #81e6ff;box-shadow:0 0 0 3px #01183f,0 2px 4px #16b2ff;padding:11px 13px;margin:2px 0 14px;text-align:center}
+.qbox .big{font:700 21px/1.25 Oswald,Arial;margin:0;text-shadow:0 2px 2px #00173b}.qbox .big+.big{margin-top:6px;color:#cef3ff;font-size:17px}
+.han{font:700 30px/1.15 "Noto Sans SC",sans-serif;color:#ffee86}
+.qbox .han.hero{font-size:46px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opt{justify-content:flex-start;text-align:left;min-height:56px;padding:5px 12px 5px 6px;gap:12px;font-size:19px;border-radius:15px;width:100%}
+.opt .g{flex:none;min-width:44px;height:30px;display:grid;place-items:center;font:700 13px/1 "Courier New",monospace;color:#04234d;background:linear-gradient(#fff,#cfeeff);border:2px solid #0b3d85;border-radius:8px;box-shadow:inset 0 -2px 0 #9ccbe8;text-shadow:none}
+.opt.ok{background:linear-gradient(#a5ffcf,#2ee08c 44%,#0b9a5c 46%,#067043 90%,#3ff0a8);border-color:#d3ffe9}
+.opt.bad{background:linear-gradient(#ffb0b8,#ff5668 44%,#c71f3a 46%,#8f1029 90%,#ff6a80);border-color:#ffd0d6}
+.opt.dim{opacity:.5;filter:saturate(.45)}
+.opts.two .opt{font-size:19px}
+.risk{display:flex;align-items:center;gap:10px;margin-top:14px;color:#bfe9ff;font-size:13px}.risk button{min-height:40px;font-size:14px}
+.risk button.on{background:var(--gold);color:#401d00;text-shadow:none;border-color:#fff0a6}
+.fb{min-height:22px;text-align:center;margin-top:8px;font:700 22px Oswald,Arial;color:#ffee86;text-shadow:0 2px 2px #00173b}
+.note{color:#cef3ff;font-size:14px;margin:6px 0}
+.lvl{display:grid;gap:10px;margin-top:6px}.lvl .opt{min-height:78px;padding:6px 12px 6px 8px;gap:12px}
+.lvl .st{flex:none;width:62px;text-align:center;font:700 20px Oswald,Arial;color:#ffe44c;text-shadow:0 2px 0 #7a4300}
+.lvl .nm{font:700 20px Oswald,Arial}.lvl small{display:block;font:400 13px Arial;color:#d4f1ff;margin-top:2px;line-height:1.3}
+.crowd{display:grid;gap:5px;margin-top:8px}.crowd div{display:grid;grid-template-columns:44px 1fr 38px;gap:6px;align-items:center;font-size:14px}.crowd i{display:block;height:12px;border-radius:6px;background:linear-gradient(#fff,#73e7ff 45%,#24c7ff 49%,#00a4f9)}.crowd .mine i{background:var(--gold)}
+.rank{display:grid;gap:6px;margin-top:8px}
+.rank div{display:grid;grid-template-columns:32px 1fr 46px;gap:8px;align-items:center;padding:6px 10px;background:#020f333f;border:1px solid #81e6ff55;border-radius:12px;font-size:15px}
+.rank .me{border-color:#ffe44c;background:#4a3a0a55;box-shadow:0 0 10px #ffd23c66}
+.rank b{font:700 18px Oswald,Arial;color:#ffe44c}
+.rank em{display:block;height:6px;margin-top:4px;border-radius:4px;background:linear-gradient(#fff,#73e7ff 45%,#24c7ff 49%,#00a4f9)}
+.rank .sc{text-align:right;font:700 19px Oswald,Arial}
+.mark{color:#ffee86;font:700 13px Arial;letter-spacing:1px}
 </style>
 </head>
 <body>
 <main>
-<div id="stage"><div id="hud"><span id="hl">ПРОТОКОЛ 60 · СЦЕНА</span><span class="score" id="hs"></span></div><div id="title">ПРОТОКОЛ <b>60</b></div><div id="pop"></div></div>
+<div id="stage"><div id="hud"><span id="hl">ПРОТОКОЛ 60 · СЦЕНА</span><div id="wal"><span class="coin">★</span><span id="hs">0</span></div></div>
+<div id="tl" class="hidden"><div id="tlf"></div><span id="tlt"></span></div>
+<div id="title">ПРОТОКОЛ <b>60</b></div><div id="pop"></div></div>
 <div id="nogl">Для 3D-сцены нужен WebGL.</div>
-<div id="pick" class="panel">
-  <div class="head"><span class="cat c-ЛОГИКА">НОВАЯ ИГРА</span></div><p class="big">Выбери свой уровень</p>
-  <p class="note">Все стоят на одной сцене и играют одни и те же раунды. Но у каждого задание по силам.</p>
+<div id="pick" class="pane">
+  <div class="ribbon"><span class="dot">НОВАЯ ИГРА</span><span class="stock">8 заданий</span></div>
+  <h1>Выбери свой уровень</h1>
+  <p class="sub">Все стоят на одной сцене и играют одни и те же раунды. Но у каждого задание по силам.</p>
   <div class="lvl" id="levels"></div>
 </div>
 <div id="game" class="hidden"></div>
@@ -157,292 +171,287 @@ const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
-/* ======================= 3D-сцена ======================= */
-const LVL_COLOR = {1:0x71f9ff, 2:0xffda60, 3:0xff7ac8};
-const LVL_CSS = {1:"#71f9ff", 2:"#ffda60", 3:"#ff7ac8"};
+/* ======================= 3D-сцена: закат на Хайнане, автомат-кабинет ======================= */
+const LVL_COLOR = {1:0x24c7ff, 2:0xffc21a, 3:0xff5fb4};
+const LVL_CSS = {1:"#24c7ff", 2:"#ffc21a", 3:"#ff5fb4"};
 const FAKE = [["Ян",2],["Соня",3],["Лена",1],["Тим",2],["Рома",1],["Аня",3]];
-const world = {ready:false, pods:[], screenCtx:null, tex:null, state:{title:"ПРОТОКОЛ 60",big:"",small:"",cat:"",ring:1,hot:false,tiles:null}};
-let renderer, scene, camera, clock, confetti, pushTarget = 0, pushNow = 0, flash = 0;
+const world = {ready:false, pods:[], state:{title:"ПРОТОКОЛ 60",big:"",small:"",cat:"",ring:1,hot:false,tiles:null}};
+let renderer, scene, camera, clock, confetti, pushTarget = 0, pushNow = 0;
+const RED = 0xc8202a, CREAM = 0xf6ecdc;
 
-/* ---- PS1/PS2-вид: низкое разрешение, плоские грани, снап вершин, дизеринг ---- */
-const U = {res:{value:new THREE.Vector2(256,256)}};
-let rt, postScene, postCam;
-function ps(mat){
-  mat.onBeforeCompile = sh => {
-    sh.uniforms.uRes = U.res;
-    sh.vertexShader = "uniform vec2 uRes;\n" + sh.vertexShader.replace("#include <project_vertex>",
-      "#include <project_vertex>\n vec2 q = uRes*.5; gl_Position.xy = floor(gl_Position.xy/gl_Position.w*q+.5)/q*gl_Position.w;");
-  };
-  return mat;
-}
-const PH = (c, o={}) => ps(new THREE.MeshPhongMaterial(Object.assign({color:c, flatShading:true, shininess:12, specular:0x223355}, o)));
-const BA = (c, o={}) => ps(new THREE.MeshBasicMaterial(Object.assign({color:c}, o)));
-
-function canvasTex(w, h, draw, rep, mip){
+function canvasTex(w, h, draw, rep){
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const ctx = c.getContext("2d"); draw(ctx, w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.NearestFilter; t.generateMipmaps = !!mip;
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
   if(rep){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
   return {c, ctx, t, draw};
 }
-function box(w,h,d,mat,x,y,z,parent){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); (parent||scene).add(m); return m; }
+const STD = (c, o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.38, metalness:.1}, o));
+function mesh(geo, mat, x, y, z, parent){ const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent||scene).add(m); return m; }
+function rbox(w, h, d, r, mat, x, y, z, parent){   // коробка с округлыми рёбрами (экструзия скруглённого прямоугольника)
+  const s = new THREE.Shape(), hw = w/2-r, hh = h/2-r;
+  s.moveTo(-hw-r+r, -hh-r+r); s.absarc(hw, hh, r, 0, Math.PI/2); s.absarc(-hw, hh, r, Math.PI/2, Math.PI); s.absarc(-hw, -hh, r, Math.PI, Math.PI*1.5); s.absarc(hw, -hh, r, Math.PI*1.5, Math.PI*2);
+  const g = new THREE.ExtrudeGeometry(s, {depth:Math.max(.01, d-2*r*.5), bevelEnabled:true, bevelThickness:r*.5, bevelSize:r*.5, bevelSegments:3, curveSegments:8});
+  g.translate(0, 0, -d/2+r*.5); return mesh(g, mat, x, y, z, parent);
+}
 
 function initScene(){
   const host = $("#stage");
-  try {
-    renderer = new THREE.WebGLRenderer({antialias:false, alpha:false});
-  } catch(e){ $("#nogl").style.display = "block"; return false; }
-  renderer.setPixelRatio(1);
+  try { renderer = new THREE.WebGLRenderer({antialias:true, alpha:false}); }
+  catch(e){ $("#nogl").style.display = "block"; return false; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.insertBefore(renderer.domElement, host.firstChild);
-  const FOG = 0x061443;
-  scene = new THREE.Scene(); scene.background = new THREE.Color(FOG); scene.fog = new THREE.Fog(FOG, 13, 31);
-  camera = new THREE.PerspectiveCamera(46, 1, .1, 80);
+  scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xc78ab0, 32, 90);
+  camera = new THREE.PerspectiveCamera(50, 1, .1, 200);
   clock = new THREE.Clock();
 
-  // пост-проход: цвет в 5 бит на канал + дизеринг Байера, как на PlayStation
-  rt = new THREE.WebGLRenderTarget(256, 256, {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter});
-  postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  postScene = new THREE.Scene();
-  postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms:{tex:{value:rt.texture}, uRes:U.res},
-    vertexShader:"varying vec2 v;void main(){v=uv;gl_Position=vec4(position,1.);}",
-    fragmentShader:"uniform sampler2D tex;uniform vec2 uRes;varying vec2 v;"+
-      "float bayer(vec2 p){vec2 a=mod(p,4.);float x=a.x,y=a.y;"+
-      "float i=mod(x,2.)*2.+mod(y,2.);float j=floor(x/2.)*2.+floor(y/2.);"+
-      "return (i*4.+j)/16.;}"+
-      "void main(){vec3 c=texture2D(tex,v).rgb;float d=bayer(floor(v*uRes))-.5;"+
-      "c=floor(c*31.+.5+d*.9)/31.;gl_FragColor=vec4(c,1.);}"
-  })));
-
-  scene.add(new THREE.AmbientLight(0x5578b8, .6));
-  const key = new THREE.DirectionalLight(0xc4e4ff, .55); key.position.set(-3, 9, 9); scene.add(key);
-  const rimL = new THREE.PointLight(0x7a5cff, .8, 30); rimL.position.set(0, 5, -6); scene.add(rimL);
-
-  // пол — шахматка с неоновой сеткой, без фильтрации
-  const chk = canvasTex(64, 64, (g,w,h) => {
-    g.fillStyle = "#0a2358"; g.fillRect(0,0,w,h);
-    g.fillStyle = "#0d2d6c"; g.fillRect(0,0,w/2,h/2); g.fillRect(w/2,h/2,w/2,h/2);
-    g.fillStyle = "#2a74d8"; g.fillRect(0,0,w,2); g.fillRect(0,0,2,h);
-  }, [30, 18]);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 36), PH(0xffffff, {map:chk.t, flatShading:false, specular:0x000000}));
-  floor.rotation.x = -Math.PI/2; scene.add(floor);
-
-  const tmap = (a,b) => canvasTex(32,32,(g,w,h)=>{g.fillStyle='#'+a.toString(16).padStart(6,'0');g.fillRect(0,0,w,h);g.fillStyle='#'+b.toString(16).padStart(6,'0');g.fillRect(0,0,w/2,h/2);g.fillRect(w/2,h/2,w/2,h/2);g.fillStyle='#4aa8ff';g.fillRect(0,0,w,1);g.fillRect(0,0,1,h);},[5,2]).t;
-  // подиум-сцена: два яруса, 12 граней, неоновые кольца
-  const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(9.4, 9.8, .35, 12), PH(0xffffff,{map:tmap(0x0a2b66,0x0d3678)})); tier1.position.set(0, .17, -.6); scene.add(tier1);
-  const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.5, .35, 12), PH(0xffffff,{map:tmap(0x103f8f,0x1651b0)})); tier2.position.set(0, .5, -.6); scene.add(tier2);
-  [[9.55,.37,0x71f9ff],[8.35,.7,0xffda60]].forEach(([r,y,c]) => {
-    const rg = new THREE.Mesh(new THREE.TorusGeometry(r, .07, 4, 12), BA(c)); rg.rotation.x = Math.PI/2; rg.position.set(0, y, -.6); rg.rotation.z = Math.PI/12; scene.add(rg);
+  // небо на закате + солнце
+  const sky = canvasTex(8, 512, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    [[0,"#1f2a78"],[.28,"#5a3a9a"],[.5,"#c7589f"],[.66,"#ff8a6a"],[.76,"#ffc36b"],[.8,"#ffe9a8"],[.8,"#2a6fc0"],[1,"#0a2c78"]].forEach(([p,c]) => gr.addColorStop(p, c));
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
   });
-
-  // задняя стена — плитка с огнями
-  const wall = canvasTex(64, 64, (g,w,h) => {
-    g.fillStyle = "#07173d"; g.fillRect(0,0,w,h);
-    g.fillStyle = "#0b2556"; g.fillRect(2,2,w-4,h-4);
-    g.fillStyle = "#2f8cff"; g.fillRect(0,0,w,2); g.fillRect(0,0,2,h);
-    g.fillStyle = "#71f9ff"; g.fillRect(28,28,4,4);
-  }, [16, 7]);
-  const wm = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), BA(0xffffff, {map:wall.t})); wm.position.set(0, 9, -11); scene.add(wm);
-
-  // колонны и ферма с прожекторами
-  [-1,1].forEach(sx => {
-    box(1.1, 12, 1.1, PH(0x0f2f6e), sx*9.6, 6, -8.2);
-    box(.2, 11, .2, BA(0x71f9ff), sx*9.6, 6, -7.6);
-    box(.45, .45, .45, PH(0xff7ac8, {emissive:0xff2a9a}), sx*9.6, 12.3, -8.2);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(120, 24, 16), new THREE.MeshBasicMaterial({map:sky.t, side:THREE.BackSide, fog:false}));
+  dome.rotation.y = Math.PI; scene.add(dome);
+  const sunT = canvasTex(256, 256, (g, w) => {
+    const r = g.createRadialGradient(w/2, w/2, 4, w/2, w/2, w/2);
+    r.addColorStop(0, "#fffbe0"); r.addColorStop(.18, "#fff0a0"); r.addColorStop(.3, "rgba(255,200,110,.55)"); r.addColorStop(1, "rgba(255,120,120,0)");
+    g.fillStyle = r; g.fillRect(0, 0, w, w);
   });
-  box(20.4, .5, .8, PH(0x0f2f6e), 0, 11.2, -8.2);
-  for(let i=-4;i<=4;i+=2){
-    box(.7, .55, .7, PH(0x1a1a2e), i*2, 10.7, -8.2);
-    box(.4, .12, .4, BA(0xfff0b0), i*2, 10.4, -8.2);
-  }
+  const sun = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshBasicMaterial({map:sunT.t, transparent:true, depthWrite:false, fog:false}));
+  sun.position.set(-16, 6.5, -80); scene.add(sun);
 
-  // огромные часы за экраном
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(6.2, .13, 5, 30), BA(0xffcf4a));
-  ring.position.set(0, 4.6, -9.6); scene.add(ring);
-  const ticks = new THREE.Group();
-  for(let i=0;i<60;i++){
-    const a = i/60*Math.PI*2, big = i%5===0;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(big?.18:.1, big?.55:.3, .1), BA(big?0xffcf4a:0x71f9ff));
-    m.position.set(Math.sin(a)*5.55, 4.6+Math.cos(a)*5.55, -9.55); m.rotation.z = -a; ticks.add(m);
-  }
-  scene.add(ticks); world.ticks = ticks;
+  // море
+  const seaT = canvasTex(256, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#ffd9a0"); gr.addColorStop(.12, "#ff9a86"); gr.addColorStop(.4, "#4a7fd0"); gr.addColorStop(1, "#143c94");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(255,246,200,.75)"; for(let i=0;i<90;i++){ const y = Math.pow(Math.random(), 1.6)*h*.7, x = Math.random()*w; g.fillRect(x, y, 3+Math.random()*10*(1-y/h), 1.2); }
+  });
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(260, 90), new THREE.MeshBasicMaterial({map:seaT.t, fog:false}));
+  sea.rotation.x = -Math.PI/2; sea.position.set(0, -.6, -60); scene.add(sea);
 
-  // главный экран с рамкой
-  const scr = canvasTex(512, 320, ()=>{}, null, true);
+  // освещение: тёплое солнце сзади-слева, розовое небо сверху, мягкая подсветка спереди
+  scene.add(new THREE.HemisphereLight(0xffc6e0, 0x5a3a9a, .85));
+  const key = new THREE.DirectionalLight(0xffd199, .9); key.position.set(-9, 12, -9);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.bias = -.0006;
+  Object.assign(key.shadow.camera, {left:-12, right:12, top:12, bottom:-12, near:1, far:45}); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xdff0ff, .75); fill.position.set(2, 6, 14); scene.add(fill);
+
+  // настил палубы
+  const deckT = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = "#7a5a7a"; g.fillRect(0, 0, w, h);
+    for(let i=0;i<8;i++){ const y = i*h/8; g.fillStyle = i%2 ? "#86607f" : "#765479"; g.fillRect(0, y, w, h/8-3); g.fillStyle = "#3a2552"; g.fillRect(0, y+h/8-3, w, 3);
+      for(let k=0;k<3;k++){ g.fillStyle = "rgba(40,20,60,.18)"; g.fillRect((k*97 + i*53)%w, y+8, 60, 2); } }
+  }, [8, 5]);
+  const deck = new THREE.Mesh(new THREE.PlaneGeometry(64, 34), STD(0xffffff, {map:deckT.t, roughness:.62}));
+  deck.rotation.x = -Math.PI/2; deck.position.set(0, 0, 3); deck.receiveShadow = true; scene.add(deck);
+
+  // перила вдоль моря
+  const white = STD(0xf4f0f8, {roughness:.3});
+  for(let x=-30; x<=30; x+=2.4) mesh(new THREE.CylinderGeometry(.09, .09, 1.5, 10), white, x, .75, -13.4);
+  [.5, 1.1, 1.5].forEach(y => { const r = mesh(new THREE.CylinderGeometry(.045, .045, 62, 8), white, 0, y, -13.4); r.rotation.z = Math.PI/2; });
+
+  // ===== кабинет-автомат за кафедрами =====
+  const redM = STD(RED, {roughness:.32, metalness:.18}), dark = STD(0x7c1119, {roughness:.4});
+  const chrome = STD(0xdfe8f0, {roughness:.2, metalness:.8});
+  rbox(10.2, 7.6, 1.8, .22, redM, 0, 3.8, -9.6);
+  rbox(1.0, 7.5, 1.9, .2, dark, 5.25, 3.8, -9.5);                       // боковая полоса
+  rbox(10.0, 1.9, 1.9, .2, STD(0xfaf1e0, {roughness:.35}), 0, 8.55, -9.55);   // вывеска
+  const signT = canvasTex(1024, 190, (g, w, h) => {
+    g.fillStyle = "#f6ecdc"; g.fillRect(0, 0, w, h);
+    const r = g.createRadialGradient(95, 95, 6, 95, 95, 70); r.addColorStop(0, "#ffe9a8"); r.addColorStop(.5, "#ff9a6a"); r.addColorStop(1, "#2aa6c0");
+    g.fillStyle = r; g.beginPath(); g.arc(95, 95, 66, 0, 7); g.fill();
+    g.fillStyle = "#14507a"; g.font = "700 74px Oswald, Arial"; g.textAlign = "center"; g.fillText("60", 95, 120);
+    g.textAlign = "left"; g.lineJoin = "round"; g.lineWidth = 14; g.strokeStyle = "#fff"; g.fillStyle = "#c8202a";
+    g.font = "700 118px 'Noto Sans SC', sans-serif"; g.strokeText("知道协议", 200, 128); g.fillText("知道协议", 200, 128);
+    g.fillStyle = "#6a1a22"; g.font = "700 26px Oswald, Arial"; g.fillText("ПРОТОКОЛ 60 · 海南 · 竞技", 206, 168);
+    g.fillStyle = "#c8202a"; g.fillRect(836, 28, 150, 138); g.fillStyle = "#fff"; g.fillRect(842, 34, 138, 126); g.fillStyle = "#c8202a"; g.fillRect(846, 38, 130, 118);
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "700 54px 'Noto Sans SC', sans-serif"; g.fillText("海南", 911, 96); g.fillText("限定", 911, 148);
+  });
+  mesh(new THREE.PlaneGeometry(9.6, 1.78), new THREE.MeshBasicMaterial({map:signT.t}), 0, 8.55, -8.55).castShadow = false;
+
+  // стеклянное окно-экран
+  const scr = canvasTex(1024, 640, ()=>{});
   world.screen = scr;
-  const sm = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.5), BA(0xffffff, {map:scr.t}));
-  sm.position.set(0, 4.5, -8); scene.add(sm);
-  const fm = PH(0x1b56b8, {emissive:0x0a2a66});
-  box(7.7, .25, .4, fm, 0, 4.5+2.37, -8.05); box(7.7, .25, .4, fm, 0, 4.5-2.37, -8.05);
-  box(.25, 4.99, .4, fm, -3.72, 4.5, -8.05); box(.25, 4.99, .4, fm, 3.72, 4.5, -8.05);
-  world.screenMesh = sm;
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.5), new THREE.MeshBasicMaterial({map:scr.t}));
+  sm.position.set(0, 4.55, -8.66); scene.add(sm);
+  const fr = STD(0xc9d6e2, {roughness:.22, metalness:.85});
+  mesh(new THREE.BoxGeometry(7.7, .24, .3), fr, 0, 4.55+2.37, -8.55); mesh(new THREE.BoxGeometry(7.7, .24, .3), fr, 0, 4.55-2.37, -8.55);
+  mesh(new THREE.BoxGeometry(.24, 4.98, .3), fr, -3.73, 4.55, -8.55); mesh(new THREE.BoxGeometry(.24, 4.98, .3), fr, 3.73, 4.55, -8.55);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.5), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.09, depthWrite:false}));
+  glass.position.set(0, 4.55, -8.5); glass.rotation.z = .0; scene.add(glass);
+  // нижняя часть: окошко выдачи, картридер
+  rbox(4.6, 1.1, .3, .12, STD(0x2a0a10, {roughness:.5}), -1.6, 1.0, -8.65);
+  rbox(1.7, 1.1, .3, .12, STD(0x0c1a2a, {roughness:.3}), 3.1, 1.0, -8.65);
+  const payT = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#06141f"; g.fillRect(0,0,w,h); g.fillStyle = "#6bff9a"; g.font = "700 62px 'Courier New'"; g.textAlign = "center"; g.fillText("250★", w/2, 84); });
+  mesh(new THREE.PlaneGeometry(1.4, .62), new THREE.MeshBasicMaterial({map:payT.t}), 3.1, 1.1, -8.48).castShadow = false;
+  const slotT = canvasTex(512, 64, (g, w, h) => { g.fillStyle = "#e8c9a0"; g.font = "700 38px 'Noto Sans SC', sans-serif"; g.textAlign = "center"; g.fillText("▼  取 货 口  ▼", w/2, 46); });
+  mesh(new THREE.PlaneGeometry(4.2, .52), new THREE.MeshBasicMaterial({map:slotT.t, transparent:true}), -1.6, 1.0, -8.48).castShadow = false;
 
-  // парящие кристаллы
-  world.crystals = [];
-  [[-5.6,5.4,0x71f9ff],[5.6,5.4,0xff7ac8],[-6.4,2.6,0xffda60],[6.4,2.6,0x7dffb0]].forEach(([x,y,c]) => {
-    const m = new THREE.Mesh(new THREE.OctahedronGeometry(.55, 0), PH(c, {emissive:c, emissiveIntensity:.45}));
-    m.position.set(x, y, -6.2); m.scale.y = 1.5; scene.add(m); world.crystals.push(m);
-  });
-
-  // кафедры и силуэты
+  // ===== кафедры-автоматики и силуэты =====
   const names = FAKE.map(f => ({name:f[0], lvl:f[1], me:false}));
   names.splice(3, 0, {name:"Ты", lvl:1, me:true});
-  const black = BA(0x010309);
+  const black = new THREE.MeshStandardMaterial({color:0x07060e, roughness:.9, metalness:0});
   names.forEach((p, i) => {
     const gx = (i-3)*1.95, gz = .028*gx*gx - (p.me?-1.3:0.2);
-    const g = new THREE.Group(); g.position.set(gx, .67, gz); g.rotation.y = -gx*.035;
+    const g = new THREE.Group(); g.position.set(gx, 0, gz); g.rotation.y = -gx*.035;
     const s = p.me ? 1.12 : 1;
-    const rimC = p.me ? 0xffda60 : LVL_COLOR[p.lvl];
-    // силуэт из угловатых деталей
+    const rimC = p.me ? 0xffc21a : LVL_COLOR[p.lvl];
+    // силуэт
     const sil = new THREE.Group(); sil.position.set(0, 0, -.75*s);
-    const rimMat = ps(new THREE.MeshBasicMaterial({color:rimC, side:THREE.BackSide}));
-    const parts = [
-      [new THREE.CylinderGeometry(.4,.5,1.5,6), 0, 1.1, 0],
-      [new THREE.BoxGeometry(1.15,.34,.5), 0, 1.95, 0],
-      [new THREE.CylinderGeometry(.1,.13,.22,5), 0, 2.2, 0],
-      [new THREE.SphereGeometry(.3,6,5), 0, 2.5, 0],
-      [new THREE.BoxGeometry(.2,.9,.22), -.62, 1.6, .22],
-      [new THREE.BoxGeometry(.2,.9,.22), .62, 1.6, .22]
-    ];
-    parts.forEach(([geo,x,y,z]) => {
-      const m = new THREE.Mesh(geo, black); m.position.set(x,y,z); sil.add(m);
-      const r = new THREE.Mesh(geo, rimMat); r.position.set(x,y,z); r.scale.set(1.14,1.08,1.14); sil.add(r);
+    const rimMat = new THREE.MeshBasicMaterial({color:rimC, side:THREE.BackSide});
+    [[new THREE.CylinderGeometry(.38,.46,1.9,20), 0, 1.0, 0, 1,1,1],
+     [new THREE.SphereGeometry(.5,24,14), 0, 2.0, 0, 1,.46,.62],
+     [new THREE.CylinderGeometry(.1,.12,.25,10), 0, 2.3, 0, 1,1,1],
+     [new THREE.SphereGeometry(.27,24,18), 0, 2.62, 0, 1,1.12,1]
+    ].forEach(([geo,x,y,z,sx,sy,sz]) => {
+      const m = new THREE.Mesh(geo, black); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.castShadow = true; sil.add(m);
+      const r = new THREE.Mesh(geo, rimMat); r.position.copy(m.position); r.scale.set(sx*1.055,sy*1.055,sz*1.055); sil.add(r);
     });
     sil.userData.phase = Math.random()*6; g.add(sil);
-    // кафедра
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5*s, 1.2*s, .9*s), PH(0x0d3a82)); body.position.y = .6*s; g.add(body);
-    box(1.62*s, .1, 1.05*s, PH(0x2a74d8), 0, 1.22*s, .02, g).rotation.x = .18;
-    box(1.62*s, .08, 1.0*s, PH(0x061c48), 0, .04, 0, g);
-    const lampMat = BA(rimC);
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.4*s, .09, .09), lampMat); lamp.position.set(0, 1.3*s, .5*s); g.add(lamp);
-    const plate = canvasTex(128, 64, ()=>{}, null, true);
-    const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.25*s, .62*s), BA(0xffffff, {map:plate.t}));
-    pm.position.set(0, .62*s, .46*s); g.add(pm);
-    // луч прожектора
-    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.3, 8, 8, 1, true), ps(new THREE.MeshBasicMaterial({color:p.me?0xffe28a:0x8fdcff, transparent:true, opacity:p.me?.13:.07, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide})));
+    // кафедра — красный корпус, кремовая столешница, хромированный бортик
+    rbox(1.5*s, 1.2*s, .9*s, .1, STD(RED, {roughness:.3, metalness:.15}), 0, .6*s, 0, g);
+    rbox(1.66*s, .12, 1.06*s, .05, STD(CREAM, {roughness:.35}), 0, 1.24*s, .02, g).rotation.x = .16;
+    mesh(new THREE.BoxGeometry(1.5*s, .06, .06), STD(0xdfe8f0, {roughness:.2, metalness:.85}), 0, 1.34*s, .5*s, g);
+    const lampMat = new THREE.MeshBasicMaterial({color:rimC});
+    const lamp = mesh(new THREE.BoxGeometry(1.2*s, .07, .05), lampMat, 0, .08, .46*s, g); lamp.castShadow = false;
+    // ценник-табло
+    const plate = canvasTex(256, 128, ()=>{});
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.28*s, .64*s), new THREE.MeshBasicMaterial({map:plate.t}));
+    pm.position.set(0, .66*s, .46*s); g.add(pm);
+    // шкала очков: стеклянная колба с золотом
+    const slot = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 3.4, 14, 1, true), new THREE.MeshStandardMaterial({color:0xffffff, transparent:true, opacity:.22, roughness:.1, side:THREE.DoubleSide, depthWrite:false}));
+    slot.position.set(.98*s, 1.7, -.2); g.add(slot);
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, 1, 14), new THREE.MeshStandardMaterial({color:rimC, emissive:rimC, emissiveIntensity:.55, roughness:.25}));
+    tube.geometry.translate(0, .5, 0); tube.position.set(.98*s, 0, -.2); tube.scale.y = .05; g.add(tube);
+    // луч: тёплый, мягкий
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.3, 8, 20, 1, true), new THREE.MeshBasicMaterial({color:p.me?0xfff0b0:0xffe4cc, transparent:true, opacity:p.me?.1:.05, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
     beam.position.set(0, 4.2, 0); g.add(beam);
     scene.add(g);
-    // неоновая шкала очков рядом с кафедрой
-    const tube = new THREE.Mesh(new THREE.BoxGeometry(.2, 1, .2), BA(rimC)); tube.geometry.translate(0, .5, 0);
-    tube.position.set(.98*s, 0, -.2); tube.scale.y = .05; g.add(tube);
-    const slot = new THREE.Mesh(new THREE.BoxGeometry(.3, 3.4, .26), PH(0x061c48)); slot.position.set(.98*s, 1.7, -.22); g.add(slot);
     const pod = {tube, g, sil, lampMat, baseColor:rimC, plate, name:p.name, lvl:p.lvl, me:p.me, score:0, shown:0, flash:0, flashColor:0, beam};
     world.pods.push(pod); drawPlate(pod);
   });
 
-  // корона лидера
-  const crown = new THREE.Mesh(new THREE.OctahedronGeometry(.34, 0), PH(0xffda60, {emissive:0xffb000, emissiveIntensity:.8}));
-  crown.scale.y = 1.4; scene.add(crown); world.crown = crown;
+  // золотая звезда лидера
+  const star = new THREE.Shape(); for(let k=0;k<10;k++){ const a = k/10*Math.PI*2 - Math.PI/2, r = k%2 ? .17 : .4; k ? star.lineTo(Math.cos(a)*r, Math.sin(a)*r) : star.moveTo(Math.cos(a)*r, Math.sin(a)*r); }
+  const crown = new THREE.Mesh(new THREE.ExtrudeGeometry(star, {depth:.12, bevelEnabled:true, bevelSize:.03, bevelThickness:.03, bevelSegments:2}), STD(0xffc21a, {metalness:.7, roughness:.25, emissive:0xff9a00, emissiveIntensity:.35}));
+  crown.geometry.translate(0, 0, -.06); scene.add(crown); world.crown = crown;
 
-  // бегающие прожекторы на ферме
-  world.sweeps = [];
-  [-1,1].forEach(sx => {
-    const g = new THREE.Group(); g.position.set(sx*4.5, 10.3, -8.2);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.6, 14, 8, 1, true), ps(new THREE.MeshBasicMaterial({color:sx<0?0xff7ac8:0x71f9ff, transparent:true, opacity:.11, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide})));
-    cone.position.y = -7; g.add(cone); scene.add(g); world.sweeps.push({g, sx});
+  // пальмовые листья и фонарики на переднем плане (следуют за камерой)
+  world.fg = new THREE.Group(); scene.add(world.fg);
+  const leafM = new THREE.MeshStandardMaterial({color:0x1f8a45, roughness:.6, side:THREE.DoubleSide});
+  const leaf2 = new THREE.MeshStandardMaterial({color:0x2db35a, roughness:.6, side:THREE.DoubleSide});
+  function frond(sx){
+    const f = new THREE.Group();
+    for(let k=0;k<13;k++){
+      const t = k/12, len = 2.6*Math.sin(Math.PI*(.15+.8*t))+.5;
+      [-1,1].forEach(side => {
+        const lf = new THREE.Mesh(new THREE.PlaneGeometry(.26, len, 1, 4), k%2 ? leafM : leaf2);
+        lf.geometry.translate(0, len/2, 0);
+        lf.position.set(0, t*3.4, -t*.3); lf.rotation.z = side*(1.05 - t*.25); lf.rotation.x = -.4;
+        f.add(lf);
+      });
+    }
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.03, .06, 3.6, 6), STD(0x3a6a2a)); stem.position.y = 1.7; f.add(stem);
+    f.scale.set(sx, 1, 1); return f;
+  }
+  const fl = frond(1), frr = frond(-1);
+  fl.position.set(-2.55, 2.35, 0); fl.rotation.z = -2.35; fl.rotation.y = .4; frr.position.set(2.55, 2.35, 0); frr.rotation.z = 2.35; frr.rotation.y = -.4; fl.scale.multiplyScalar(.36); frr.scale.multiplyScalar(.36);
+  world.fg.add(fl, frr); world.fronds = [fl, frr];
+  world.lanterns = [];
+  [[-1.95, 1.2], [2.0, 1.5]].forEach(([x, y], k) => {
+    const l = new THREE.Group(); l.position.set(x, y, 0);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 4, 4), STD(0x5a1a1a)); cord.position.y = 2.2; l.add(cord);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 16), new THREE.MeshStandardMaterial({color:0xe3202e, emissive:0xff2a2a, emissiveIntensity:.55, roughness:.4}));
+    body.scale.y = .86; l.add(body);
+    [-1,1].forEach(s => { const cap = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .1, 16), STD(0xffc21a, {metalness:.6, roughness:.3})); cap.position.y = s*.44; l.add(cap); });
+    const tas = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .45, 6), STD(0xffc21a)); tas.position.y = -.68; l.add(tas);
+    l.scale.setScalar(.45); l.userData.ph = k*1.7; world.fg.add(l); world.lanterns.push(l);
   });
 
-  // зрители: ряды тёмных голов с светящимися палочками (двигаются вместе с камерой)
-  const crowd = new THREE.Group(); world.crowd = crowd; scene.add(crowd); world.fans = [];
-  const headG = new THREE.SphereGeometry(.34, 6, 5), bodyG = new THREE.BoxGeometry(.9, .7, .5);
-  const stickCols = [0x71f9ff, 0xff7ac8, 0xffda60, 0x7dffb0];
-  for(let row=0; row<2; row++) for(let k=-9; k<=9; k++){
-    const x = k*.95 + (row?.45:0) + (Math.random()-.5)*.2, f = new THREE.Group();
-    f.position.set(x, .35 + row*.55, -row*1.4);
-    const h = new THREE.Mesh(headG, black); h.position.y = 1.1; f.add(h);
-    const b = new THREE.Mesh(bodyG, black); b.position.y = .55; f.add(b);
-    if(Math.random() < .35){
-      const st = new THREE.Mesh(new THREE.BoxGeometry(.06, .55, .06), BA(stickCols[(k+row*3+20)%4])); st.position.set(.4, 1.35, 0); st.rotation.z = -.3; f.add(st); f.userData.stick = st;
-    }
-    f.userData.ph = Math.random()*6; crowd.add(f); world.fans.push(f);
-  }
-
-  // пыль и конфетти — квадратные пиксели
-  const N = 200, pos = new Float32Array(N*3);
+  // искры в воздухе и конфетти
+  const N = 140, pos = new Float32Array(N*3);
   for(let i=0;i<N;i++){ pos[3*i]=(Math.random()-.5)*20; pos[3*i+1]=Math.random()*8; pos[3*i+2]=(Math.random()-.5)*14-2; }
   const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(pos,3));
-  const dust = new THREE.Points(dg, new THREE.PointsMaterial({color:0xcfeaff, size:2, sizeAttenuation:false, transparent:true, opacity:.7, depthWrite:false}));
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({color:0xfff2c8, size:.07, transparent:true, opacity:.65, depthWrite:false}));
   scene.add(dust); world.dust = dust;
-
   const CN = 220, cp = new Float32Array(CN*3), cc = new Float32Array(CN*3);
-  const pal = [[1,.84,.29],[1,.48,.72],[.49,1,.69],[.43,.76,1],[.71,.55,1]];
-  for(let i=0;i<CN;i++){ const c = pal[i%5]; cc.set(c, i*3); cp[3*i+1] = -50; }
+  const pal = [[1,.76,.1],[1,.37,.7],[.5,1,.7],[.4,.8,1],[1,1,1]];
+  for(let i=0;i<CN;i++){ cc.set(pal[i%5], i*3); cp[3*i+1] = -50; }
   const cg = new THREE.BufferGeometry(); cg.setAttribute("position", new THREE.BufferAttribute(cp,3)); cg.setAttribute("color", new THREE.BufferAttribute(cc,3));
-  confetti = new THREE.Points(cg, new THREE.PointsMaterial({size:3, sizeAttenuation:false, vertexColors:true, depthWrite:false}));
+  confetti = new THREE.Points(cg, new THREE.PointsMaterial({size:.2, vertexColors:true, depthWrite:false}));
   confetti.userData.v = new Float32Array(CN*3); scene.add(confetti);
 
   addEventListener("resize", resize); resize();
-  world.ready = true;
-  drawScreen();
-  requestAnimationFrame(loop);
+  world.ready = true; drawScreen(); requestAnimationFrame(loop);
   return true;
 }
 
 function resize(){
   const host = $("#stage"), w = host.clientWidth, h = host.clientHeight;
-  const ih = 352, iw = Math.max(120, Math.round(ih*w/h));   // внутреннее разрешение как у PS1
-  renderer.setSize(iw, ih, false); rt.setSize(iw, ih); U.res.value.set(iw, ih);
-  camera.aspect = w/h;
+  renderer.setSize(w, h, false); camera.aspect = w/h;
   world.camZ = THREE.MathUtils.clamp(9.4 / Math.min(1, camera.aspect*1.15), 9, 17);
   camera.updateProjectionMatrix();
 }
 
+function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x+r, y); g.arcTo(x+w, y, x+w, y+h, r); g.arcTo(x+w, y+h, x, y+h, r); g.arcTo(x, y+h, x, y, r); g.arcTo(x, y, x+w, y, r); g.closePath(); }
 function drawPlate(p){
-  const {ctx:g, t} = p.plate; g.setTransform(.5,0,0,.5,0,0); g.clearRect(0,0,256,128); g.imageSmoothingEnabled=false;
-  g.fillStyle = "#031a3a"; g.fillRect(0,0,256,128);
-  g.strokeStyle = LVL_CSS[p.lvl]; g.lineWidth = 6; g.strokeRect(3,3,250,122);
-  g.fillStyle = p.me ? "#ffda60" : "#d3e8ff"; g.font = "700 34px Oswald, Arial"; g.textAlign = "center";
-  g.fillText(p.name.toUpperCase(), 128, 42);
-  g.fillStyle = "#fff"; g.font = "700 52px Oswald, Arial"; g.fillText(String(Math.round(p.shown)), 128, 98);
-  g.fillStyle = LVL_CSS[p.lvl]; g.font = "700 22px Arial"; g.textAlign = "left"; g.fillText("★".repeat(p.lvl), 12, 118);
+  const {ctx:g, t} = p.plate; g.clearRect(0,0,256,128);
+  g.fillStyle = "#03234a"; rr(g, 2, 2, 252, 124, 22); g.fill();
+  g.fillStyle = LVL_CSS[p.lvl]; rr(g, 6, 6, 244, 116, 18); g.fill();
+  const gr = g.createLinearGradient(0, 10, 0, 118); gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#d3ecff");
+  g.fillStyle = gr; rr(g, 12, 12, 232, 104, 13); g.fill();
+  g.textAlign = "center"; g.fillStyle = p.me ? "#b3151f" : "#0b2f66"; g.font = "700 34px Oswald, Arial"; g.fillText(p.name.toUpperCase(), 128, 46);
+  g.fillStyle = "#04234d"; g.font = "700 56px Oswald, Arial"; g.fillText(String(Math.round(p.shown)), 112, 100);
+  g.fillStyle = "#ffb100"; g.strokeStyle = "#8a5200"; g.lineWidth = 3; g.font = "700 44px Arial"; g.strokeText("★", 188, 98); g.fillText("★", 188, 98);
+  g.fillStyle = LVL_CSS[p.lvl]; g.font = "700 18px Arial"; g.textAlign = "left"; g.fillText("★".repeat(p.lvl), 20, 108);
   t.needsUpdate = true;
 }
-
 function wrap(g, text, x, y, maxW, lh){
   const words = String(text).split(/(?<=[ ·])/); let line = "";
   words.forEach(w => { const test = line + w; if(g.measureText(test).width > maxW && line){ g.fillText(line, x, y); line = w; y += lh; } else line = test; });
   g.fillText(line, x, y);
 }
-
 function drawScreen(){
-  const s = world.state, {ctx:g, t} = world.screen, W = 1024, H = 640; g.setTransform(.5,0,0,.5,0,0);
-  const bg = g.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#052a63"); bg.addColorStop(1,"#02112e");
+  const s = world.state, {ctx:g, t} = world.screen, W = 1024, H = 640;
+  const bg = g.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#f2fdff"); bg.addColorStop(.55,"#cdf1ff"); bg.addColorStop(1,"#9fd9f5");
   g.fillStyle = bg; g.fillRect(0,0,W,H);
-  g.strokeStyle = "rgba(120,230,255,.18)"; g.lineWidth = 2;
-  for(let x=0;x<W;x+=64){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); }
+  g.fillStyle = "rgba(255,255,255,.55)"; for(let x=60;x<W;x+=170) g.fillRect(x,0,26,H);          // блики стекла
+  g.fillStyle = "rgba(20,90,150,.18)"; g.fillRect(0, H-18, W, 18);
   // кольцо таймера
-  const cx = 880, cy = 130, R = 78;
-  g.lineWidth = 16; g.strokeStyle = "#0a2f5e"; g.beginPath(); g.arc(cx,cy,R,0,7); g.stroke();
-  if(s.ring != null){
-    g.strokeStyle = s.hot ? "#ff6b6b" : "#71f9ff"; g.lineCap = "round"; g.beginPath(); g.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*s.ring); g.stroke(); g.lineCap = "butt";
-  }
-  g.fillStyle = "#fff"; g.font = "700 54px Oswald, Arial"; g.textAlign = "center"; g.fillText(s.secs != null ? s.secs : "60", cx, cy+18);
+  const cx = 890, cy = 124, R = 70;
+  g.lineWidth = 18; g.strokeStyle = "#a9d4ef"; g.beginPath(); g.arc(cx,cy,R,0,7); g.stroke();
+  if(s.ring != null){ g.strokeStyle = s.hot ? "#e5333f" : "#0a7fd8"; g.lineCap = "round"; g.beginPath(); g.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*s.ring); g.stroke(); g.lineCap = "butt"; }
+  g.fillStyle = s.hot ? "#c01a2c" : "#06326f"; g.font = "700 62px Oswald, Arial"; g.textAlign = "center"; g.fillText(s.secs != null ? s.secs : "60", cx, cy+22);
   // категория и название
   g.textAlign = "left";
-  if(s.cat){ g.fillStyle = {ЯЗЫК:"#7dffb0",ЛОГИКА:"#6ec3ff",ХИТРОСТЬ:"#ff9bd0"}[s.cat]; g.font = "700 40px Arial"; g.fillText(s.cat, 48, 70); }
-  g.fillStyle = "#b4f5ff"; g.font = "700 44px Oswald, Arial"; g.fillText((s.title||"").toUpperCase(), 48, 118);
-  // главное содержимое
-  g.fillStyle = "#fff"; g.textAlign = "center";
+  if(s.cat){ const col = {ЯЗЫК:"#14a85a",ЛОГИКА:"#1d78d8",ХИТРОСТЬ:"#d62e8c"}[s.cat]; g.fillStyle = col; rr(g, 40, 36, g.measureText(s.cat).width+110, 56, 28); g.fill();
+    g.fillStyle = "#fff"; g.font = "700 32px Oswald, Arial"; g.fillText(s.cat, 62, 76); }
+  g.fillStyle = "#0b3a7a"; g.font = "700 40px Oswald, Arial"; g.fillText((s.title||"").toUpperCase(), 44, 140);
+  // содержимое
+  g.textAlign = "center"; g.lineJoin = "round";
   if(s.tiles){
-    g.font = "700 96px 'Noto Sans SC', sans-serif";
+    g.font = "700 100px 'Noto Sans SC', sans-serif";
     const n = s.tiles.length, per = Math.min(n, 3);
-    s.tiles.forEach((w,i) => { const row = Math.floor(i/per), col = i%per, cnt = Math.min(per, n-row*per); g.fillText(w.split(" ")[0], W/2 + (col-(cnt-1)/2)*250, 330 + row*130); });
+    s.tiles.forEach((w,i) => { const row = Math.floor(i/per), col = i%per, cnt = Math.min(per, n-row*per), X = W/2 + (col-(cnt-1)/2)*250, Y = 340 + row*135;
+      g.lineWidth = 12; g.strokeStyle = "#fff"; g.strokeText(w.split(" ")[0], X, Y); g.fillStyle = "#c8202a"; g.fillText(w.split(" ")[0], X, Y); });
   } else if(s.big){
     const len = [...s.big].length;
-    g.font = `700 ${len>6?96:len>3?150:250}px 'Noto Sans SC', sans-serif`; g.shadowColor = "#1a6bd0"; g.shadowBlur = 24;
-    g.fillText(s.big, W/2, 400); g.shadowBlur = 0;
-    if(s.small){ g.fillStyle = "#a3f9ff"; g.font = "700 50px Arial"; g.fillText(s.small, W/2, 500); }
+    g.font = `700 ${len>6?100:len>3?160:250}px 'Noto Sans SC', sans-serif`;
+    g.lineWidth = 18; g.strokeStyle = "#fff"; g.strokeText(s.big, W/2, 410); g.fillStyle = "#c8202a"; g.fillText(s.big, W/2, 410);
+    if(s.small){ g.fillStyle = "#06326f"; g.font = "700 54px Oswald, Arial"; g.fillText(s.small, W/2, 510); }
   } else if(s.msg){
-    g.font = "700 92px Arial"; g.fillStyle = s.msgColor || "#ffda60"; wrap(g, s.msg, W/2, 360, 880, 80);
+    g.font = "700 74px Oswald, Arial"; g.lineWidth = 14; g.strokeStyle = "#fff"; g.fillStyle = s.msgColor || "#c8202a";
+    const lines = []; { let line = ""; String(s.msg).split(/(?<=[ ·])/).forEach(w => { if(g.measureText(line+w).width > 880 && line){ lines.push(line); line = w; } else line += w; }); lines.push(line); }
+    lines.forEach((l, k) => { const y = 340 + (k - (lines.length-1)/2)*88; g.strokeText(l, W/2, y); g.fillText(l, W/2, y); });
   } else {
-    g.font = "700 140px 'Noto Sans SC', sans-serif"; g.fillStyle = "#71f9ff"; g.fillText("?", W/2, 400);
+    g.font = "700 180px 'Noto Sans SC', sans-serif"; g.lineWidth = 16; g.strokeStyle = "#fff"; g.strokeText("?", W/2, 420); g.fillStyle = "#1d78d8"; g.fillText("?", W/2, 420);
   }
-  if(s.footer){ g.fillStyle = "#cfe8ff"; g.font = "700 34px Arial"; g.textAlign = "center"; g.fillText(s.footer, W/2, 590); }
+  if(s.footer){ g.fillStyle = "#0b3a7a"; g.font = "700 36px Arial"; g.textAlign = "center"; g.fillText(s.footer, W/2, 598); }
   t.needsUpdate = true;
 }
-
-function setScreen(o){ Object.assign(world.state, {big:"", small:"", tiles:null, msg:"", footer:"", ring:null, secs:null, hot:false, cat:"", title:""}, o); if(world.ready) drawScreen(); }
+function setScreen(o){ Object.assign(world.state, {big:"", small:"", tiles:null, msg:"", footer:"", ring:null, secs:null, hot:false, cat:"", title:"", msgColor:""}, o); if(world.ready) drawScreen(); }
 
 function flashPod(p, color){ p.flash = 1; p.flashColor = color; }
 function burst(){
@@ -453,46 +462,43 @@ function burst(){
 
 function loop(){
   requestAnimationFrame(loop);
-  const t = clock.getElapsedTime(), dt = Math.min(clock.getDelta(), .05);
+  const t = clock.getElapsedTime();
   pushNow += (pushTarget - pushNow) * .06;
-  camera.position.set(Math.sin(t*.22)*.7, 3.2 + Math.sin(t*.31)*.1 - pushNow*.25, world.camZ - pushNow*1.3);
-  camera.lookAt(0, 2.6, -2);
-  world.pods.forEach((p, i) => {
+  camera.position.set(Math.sin(t*.22)*.7, 3.9 + Math.sin(t*.31)*.1 - pushNow*.25, world.camZ - pushNow*1.3);
+  camera.lookAt(0, 3.7, -2);
+  world.pods.forEach(p => {
     p.sil.position.y = Math.sin(t*1.3 + p.sil.userData.phase) * .018;
     p.sil.rotation.z = Math.sin(t*.7 + p.sil.userData.phase) * .02;
-    if(p.flash > 0){ p.flash = Math.max(0, p.flash - .02); p.lampMat.color.setHex(p.flashColor); p.beam.material.opacity = (p.me?.13:.07) + p.flash*.25; }
-    else { p.lampMat.color.setHex(p.baseColor); p.beam.material.opacity += ((p.me?.13:.07) - p.beam.material.opacity)*.1; }
+    if(p.flash > 0){ p.flash = Math.max(0, p.flash - .02); p.lampMat.color.setHex(p.flashColor); p.beam.material.opacity = (p.me?.1:.05) + p.flash*.22; }
+    else { p.lampMat.color.setHex(p.baseColor); p.beam.material.opacity += ((p.me?.1:.05) - p.beam.material.opacity)*.1; }
     if(Math.abs(p.shown - p.score) > .3){ p.shown += (p.score - p.shown) * .12; drawPlate(p); }
     else if(p.shown !== p.score){ p.shown = p.score; drawPlate(p); }
+    const h = Math.min(1, Math.max(0, p.shown)/90) * 3.3; p.tube.scale.y += (Math.max(.05, h) - p.tube.scale.y) * .1;
   });
-  world.ticks.rotation.z = 0; // часы стоят; стрелка — в кольце на экране
+  let lead = world.pods[0]; world.pods.forEach(p => { if(p.shown > lead.shown) lead = p; });
+  if(lead.shown > 0){ world.crown.visible = true; world.crown.position.set(lead.g.position.x, 3.9 + Math.sin(t*3)*.08, lead.g.position.z - .75); world.crown.rotation.y = t*2; } else world.crown.visible = false;
+  // передний план держится у камеры
+  world.fg.position.set(camera.position.x, camera.position.y - .3, camera.position.z - 6);
+  world.lanterns.forEach(l => { l.rotation.z = Math.sin(t*1.1 + l.userData.ph)*.06; });
+  world.fronds.forEach((f, i) => { f.rotation.x = Math.sin(t*.8 + i*2)*.03; });
   const dp = world.dust.geometry.attributes.position;
-  for(let i=0;i<dp.count;i++){ let y = dp.getY(i) - .004; if(y < 0) y = 8; dp.setY(i, y); }
+  for(let i=0;i<dp.count;i++){ let y = dp.getY(i) + .003; if(y > 8) y = 0; dp.setY(i, y); }
   dp.needsUpdate = true;
   if(confetti.userData.live){
     const pos = confetti.geometry.attributes.position, v = confetti.userData.v;
     for(let i=0;i<pos.count;i++){ v[3*i+1] -= .004; pos.setXYZ(i, pos.getX(i)+v[3*i], pos.getY(i)+v[3*i+1], pos.getZ(i)+v[3*i+2]); }
     pos.needsUpdate = true;
   }
-  // шкалы очков, корона, прожекторы, толпа
-  let lead = world.pods[0];
-  world.pods.forEach(p => { const h = Math.min(1, Math.max(0, p.shown)/90) * 3.3; p.tube.scale.y += ((Math.max(.05, h)) - p.tube.scale.y) * .1; if(p.shown > lead.shown) lead = p; });
-  if(lead.shown > 0){ world.crown.visible = true; world.crown.position.set(lead.g.position.x, 3.85 + Math.sin(t*3)*.08, lead.g.position.z - .75); world.crown.rotation.y = t*2; } else world.crown.visible = false;
-  world.sweeps.forEach(s => { s.g.rotation.z = Math.sin(t*.6 + s.sx)*.45 * s.sx; s.g.rotation.x = Math.cos(t*.45 + s.sx)*.25; });
-  world.crowd.position.set(0, camera.position.y - 2.35 - pushNow*.1, camera.position.z - 3.0); world.crowd.scale.setScalar(.45);
-  world.fans.forEach(f => { const ph = f.userData.ph; f.position.y += Math.sin(t*2.2 + ph)*.004; if(f.userData.stick) f.userData.stick.rotation.z = -.3 + Math.sin(t*3 + ph)*.5; });
-  world.crystals.forEach((m,i) => { m.rotation.y = t*.9 + i; m.position.y += Math.sin(t*1.4+i)*.004; });
-  renderer.setRenderTarget(rt); renderer.render(scene, camera);
-  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  renderer.render(scene, camera);
 }
 
 /* ======================= игра ======================= */
-const GLYPH = ["✕","○","□","△","◇"];
+const GLYPH = ["01","02","03","04","05"];
 let level = null, deck = [], idx = 0, total = 0, log = [], timer = null, tleft = 0, risk = false, locked = false, simTimers = [];
 const me = () => world.pods.find(p => p.me);
 function setScoreHud(){ $("#hs").textContent = total; me().score = Math.max(0, total); }
 
-$("#levels").innerHTML = [1,2,3].map(n => `<button class="opt" data-l="${n}"><span class="st">${"★".repeat(n)}</span><span>${LEVELS[n].name}<small>${LEVELS[n].sub}</small></span></button>`).join("");
+$("#levels").innerHTML = [1,2,3].map(n => `<button class="opt" data-l="${n}"><span class="st">${"★".repeat(n)}</span><span><span class="nm">${LEVELS[n].name}</span><small>${LEVELS[n].sub}</small></span></button>`).join("");
 $("#levels").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if(b) start(+b.dataset.l); });
 
 function start(l){
@@ -510,28 +516,28 @@ function next(){
   locked = false; risk = false; pushTarget = 0;
   let items = d.opts.map((text, i) => ({text, i})); if(!d.fixed) items = shuffle(items);
   $("#hl").textContent = `ЗАДАНИЕ ${idx+1} / ${deck.length}`;
-  $("#game").innerHTML = `<div class="panel">
-    <div class="head"><span class="cat c-${t.cat}">${t.cat}</span><span class="mark">${"★".repeat(level)} ${L.name}</span></div>
-    <div id="tbar"><div id="tfill"></div></div>
+  $("#tl").classList.remove("hidden"); $("#tlf").style.width = "100%"; $("#tlf").classList.remove("hot"); $("#tlt").textContent = L.secs + " с";
+  $("#game").innerHTML = `<div class="pane">
+    <div class="ribbon cat c-${t.cat}"><span class="dot">${t.cat}</span><span class="mark">${"★".repeat(level)} ${L.name}</span></div>
     <p class="rule">${esc(t.rule)}</p>
     <div class="qbox" id="stem"></div>
     <div class="opts ${d.opts.length===2?"two":""}" id="opts"></div>
-    <div class="risk"><button class="btn" id="rk">Рискнуть ×2</button><span>верно — ×2, ошибка −5</span></div>
+    <div class="risk"><button class="deep" id="rk">Рискнуть ×2</button><span>верно — ×2, ошибка −5</span></div>
     <div class="fb" id="fb"></div><div id="after"></div></div>`;
-  const stem = [d.han && `<div class="han" style="text-align:center;font-size:44px;color:#fff">${esc(d.han)}</div>`, d.han && level<3 && d.py && `<div class="note" style="text-align:center;margin:0 0 4px">${esc(d.py)}</div>`, d.q && `<div class="big">${esc(d.q)}</div>`, d.ruq && `<div class="big">${esc(d.ruq)}</div>`].filter(Boolean).join("");
+  const stem = [d.han && `<div class="han hero">${esc(d.han)}</div>`, d.han && level<3 && d.py && `<div class="note" style="text-align:center;margin:0 0 4px">${esc(d.py)}</div>`, d.q && `<div class="big">${esc(d.q)}</div>`, d.ruq && `<div class="big">${esc(d.ruq)}</div>`].filter(Boolean).join("");
   $("#stem").innerHTML = stem;
-  $("#opts").innerHTML = items.map((o,k) => `<button class="opt" data-i="${o.i}"><span class="g">${GLYPH[k]}</span><span>${d.hanOpts?`<span class="han">${esc(o.text)}</span>`:esc(o.text)}</span><span class="ar">◀</span></button>`).join("");
+  $("#opts").innerHTML = items.map((o,k) => `<button class="opt" data-i="${o.i}"><span class="g">${GLYPH[k]}</span><span>${d.hanOpts?`<span class="han">${esc(o.text)}</span>`:esc(o.text)}</span></button>`).join("");
   $("#rk").onclick = e => { if(locked) return; risk = !risk; e.currentTarget.classList.toggle("on", risk); };
   $("#opts").onclick = e => { const b = e.target.closest("button[data-i]"); if(b && !locked) answer(+b.dataset.i); };
   const scr = {cat:t.cat, title:t.name, big:d.han||"", small:(level<3?d.py:"")||""};
   if(!scr.big && d.ruq) scr.msg = d.ruq;
   if(!scr.big && !scr.msg) scr.msg = t.name;
   if(t.memory){
-    $("#opts").classList.add("hidden"); $(".risk").classList.add("hidden"); $("#tbar").classList.add("hidden");
+    $("#opts").classList.add("hidden"); $(".risk").classList.add("hidden"); $("#tl").classList.add("hidden");
     setScreen({cat:t.cat, title:"Запоминай", tiles:d.words, footer:"3 секунды"});
     let s = 3; clearInterval(timer);
     timer = setInterval(() => { s--; if(s<=0){ clearInterval(timer);
-      $("#stem").innerHTML = `<div class="big">${esc(d.q)}</div>`; $("#tbar").classList.remove("hidden"); $("#opts").classList.remove("hidden"); $(".risk").classList.remove("hidden");
+      $("#stem").innerHTML = `<div class="big">${esc(d.q)}</div>`; $("#tl").classList.remove("hidden"); $("#opts").classList.remove("hidden"); $(".risk").classList.remove("hidden");
       setScreen({cat:t.cat, title:t.name, msg:d.q}); run(L.secs); } else setScreen({cat:t.cat, title:"Запоминай", tiles:d.words, footer:`${s} сек`}); }, 1000);
     return;
   }
@@ -550,7 +556,7 @@ function run(secs){
   clearInterval(timer); const t0 = performance.now(); simulate(secs);
   timer = setInterval(() => {
     const f = Math.max(0, 1 - (performance.now()-t0)/(secs*1000)); tleft = f;
-    world.state.ring = f; world.state.secs = Math.ceil(f*secs); world.state.hot = f < .25; drawScreen(); const tf = $("#tfill"); if(tf){ tf.style.width = (f*100)+"%"; tf.classList.toggle("hot", f < .25); }
+    world.state.ring = f; world.state.secs = Math.ceil(f*secs); world.state.hot = f < .25; drawScreen(); const tf = $("#tlf"); tf.style.width = (f*100)+"%"; tf.classList.toggle("hot", f < .25); $("#tlt").textContent = Math.ceil(f*secs) + " с";
     if(f <= 0){ clearInterval(timer); answer(-1); }
   }, 120);
 }
@@ -576,10 +582,10 @@ function answer(i){
   flashPod(me(), ok ? 0x2cff9a : 0xff4a63); pushTarget = ok ? 1 : -.3;
   // остальные: у кого-то вышло, у кого-то нет (пример)
   world.pods.filter(p => !p.me).forEach(p => { const good = Math.random() < (p.lvl===3?.75:p.lvl===2?.65:.55); if(good){ p.score += 8 + Math.floor(Math.random()*7); flashPod(p, 0x2cff9a); } else flashPod(p, 0xff4a63); });
-  setScreen({cat:t.cat, title:t.name, msg:`${msg} ${pts>0?"+":""}${pts}`, msgColor: ok?"#7dffb0":"#ff8fa0", footer: d.ex || ""});
+  setScreen({cat:t.cat, title:t.name, msg:`${msg} ${pts>0?"+":""}${pts}`, msgColor: ok?"#0b9a5c":"#d71a2a", footer: d.ex || ""});
   $("#fb").textContent = `${msg} ${pts>0?"+":""}${pts}${risk && !t.crowd ? " (ставка)" : ""}`;
   pop(`${pts>0?"+":""}${pts}`, ok ? "#7dffb0" : "#ff7d8f");
-  const nb = document.createElement("button"); nb.className = "btn on go"; nb.textContent = (idx+1 >= deck.length ? "К итогу" : "Дальше") + " ▶";
+  const nb = document.createElement("button"); nb.className = "gold go"; nb.textContent = (idx+1 >= deck.length ? "К итогу" : "Дальше") + " ▶";
   nb.onclick = () => { idx++; next(); }; $("#after").append(nb);
 }
 
@@ -587,16 +593,16 @@ addEventListener("keydown", e => { if(locked || !$("#opts") || $("#game").classL
 function finish(){
   const ranked = world.pods.map(p => ({n:p.name, s:Math.round(p.me?total:p.score), lvl:p.lvl, me:p.me})).sort((a,b)=>b.s-a.s);
   const place = ranked.findIndex(r => r.me) + 1;
-  $("#hl").textContent = "ИТОГ"; pushTarget = 1.4; burst(); pop(place===1?"ПОБЕДА!":place+" МЕСТО", "#ffda60");
-  setScreen({cat:"", title:"Итог", msg: place===1 ? "ПОБЕДА!" : `${place} МЕСТО`, msgColor:"#ffda60", footer:`${total} очков`});
+  $("#hl").textContent = "ИТОГ"; $("#tl").classList.add("hidden"); pushTarget = 1.4; burst(); pop(place===1?"ПОБЕДА!":place+" МЕСТО", "#ffda60");
+  setScreen({cat:"", title:"Итог", msg: place===1 ? "ПОБЕДА!" : `${place} МЕСТО`, msgColor:"#c8202a", footer:`${total} очков`});
   const top = Math.max(1, ...ranked.map(r => r.s));
-  $("#game").innerHTML = `<div class="panel"><div class="head"><span class="cat c-ХИТРОСТЬ">ИТОГ СМЕНЫ</span><span class="mark">пример</span></div>
+  $("#game").innerHTML = `<div class="pane"><div class="ribbon"><span class="dot">ИТОГ СМЕНЫ</span><span class="stock">пример</span></div><h1>Результаты</h1>
     <div class="rank">${ranked.map((r,k)=>`<div class="${r.me?"me":""}"><b>${["🥇","🥈","🥉"][k]||k+1}</b><span>${esc(r.n)} <span class="mark">${"★".repeat(r.lvl)}</span><em style="width:${Math.max(4,r.s/top*100)}%"></em></span><span class="sc">${r.s}</span></div>`).join("")}</div>
     <p class="note">Игроки выдуманные. В игре — вся смена, три уровня на одной сцене.</p>
-    <button class="btn on go" id="again">Сыграть ещё ▶</button>
-    <button class="btn" id="chg" style="width:100%;margin-top:10px">Сменить уровень</button></div>`;
+    <button class="gold go" id="again">Сыграть ещё</button>
+    <button class="deep" id="chg" style="width:100%;margin-top:10px">Сменить уровень</button></div>`;
   $("#again").onclick = () => start(level);
-  $("#chg").onclick = () => { $("#game").classList.add("hidden"); $("#pick").classList.remove("hidden"); $("#title").classList.remove("hidden"); pushTarget = 0; $("#hl").textContent = "ПРОТОКОЛ 60 · СЦЕНА"; setScreen({title:"Протокол 60", msg:"Выберите уровень"}); };
+  $("#chg").onclick = () => { $("#tl").classList.add("hidden"); $("#game").classList.add("hidden"); $("#pick").classList.remove("hidden"); $("#title").classList.remove("hidden"); pushTarget = 0; $("#hl").textContent = "ПРОТОКОЛ 60 · СЦЕНА"; setScreen({title:"Протокол 60", msg:"Выберите уровень"}); };
 }
 
 (document.fonts && document.fonts.load ? Promise.all([document.fonts.load("700 40px 'Noto Sans SC'","海"), document.fonts.load("700 30px Oswald","60")]).catch(()=>{}) : Promise.resolve()).then(() => {
