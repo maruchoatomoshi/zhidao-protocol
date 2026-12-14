@@ -248,12 +248,51 @@
     station.c = null;
   }
 
+  // --- инструкция экспертов в оформлении демо OS --------------------------------------
+  const guide = { frame: null, c: null, ready: false };
+
+  function guidePush() {
+    if (guide.ready && guide.c && guide.frame.contentWindow) {
+      guide.frame.contentWindow.postMessage({ zhidao: "manual", type: "manual", manual: guide.c.game.manual || {} }, location.origin);
+    }
+  }
+
+  function onGuideMessage(event) {
+    const data = event.data;
+    if (event.origin !== location.origin || !data || data.zhidao !== "manual") return;
+    if (!guide.frame || event.source !== guide.frame.contentWindow) return;
+    if (data.type === "ready") { guide.ready = true; guidePush(); }
+  }
+
+  function guideNode(c) {
+    guide.c = c;
+    if (!guide.frame) {
+      const frame = document.createElement("iframe");
+      frame.className = "out-guide";
+      frame.title = "Инструкция экспертов";
+      frame.src = "./outage-manual.html?v=a7c3a26549";
+      window.addEventListener("message", onGuideMessage);
+      guide.frame = frame;
+      guide.ready = false;
+    }
+    guidePush();
+    return guide.frame;
+  }
+
+  function guideDrop() {
+    if (guide.frame) window.removeEventListener("message", onGuideMessage);
+    guide.frame = null;
+    guide.ready = false;
+    guide.c = null;
+  }
+
   function draw(c) {
     const { game, room } = c;
     const stage = window.ZhidaoOutageStage;
     const parts = [];
     if (game.phase === "defuse") {
       if (game.you_technician) {
+        guideDrop();
         if (hasWebgl2) { stage.draw(c, { rack: false }); parts.push(stationNode(c)); } // табло у станции своё
         else { parts.push(...stage.draw(c, { rack: true })); stationDrop(); }
         parts.splice(hasWebgl2 ? 0 : 1, 0, c.banner("Вы техник. Описывайте экспертам, что видите на модулях, и делайте, что они скажут."));
@@ -261,7 +300,7 @@
         stationDrop();
         parts.push(...stage.draw(c, { rack: false }));
         parts.push(c.banner(`Техник: ${c.nameOf(game.technician)}. Модулей вы не видите — спрашивайте, что на них, и ищите ответ в инструкции.`));
-        parts.push(drawManual(c));
+        parts.push(guideNode(c));
       }
     } else {
       if (game.phase === "over" && game.result) {
@@ -269,6 +308,7 @@
         if (game.modules) parts.push(...stage.draw(c, { rack: true }));
       } else stage.drop();
       stationDrop();
+      guideDrop();
       parts.push(drawLobby(c));
     }
     const selecting = game.phase !== "defuse" && room.is_host;

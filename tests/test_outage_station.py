@@ -29,6 +29,14 @@ class OutageStationTests(unittest.TestCase):
         self.assertIn("hasWebgl2", host)  # без WebGL 2 остаётся прежняя стойка
         self.assertIn("stationDrop();\n        parts.push(...stage.draw(c, { rack: false }));", host)  # эксперт станции не видит
 
+    def test_expert_manual_comes_from_server_data(self):
+        js = (APP / "outage-manual.js").read_text(encoding="utf-8")
+        self.assertIn("event.data.zhidao !== \"manual\"", js)
+        self.assertNotIn("style=", js)  # CSP запрещает inline style
+        host = (APP / "game-outage.js").read_text(encoding="utf-8")
+        self.assertIn("outage-manual.html?v=", host)
+        self.assertIn("manual: guide.c.game.manual", host)
+
 
 if __name__ == "__main__":
     unittest.main()

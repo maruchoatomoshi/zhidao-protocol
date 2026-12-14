@@ -206,3 +206,4 @@
 
 /* 3D-станция техника (outage-station.html): фрейм на всю ширину окна игры. */
 .out-station { display: block; width: 100%; height: min(76vh, 560px); border: 0; border-radius: 14px; background: #02122b; }
+.out-guide { display: block; width: 100%; height: min(70vh, 520px); border: 0; border-radius: 14px; background: #071834; }

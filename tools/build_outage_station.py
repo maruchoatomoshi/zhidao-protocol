@@ -101,6 +101,71 @@ parent.postMessage({zhidao:"station",type:"ready"},location.origin);
 """
 
 
+MANUAL_JS = r"""(() => {
+  "use strict";
+  // Инструкция экспертов в оформлении демо OS. Текст и правила приходят от сервера
+  // (game.manual): у техника их нет, а здесь ничего не придумано.
+  const ARROWS = { up: "↑", down: "↓", left: "←", right: "→" };
+  const NAMES = { wires: "Провода", keypad: "Замок", compass: "Навигация", number: "Счётчик" };
+  const root = document.getElementById("manual");
+  let shown = "";
+  let page = "";
+  let manual = {};
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tile = (zh, py, extra) => `<div class="tile"><b>${esc(zh)}</b><small>${esc(py)}</small>${extra || ""}</div>`;
+  function body(type) {
+    const m = manual[type];
+    if (!m) return "";
+    let html = `<p>${esc(m.intro)}</p>`;
+    if (type === "wires") {
+      html += `<div class="tiles colors">${m.colors.map((c) => tile(c.zh, c.pinyin, esc(c.ru))).join("")}</div><div class="rules">`;
+      html += Object.entries(m.rules).map(([n, rules]) => `<details ${n === "4" ? "open" : ""}><summary>${n} ${n > 4 ? "проводов" : "провода"}</summary><ol>${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></details>`).join("");
+      html += "</div>";
+    } else if (type === "keypad") {
+      html += `<div class="columns">${m.columns.map((col, i) => `<section><strong>0${i + 1}</strong>${col.map((c) => tile(c.zh, c.pinyin, `<span>${esc(c.ru)}</span>`)).join("")}</section>`).join("")}</div>`;
+    } else if (type === "compass") {
+      html += `<div class="tiles">${m.table.map((r) => tile(r.zh, r.pinyin, `${ARROWS[r.direction] || ""} ${esc(r.ru)}`)).join("")}</div>`;
+    } else if (type === "number") {
+      html += `<div class="example">十三 = 13　 二十 = 20　 四十五 = 45</div><div class="tiles nums">${m.digits.map((d) => tile(d.zh, d.pinyin, String(d.value))).join("")}</div>`;
+    }
+    return html;
+  }
+  function draw() {
+    const types = Object.keys(NAMES).filter((t) => manual[t]);
+    if (!types.length) { root.innerHTML = ""; return; }
+    if (!types.includes(page)) page = types[0];
+    const keep = root.querySelector(".text") ? root.scrollTop : 0;
+    root.innerHTML = `<nav class="n${types.length}">${types.map((t) => `<button data-page="${t}" class="${t === page ? "on" : ""}">${NAMES[t]}</button>`).join("")}</nav><div class="text">${body(page)}</div>`;
+    root.scrollTop = keep;
+  }
+  root.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-page]");
+    if (button) { page = button.dataset.page; draw(); root.scrollTop = 0; }
+  });
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin || !event.data || event.data.zhidao !== "manual" || event.data.type !== "manual") return;
+    const key = JSON.stringify(event.data.manual || {});
+    if (key === shown) return;
+    shown = key;
+    manual = event.data.manual || {};
+    draw();
+  });
+  parent.postMessage({ zhidao: "manual", type: "ready" }, location.origin);
+})();
+"""
+
+MANUAL_CSS = """
+/* Инструкция экспертов: обычная прокручиваемая страница, а не 3D-сцена. */
+html, body { height: 100%; }
+body.manual { overflow: auto; user-select: text; background: #071834; }
+body.manual #manual { padding: 10px 12px 24px; }
+body.manual nav { top: 0; }
+nav.n1 { grid-template-columns: 1fr; }
+nav.n2 { grid-template-columns: repeat(2, 1fr); }
+nav.n3 { grid-template-columns: repeat(3, 1fr); }
+"""
+
+
 def extract_html() -> str:
     sources = (OS / "desktop-0.js").read_text(encoding="utf-8")
     match = re.search(r'"fault":\s*"([^"]+)"', sources)
@@ -127,15 +192,24 @@ body.live #pause, body.live #help, body.live #intro, body.live #expand { display
     tag = lambda text: hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
     page = page.replace('href="outage-station.css"', f'href="outage-station.css?v={tag(css)}"') \
         .replace('src="outage-station.js"', f'src="outage-station.js?v={tag(js)}"')
-    return {"outage-station.js": js, "outage-station.css": css, "outage-station.html": page}
+    mcss = css + MANUAL_CSS
+    mpage = f'''<!doctype html>
+<html lang="ru">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Инструкция · Сбой системы</title>
+  <link rel="stylesheet" href="outage-manual.css?v={tag(mcss)}"></head>
+  <body class="manual"><div id="manual"></div><script src="outage-manual.js?v={tag(MANUAL_JS)}"></script></body>
+</html>
+'''
+    return {"outage-station.js": js, "outage-station.css": css, "outage-station.html": page,
+            "outage-manual.css": mcss, "outage-manual.js": MANUAL_JS, "outage-manual.html": mpage}
 
 
 def main() -> int:
     files = build()
     if "--check" in sys.argv:
         host_text = (APP / "game-outage.js").read_text(encoding="utf-8")
-        want = "outage-station.html?v=" + hashlib.sha1(files["outage-station.html"].encode("utf-8")).hexdigest()[:10]
-        stale = [] if want in host_text else ["game-outage.js"]
+        want = ["%s.html?v=%s" % (n, hashlib.sha1(files[n + ".html"].encode("utf-8")).hexdigest()[:10]) for n in ("outage-station", "outage-manual")]
+        stale = [] if all(w in host_text for w in want) else ["game-outage.js"]
         stale += [name for name, text in files.items() if not (APP / name).exists() or (APP / name).read_text(encoding="utf-8") != text]
         if stale:
             print("Устарели:", ", ".join(stale))
@@ -144,7 +218,9 @@ def main() -> int:
         return 0
     host = APP / "game-outage.js"
     host_text = host.read_text(encoding="utf-8")
-    tagged = re.sub(r"outage-station\.html\?v=[0-9a-f]*", "outage-station.html?v=" + hashlib.sha1(files["outage-station.html"].encode("utf-8")).hexdigest()[:10], host_text)
+    tagged = host_text
+    for name in ("outage-station", "outage-manual"):
+        tagged = re.sub(name + r"\.html\?v=[0-9a-f]*", name + ".html?v=" + hashlib.sha1(files[name + ".html"].encode("utf-8")).hexdigest()[:10], tagged)
     if tagged != host_text:
         host.write_text(tagged, encoding="utf-8")
     for name, text in files.items():
