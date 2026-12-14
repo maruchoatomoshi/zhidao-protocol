@@ -12,10 +12,10 @@
 body{margin:0;background:#020a1d;color:#fff;font:16px/1.4 Arial,"Noto Sans SC",sans-serif}
 main{max-width:520px;margin:0 auto}
 #stage{position:relative;width:100%;height:min(56vh,470px);background:#020a1d;overflow:hidden}
-#stage canvas{display:block;width:100%;height:100%}
-#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font:700 12px Arial;letter-spacing:2px;color:#b4f5ff;text-shadow:0 1px 4px #000;pointer-events:none}
-#hud .score{font:700 30px Oswald,Arial;color:#ffda60;letter-spacing:0}
-#title{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:italic 700 34px/1 Oswald,Arial;text-shadow:0 3px 4px #001235;pointer-events:none}
+#stage canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font:700 12px Arial;letter-spacing:2px;color:#b4f5ff;text-shadow:2px 2px 0 #000;pointer-events:none}
+#hud .score{font:700 28px 'Courier New',monospace;color:#ffda60;letter-spacing:0}
+#title{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:italic 700 32px/1 'Courier New',monospace;text-shadow:3px 3px 0 #001235,-1px -1px 0 #001235;pointer-events:none}
 #title b{color:#ffda60}
 #nogl{display:none;padding:30px;text-align:center}
 .panel{background:linear-gradient(#00316ad4,#00102deb);border-radius:20px 6px;padding:14px 12px;border:1px solid #b3f8ff;box-shadow:0 4px 11px #0008,inset 0 0 0 3px #2b92ce,inset 0 0 40px #1956a2;margin:10px 12px}
@@ -128,125 +128,181 @@ const FAKE = [["Ян",2],["Соня",3],["Лена",1],["Тим",2],["Рома",
 const world = {ready:false, pods:[], screenCtx:null, tex:null, state:{title:"ПРОТОКОЛ 60",big:"",small:"",cat:"",ring:1,hot:false,tiles:null}};
 let renderer, scene, camera, clock, confetti, pushTarget = 0, pushNow = 0, flash = 0;
 
-function canvasTex(w, h, draw){
+/* ---- PS1/PS2-вид: низкое разрешение, плоские грани, снап вершин, дизеринг ---- */
+const U = {res:{value:new THREE.Vector2(256,256)}};
+let rt, postScene, postCam;
+function ps(mat){
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uRes = U.res;
+    sh.vertexShader = "uniform vec2 uRes;\n" + sh.vertexShader.replace("#include <project_vertex>",
+      "#include <project_vertex>\n vec2 q = uRes*.5; gl_Position.xy = floor(gl_Position.xy/gl_Position.w*q+.5)/q*gl_Position.w;");
+  };
+  return mat;
+}
+const PH = (c, o={}) => ps(new THREE.MeshPhongMaterial(Object.assign({color:c, flatShading:true, shininess:12, specular:0x223355}, o)));
+const BA = (c, o={}) => ps(new THREE.MeshBasicMaterial(Object.assign({color:c}, o)));
+
+function canvasTex(w, h, draw, rep){
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const ctx = c.getContext("2d"); draw(ctx, w, h);
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return {c, ctx, t, draw};
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  if(rep){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  return {c, ctx, t, draw};
 }
+function box(w,h,d,mat,x,y,z,parent){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); (parent||scene).add(m); return m; }
 
 function initScene(){
   const host = $("#stage");
   try {
-    renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+    renderer = new THREE.WebGLRenderer({antialias:false, alpha:false});
   } catch(e){ $("#nogl").style.display = "block"; return false; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+  renderer.setPixelRatio(1);
   host.insertBefore(renderer.domElement, host.firstChild);
-  scene = new THREE.Scene(); scene.background = new THREE.Color(0x020a1d); scene.fog = new THREE.Fog(0x020a1d, 14, 38);
+  const FOG = 0x061443;
+  scene = new THREE.Scene(); scene.background = new THREE.Color(FOG); scene.fog = new THREE.Fog(FOG, 13, 31);
   camera = new THREE.PerspectiveCamera(46, 1, .1, 80);
   clock = new THREE.Clock();
 
-  scene.add(new THREE.AmbientLight(0x4c6fa8, .9));
-  const key = new THREE.DirectionalLight(0x9fd8ff, .7); key.position.set(0, 9, 8); scene.add(key);
+  // пост-проход: цвет в 5 бит на канал + дизеринг Байера, как на PlayStation
+  rt = new THREE.WebGLRenderTarget(256, 256, {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter});
+  postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  postScene = new THREE.Scene();
+  postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms:{tex:{value:rt.texture}, uRes:U.res},
+    vertexShader:"varying vec2 v;void main(){v=uv;gl_Position=vec4(position,1.);}",
+    fragmentShader:"uniform sampler2D tex;uniform vec2 uRes;varying vec2 v;"+
+      "float bayer(vec2 p){vec2 a=mod(p,4.);float x=a.x,y=a.y;"+
+      "float i=mod(x,2.)*2.+mod(y,2.);float j=floor(x/2.)*2.+floor(y/2.);"+
+      "return (i*4.+j)/16.;}"+
+      "void main(){vec3 c=texture2D(tex,v).rgb;float d=bayer(floor(v*uRes))-.5;"+
+      "c=floor(c*31.+.5+d*.9)/31.;gl_FragColor=vec4(c,1.);}"
+  })));
 
-  // пол и светящиеся круги сцены
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.MeshStandardMaterial({color:0x03122b, roughness:.28, metalness:.7}));
+  scene.add(new THREE.AmbientLight(0x5578b8, .6));
+  const key = new THREE.DirectionalLight(0xc4e4ff, .55); key.position.set(-3, 9, 9); scene.add(key);
+  const rimL = new THREE.PointLight(0x7a5cff, .8, 30); rimL.position.set(0, 5, -6); scene.add(rimL);
+
+  // пол — шахматка с неоновой сеткой, без фильтрации
+  const chk = canvasTex(64, 64, (g,w,h) => {
+    g.fillStyle = "#0a2358"; g.fillRect(0,0,w,h);
+    g.fillStyle = "#0d2d6c"; g.fillRect(0,0,w/2,h/2); g.fillRect(w/2,h/2,w/2,h/2);
+    g.fillStyle = "#2a74d8"; g.fillRect(0,0,w,2); g.fillRect(0,0,2,h);
+  }, [30, 18]);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 36), PH(0xffffff, {map:chk.t, flatShading:false, specular:0x000000}));
   floor.rotation.x = -Math.PI/2; scene.add(floor);
-  const disc = canvasTex(1024, 1024, (g, w) => {
-    const r = g.createRadialGradient(w/2, w/2, 40, w/2, w/2, w/2);
-    r.addColorStop(0, "rgba(40,120,220,.55)"); r.addColorStop(.7, "rgba(10,50,120,.25)"); r.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = r; g.fillRect(0, 0, w, w);
-    g.strokeStyle = "rgba(120,230,255,.75)"; g.lineWidth = 6;
-    [.9,.74,.58].forEach(k => { g.beginPath(); g.arc(w/2, w/2, w/2*k*.97, 0, 7); g.stroke(); });
-    g.strokeStyle = "rgba(255,218,96,.8)"; g.lineWidth = 8; g.beginPath(); g.arc(w/2, w/2, w/2*.42, 0, 7); g.stroke();
-  });
-  const dm = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), new THREE.MeshBasicMaterial({map:disc.t, transparent:true, depthWrite:false}));
-  dm.rotation.x = -Math.PI/2; dm.position.set(0, .02, -1); scene.add(dm);
 
-  // задняя стена со светодиодной сеткой
-  const wall = canvasTex(512, 256, (g, w, h) => {
-    g.fillStyle = "#04122e"; g.fillRect(0, 0, w, h);
-    g.strokeStyle = "rgba(60,140,230,.25)"; g.lineWidth = 2;
-    for(let x=0;x<w;x+=32){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
-    for(let y=0;y<h;y+=32){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+  const tmap = (a,b) => canvasTex(32,32,(g,w,h)=>{g.fillStyle='#'+a.toString(16).padStart(6,'0');g.fillRect(0,0,w,h);g.fillStyle='#'+b.toString(16).padStart(6,'0');g.fillRect(0,0,w/2,h/2);g.fillRect(w/2,h/2,w/2,h/2);g.fillStyle='#4aa8ff';g.fillRect(0,0,w,1);g.fillRect(0,0,1,h);},[5,2]).t;
+  // подиум-сцена: два яруса, 12 граней, неоновые кольца
+  const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(9.4, 9.8, .35, 12), PH(0xffffff,{map:tmap(0x0a2b66,0x0d3678)})); tier1.position.set(0, .17, -.6); scene.add(tier1);
+  const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.5, .35, 12), PH(0xffffff,{map:tmap(0x103f8f,0x1651b0)})); tier2.position.set(0, .5, -.6); scene.add(tier2);
+  [[9.55,.37,0x71f9ff],[8.35,.7,0xffda60]].forEach(([r,y,c]) => {
+    const rg = new THREE.Mesh(new THREE.TorusGeometry(r, .07, 4, 12), BA(c)); rg.rotation.x = Math.PI/2; rg.position.set(0, y, -.6); rg.rotation.z = Math.PI/12; scene.add(rg);
   });
-  wall.t.wrapS = wall.t.wrapT = THREE.RepeatWrapping; wall.t.repeat.set(4, 2);
-  const wm = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), new THREE.MeshBasicMaterial({map:wall.t, fog:true}));
-  wm.position.set(0, 9, -11); scene.add(wm);
+
+  // задняя стена — плитка с огнями
+  const wall = canvasTex(64, 64, (g,w,h) => {
+    g.fillStyle = "#07173d"; g.fillRect(0,0,w,h);
+    g.fillStyle = "#0b2556"; g.fillRect(2,2,w-4,h-4);
+    g.fillStyle = "#2f8cff"; g.fillRect(0,0,w,2); g.fillRect(0,0,2,h);
+    g.fillStyle = "#71f9ff"; g.fillRect(28,28,4,4);
+  }, [16, 7]);
+  const wm = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), BA(0xffffff, {map:wall.t})); wm.position.set(0, 9, -11); scene.add(wm);
+
+  // колонны и ферма с прожекторами
+  [-1,1].forEach(sx => {
+    box(1.1, 12, 1.1, PH(0x0f2f6e), sx*9.6, 6, -8.2);
+    box(.2, 11, .2, BA(0x71f9ff), sx*9.6, 6, -7.6);
+    box(.45, .45, .45, PH(0xff7ac8, {emissive:0xff2a9a}), sx*9.6, 12.3, -8.2);
+  });
+  box(20.4, .5, .8, PH(0x0f2f6e), 0, 11.2, -8.2);
+  for(let i=-4;i<=4;i+=2){
+    box(.7, .55, .7, PH(0x1a1a2e), i*2, 10.7, -8.2);
+    box(.4, .12, .4, BA(0xfff0b0), i*2, 10.4, -8.2);
+  }
 
   // огромные часы за экраном
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(6.2, .09, 12, 120), new THREE.MeshBasicMaterial({color:0xffcf4a}));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(6.2, .13, 5, 30), BA(0xffcf4a));
   ring.position.set(0, 4.6, -9.6); scene.add(ring);
   const ticks = new THREE.Group();
   for(let i=0;i<60;i++){
     const a = i/60*Math.PI*2, big = i%5===0;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(big?.1:.05, big?.5:.28, .05), new THREE.MeshBasicMaterial({color:big?0xffcf4a:0x71f9ff}));
-    m.position.set(Math.sin(a)*5.6, 4.6+Math.cos(a)*5.6, -9.55); m.rotation.z = -a; ticks.add(m);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(big?.18:.1, big?.55:.3, .1), BA(big?0xffcf4a:0x71f9ff));
+    m.position.set(Math.sin(a)*5.55, 4.6+Math.cos(a)*5.55, -9.55); m.rotation.z = -a; ticks.add(m);
   }
   scene.add(ticks); world.ticks = ticks;
 
-  // главный экран
-  const scr = canvasTex(1024, 640, ()=>{});
+  // главный экран с рамкой
+  const scr = canvasTex(512, 320, ()=>{});
   world.screen = scr;
-  const sm = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.5), new THREE.MeshBasicMaterial({map:scr.t}));
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.5), BA(0xffffff, {map:scr.t}));
   sm.position.set(0, 4.5, -8); scene.add(sm);
-  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(7.4, 4.7, .1)), new THREE.LineBasicMaterial({color:0x71f9ff}));
-  edge.position.copy(sm.position); scene.add(edge);
+  const fm = PH(0x1b56b8, {emissive:0x0a2a66});
+  box(7.7, .25, .4, fm, 0, 4.5+2.37, -8.05); box(7.7, .25, .4, fm, 0, 4.5-2.37, -8.05);
+  box(.25, 4.99, .4, fm, -3.72, 4.5, -8.05); box(.25, 4.99, .4, fm, 3.72, 4.5, -8.05);
   world.screenMesh = sm;
+
+  // парящие кристаллы
+  world.crystals = [];
+  [[-5.6,5.4,0x71f9ff],[5.6,5.4,0xff7ac8],[-6.4,2.6,0xffda60],[6.4,2.6,0x7dffb0]].forEach(([x,y,c]) => {
+    const m = new THREE.Mesh(new THREE.OctahedronGeometry(.55, 0), PH(c, {emissive:c, emissiveIntensity:.45}));
+    m.position.set(x, y, -6.2); m.scale.y = 1.5; scene.add(m); world.crystals.push(m);
+  });
 
   // кафедры и силуэты
   const names = FAKE.map(f => ({name:f[0], lvl:f[1], me:false}));
   names.splice(3, 0, {name:"Ты", lvl:1, me:true});
-  const rimMat = c => new THREE.MeshBasicMaterial({color:c, side:THREE.BackSide, transparent:true, opacity:.6});
-  const black = new THREE.MeshBasicMaterial({color:0x010409});
+  const black = BA(0x010309);
   names.forEach((p, i) => {
     const gx = (i-3)*1.95, gz = .028*gx*gx - (p.me?-1.3:0.2);
-    const g = new THREE.Group(); g.position.set(gx, 0, gz); g.rotation.y = -gx*.035;
+    const g = new THREE.Group(); g.position.set(gx, .67, gz); g.rotation.y = -gx*.035;
     const s = p.me ? 1.12 : 1;
-    // силуэт
-    const sil = new THREE.Group(); sil.position.set(0, 0, -.75*s);
     const rimC = p.me ? 0xffda60 : LVL_COLOR[p.lvl];
+    // силуэт из угловатых деталей
+    const sil = new THREE.Group(); sil.position.set(0, 0, -.75*s);
+    const rimMat = ps(new THREE.MeshBasicMaterial({color:rimC, side:THREE.BackSide}));
     const parts = [
-      [new THREE.CylinderGeometry(.36,.44,2.0,14), 0, 1.0, 0, 1, 1, 1],
-      [new THREE.SphereGeometry(.5,14,10), 0, 2.05, 0, 1, .46, .62],
-      [new THREE.CylinderGeometry(.1,.12,.25,8), 0, 2.3, 0, 1, 1, 1],
-      [new THREE.SphereGeometry(.25,18,14), 0, 2.62, 0, 1, 1.12, 1]
+      [new THREE.CylinderGeometry(.4,.5,1.5,6), 0, 1.1, 0],
+      [new THREE.BoxGeometry(1.15,.34,.5), 0, 1.95, 0],
+      [new THREE.CylinderGeometry(.1,.13,.22,5), 0, 2.2, 0],
+      [new THREE.SphereGeometry(.3,6,5), 0, 2.5, 0],
+      [new THREE.BoxGeometry(.2,.9,.22), -.62, 1.6, .22],
+      [new THREE.BoxGeometry(.2,.9,.22), .62, 1.6, .22]
     ];
-    parts.forEach(([geo,x,y,z,sx,sy,sz]) => {
-      const m = new THREE.Mesh(geo, black); m.position.set(x,y,z); m.scale.set(sx,sy,sz); sil.add(m);
-      const r = new THREE.Mesh(geo, rimMat(rimC)); r.position.copy(m.position); r.scale.set(sx*1.07,sy*1.07,sz*1.07); sil.add(r);
+    parts.forEach(([geo,x,y,z]) => {
+      const m = new THREE.Mesh(geo, black); m.position.set(x,y,z); sil.add(m);
+      const r = new THREE.Mesh(geo, rimMat); r.position.set(x,y,z); r.scale.set(1.14,1.08,1.14); sil.add(r);
     });
     sil.userData.phase = Math.random()*6; g.add(sil);
     // кафедра
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5*s, 1.2*s, .9*s), new THREE.MeshStandardMaterial({color:0x0b2d63, metalness:.55, roughness:.35}));
-    body.position.y = .6*s; g.add(body);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(1.62*s, .1, 1.05*s), new THREE.MeshStandardMaterial({color:0x1a5fb4, metalness:.6, roughness:.3}));
-    top.position.set(0, 1.22*s, .02); top.rotation.x = .18; g.add(top);
-    const lampMat = new THREE.MeshBasicMaterial({color:rimC});
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.4*s, .07, .07), lampMat); lamp.position.set(0, 1.3*s, .5*s); g.add(lamp);
-    const plate = canvasTex(256, 128, ()=>{});
-    const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.25*s, .62*s), new THREE.MeshBasicMaterial({map:plate.t}));
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5*s, 1.2*s, .9*s), PH(0x0d3a82)); body.position.y = .6*s; g.add(body);
+    box(1.62*s, .1, 1.05*s, PH(0x2a74d8), 0, 1.22*s, .02, g).rotation.x = .18;
+    box(1.62*s, .08, 1.0*s, PH(0x061c48), 0, .04, 0, g);
+    const lampMat = BA(rimC);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.4*s, .09, .09), lampMat); lamp.position.set(0, 1.3*s, .5*s); g.add(lamp);
+    const plate = canvasTex(128, 64, ()=>{});
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.25*s, .62*s), BA(0xffffff, {map:plate.t}));
     pm.position.set(0, .62*s, .46*s); g.add(pm);
-    // луч
-    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.25, 8, 24, 1, true), new THREE.MeshBasicMaterial({color:p.me?0xffe28a:0x8fdcff, transparent:true, opacity:p.me?.13:.07, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide}));
+    // луч прожектора
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.3, 8, 8, 1, true), ps(new THREE.MeshBasicMaterial({color:p.me?0xffe28a:0x8fdcff, transparent:true, opacity:p.me?.13:.07, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide})));
     beam.position.set(0, 4.2, 0); g.add(beam);
     scene.add(g);
-    const pod = {g, sil, lampMat, baseColor:rimC, plate, name:p.name, lvl:p.lvl, me:p.me, score:p.me?0:0, shown:0, flash:0, flashColor:0, beam};
+    const pod = {g, sil, lampMat, baseColor:rimC, plate, name:p.name, lvl:p.lvl, me:p.me, score:0, shown:0, flash:0, flashColor:0, beam};
     world.pods.push(pod); drawPlate(pod);
   });
 
-  // пыль в лучах
-  const N = 260, pos = new Float32Array(N*3);
+  // пыль и конфетти — квадратные пиксели
+  const N = 200, pos = new Float32Array(N*3);
   for(let i=0;i<N;i++){ pos[3*i]=(Math.random()-.5)*20; pos[3*i+1]=Math.random()*8; pos[3*i+2]=(Math.random()-.5)*14-2; }
   const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(pos,3));
-  const dust = new THREE.Points(dg, new THREE.PointsMaterial({color:0xcfeaff, size:.05, transparent:true, opacity:.5, depthWrite:false}));
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({color:0xcfeaff, size:2, sizeAttenuation:false, transparent:true, opacity:.7, depthWrite:false}));
   scene.add(dust); world.dust = dust;
 
-  // конфетти (скрыто до финала)
   const CN = 220, cp = new Float32Array(CN*3), cc = new Float32Array(CN*3);
   const pal = [[1,.84,.29],[1,.48,.72],[.49,1,.69],[.43,.76,1],[.71,.55,1]];
   for(let i=0;i<CN;i++){ const c = pal[i%5]; cc.set(c, i*3); cp[3*i+1] = -50; }
   const cg = new THREE.BufferGeometry(); cg.setAttribute("position", new THREE.BufferAttribute(cp,3)); cg.setAttribute("color", new THREE.BufferAttribute(cc,3));
-  confetti = new THREE.Points(cg, new THREE.PointsMaterial({size:.16, vertexColors:true, transparent:true, depthWrite:false}));
+  confetti = new THREE.Points(cg, new THREE.PointsMaterial({size:3, sizeAttenuation:false, vertexColors:true, depthWrite:false}));
   confetti.userData.v = new Float32Array(CN*3); scene.add(confetti);
 
   addEventListener("resize", resize); resize();
@@ -258,14 +314,15 @@ function initScene(){
 
 function resize(){
   const host = $("#stage"), w = host.clientWidth, h = host.clientHeight;
-  renderer.setSize(w, h, false); camera.aspect = w/h;
-  // в узком кадре отодвигаем камеру, чтобы все кафедры влезли
+  const ih = 288, iw = Math.max(120, Math.round(ih*w/h));   // внутреннее разрешение как у PS1
+  renderer.setSize(iw, ih, false); rt.setSize(iw, ih); U.res.value.set(iw, ih);
+  camera.aspect = w/h;
   world.camZ = THREE.MathUtils.clamp(9.4 / Math.min(1, camera.aspect*1.15), 9, 17);
   camera.updateProjectionMatrix();
 }
 
 function drawPlate(p){
-  const {ctx:g, t} = p.plate; g.clearRect(0,0,256,128);
+  const {ctx:g, t} = p.plate; g.setTransform(.5,0,0,.5,0,0); g.clearRect(0,0,256,128); g.imageSmoothingEnabled=false;
   g.fillStyle = "#031a3a"; g.fillRect(0,0,256,128);
   g.strokeStyle = LVL_CSS[p.lvl]; g.lineWidth = 6; g.strokeRect(3,3,250,122);
   g.fillStyle = p.me ? "#ffda60" : "#d3e8ff"; g.font = "700 34px Oswald, Arial"; g.textAlign = "center";
@@ -282,7 +339,7 @@ function wrap(g, text, x, y, maxW, lh){
 }
 
 function drawScreen(){
-  const s = world.state, {ctx:g, t} = world.screen, W = 1024, H = 640;
+  const s = world.state, {ctx:g, t} = world.screen, W = 1024, H = 640; g.setTransform(.5,0,0,.5,0,0);
   const bg = g.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#052a63"); bg.addColorStop(1,"#02112e");
   g.fillStyle = bg; g.fillRect(0,0,W,H);
   g.strokeStyle = "rgba(120,230,255,.18)"; g.lineWidth = 2;
@@ -296,8 +353,8 @@ function drawScreen(){
   g.fillStyle = "#fff"; g.font = "700 54px Oswald, Arial"; g.textAlign = "center"; g.fillText(s.secs != null ? s.secs : "60", cx, cy+18);
   // категория и название
   g.textAlign = "left";
-  if(s.cat){ g.fillStyle = {ЯЗЫК:"#7dffb0",ЛОГИКА:"#6ec3ff",ХИТРОСТЬ:"#ff9bd0"}[s.cat]; g.font = "700 30px Arial"; g.fillText(s.cat, 48, 70); }
-  g.fillStyle = "#b4f5ff"; g.font = "700 34px Oswald, Arial"; g.fillText((s.title||"").toUpperCase(), 48, 118);
+  if(s.cat){ g.fillStyle = {ЯЗЫК:"#7dffb0",ЛОГИКА:"#6ec3ff",ХИТРОСТЬ:"#ff9bd0"}[s.cat]; g.font = "700 40px Arial"; g.fillText(s.cat, 48, 70); }
+  g.fillStyle = "#b4f5ff"; g.font = "700 44px Oswald, Arial"; g.fillText((s.title||"").toUpperCase(), 48, 118);
   // главное содержимое
   g.fillStyle = "#fff"; g.textAlign = "center";
   if(s.tiles){
@@ -310,7 +367,7 @@ function drawScreen(){
     g.fillText(s.big, W/2, 400); g.shadowBlur = 0;
     if(s.small){ g.fillStyle = "#a3f9ff"; g.font = "700 50px Arial"; g.fillText(s.small, W/2, 500); }
   } else if(s.msg){
-    g.font = "700 64px Oswald, Arial"; g.fillStyle = s.msgColor || "#ffda60"; wrap(g, s.msg, W/2, 360, 880, 80);
+    g.font = "700 84px Oswald, Arial"; g.fillStyle = s.msgColor || "#ffda60"; wrap(g, s.msg, W/2, 360, 880, 80);
   } else {
     g.font = "700 140px 'Noto Sans SC', sans-serif"; g.fillStyle = "#71f9ff"; g.fillText("?", W/2, 400);
   }
@@ -350,7 +407,9 @@ function loop(){
     for(let i=0;i<pos.count;i++){ v[3*i+1] -= .004; pos.setXYZ(i, pos.getX(i)+v[3*i], pos.getY(i)+v[3*i+1], pos.getZ(i)+v[3*i+2]); }
     pos.needsUpdate = true;
   }
-  renderer.render(scene, camera);
+  world.crystals.forEach((m,i) => { m.rotation.y = t*.9 + i; m.position.y += Math.sin(t*1.4+i)*.004; });
+  renderer.setRenderTarget(rt); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }
 
 /* ======================= игра ======================= */
