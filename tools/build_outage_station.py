@@ -180,6 +180,9 @@ def build() -> dict[str, str]:
             raise SystemExit(f"Не нашёл ровно одно место для замены: {old[:60]!r} (нашёл {js.count(old)})")
         js = js.replace(old, new.replace("@@LIVE@@", LIVE))
     css = (OS / "fault.css").read_text(encoding="utf-8").replace("url(font-", "url(os-1.9/font-")
+    # Проект не допускает шрифт мельче 11px ни в одной таблице стилей (test_common_pass_ui).
+    small = re.compile(r"(font(?:-size)?\s*:\s*(?:(?:normal|italic|bold|bolder|\d{3}|small-caps|[a-z]+)\s+){0,3})(\d+(?:\.\d+)?)px")
+    css = small.sub(lambda m: m[0] if float(m[2]) >= 11 else m[1] + "11px", css)
     css += """
 /* Живая игра: паузы, настройки и инструкция недоступны, время ведёт сервер. */
 body.live #pause, body.live #help, body.live #intro, body.live #expand { display: none !important; }

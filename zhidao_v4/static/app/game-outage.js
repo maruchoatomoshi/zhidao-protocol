@@ -231,7 +231,7 @@
       const frame = document.createElement("iframe");
       frame.className = "out-station";
       frame.title = "Станция BlueJoy: модули системы";
-      frame.src = "./outage-station.html?v=dddd9cdbff";
+      frame.src = "./outage-station.html?v=1efc79429b";
       frame.allow = "fullscreen";
       window.addEventListener("message", onStationMessage);
       station.frame = frame;
@@ -270,7 +270,7 @@
       const frame = document.createElement("iframe");
       frame.className = "out-guide";
       frame.title = "Инструкция экспертов";
-      frame.src = "./outage-manual.html?v=a7c3a26549";
+      frame.src = "./outage-manual.html?v=08705305f9";
       window.addEventListener("message", onGuideMessage);
       guide.frame = frame;
       guide.ready = false;

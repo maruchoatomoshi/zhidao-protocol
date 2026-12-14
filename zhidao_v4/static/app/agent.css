@@ -108,3 +108,7 @@ html .games-screen .agent-rating li { counter-increment: agent-rank; padding-lef
 .agent-staff { padding: 0; list-style: none; }
 html .games-screen .agent-rating li, html .games-screen .agent-staff li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: space-between; }
 .agent-staff li { padding: 6px 0; border-bottom: 1px solid var(--agent-border); }
+
+/* 3D-кейс из демо OS: экран «Тайного агента» во фрейме (agent-station.html). */
+.agent-station { display: block; width: 100%; height: min(78vh, 620px); border: 0; border-radius: 14px; background: #03100f; }
+.agent-station-rest { display: grid; gap: 10px; margin-top: 10px; }

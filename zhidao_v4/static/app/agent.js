@@ -88,6 +88,72 @@
     }
   }
 
+  // --- 3D-кейс из демо OS (agent-station.html) ---------------------------------------------
+  // Страница рисует досье, перехват и рейтинг из ответа сервера и отдаёт наружу
+  // только нажатия; решает по-прежнему сервер. Фрейм живёт между перерисовками:
+  // его нельзя вынимать из страницы, иначе он загрузится заново.
+  const STATION_ACTIONS = new Set(["join", "ask", "answer", "guess"]);
+  const hasWebgl2 = (() => {
+    try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch (_) { return false; }
+  })();
+  const station = { frame: null, ready: false, holder: null, rest: null };
+
+  function stationSend(message) {
+    if (station.frame && station.frame.contentWindow) {
+      station.frame.contentWindow.postMessage({ zhidao: "agent", ...message }, location.origin);
+    }
+  }
+
+  function stationPush() {
+    if (station.ready && data) stationSend({ type: "view", data });
+  }
+
+  async function onStationMessage(event) {
+    const msg = event.data;
+    if (event.origin !== location.origin || !msg || msg.zhidao !== "agent") return;
+    if (!station.frame || event.source !== station.frame.contentWindow) return;
+    if (msg.type === "ready") { station.ready = true; stationPush(); return; }
+    if (msg.type !== "act" || !STATION_ACTIONS.has(msg.action)) return;
+    const body = msg.body && typeof msg.body === "object" ? msg.body : {};
+    let payload = {};
+    if (msg.action === "answer") payload = { yes: body.yes === true };
+    if (msg.action === "guess") payload = { suspect: Number(body.suspect) };
+    await act(msg.action, payload);
+    const message = note;
+    if (message) { note = ""; draw(); }
+    stationSend({ type: "ack", message });
+  }
+
+  function stationOn() {
+    return hasWebgl2 && signedIn() && Boolean(data) && data.season_id != null;
+  }
+
+  function stationMount(body, rest) {
+    if (!station.frame) {
+      const frame = document.createElement("iframe");
+      frame.className = "agent-station";
+      frame.title = "Тайный агент";
+      frame.src = "./agent-station.html?v=b2f872c2b9";
+      frame.setAttribute("allow", "fullscreen");
+      frame.setAttribute("loading", "eager");
+      window.addEventListener("message", onStationMessage);
+      station.frame = frame;
+      station.ready = false;
+      station.holder = node("div", "agent-station-holder");
+      station.holder.append(frame);
+      station.rest = node("div", "agent-station-rest");
+    }
+    if (body.firstChild !== station.holder) body.replaceChildren(station.holder, station.rest);
+    station.rest.replaceChildren(...rest);
+    stationPush();
+  }
+
+  function stationDrop() {
+    if (station.frame) window.removeEventListener("message", onStationMessage);
+    station.frame = station.holder = station.rest = null;
+    station.ready = false;
+  }
+
   // --- куски панели ------------------------------------------------------------------------
 
   function newsText(news) {
@@ -253,10 +319,26 @@
     if (!body) return;
     if (!signedIn() || !data || data.season_id == null) {
       const message = !signedIn() ? "Войдите, чтобы играть" : data ? "Нет активного сезона" : "Загружаем…";
+      stationDrop();
       body.replaceChildren(node("p", "spy-lead", LEAD), node("p", "agent-meta", message));
       status.textContent = "—";
       return;
     }
+    if (stationOn()) {
+      const rest = [];
+      if (data.you && data.you.joined) {
+        rest.push(armedButton("leave", "btn btn-secondary agent-leave", "Я не участвую", "Точно выйти? Очки сгорят", () => act("leave")));
+      }
+      drawShifts(rest);
+      if (data.can_manage) drawStaff(rest);
+      rest.push(node("p", "case-message", note));
+      stationMount(body, rest);
+      window.ZhidaoGameShell?.settle(body);
+      $("agentWindow").dataset.phase = data.running && data.you && data.you.joined ? "live" : "idle";
+      status.textContent = data.running ? `СМЕНА ${data.shift} · МИССИИ ${data.hours[0]}–${data.hours[1]}` : "СМЕНА НЕ ИДЁТ";
+      return;
+    }
+    stationDrop();
     const parts = [node("p", "spy-lead", LEAD)];
     if (!data.running) {
       parts.push(node("p", "agent-meta", data.can_manage

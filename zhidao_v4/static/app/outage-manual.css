@@ -128,7 +128,7 @@ nav,
 }
 .mark small {
   display: block;
-  font: bold 8px Arial;
+  font: bold 11px Arial;
   letter-spacing: 0.37em;
   margin-top: 4px;
 }
@@ -271,7 +271,7 @@ dialog,
   text-align: center;
 }
 .hud small {
-  font: bold 9px Arial;
+  font: bold 11px Arial;
   letter-spacing: 0.13em;
   color: #aedfff;
   display: block;
@@ -575,7 +575,7 @@ nav button {
     font-size: 23px;
   }
   .mark small {
-    font-size: 7px;
+    font-size: 11px;
   }
   .row,
   #playbar {
@@ -628,7 +628,7 @@ nav button {
     font-size: 12px;
   }
   .columns .tile {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -648,7 +648,7 @@ nav button {
     min-width: 64px;
   }
   .hud small {
-    font-size: 8px;
+    font-size: 11px;
   }
   #head .circ,
   #launch .pill,
@@ -667,7 +667,7 @@ nav button {
     font-size: 21px;
   }
   .mark small {
-    font-size: 6px;
+    font-size: 11px;
   }
   #title h1 {
     font-size: 21px;
@@ -704,7 +704,7 @@ nav button {
 }
 @media (max-width: 355px) {
   nav button {
-    font-size: 10.5px;
+    font-size: 11px;
   }
   #launch .pill {
     padding: 0 10px;
