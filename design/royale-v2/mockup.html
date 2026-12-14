@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Протокол 60 · макет v2: три уровня, очки без вылета</title>
+<meta name="claude:search" content="Кликабельный макет игры-викторины «Протокол 60» для группы детей с разным уровнем китайского языка. Выбираешь один из трёх уровней, проходишь восемь заданий на язык, логику и хитрость, копишь очки и видишь итог. Тёмный аква-стиль, крупные иероглифы, телефонная вёрстка. Похоже на квиз-шоу и мобильную головоломку.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@700&family=Oswald:wght@600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#020e27;--c:#71f9ff;--g:#ffda60;--ok:#056151;--bad:#852141;--ink:#d3e8ff}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#0a3b7a 0,#04224f 35%,var(--bg) 70%);color:#fff;font:16px/1.4 Arial,"Noto Sans SC",sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:12px 14px 40px}
+header{text-align:center;padding:6px 0 4px}
+h1{margin:0;font:italic 700 38px/1 Oswald,Arial;letter-spacing:-1px;text-shadow:0 3px 4px #001235}
+h1 b{color:var(--g)}
+.tag{display:inline-block;margin-top:6px;padding:3px 10px;border:1px solid #74cafa;border-radius:12px;color:#b4f5ff;font:700 12px Arial;letter-spacing:2px}
+nav.tabs{display:flex;gap:6px;margin:12px 0}
+nav.tabs button{flex:1}
+button{font:700 16px Arial,"Noto Sans SC";color:#fff;background:linear-gradient(#398fd6,#094781 46%,#023366 50%,#021834);box-shadow:inset 0 1px 3px #dcfbff88,0 3px 6px #0005;border-radius:15px 5px;min-height:48px;border:1px solid #74cafa;cursor:pointer;padding:6px 10px;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--g)}
+button.on{background:linear-gradient(#fff4b0,#ffd23c 45%,#ffa200 50%,#fd9200);color:#481e00;border-color:#ffee97}
+button.ok{background:var(--ok);border-color:#68ffcd}button.bad{background:var(--bad);border-color:#ffada6}button.dim{opacity:.5}
+.panel{background:linear-gradient(#00316ad4,#00102deb);border-radius:20px 6px;padding:16px 12px;border:1px solid #b3f8ff;box-shadow:0 4px 11px #0008,inset 0 0 0 3px #2b92ce,inset 0 0 40px #1956a2;margin:10px 0}
+.lvl{display:grid;gap:10px}
+.lvl button{text-align:left;min-height:76px;padding:10px 14px}
+.lvl small{display:block;font:400 13px Arial;color:#cfe8ff;margin-top:2px}
+.lvl em{font-style:normal;color:var(--g)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 13px Arial;letter-spacing:1px;color:#b4f5ff}
+.chip{padding:2px 9px;border-radius:10px;border:1px solid;font-size:12px;letter-spacing:1px}
+.c-ЯЗЫК{color:#7dffb0;border-color:#7dffb0}.c-ЛОГИКА{color:#6ec3ff;border-color:#6ec3ff}.c-ХИТРОСТЬ{color:#ff9bd0;border-color:#ff9bd0}
+.bar{height:8px;background:#02192d;border:1px solid #5384a5;border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:#71f9ff;width:100%}
+.bar i.hot{background:#ff6b6b}
+.q{text-align:center;margin:10px 0}
+.han{font:700 54px/1.2 "Noto Sans SC",sans-serif;text-shadow:0 3px 3px #03306b}
+.han.s{font-size:34px}
+.py{color:#a3f9ff;font-size:20px}
+.ru{color:var(--ink);font-size:17px}
+.big{font-size:20px;font-weight:700}
+.opts{display:grid;gap:9px;margin-top:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts button{min-height:56px;font-size:19px}
+.opts .han{font-size:28px;text-shadow:none}
+.risk{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink);font-size:14px}
+.risk button{min-height:38px;font-size:14px}
+.note{color:var(--ink);font-size:14px}
+.fb{min-height:24px;text-align:center;margin-top:8px;font-weight:700;color:var(--g)}
+.score{font:700 28px Oswald,Arial;color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 4px;border-bottom:1px solid #1d4f86;text-align:left}th{color:#b4f5ff;font-size:12px;letter-spacing:1px}
+td:last-child,th:last-child{text-align:right}
+.me td{color:var(--g);font-weight:700}
+.grid{display:grid;gap:10px}
+.card{background:#0a2a57;border:1px solid #2b92ce;border-radius:14px;padding:10px 12px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p{margin:3px 0;font-size:14px;color:var(--ink)}
+.card .lv{display:grid;grid-template-columns:46px 1fr;gap:3px 6px;font-size:13px}
+.card .lv b{color:var(--g)}
+.crowd{display:grid;gap:5px;margin-top:8px}.crowd div{display:grid;grid-template-columns:44px 1fr 38px;gap:6px;align-items:center;font-size:14px}
+.crowd i{display:block;height:12px;background:#2b92ce;border-radius:6px}.crowd .mine i{background:var(--g)}
+.hidden{display:none!important}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.tiles .han{font-size:36px;padding:2px 12px;border:1px solid #74cafa;border-radius:10px;background:#031a3a;text-shadow:none}
+.mark{color:var(--g);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>ПРОТОКОЛ <b>60</b></h1><span class="tag">МАКЕТ v2 · ОЧКИ БЕЗ ВЫЛЕТА</span></header>
+<nav class="tabs" id="tabs">
+  <button data-tab="play" class="on">Играть</button>
+  <button data-tab="catalog">Все задания</button>
+  <button data-tab="rules">Очки</button>
+</nav>
+
+<section id="play">
+  <div id="pick">
+    <div class="panel">
+      <p class="big" style="margin:0 0 4px">Выбери свой уровень</p>
+      <p class="note" style="margin:0 0 10px">Вся смена играет вместе в одни и те же раунды, но каждый получает задание по силам. Уровень можно сменить в любой момент.</p>
+      <div class="lvl" id="levels"></div>
+    </div>
+  </div>
+  <div id="game" class="hidden"></div>
+</section>
+
+<section id="catalog" class="hidden"></section>
+<section id="rules" class="hidden"></section>
+</main>
+
+<script>
+"use strict";
+const LEVELS = {
+  1: {name: "Первый шаг", sub: "Китайский не учил(а). Пиньинь и перевод на виду, 3 варианта, много времени", secs: 25, mult: 1},
+  2: {name: "Средний",    sub: "Учил(а) 1–2 года. Иероглиф и пиньинь, 4 варианта, обычное время", secs: 20, mult: 1.2},
+  3: {name: "Эксперт",    sub: "3–4 уровень. Иероглифы без подсказок, 5 вариантов, быстро", secs: 12, mult: 1.5}
+};
+
+/* Каждое задание: тип, категория, правило и три версии (по уровням).
+   opts — варианты, a — индекс верного, ex — разбор. fixed: варианты не перемешиваем. */
+const TASKS = [
+ {id:"tr", cat:"ЯЗЫК", name:"Перевод", rule:"Выбери верный перевод.",
+  v:{1:{han:"海",py:"hǎi",opts:["море","гора","огонь"],a:0,ex:"海 hǎi — море"},
+     2:{han:"椰子",py:"yēzi",opts:["кокос","манго","чай","рис"],a:0,ex:"椰子 yēzi — кокос"},
+     3:{ruq:"аэропорт",opts:["机场","火车","商店","学校","房间"],a:0,hanOpts:true,ex:"机场 jīchǎng — аэропорт"}}},
+ {id:"odd", cat:"ЛОГИКА", name:"Лишнее слово", rule:"Найди слово, которое не подходит к остальным.",
+  v:{1:{q:"Какое слово лишнее?",opts:["芒果 · манго","椰子 · кокос","火车 · поезд"],a:2,ex:"Манго и кокос — еда, поезд — транспорт"},
+     2:{q:"Какое слово лишнее?",opts:["芒果 mángguǒ","椰子 yēzi","火车 huǒchē","鱼 yú"],a:2,ex:"火车 — транспорт, остальное — еда"},
+     3:{q:"Какое слово лишнее?",opts:["学校","教室","老师","机场","书"],a:3,hanOpts:true,ex:"机场 (аэропорт) — всё остальное про школу"}}},
+ {id:"num", cat:"ЛОГИКА", name:"Китайские числа", rule:"Посчитай.",
+  v:{1:{han:"一 + 二",py:"yī + èr",opts:["2","3","4"],a:1,fixed:true,ex:"1 + 2 = 3"},
+     2:{han:"三 + 四",py:"sān + sì",opts:["6","7","8","9"],a:1,fixed:true,ex:"3 + 4 = 7"},
+     3:{han:"二十三 + 十八",opts:["39","40","41","42","43"],a:2,fixed:true,ex:"23 + 18 = 41"}}},
+ {id:"seq", cat:"ЛОГИКА", name:"Продолжи ряд", rule:"Какой знак стоит следующим?",
+  v:{1:{han:"一 二 三 四 ?",py:"yī èr sān sì ?",opts:["五","七","九"],a:0,fixed:true,hanOpts:true,ex:"Считаем по порядку: дальше 五 wǔ — пять"},
+     2:{han:"二 四 六 八 ?",py:"èr sì liù bā ?",opts:["九","十","十二","七"],a:1,fixed:true,hanOpts:true,ex:"Идём через один: 10 — 十 shí"},
+     3:{han:"三 六 九 十二 ?",opts:["十三","十四","十五","十八","二十"],a:2,fixed:true,hanOpts:true,ex:"Прибавляем 3: 12 + 3 = 15 — 十五"}}},
+ {id:"build", cat:"ЯЗЫК", name:"Собери слово", rule:"Из частей — слово в правильном порядке.",
+  v:{1:{q:"Собери слово «школа»: 学 + 校",opts:["学校","校学","学学"],a:0,hanOpts:true,ex:"学校 xuéxiào — школа"},
+     2:{q:"Собери слово «телефон»",opts:["机手","手机","手手","机机"],a:1,hanOpts:true,ex:"手机 shǒujī — телефон"},
+     3:{q:"Собери слово «вокзал»: 火 · 车 · 站",opts:["火站车","车火站","火车站","站火车","站车火"],a:2,hanOpts:true,ex:"火车站 huǒchēzhàn — вокзал"}}},
+ {id:"tone", cat:"ЯЗЫК", name:"Пиньинь и тоны", rule:"Выбери верное звучание.",
+  v:{1:{han:"山",q:"Как читается?",opts:["shān","hǎi","shuǐ"],a:0,ex:"山 shān — гора"},
+     2:{han:"朋友",q:"Как читается?",opts:["péngyou","fēngyou","péngyuo","bèngyou"],a:0,ex:"朋友 péngyou — друг"},
+     3:{q:"Какое слово читается третьим тоном (ˇ)?",opts:["水","山","鱼","书","船"],a:0,hanOpts:true,ex:"水 shuǐ — третий тон; 山 shān и 书 shū — первый, 鱼 yú и 船 chuán — второй"}}},
+ {id:"ded", cat:"ЛОГИКА", name:"Дедукция", rule:"По подсказкам угадай слово.",
+  v:{1:{q:"Это еда. Жёлтое. Растёт в тропиках на дереве.",opts:["芒果 · манго","火车 · поезд","书 · книга"],a:0,ex:"Манго 芒果 mángguǒ"},
+     2:{q:"Это пьют горячим. Делают из листьев. Любят в Китае.",opts:["茶 chá","水 shuǐ","鱼 yú","书 shū"],a:0,ex:"Чай 茶 chá"},
+     3:{q:"Это едят. Это не рыба и не фрукт. Белое. Варёное.",opts:["茶","鱼","米饭","椰子","书"],a:2,hanOpts:true,ex:"米饭 mǐfàn — варёный рис"}}},
+ {id:"tf", cat:"ХИТРОСТЬ", name:"Правда или блеф", rule:"Утверждение верное или это блеф?",
+  v:{1:{q:"月亮 yuèliang — это «луна».",opts:["Правда","Блеф"],a:0,fixed:true,ex:"Да, 月亮 — луна"},
+     2:{q:"朋友 péngyou — это «учитель».",opts:["Правда","Блеф"],a:1,fixed:true,ex:"Блеф: 朋友 — друг, учитель — 老师 lǎoshī"},
+     3:{q:"火 — «огонь», а 火车 — «поезд», то есть буквально «огненная повозка». А 电话 diànhuà — «телефон», буквально «молния + слова».",opts:["Правда","Блеф"],a:0,fixed:true,ex:"Правда: 电 — электричество, молния; 话 — речь"}}},
+ {id:"min", cat:"ХИТРОСТЬ", name:"Выбери то, что не выберут", rule:"Очки получат те, чей выбор оказался самым редким. Думай, что выберут остальные.", crowd:true,
+  v:{1:{q:"Выбери цифру. Очки — тем, кого выбрало меньше четверти смены.",opts:["1 · 一","2 · 二","3 · 三","4 · 四"],fixed:true},
+     2:{q:"Выбери число. Очки — тем, кого выбрало меньше четверти смены.",opts:["一","二","三","四","五"],fixed:true,hanOpts:true},
+     3:{q:"Очки — только за самый редкий выбор. Если выбрали одинаково — делите пополам.",opts:["三","五","七","八","九"],fixed:true,hanOpts:true}}},
+ {id:"mem", cat:"ЛОГИКА", name:"Память", rule:"Запомни слова. Три секунды — и они исчезнут.", memory:true,
+  v:{1:{words:["海 · море","山 · гора","水 · вода"],q:"Чего не было среди слов?",opts:["火 · огонь","山 · гора","海 · море"],a:0,ex:"Огня 火 в списке не было"},
+     2:{words:["椰子","芒果","茶","鱼"],q:"Чего не было?",opts:["米饭","茶","鱼","芒果"],a:0,hanOpts:true,ex:"米饭 в списке не было"},
+     3:{words:["学校","老师","教室","书","手机"],q:"Чего не было?",opts:["地图","书","老师","手机","教室"],a:0,hanOpts:true,ex:"地图 (карта) в списке не было"}}},
+ {id:"eye", cat:"ЯЗЫК", name:"Зоркий глаз", rule:"Похожие знаки — найди нужный.",
+  v:{1:{q:"Где 山 (гора)?",opts:["山","水","火"],a:0,hanOpts:true,ex:"山 shān — гора"},
+     2:{q:"Найди 人 (rén, человек)",opts:["人","入","八","大"],a:0,hanOpts:true,ex:"人 — человек; 入 «входить», 八 — восемь, 大 — большой"},
+     3:{q:"Найди 大 (dà, большой)",opts:["大","太","犬","天","夫"],a:0,hanOpts:true,ex:"大 dà — большой; 太 tài, 犬 quǎn, 天 tiān, 夫 fū — другие знаки"}}}
+];
+
+const EXTRA = [
+ ["ХИТРОСТЬ","Ставка ×2","К любому заданию можно «рискнуть»: верно — очки ×2, ошибка −5. Вокруг каждого раунда решаешь, насколько уверен."],
+ ["ХИТРОСТЬ","Доверие","Сосед по команде присылает подсказку, но он мог и соврать. Верить или проверить самому?"],
+ ["ХИТРОСТЬ","Дуэль","Двое одновременно отвечают на одно слово. Кто быстрее и точнее — забирает у второго до 5 очков."],
+ ["ЛОГИКА","Радикалы","Какой знак спрятан в этом: 河 (вода + …). Учим «детали» иероглифов."],
+ ["ЯЗЫК","Порядок слов","Собери предложение из слов в правильном порядке: 我 · 去 · 学校."],
+ ["ЛОГИКА","Шифр","Заменяй знаки по таблице и читай слово. Таблица — в подсказке."],
+ ["ХИТРОСТЬ","Аукцион очков","Все ставят свои очки на ответ: кто прав — делит ставки неправых."]
+];
+
+const $ = (s, r=document) => r.querySelector(s);
+let level = null, deck = [], idx = 0, total = 0, log = [], timer = null, left = 0, risk = false, locked = false;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* вкладки */
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if(!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["play","catalog","rules"].forEach(id => $("#"+id).classList.toggle("hidden", id !== b.dataset.tab));
+});
+
+/* выбор уровня */
+$("#levels").innerHTML = [1,2,3].map(n => `<button data-l="${n}"><em>${"★".repeat(n)}</em> ${LEVELS[n].name}<small>${LEVELS[n].sub}</small></button>`).join("");
+$("#levels").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if(b) start(+b.dataset.l); });
+
+function start(l){
+  level = l; deck = shuffle(TASKS).slice(0, 8); idx = 0; total = 0; log = [];
+  $("#pick").classList.add("hidden"); $("#game").classList.remove("hidden");
+  next();
+}
+
+function next(){
+  if(idx >= deck.length) return finish();
+  const t = deck[idx], d = t.v[level]; locked = false; risk = false;
+  const L = LEVELS[level];
+  let items = d.opts.map((text, i) => ({text, i}));
+  if(!d.fixed) items = shuffle(items);
+  const wrap = $("#game");
+  wrap.innerHTML = `
+   <div class="panel">
+    <div class="top"><span>ЗАДАНИЕ ${idx+1} / ${deck.length}</span><span class="chip c-${t.cat}">${t.cat}</span><span class="score" id="sc">${total}</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="top"><span>${esc(t.name.toUpperCase())}</span><span>${"★".repeat(level)} ${L.name}</span></div>
+    <p class="note" style="margin:8px 0 0">${esc(t.rule)}</p>
+    <div class="q" id="stem"></div>
+    <div class="opts ${d.opts.length===2?"two":""}" id="opts"></div>
+    <div class="risk"><button id="rk">Рискнуть ×2</button><span>верно — очки ×2, ошибка −5</span></div>
+    <div class="fb" id="fb"></div>
+    <div id="after"></div>
+   </div>`;
+  const stem = $("#stem");
+  let html = "";
+  if(d.han) html += `<div class="han ${d.han.length>4?"s":""}">${esc(d.han)}</div>`;
+  if(d.py && level < 3) html += `<div class="py">${esc(d.py)}</div>`;
+  if(d.ruq) html += `<div class="big">${esc(d.ruq)}</div>`;
+  if(d.q) html += `<div class="big">${esc(d.q)}</div>`;
+  stem.innerHTML = html;
+  $("#opts").innerHTML = items.map(o => `<button data-i="${o.i}" class="${d.hanOpts?"hanbtn":""}">${d.hanOpts?`<span class="han">${esc(o.text)}</span>`:esc(o.text)}</button>`).join("");
+  $("#rk").onclick = e => { if(locked) return; risk = !risk; e.target.classList.toggle("on", risk); };
+  $("#opts").onclick = e => { const b = e.target.closest("button[data-i]"); if(b && !locked) answer(+b.dataset.i, b); };
+  if(t.memory){
+    $("#opts").classList.add("hidden"); $(".risk").classList.add("hidden");
+    stem.innerHTML = `<div class="tiles">${d.words.map(w=>`<span class="han">${esc(w)}</span>`).join("")}</div><div class="note">Запоминай…</div>`;
+    left = 3; tick(3, () => {
+      stem.innerHTML = `<div class="big">${esc(d.q)}</div>`;
+      $("#opts").classList.remove("hidden"); $(".risk").classList.remove("hidden"); run(L.secs);
+    });
+    $(".bar").classList.add("hidden");
+    return;
+  }
+  run(L.secs);
+}
+function tick(sec, done){
+  clearInterval(timer); let s = sec; timer = setInterval(()=>{ s--; if(s<=0){ clearInterval(timer); $(".bar").classList.remove("hidden"); done(); } }, 1000);
+}
+function run(secs){
+  clearInterval(timer); const t0 = performance.now(); const bar = $("#bar"); $(".bar").classList.remove("hidden");
+  timer = setInterval(() => {
+    const f = Math.max(0, 1 - (performance.now()-t0)/(secs*1000));
+    bar.style.width = (f*100)+"%"; bar.classList.toggle("hot", f < .25); left = f;
+    if(f <= 0){ clearInterval(timer); answer(-1); }
+  }, 100);
+}
+
+const CROWD = [[38,29,21,12],[12,30,26,20,12],[10,26,9,31,24]];
+function answer(i, btn){
+  if(locked) return; locked = true; clearInterval(timer);
+  const t = deck[idx], d = t.v[level];
+  let ok = false, pts = 0, msg = "";
+  const buttons = [...document.querySelectorAll("#opts button")];
+  if(t.crowd){
+    const shares = shuffle([...CROWD[level-1]]);
+    const mine = i >= 0 ? shares[i] : 100;
+    const min = Math.min(...shares);
+    ok = i >= 0 && (level === 3 ? mine === min : mine < 25);
+    pts = ok ? 12 : 0;
+    $("#after").innerHTML = `<div class="crowd">${d.opts.map((o,k)=>`<div class="${k===i?"mine":""}"><span>${esc(o.split(" ")[0])}</span><i style="width:${shares[k]*2}%"></i><span>${shares[k]}%</span></div>`).join("")}</div><p class="note">Это пример: в игре проценты считаются по ответам всей смены.</p>`;
+    msg = i < 0 ? "Не успел" : ok ? "Редкий выбор — очки твои!" : "Выбрали слишком многие";
+    buttons.forEach((b,k)=> b.classList.add(k===i?(ok?"ok":"bad"):"dim"));
+  } else {
+    ok = i === d.a;
+    const bonus = ok ? Math.round(left*5) : 0;
+    pts = ok ? 10 + bonus : 0;
+    if(risk){ pts = ok ? pts*2 : -5; }
+    msg = i < 0 ? "Не успел" : ok ? "Верно!" : "Мимо";
+    buttons.forEach(b => { const k = +b.dataset.i; b.classList.add(k===d.a?"ok":k===i?"bad":"dim"); });
+    if(d.ex) $("#after").innerHTML = `<p class="note"><b>Разбор:</b> ${esc(d.ex)}</p>`;
+  }
+  total += pts; log.push({name:t.name, pts, ok, risk});
+  $("#sc").textContent = total;
+  $("#fb").textContent = `${msg} ${pts>0?"+":""}${pts} ${risk && !t.crowd ? "(ставка)" : ""}`.trim();
+  const nb = document.createElement("button"); nb.className = "on"; nb.style.marginTop = "10px"; nb.style.width = "100%";
+  nb.textContent = idx+1 >= deck.length ? "К итогу" : "Дальше"; nb.onclick = () => { idx++; next(); };
+  $("#after").append(nb);
+}
+
+function finish(){
+  const L = LEVELS[level];
+  const fake = [["Ян",118,1],["Соня",104,2],["Лена",96,3],["Тим",88,1],["Рома",73,2],["Аня",64,1],["Макс",51,3]];
+  const mine = {n:"Ты", s:total, l:level};
+  const rows = fake.map(r=>({n:r[0],s:r[1],l:r[2]})); rows.push(mine);
+  const inLevel = rows.filter(r=>r.l===level).sort((a,b)=>b.s-a.s);
+  const overall = rows.map(r=>({...r, o:Math.round(r.s*LEVELS[r.l].mult)})).sort((a,b)=>b.o-a.o);
+  $("#game").innerHTML = `
+   <div class="panel">
+    <p class="top"><span>ИТОГ · ${"★".repeat(level)} ${L.name.toUpperCase()}</span></p>
+    <div class="q"><div class="score" style="font-size:54px">${total}</div><div class="note">очков за ${deck.length} заданий · без вылета, играли все до конца</div></div>
+    <table><tr><th>ЗАДАНИЕ</th><th>ОЧКИ</th></tr>${log.map(r=>`<tr><td>${esc(r.name)}${r.risk?" · ставка":""}</td><td>${r.pts>0?"+":""}${r.pts}</td></tr>`).join("")}</table>
+   </div>
+   <div class="panel"><p class="top"><span>РЕЙТИНГ УРОВНЯ ${"★".repeat(level)}</span></p>
+    <table>${inLevel.map((r,k)=>`<tr class="${r===mine?"me":""}"><td>${k+1}. ${esc(r.n)}</td><td>${r.s}</td></tr>`).join("")}</table></div>
+   <div class="panel"><p class="top"><span>ОБЩИЙ ЗАЧЁТ (коэффициент уровня)</span></p>
+    <table>${overall.map((r,k)=>`<tr class="${r===mine?"me":""}"><td>${k+1}. ${esc(r.n)} <span class="mark">${"★".repeat(r.l)} ×${LEVELS[r.l].mult}</span></td><td>${r.o}</td></tr>`).join("")}</table>
+    <p class="note">Игроки в таблицах — выдуманные, для примера.</p></div>
+   <div class="grid"><button class="on" id="again">Сыграть ещё раз</button><button id="chg">Сменить уровень</button></div>`;
+  $("#again").onclick = () => start(level);
+  $("#chg").onclick = () => { $("#game").classList.add("hidden"); $("#pick").classList.remove("hidden"); };
+}
+
+/* Каталог */
+function lines(t){
+  return [1,2,3].map(n => { const d = t.v[n]; const s = [d.han, d.ruq && "→ " + d.ruq, d.q, d.words && "слова: " + d.words.join(" ")].filter(Boolean).join(" · ");
+    return `<b>${"★".repeat(n)}</b><span>${esc(s)}${(d.opts && !t.memory) ? " — " + esc(d.opts.slice(0,3).join(" / ")) + (d.opts.length>3?" …":"") : ""}</span>`; }).join("");
+}
+$("#catalog").innerHTML = `<div class="panel"><p class="big" style="margin:0 0 6px">Задания (${TASKS.length} играбельных в макете + ещё ${EXTRA.length})</p>
+  <p class="note" style="margin:0 0 10px">Каждое задание существует в трёх версиях. В настоящей игре заданий будет намного больше: в каждом типе — десятки вариантов из словаря.</p>
+  <div class="grid">${TASKS.map(t=>`<div class="card"><h3>${esc(t.name)} <span class="chip c-${t.cat}">${t.cat}</span></h3><p>${esc(t.rule)}</p><div class="lv">${lines(t)}</div></div>`).join("")}</div></div>
+  <div class="panel"><p class="big" style="margin:0 0 6px">Ещё в планах</p><div class="grid">${EXTRA.map(e=>`<div class="card"><h3>${esc(e[1])} <span class="chip c-${e[0]}">${e[0]}</span></h3><p>${esc(e[2])}</p></div>`).join("")}</div></div>`;
+
+/* Очки */
+$("#rules").innerHTML = `<div class="panel"><p class="big" style="margin:0 0 6px">Как считаются очки <span class="mark">(предложение, цифры решает куратор)</span></p>
+ <div class="grid">
+  <div class="card"><h3>Нет вылета</h3><p>Все играют до последнего задания. Никто не сидит и не ждёт: ошибка стоит очков, а не места.</p></div>
+  <div class="card"><h3>За ответ</h3><p>Верно — 10 очков и до +5 за скорость. Ошибка или не успел — 0.</p></div>
+  <div class="card"><h3>Ставка ×2</h3><p>Нажал «Рискнуть» — верный ответ даёт вдвое больше, ошибка отнимает 5.</p></div>
+  <div class="card"><h3>«Выбери то, что не выберут»</h3><p>Очки получают те, чей выбор оказался редким. Ответ неправильным быть не может — нужно угадать других.</p></div>
+  <div class="card"><h3>Рейтинг уровня</h3><p>Все ★, ★★ и ★★★ сравниваются между собой в своём рейтинге. Новичок борется с новичками.</p></div>
+  <div class="card"><h3>Общий зачёт</h3><p>Очки × коэффициент уровня: ★ ×1, ★★ ×1,2, ★★★ ×1,5. Чем сложнее задания, тем выше коэффициент, но новичок всё равно может выиграть за счёт хитрости и ставок.</p></div>
+  <div class="card"><h3>Призы</h3><p>★ и REP — победителям каждого рейтинга уровня и общего зачёта. Размеры — решение куратора (экономика).</p></div>
+ </div></div>`;
+</script>
+</body>
+</html>
