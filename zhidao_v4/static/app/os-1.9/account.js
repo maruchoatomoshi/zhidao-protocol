@@ -331,7 +331,7 @@ window.account19 = (() => {
       }
       next.replaceChildren()
       if(upcoming){
-        add(next,'small',(ongoing(upcoming)?'Сейчас':dayText(upcoming))+' · '+upcoming.start)
+        add(next,'small',(ongoing(upcoming)?'Сейчас':dayText(upcoming.day))+' · '+upcoming.start)
         add(next,'strong',upcoming.title)
       }else if(promo.events.length){
         add(next,'small',promo.events[0].start<=promo.now?'Сейчас':'Скоро')
@@ -530,7 +530,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=music1'
+      script.src='signed.js?v=2a827dcd'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -623,6 +623,8 @@ window.account19 = (() => {
   return {
     shop:shopApi,
     cases:casesApi,
+    today:{itinerary:()=>api('itinerary/'+shopApi.sid()),snapshot:()=>api('today'),seasons:()=>api('seasons')},
+    get season(){return current},
     get stars(){return stars},
     show(){if(user){pass.showModal();refresh()}},
     shortcuts(){
@@ -631,7 +633,7 @@ window.account19 = (() => {
         ['data-open="mart"','nav-shop.png','Магазин'],
         ['data-open="stereo"','desktop-music.svg','Музыка'],
         ['data-open="cases"','nav-cases.png','Кейсы'],
-        ['data-open="prefs"','desktop-archive.svg','Система'],
+        ['data-open="day"','nav-schedule.png','Сегодня'],
         ['data-climate="open"','desktop-weather.svg','Обои']
       ].map(([attr,img,label])=>{
         if(attr==='href="demo.html"')return staffShortcut()

@@ -88,7 +88,7 @@ class OsShopLiveTests(unittest.TestCase):
         self.assertIn("function xh(){if(_L)return;", cases)
         signed = self.read("signed.js")
         for needle in ("const casesLive=", "window.casesLive=casesLive", "window.account19.cases.open(st.rules_version)",
-                       "'cases','album']", "fetch('cases-src.txt')"):
+                       "'cases','album'", "fetch('cases-src.txt')"):
             self.assertIn(needle, signed)
         account = self.read("account.js")
         self.assertIn("/cases/open", account)
@@ -98,7 +98,19 @@ class OsShopLiveTests(unittest.TestCase):
         page = base64.b64decode(self.read("cases-src.txt")).decode()
         self.assertIn("cases-0.js", page)
 
+    def test_today_window_uses_server_schedule_and_feed(self):
+        signed = self.read("signed.js")
+        for needle in ("const todayLive=", "if(todayLive.active())return todayLive.rows(sheetDay)",
+                       "if(todayLive.active())return todayLive.hero()", "if(todayLive.active())return todayLive.mail()",
+                       "'day','inbox']", "data-plan=\"seen_${f.key}\""):
+            self.assertIn(needle, signed)
+        account = self.read("account.js")
+        for needle in ("itinerary:()=>api('itinerary/'", "snapshot:()=>api('today')", "data-open=\"day\"",
+                       "dayText(upcoming.day)"):
+            self.assertIn(needle, account)
+        # демо-расписание остаётся для аккаунтов без сезона
+        self.assertIn("const plans=[", signed)
+
 
 if __name__ == "__main__":
     unittest.main()
-

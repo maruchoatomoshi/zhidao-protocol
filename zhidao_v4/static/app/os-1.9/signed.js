@@ -622,6 +622,7 @@ const mailArt={boss:'architect.webp',desk:icons.inbox[1],agent:icons.agent[1],ma
 const msgNames={boss:'Архитектор',desk:'Штаб поездки',agent:'Личный канал',market:'Магазин'}
 const quick=[['Как играть?','Увидишь слово и четыре перевода. Выбери верный. Для победы нужно шесть правильных ответов подряд.'],['Где встречаемся?','На этот раз играем с телефона. Оставайся на месте. Приглашение появится здесь.']]
 function notes(){
+ if(todayLive.active())return todayLive.notes()
  return {boss:[inviteAt?'Лобби «Протокола 60» открыто':'Скоро начнётся «Протокол 60»',inviteAt||anchor-120000],desk:['Расписание на сегодня готово',anchor-900000],agent:['Есть личное сообщение',anchor-1800000],market:['На витрине новые обои',anchor-2700000]}
 }
 function syncNotes(){
@@ -635,6 +636,92 @@ function syncNotes(){
 }
 const monthRU=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']
 const daysRU=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота']
+
+// «Сегодня» с сервера: расписание поездки (itinerary) и срез игр сезона (today). Без сезона остаётся демо.
+const todayLive=(()=>{
+  let it=null, td=null, on=false, at=0, span=null
+  const sid=()=>window.account19?.shop?.sid?.()||null
+  const S=()=>span||{}
+  const dn=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5
+  const iso=n=>new Date(n*864e5).toISOString().slice(0,10)
+  const KIND={tour:'Экскурсия',lesson:'Урок',meal:'Питание',free:'Свободное время',other:'Событие'}
+  const GAME={royale:'Протокол 60',sabotage:'Саботаж',smuggle:'Контрабанда',market:'Рынок Контрабанды'}
+  const sgn=n=>n>0?'+'+n:String(n)
+  const reward=f=>[f.rep?sgn(f.rep)+' REP':'',f.stars?sgn(f.stars)+'★':''].filter(Boolean).join(' · ')
+  const FEED={
+    diary:f=>['Вожатый оценил дневник',reward(f)||'Оценка обновлена','desk'],
+    prize:f=>['Приз: '+(GAME[f.game]||'игра'),reward(f),'agent'],
+    trade:()=>['Обмен состоялся','Предмет уже в коллекции','market'],
+    story:f=>['Награда за скрытые файлы',reward(f),'boss'],
+    scans:f=>['Вожатый выдал попытки кейса','+'+f.scans+' к попыткам','boss']
+  }
+  const NOW=[
+    [i=>i.key==='royale'&&i.state==='lobby',()=>['Протокол 60 · лобби открыто','Успей войти','royale']],
+    [i=>i.key==='sabotage'&&i.state==='lobby',()=>['Саботаж · лобби открыто','Игра скоро начнётся','sabotage']],
+    [i=>(i.key==='royale'||i.key==='sabotage')&&i.state==='running',i=>[(i.key==='royale'?'Протокол 60':'Саботаж')+' идёт','Игра уже началась',i.key]],
+    [i=>i.key==='capture'&&i.state==='open',()=>['Захват кампуса · окно открыто','Выбери точку на карте','capture']],
+    [i=>i.key==='agent'&&i.has_mission,()=>['Тайный агент','У тебя есть миссия на сегодня','agent']],
+    [i=>i.key==='market'&&i.state==='open'&&!i.joined,i=>['Рынок Контрабанды открыт','Торгуют до '+i.close,'market']]
+  ]
+  const t={
+    active:()=>on&&Boolean(sid()),
+    fresh:()=>on&&Date.now()-at<30000,
+    async sync(){
+      if(!sid()){on=false;return}
+      const api=window.account19.today
+      const [a,b,c]=await Promise.all([api.itinerary(),api.snapshot(),api.seasons()])
+      const mine=(c.items||[]).find(x=>x.id===sid())
+      if(!mine)throw Error('season')
+      span={id:mine.id,starts_on:mine.starts_on,ends_on:mine.ends_on}
+      it=a;td=b;on=true;at=Date.now()
+      document.body.classList.add('live19')
+      let ids=[];try{ids=JSON.parse(localStorage.getItem('zhidao.today.seen.'+S().id)||'[]')}catch{}
+      ids.forEach(k=>seen.add(k))
+    },
+    base(){const lo=dn(S().starts_on),hi=dn(S().ends_on);return Math.max(lo,Math.min(hi,dn(it.today)))},
+    dateOf:o=>iso(t.base()+o),
+    min:()=>dn(S().starts_on)-t.base(),
+    max:()=>dn(S().ends_on)-t.base(),
+    label:o=>'День '+(t.base()+o-dn(S().starts_on)+1)+' / '+(dn(S().ends_on)-dn(S().starts_on)+1),
+    rows(o){
+      const day=t.dateOf(o)
+      return it.events.filter(e=>e.day===day).sort((a,b)=>a.start.localeCompare(b.start))
+        .map(e=>[e.title,e.place||KIND[e.kind]||'',e.start+' – '+e.end+' · '+(KIND[e.kind]||'Событие')+(e.place?' · '+e.place:''),'ev',e.start])
+    },
+    upcoming(){return it.events.filter(e=>e.day>it.today||(e.day===it.today&&e.end>it.time)).sort((a,b)=>(a.day+a.start).localeCompare(b.day+b.start))[0]},
+    urgent(){
+      for(const [test,line] of NOW){const i=td.items.find(test);if(i)return line(i)}
+      return null
+    },
+    hero(){
+      const u=t.urgent(),e=t.upcoming()
+      if(u){
+        const g=shelf.find(x=>x.key===u[2])
+        return `<section class="nextBox">${g?`<span>${slip(g)}</span>`:''}<div><small><i></i> СЕЙЧАС</small><h2>${u[0]}</h2><small>${u[1]}</small><a class="gold" href="/app/">Открыть в приложении ›</a></div></section>`
+      }
+      if(e){
+        const when=e.day===it.today?(e.start<=it.time?'Сейчас · '+e.start:'Сегодня · '+e.start):e.day.slice(8,10)+'.'+e.day.slice(5,7)+' · '+e.start
+        return `<section class="nextBox"><div><small><i></i> ДАЛЬШЕ</small><h2>${e.title}</h2><small>${when}${e.place?' · '+e.place:''}</small></div></section>`
+      }
+      return `<section class="nextBox"><div><small><i></i> СЕГОДНЯ</small><h2>Свободный день</h2><small>Новое событие появится здесь</small></div></section>`
+    },
+    feed(){
+      return td.feed.filter(f=>FEED[f.kind]).map(f=>{const [title,note,art]=FEED[f.kind](f);return {key:'f'+f.id,title,note,art,at:f.at}})
+    },
+    notes(){
+      return Object.fromEntries(t.feed().map(f=>[f.key,[f.title+(f.note?' · '+f.note:''),Date.parse(f.at)||Date.now()]]))
+    },
+    mail(){
+      const rows=t.feed(),n=rows.filter(f=>!seen.has(f.key)).length
+      const name=document.getElementById('name19')?.textContent||'Игрок'
+      const time=iso8=>{const d=new Date(Date.parse(iso8)+288e5);return d.toISOString().slice(11,16)}
+      return `<div class="mail14"><div class="id14">${badge()}<span>${name}<small><i></i> На связи　·　海南</small></span></div><div class="mailFolder"><div class="mailHead">${envelope} Что нового <button data-plan="readAll" ${n?'':'disabled'}>${n?'Прочитать все':'Все прочитано'}</button></div>
+ ${rows.length?rows.map(f=>`<button class="mailRow ${seen.has(f.key)?'opened':''}" data-plan="seen_${f.key}">${portrait(f.art)}<span><b>${f.title}</b><small>${f.note||'Подробности в приложении'}</small></span><time>${time(f.at)}<i></i></time></button>`).join(''):'<p class="free19">Пока ничего нового. Здесь появятся оценки дневника, призы и попытки кейсов.</p>'}</div>${navTabs(true)}</div>`
+    },
+    persist(){try{localStorage.setItem('zhidao.today.seen.'+S().id,JSON.stringify([...seen].filter(k=>/^f\d+$/.test(k))))}catch{}}
+  }
+  return t
+})()
 const plans=[
  ['Встреча группы','Главный вход','Уточни место встречи у вожатого. Повтори фразу «我们在哪儿集合？»','profile'],
  ['Знакомство с кампусом','Университет','Найди в разговорнике, как спросить дорогу в библиотеку.','profile'],
@@ -645,6 +732,7 @@ const plans=[
  ['Финал сезона','Актовый зал','Загляни в рейтинг и посмотри на результаты команды.','rating']
 ]
 function agenda(){
+ if(todayLive.active())return todayLive.rows(sheetDay)
  const end=['Итоги дня','Командный сбор','Сверь своё место в рейтинге и прогресс сезона.','rating']
  if(!sheetDay){
   let live=hh(inviteAt||startAt)
@@ -667,16 +755,17 @@ function sky(){
 }
 function slip(g=shelf[3]){return `<span class="dvd" data-os-paint="${pair(g)}">${jacket(g)}</span>`}
 function flipPage(){
- let d=local(anchor+dayMs*sheetDay),rows=agenda()
+ let live=todayLive.active(),d=live?new Date(todayLive.dateOf(sheetDay)+'T00:00:00Z'):local(anchor+dayMs*sheetDay),rows=agenda()
  return `<div class="paperDay"><div class="binders"><i></i><i></i><i></i><i></i></div>
- <div class="calendarHead"><button data-plan="prev" aria-label="Предыдущий день" ${sheetDay===-4?'disabled':''}>${ico.left}</button>
- <button data-plan="today" class="leaf"><span class="squareDate">${pad(d.getUTCDate())}</span><span><b>${daysRU[d.getUTCDay()]}</b><small>${d.getUTCDate()} ${monthRU[d.getUTCMonth()]}</small></span><em>День ${5+sheetDay} / 7</em></button><button data-plan="next" aria-label="Следующий день" ${sheetDay===2?'disabled':''}>${ico.right}</button></div>
- ${detail<0?rows.map(([name,place,desc,k,t],i)=>`<button class="slot ${k==='invite'?'focusRow':''}" data-plan="item${i}"><time>${t}</time><i></i><span>${name}<small>${place}</small></span>${ico.right}</button>`).join(''):itemDesc(rows[detail])}</div>`
+ <div class="calendarHead"><button data-plan="prev" aria-label="Предыдущий день" ${(live?sheetDay<=todayLive.min():sheetDay===-4)?'disabled':''}>${ico.left}</button>
+ <button data-plan="today" class="leaf"><span class="squareDate">${pad(d.getUTCDate())}</span><span><b>${daysRU[d.getUTCDay()]}</b><small>${d.getUTCDate()} ${monthRU[d.getUTCMonth()]}</small></span><em>${live?todayLive.label(sheetDay):'День '+(5+sheetDay)+' / 7'}</em></button><button data-plan="next" aria-label="Следующий день" ${(live?sheetDay>=todayLive.max():sheetDay===2)?'disabled':''}>${ico.right}</button></div>
+ ${detail<0?(live&&!rows.length?'<div class="explain"><div>На этот день ничего не запланировано.</div></div>':'')+rows.map(([name,place,desc,k,t],i)=>`<button class="slot ${k==='invite'?'focusRow':''}" data-plan="item${i}"><time>${t}</time><i></i><span>${name}<small>${place}</small></span>${ico.right}</button>`).join(''):itemDesc(rows[detail])}</div>`
 }
 function itemDesc([name,place,desc,k,t]){
- return `<div class="explain"><button data-plan="list">‹ Расписание</button><b>${t}　${name}</b><small>${place}</small><div>${desc}</div><button data-plan="${k}">${({private:'К сообщению',profile:'Мой пропуск',rating:'Рейтинг',invite:inviteAt?'Войти в лобби':'Приглашение в демо'})[k]||'Открыть демо'}　›</button></div>`
+ return `<div class="explain"><button data-plan="list">‹ Расписание</button><b>${t}　${name}</b><small>${place}</small><div>${desc}</div>${k==='ev'?'':`<button data-plan="${k}">${({private:'К сообщению',profile:'Мой пропуск',rating:'Рейтинг',invite:inviteAt?'Войти в лобби':'Приглашение в демо'})[k]||'Открыть демо'}　›</button>`}</div>`
 }
 function invitation(){
+ if(todayLive.active())return todayLive.hero()
  return `<section class="nextBox"><button data-plan="case" aria-label="Коробка Протокол 60">${slip()}</button><div><small><i></i> ${inviteAt?'ЛОББИ ОТКРЫТО':'ДО ИГРЫ'} <strong id="remain">${inviteAt?'8 игроков':remaining()}</strong></small><h2>Протокол 60</h2><button class="gold" data-plan="invite">${inviteAt?'Войти в лобби':'Получить приглашение'} ›</button></div></section>`
 }
 function navTabs(inbox){
@@ -693,9 +782,20 @@ function tickDay(){return;
  if(!inviteAt)$('remain').textContent=remaining()
 }
 setInterval(tickDay,1000)
+setInterval(()=>{
+ if(!todayLive.active()||page!=='day'||!$('hrs'))return
+ const d=local(Date.now()),sec=d.getUTCSeconds(),m=d.getUTCMinutes(),h=d.getUTCHours()
+ $('hnTime').textContent=hh(Date.now())
+ ;[h*30+m/2,m*6+sec/10,sec*6].forEach((a,i)=>$(['hrs','mins','secs'][i]).style.transform='rotate('+a+'deg)')
+},1000)
+setInterval(()=>{
+ if(!todayLive.active()||document.hidden||!['day','inbox'].includes(page)||detail>=0)return
+ todayLive.sync().then(()=>{if(['day','inbox'].includes(page))redrawPlan()},()=>{})
+},60000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickDay()})
 function portrait(k){return `<span class="photo14 ${k}"><img src="${mailArt[k]}" alt=""></span>`}
 function messenger(){
+ if(todayLive.active())return todayLive.mail()
  let msgs=notes(),n=Object.keys(msgs).filter(k=>!seen.has(k)).length
  if(chat)return conversation()
  return `<div class="mail14"><div class="id14">${badge()}<span>Игрок 07<small><i></i> На связи　·　海南</small></span><b>ДЕМО</b></div><div class="mailFolder"><div class="mailHead">${envelope} Сообщения <button data-plan="readAll" ${n?'':'disabled'}>${n?'Прочитать все':'Все прочитаны'}</button></div>
@@ -722,7 +822,7 @@ function redrawPlan(){
  if(page==='inbox'&&chat){let thread=q('.log14');thread.scrollTop=thread.scrollHeight}
 }
 function goPlanner(k){if(page===k)redrawPlan();else openPanel(k)}
-function markSeen(k){seen.add(k);save('mail'+episode,[...seen]);syncNotes()}
+function markSeen(k){seen.add(k);if(todayLive.active())todayLive.persist();else save('mail'+episode,[...seen]);syncNotes()}
 function dismissPop(){clearTimeout(ringTimer);$('alertBox').hidden=true}
 function announce(manual=false){
  let activeItem=page==='day'&&sheetDay===0&&detail>=0?agenda()[detail][3]:''
@@ -748,12 +848,13 @@ function plannerClick(e){
  if(k==='weather'){weather=(weather+1)%3;save('sky17',weather);syncClimate17();q('.sky').outerHTML=sky();tickDay()}
  else if(k==='today'){sheetDay=0;detail=-1;goPlanner('day')}
  else if(k==='prev'||k==='next'||k==='list'||k.startsWith('item')){
- sheetDay=Math.max(-4,Math.min(2,sheetDay+(k==='next'?1:k==='prev'?-1:0)));detail=k.startsWith('item')?+k.slice(4):-1
+ sheetDay=Math.max(todayLive.active()?todayLive.min():-4,Math.min(todayLive.active()?todayLive.max():2,sheetDay+(k==='next'?1:k==='prev'?-1:0)));detail=k.startsWith('item')?+k.slice(4):-1
  q('.flipSlot').innerHTML=flipPage()
  if(!reduced.matches)q('.paperDay').animate([{transform:'perspective(680px) rotateX(-54deg)',opacity:.44},{transform:'none',opacity:1}],{duration:325,easing:'ease-out'})
  }
  else if(k==='mail'){chat='';goPlanner('inbox')}
  else if(k==='readAll'){Object.keys(notes()).forEach(markSeen);redrawPlan()}
+ else if(k.startsWith('seen_')){markSeen(k.slice(5));redrawPlan()}
  else if(k==='private'||k.startsWith('chat')){chat=k==='private'?'agent':k.slice(4);markSeen(chat);goPlanner('inbox')}
  else if(k.startsWith('reply')){let i=+k.slice(-1);if(!asked.includes(i))asked.push(i);save('asked'+episode,asked);redrawPlan()}
  else if(k==='notify'||k==='invite'&&!inviteAt){announce(true)}
@@ -2109,8 +2210,12 @@ function update(){stereo18.sync(); $('now').hidden=fold;$('windows').classList.t
 }
 function hide(){if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
 function openPanel(k){
- if(k==='profile'||k==='day'){account19.show();return}
- if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album'].includes(k)&&!/^base[0-3]$/.test(k))return
+ if(k==='profile'){account19.show();return}
+ if((k==='day'||k==='inbox')&&window.account19?.shop?.sid?.()&&!todayLive.fresh()){
+  todayLive.sync().then(()=>openPanel(k),()=>toast('Сегодня не открылось: нет связи'))
+  return
+ }
+ if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox'].includes(k)&&!/^base[0-3]$/.test(k))return
  if(animating)return
  if(k==='sound'){cfg.sound=!cfg.sound;stereo18.sync();save('prefs',cfg);if(cfg.sound)tone(true);k='prefs'}
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
