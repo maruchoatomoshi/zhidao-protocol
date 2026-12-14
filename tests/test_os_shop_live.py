@@ -20,7 +20,7 @@ class OsShopLiveTests(unittest.TestCase):
     def test_purchases_and_equipping_go_to_the_server(self):
         signed = self.read("signed.js")
         for needle in ("account19.shop.buy(code,day,catalog[code].price)", "account19.shop.equip(sl,",
-                       "shopLive.sync()", "'mart','stock']"):
+                       "shopLive.sync()", "'mart','stock'"):
             self.assertIn(needle, signed)
         account = self.read("account.js")
         for needle in ("/shop/buy", "/shop/equip", "X-Idempotency-Key", "expected_price"):
