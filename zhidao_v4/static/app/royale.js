@@ -127,9 +127,9 @@
       frame.setAttribute("loading", "eager");
       ctx.frame = frame;
       ctx.ready = false;
-      ctx.holder = node("div", `royale-stage-holder${ctx.big ? " is-big" : ""}`);
+      ctx.holder = node("div", `royale-s3d-holder${ctx.big ? " is-big" : ""}`);
       ctx.holder.append(frame);
-      ctx.rest = node("div", "royale-stage-rest");
+      ctx.rest = node("div", "royale-s3d-rest");
     }
     const first = lead ? lead[0] : ctx.holder;
     if (container.firstChild !== first) container.replaceChildren(...(lead || []), ctx.holder, ctx.rest);
