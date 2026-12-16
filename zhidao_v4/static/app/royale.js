@@ -45,7 +45,7 @@
   let tickSecond = null;
   let introTimer = null;
   let justOut = 0;
-  let fx = null;
+  let awardsAt = null;
   let shuffledAt = 0;
   let quietRefresh = true;
   let refreshing = false;
@@ -164,25 +164,22 @@
     return span;
   }
 
-  function confetti() {
-    if (!moving()) return;
-    if (!fx) {
-      fx = node("div", "royale-fx");
-      fx.setAttribute("aria-hidden", "true");
-      document.body.append(fx);
-    }
-    const layer = node("div");
-    for (let i = 0; i < 56; i += 1) {
+  // Attach to the actual results view, including in native fullscreen.
+  function confetti(host, delay) {
+    if (delay < -2500) return;
+    const layer = node("div", "royale-fx");
+    layer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 64; i += 1) {
       const bit = node("i");
-      bit.style.left = `${Math.random() * 100}%`;
+      bit.style.left = (i * 37 % 101) + "%";
       bit.style.background = CONFETTI[i % CONFETTI.length];
-      bit.style.animationDelay = `${(Math.random() * .3).toFixed(2)}s`;
-      bit.style.animationDuration = "1.4s";
-      bit.style.setProperty("--drift", `${Math.round(Math.random() * 200 - 100)}px`);
+      bit.style.animationDelay = (delay + i * 53 % 480) + "ms";
+      bit.style.animationDuration = (1500 + i * 79 % 500) + "ms";
+      bit.style.setProperty("--drift", (i * 43 % 180 - 90) + "px");
       layer.append(bit);
     }
-    fx.append(layer);
-    setTimeout(() => layer.remove(), 1800);
+    host.append(layer);
+    setTimeout(() => layer.remove(), delay + 2500);
   }
 
   function shake(game) {
@@ -394,39 +391,87 @@
     return parts;
   }
 
+  function trophy() {
+    const cup = node("span", "ry-cup");
+    cup.setAttribute("aria-hidden", "true");
+    cup.innerHTML = `<svg viewBox="0 0 144 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke-linejoin="round" stroke-linecap="round">
+        <path d="M42 20H13Q13 61 53 63M102 20H131Q131 61 91 63" stroke="#b56212" stroke-width="10"/>
+        <path d="M42 18H13Q13 59 53 61M102 18H131Q131 59 91 61" stroke="#ffdf77" stroke-width="6"/>
+        <path d="M66 70H78Q74 94 94 99H50Q70 94 66 70" fill="#f5a62e" stroke="#ffed92" stroke-width="3"/>
+        <path d="M32 10H112Q109 79 72 79Q35 79 32 10Z" fill="#d67a14" stroke="#ffdd69" stroke-width="3"/>
+        <path d="M33 12H101Q99 70 68 75Q39 69 33 12" fill="#ffca39"/>
+        <path d="M40 15Q42 52 60 65Q49 46 51 15" fill="#fff6ae"/>
+        <path d="M31 11H113M50 99H94" stroke="#fff2aa" stroke-width="7"/>
+        <path d="M72 23L78 36L93 38L82 48L85 63L72 55L59 63L62 48L51 38L66 36Z" fill="#ac560b" stroke="#ffef8f" stroke-width="2"/>
+        <path d="M42 103H102L108 120H36Z" fill="#092345" stroke="#ffc442" stroke-width="4"/>
+        <path d="M59 111H85" stroke="#ffdf73" stroke-width="5"/>
+      </g></svg>`;
+    return cup;
+  }
+
+  function prizeText(r) {
+    if (r.prize) return `+${r.prize.stars} ★ · +${r.prize.rep} REP`;
+    return r.limited ? "Приз за сегодня уже получен" : "";
+  }
+
+  function awards(game, stage) {
+    const hall = node("section", "ry-awards");
+    const top = game.results.filter(r => r.place <= 3);
+    const winner = top.find(r => r.place === 1);
+    if (!winner) return hall;
+    const mine = !stage && game.me?.place;
+    const delay = (top.length - 1) * 850;
+    const elapsed = awardsAt === null ? Infinity : Date.now() - awardsAt;
+    const animate = moving() && elapsed < delay + 2500;
+    const enter = (element, at) => {
+      if (!animate || elapsed >= at + 650) return;
+      element.classList.add("ry-enter");
+      element.style.animationDelay = (at - elapsed) + "ms";
+    };
+    hall.append(node("p", "ry-award-title", "Итоги игры"));
+    const hero = node("div", "ry-champion");
+    const text = node("div", "ry-honors");
+    text.append(node("small", null, mine === 1 ? "Вы победили!" : "Первое место"),
+      node("b", null, winner.name));
+    if (mine === 1) {
+      const reward = prizeText(winner);
+      if (reward) text.append(node("span", null, reward));
+    }
+    hero.append(trophy(), text);
+    enter(hero, delay);
+    hall.append(hero);
+    const stands = node("div", "ry-stands");
+    top.sort((a, b) => b.place - a.place).forEach((r, i) => {
+      const slot = node("div", "ry-step ry-rank-" + r.place);
+      const medal = node("span", "ry-medal", String(r.place));
+      medal.setAttribute("aria-label", r.place + " место");
+      slot.append(medal, node("b", null, r.name));
+      if (!stage && mine !== r.place && prizeText(r)) {
+        slot.append(node("small", "ry-payout", prizeText(r)));
+      }
+      if (mine === r.place) slot.append(node("small", "ry-you", "Вы"));
+      enter(slot, i * 850);
+      stands.append(slot);
+    });
+    hall.append(stands);
+    if (animate && (stage || (!stageOpen && mine === 1))) confetti(hall, delay + 220 - elapsed);
+    return hall;
+  }
+
   function drawResults(game) {
     const parts = [];
     if (game.cancelled) {
       parts.push(node("p", "royale-meta", "Игру остановил вожатый. Оплаченные воскрешения вернулись"));
       return parts;
     }
-    const place = game.me && game.me.place;
-    if (place === 1) {
-      const win = node("section", "royale-win");
-      win.append(node("b", null, "ПОБЕДА!"), node("p", null, "Вы — последний выживший смены"));
-      parts.push(win);
-    } else if (place && place <= 3) {
-      parts.push(node("p", "royale-meta is-ok", `Вы в тройке лучших: ${place} место`));
-    }
-    // Тройка — на подиуме, как в рейтинге: золото, серебро, бронза с
-    // инициалами. Раньше итог смены был просто нумерованным списком.
-    const prizeText = (r) => (r.prize ? `+${r.prize.stars}★ · +${r.prize.rep} REP` : r.limited ? "приз сегодня уже был" : "");
-    const top = game.results.filter((r) => r.place <= 3);
-    if (top.length) {
-      const podium = node("div", "podium royale-results-podium");
-      [[2, "second"], [1, "first"], [3, "third"]].forEach(([placeNo, cls]) => {
-        const r = top.find((row) => row.place === placeNo);
-        if (!r) return;
-        const slot = node("div", `podium-slot ${cls}${placeNo === place ? " is-you" : ""}`);
-        const face = node("span", "podium-avatar cosmetic-avatar");
-        face.setAttribute("aria-hidden", "true");
-        window.ZhidaoAvatar?.paint(face, r.name);
-        slot.append(face, node("span", "podium-rank", String(placeNo)), node("b", "podium-name", r.name));
-        const prize = prizeText(r);
-        if (prize) slot.append(node("small", "podium-rep", prize));
-        podium.append(slot);
-      });
-      parts.push(podium);
+    const place = game.me?.place;
+    parts.push(awards(game, false));
+    if (place && place > 1) {
+      const row = game.results.find(r => r.place === place);
+      const receipt = node("p", "royale-meta is-ok", "Ваше место — " + place);
+      if (row && prizeText(row)) receipt.append(node("b", "ry-receipt", prizeText(row)));
+      parts.push(receipt);
     }
     const rest = game.results.filter((r) => r.place > 3);
     if (rest.length) {
@@ -441,7 +486,6 @@
       });
       parts.push(list);
     }
-    if (place && place > 3) parts.push(node("p", "royale-meta", `Ваше место: ${place}`));
     return parts;
   }
 
@@ -543,7 +587,9 @@
     const bar = node("div", "royale-stage-bar");
     bar.append(logo(false), button("royale-stage-close", "×", closeStage));
     const parts = [bar];
-    stage.dataset.ryView = game?.intro_until ? "intro" : game?.status || "idle";
+    const view = game?.intro_until ? "intro" : game?.status || "idle";
+    if (stage.dataset.ryView !== view) stage.scrollTop = 0;
+    stage.dataset.ryView = view;
     bar.lastElementChild.setAttribute("aria-label", "Закрыть большой экран");
     if (!game) {
       parts.push(logo(true), node("p", "royale-stage-title", "Ждём лобби"));
@@ -579,16 +625,11 @@
     } else if (game.cancelled) {
       parts.push(node("p", "royale-stage-title", "Игра остановлена"));
     } else {
-      const podium = node("div", "royale-podium");
-      game.results.slice(0, 3).forEach((r) => {
-        const place = node("div", `royale-podium-place is-place-${r.place}`);
-        place.append(node("span", null, String(r.place)), node("b", null, r.name));
-        podium.append(place);
-      });
+      parts.push(awards(game, true));
       const rest = node("ol", "royale-stage-rest");
       rest.start = 4;
-      game.results.slice(3).forEach((r) => rest.append(node("li", null, r.name)));
-      parts.push(logo(true), node("p", "royale-stage-title", "Победители"), podium, rest);
+      game.results.filter(r => r.place > 3).forEach(r => rest.append(node("li", null, r.name)));
+      if (rest.children.length) parts.push(rest);
     }
     stage.replaceChildren(...parts);
   }
@@ -606,7 +647,7 @@
   function closeStage() {
     stageOpen = false;
     $("royaleStage").hidden = true;
-    if (fx) fx.replaceChildren();
+    $("royaleStage").querySelector(".royale-fx")?.remove();
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     schedule();
   }
@@ -621,6 +662,12 @@
     const freshReveal = Boolean(revealKey && revealKey !== seenReveal);
     if (!stageOpen || !revealKey) waveStart = null;
     else if (freshReveal && moving()) waveStart = Date.now();
+    if (!game || game.status !== "over" || game.cancelled) awardsAt = null;
+    else if (celebrated !== game.id) {
+      celebrated = game.id;
+      awardsAt = moving() ? Date.now() : null;
+      if (stageOpen || game.me?.place === 1) sound("win");
+    }
     renderPanel(freshRound, freshReveal);
     if (stageOpen) renderStage(freshRound, freshReveal);
     if (freshRound) {
@@ -635,21 +682,6 @@
     if (freshReveal) {
       seenReveal = revealKey;
       if (stageOpen) shake(game);
-    }
-    if (game && game.status === "over" && !game.cancelled && celebrated !== game.id) {
-      celebrated = game.id;
-      if (stageOpen) confetti();
-      if (stageOpen || (game.me && game.me.place === 1)) sound("win");
-      // Игроку — свой финал: раньше победа смены отмечалась только звуком.
-      const place = !stageOpen && game.me && game.me.place;
-      if (place) {
-        const row = (game.results || []).find((r) => r.place === place);
-        const prize = row && row.prize ? `+${row.prize.stars}★ · +${row.prize.rep} REP` : "";
-        window.ZhidaoRetro?.finale(place <= 3
-          ? { kind: "win", title: place === 1 ? "ПОБЕДА!" : `${place} МЕСТО`, sub: prize || "Тройка лучших смены" }
-          : { kind: "lose", title: "ИГРА ОКОНЧЕНА", sub: `Ваше место: ${place}` });
-        window.ZhidaoGameShell?.cue(place <= 3 ? "win" : "lose", "royale");
-      }
     }
     clearTimeout(introTimer);
     if (game && game.intro_until && !document.hidden && (onGames() || stageOpen)) {
@@ -672,7 +704,7 @@
     }
     quietRefresh = false;
     // Уже законченную игру, открытую позже, не празднуем заново.
-    if (first && after && after.status === "over") celebrated = after.id;
+    if (first && after && after.status === "over") { celebrated = after.id; awardsAt = null; }
     const wasMe = before && before.me;
     const nowMe = after && after.me;
     if (wasMe && nowMe && wasMe.alive && nowMe.alive === false) {
@@ -823,7 +855,9 @@
   });
   function stopEffects() {
     if (!moving()) {
-      fx?.replaceChildren();
+      awardsAt = null;
+      document.querySelectorAll(".ry-enter").forEach(item => item.classList.remove("ry-enter"));
+      document.querySelectorAll(".royale-fx").forEach(layer => layer.remove());
       $("royaleStage").classList.remove("is-shake");
       document.querySelectorAll("#royaleStage, #royaleBody").forEach(host =>
         host.getAnimations({ subtree:true }).forEach(animation => animation.cancel()));

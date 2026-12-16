@@ -24,16 +24,16 @@ def blob(data):
 old, new = {}, {}
 index = app / 'index.html'
 html = old[index] = read(index)
-for name, base, version, studio, previous in [
-    ('royale.css','0164624abfb1c72417573377116101fe715aee91','9df13d9a18','9e78313ec133fcbf1ec77baed2bf7a23f8ad08f3','e9f4763d2b'),
-    ('royale.js','c5a6165fdf90b83491fc40d8931090a1d706eb45','15e2ebb1ee','3244c5b55cd307f8014eea2dec72a5ac90a35af8','14775e3056')]:
+for name, base, version, studio, previous, duel, last in [
+    ('royale.css','0164624abfb1c72417573377116101fe715aee91','9df13d9a18','9e78313ec133fcbf1ec77baed2bf7a23f8ad08f3','e9f4763d2b','71ef86ea0ae0d5d60e3dac4416a987605d796d68','c598004478'),
+    ('royale.js','c5a6165fdf90b83491fc40d8931090a1d706eb45','15e2ebb1ee','3244c5b55cd307f8014eea2dec72a5ac90a35af8','14775e3056','468705fb6e0f2621140fd34df2e25d61d05b22ec','95d9a8e9d2')]:
     path = app / name
     old[path], new[path] = read(path), source(path)
-    if old[path] != new[path] and blob(old[path]) not in (base, studio):
+    if old[path] != new[path] and blob(old[path]) not in (base, studio, duel):
         raise SystemExit(f'Unexpected {path} ({blob(old[path])}). Nothing installed.')
     prefix = ('"./'+name+'?v=').encode()
     tag = prefix + hashlib.sha256(new[path]).hexdigest()[:10].encode() + b'"'
-    for known in (version, previous):
+    for known in (version, previous, last):
         html = html.replace(prefix + known.encode() + b'"', tag)
     if html.count(tag) != 1 or html.count(prefix) != 1:
         raise SystemExit(f'Unexpected {name} link. Nothing installed.')

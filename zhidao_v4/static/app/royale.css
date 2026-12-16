@@ -67,13 +67,6 @@
 .royale-avatar.is-out { background: #3a3446; color: #7c7390; opacity: .35; }
 :root[data-motion="full"] .royale-avatar { transition: opacity .6s steps(6), transform .6s steps(6), background .6s steps(6); }
 :root[data-motion="full"] .royale-avatar.is-out { transform: scale(.82); }
-.royale-podium { display: flex; justify-content: center; align-items: flex-end; gap: 16px; }
-.royale-podium-place { display: grid; justify-items: center; gap: 8px; min-width: 160px; padding: 16px; border-radius: 12px 12px 0 0; background: #ffffff18; }
-.royale-podium-place span { font: 700 48px/1 "Courier New", monospace; }
-.royale-podium-place b { font: 700 clamp(18px, 2.4vw, 32px)/1.2 Tahoma, sans-serif; }
-.royale-podium-place.is-place-1 { order: 2; min-height: 220px; background: linear-gradient(#ffd54a55, #ffffff10); }
-.royale-podium-place.is-place-2 { order: 1; min-height: 170px; }
-.royale-podium-place.is-place-3 { order: 3; min-height: 130px; }
 
 /* --- шоу (доработка 2026-09-13): логотип, бегущая строка, заставка, эффекты ------------------ */
 .royale-logo {
@@ -141,13 +134,9 @@
 :root[data-motion="full"] .royale-stage.is-shake { animation: royale-shake .6s steps(6); }
 @keyframes royale-shake { 20% { transform: translate(-12px, 4px); } 40% { transform: translate(10px, -6px); } 60% { transform: translate(-8px, 6px); } 80% { transform: translate(6px, -2px); } }
 
-.royale-fx { position: fixed; inset: 0; z-index: 9001; pointer-events: none; overflow: hidden; }
-.royale-fx i { position: absolute; top: -20px; width: 10px; height: 16px; animation: royale-confetti 3.4s steps(24) forwards; }
+.royale-fx { position: fixed; inset: 0; top:0; left:0; right:0; bottom:0; z-index: 9001; pointer-events: none; overflow: hidden; }
+.royale-fx i { position: absolute; top: -20px; width: 10px; height: 16px; animation: royale-confetti 2s linear forwards; }
 @keyframes royale-confetti { to { transform: translate(var(--drift, 0), 110vh) rotate(720deg); } }
-:root[data-motion="full"] .royale-podium-place { animation: royale-podium .9s steps(9) both; }
-:root[data-motion="full"] .royale-podium-place.is-place-2 { animation-delay: .4s; }
-:root[data-motion="full"] .royale-podium-place.is-place-1 { animation-delay: .8s; }
-@keyframes royale-podium { from { transform: translateY(60%); opacity: 0; } }
 .royale-stage-rest { margin: 0 auto; padding-left: 28px; columns: 2; font: 700 clamp(16px, 1.8vw, 24px)/1.6 Tahoma, sans-serif; color: #d9c8ff; }
 
 .royale-out {
@@ -160,9 +149,6 @@
  :root[data-motion="full"] .royale-out.is-just-out {animation:ry-exit .55s ease-out both}
  @keyframes ry-exit {from{transform:translateY(-8px);box-shadow:inset 0 0 32px #ff886777}}
 }
-.royale-win { display: grid; gap: 4px; justify-items: center; padding: 14px; border: 2px solid #f0a800; border-radius: 10px; background: linear-gradient(180deg, #fff6c8, #ffd54a); text-align: center; }
-.royale-win b { font: 900 32px/1.1 "Arial Black", Impact, sans-serif; color: #8a4b00; text-shadow: 1px 1px 0 #fff; }
-.royale-win p { margin: 0; font: 700 14px/1.4 Tahoma, sans-serif; color: #5a3d00; }
 
 /* Этап 2: финальная дуэль, тоны, числа, зеркальный иероглиф. */
 .royale-hanzi.is-mirror { display: inline-block; transform: scaleX(-1); }
@@ -190,12 +176,7 @@
 :root[data-theme="dark"] .royale-option.is-wrong { background: #3a1210; color: #ffb0a8; }
 :root[data-theme="dark"] .royale-meta.is-ok { color: #5fd88a; }
 
-/* Итог смены у игрока — подиум рейтинга (разметка .podium из aero.css),
-   поднимается при показе: второе, третье, и первое — последним. */
-.royale-results-podium { margin: 4px 0 8px; }
-:root[data-motion="full"] .royale-results-podium .podium-slot { animation: podium-rise 560ms cubic-bezier(.2, .75, .22, 1) both; }
-:root[data-motion="full"] .royale-results-podium .podium-slot.third { animation-delay: 120ms; }
-:root[data-motion="full"] .royale-results-podium .podium-slot.first { animation-delay: 260ms; }
+
 
 /* Studio lights match the blue and gold stage on the season cover. */
 #royaleWindow,#royaleStage {
@@ -343,8 +324,6 @@ html[data-game-full] #royaleWindow[data-catalog] {top:0;bottom:0;left:0;right:0;
  #royaleStage .royale-options {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
  #royaleStage .royale-options>[data-letter] {font-size:clamp(20px,2vw,36px);min-height:12vh}
 }
-#royaleBody .podium-rep {color:var(--gold);font:700 13px/1.35 var(--face)}
-#royaleBody .podium-name {color:white}
 #royaleStage .royale-marquee {background:#021536}
 :root:not([data-motion="full"]) #royaleStage .royale-marquee-track {width:auto;text-align:center}
 :root:not([data-motion="full"]) #royaleStage .royale-marquee-track span {white-space:normal;flex:1}
@@ -402,3 +381,54 @@ html[data-game-full] #royaleWindow[data-catalog] {top:0;bottom:0;left:0;right:0;
 @media (prefers-reduced-motion:reduce) {
  #royaleBody *,#royaleStage * {animation:none!important;transition:none!important}
 }
+
+/* Award ceremony */
+.ry-awards {
+ --unit:clamp(13px,4vw,18px);font-size:var(--unit);text-align:center;
+ background:radial-gradient(ellipse at 50% 30%,#215ba4a6,#061839c9 74%),
+ url(./assets/games/cover-royale.webp) center/cover;
+ border:1px solid #4c8ccb;border-radius:25px 8px;box-shadow:inset 0 0 0 3px #072a56,0 8px 28px #0003;
+ padding:1.15em .6em 0;color:white
+}
+.ry-award-title {margin:0;color:var(--ice);font:800 .8em/1.2 var(--face);letter-spacing:.2em;text-transform:uppercase}
+.ry-champion {display:flex;align-items:center;justify-content:center;min-height:9.8em;padding:.65em 0}
+.ry-cup {display:block;width:35%;max-width:8em;flex:none;filter:drop-shadow(0 5px 3px #00122b) drop-shadow(0 0 15px #ffcc505c)}
+.ry-cup svg {width:100%;display:block}
+.ry-honors {min-width:0;padding:0 .4em;text-align:left;overflow-wrap:anywhere}
+.ry-honors small {display:block;color:#ffdf78;letter-spacing:.075em;font:italic 900 .95em/1.3 var(--face);text-transform:uppercase}
+.ry-honors b {display:block;font:900 1.7em/1.15 var(--face);margin:.1em 0;text-shadow:0 3px #021c4c}
+.ry-honors span {display:block;color:#fff0c1;font:700 .9em/1.4 var(--face)}
+.ry-stands {display:flex;align-items:flex-end;justify-content:center;max-width:38em;margin:1.75em auto 0}
+.ry-step {
+ width:32%;margin:0 .6%;padding:0 .22em .7em;min-width:0;
+ border:1px solid var(--metal);border-bottom:none;border-radius:.75em .75em 0 0;
+ background:linear-gradient(180deg,var(--glow),#041635ed 95%);box-shadow:inset 0 3px #fffa,0 -2px 18px #0003
+}
+.ry-rank-1 {order:2;min-height:8.7em;--metal:#ffe582;--glow:#865014;--rim:#af5c09}
+.ry-rank-2 {order:1;min-height:7.2em;--metal:#e7f7ff;--glow:#3b648d;--rim:#5e81a4}
+.ry-rank-3 {order:3;min-height:5.7em;--metal:#ffc095;--glow:#87442b;--rim:#ac5128}
+.ry-medal {
+ display:grid;place-items:center;width:2.12em;height:2.12em;border-radius:50%;margin:-1.06em auto .32em;
+ background:linear-gradient(125deg,var(--metal),white 28%,var(--metal) 50%,var(--rim));color:#1a2440;
+ border:2px solid var(--metal);box-shadow:0 4px 8px #0006,inset 0 0 0 2px var(--rim);
+ font:italic 900 1.35em/1 var(--face)
+}
+.ry-step b {display:block;font:800 1em/1.25 var(--face);overflow-wrap:anywhere}
+.ry-you {display:inline-block;color:#ffe684;font:700 .86em/1.2 var(--face);margin-top:.35em}
+.ry-receipt {display:block;color:var(--gold);margin-top:.3em}
+#royaleStage .ry-awards {--unit:clamp(15px,3.1vh,38px)}
+#royaleStage .ry-champion {min-height:8.4em}
+#royaleStage .ry-honors b {font-size:2.2em}
+#royaleStage .ry-step b {font-size:1.25em}
+#royaleStage .royale-stage-rest {overflow-wrap:anywhere;width:38em;max-width:95%;column-gap:4em;padding-left:2.5em}
+#royaleStage .royale-stage-rest li {break-inside:avoid;padding-left:.3em}
+#royaleBody .royale-results li {overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference) {
+ :root[data-motion="full"] .ry-enter {animation:ry-lift .65s cubic-bezier(.18,.8,.32,1.07) both}
+ @keyframes ry-lift {
+  from {opacity:0;transform:translateY(30px) scale(.88)}
+  65% {opacity:1;transform:translateY(-4px) scale(1.02)}
+  to {opacity:1;transform:none}
+ }
+}
+.ry-payout {display:block;margin:.42em auto 0;font:600 max(12px,.8em)/1.3 var(--face);color:#ffefbf;overflow-wrap:anywhere}
