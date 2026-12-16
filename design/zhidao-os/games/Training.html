@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="ru" data-motion="full"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Протокол 60 · Тренировка</title>
 <style>
 @font-face{font-family:cn;src:url(@cn.otf)}@font-face{font-family:cond;src:url(@oswald-cyrillic.woff2);font-weight:200 700}@font-face{font-family:cond;src:url(@oswald-latin.woff2);font-weight:200 700;unicode-range:U+0000-00FF}
@@ -8,28 +8,60 @@ header{text-shadow:0 3px 4px #001235,0 0 10px #001733;font:italic 700 clamp(27px
 h1{font:700 clamp(42px,9vh,70px) cn;line-height:1.3;margin:14px auto;text-shadow:0 3px 3px #03306b}#py{font:20px Arial;color:#a3f9ff}#answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{font:bold 17px Arial;color:white;background:linear-gradient(#398fd6,#094781 46%,#023366 50%,#021834);box-shadow:inset 0 1px 3px #dcfbff88,0 3px 6px #0005;border-radius:17px 6px;min-height:clamp(53px,8vh,70px);border:1px solid #74cafa;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px)}.bad{background:#852141;border-color:#ffada6}.ok{background:#056151;border-color:#68ffcd}.dim{opacity:.58}#again{color:#481e00;border-color:#ffee97;background:linear-gradient(#fff4b0,#ffd23c 45%,#ffa200 50%,#fd9200);min-height:50px}p{color:#d3e8ff;line-height:1.45;margin:0;font-size:15px}#mark{color:#fff09b;font-weight:bold;font-size:17px}button:focus-visible{outline:3px solid #ffda68}
 @media(max-height:550px) and (orientation:landscape){main{display:grid;grid-template-columns:41% 55%;gap:8px 14px;max-width:850px}header{grid-column:1/3;font-size:24px}small{margin:4px auto;font-size:10px}#screen{padding:11px}h1{margin:4px auto;font-size:38px}#py{font-size:16px}p{font-size:13px}#status{grid-column:1/3}button{font-size:15px}}
 @media(max-height:620px) and (orientation:portrait){main{gap:8px}#screen{padding:11px}h1{margin:7px auto}header{font-size:28px}small{margin:5px}button{font-size:15px}p{font-size:13px}}
+/* Shared studio motifs, standalone OS document */
+main{min-height:100vh;min-height:100dvh;justify-content:space-evenly}
+header b{font-size:1.35em;text-shadow:0 3px #ab5415,0 5px 10px #04122d}
+#screen{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse,#1c5fad,#062653ee 67%,#030f37d9),url(@cover-royale.webp) center/cover}
+#screen:before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:-1;width:90%;padding-bottom:90%;border-radius:50%;background:repeating-conic-gradient(#93d9ff88 0deg 1deg,transparent 1deg 6deg);-webkit-mask:radial-gradient(circle closest-side,transparent 94%,black 95%)}
+#num{color:#ffe087}
+#lamps i{margin:0 2px;border-radius:2px}
+#answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+#answers button{position:relative;padding:8px 6px 8px 36px;overflow-wrap:anywhere;min-height:clamp(56px,10vh,88px);text-transform:capitalize}
+#answers button:before{content:attr(data-letter);position:absolute;left:7px;top:50%;transform:translateY(-50%);width:24px;border-radius:50%;background:linear-gradient(#fff9c9,#ffda70 46%,#ffb631 53%,#ffda79);color:#462704;font:900 14px/24px Arial}
+#answers .ok:before{content:"✓"}
+#answers .bad:before{content:"×"}
+#answers .ok:before,#answers .bad:before{background:white;font-size:18px}
+#status{min-height:66px}
+@media(max-height:500px){#status{min-height:0}#answers button{min-height:46px}}
+
+#screen.ry-spatial{min-height:clamp(222px,37vh,345px);display:flex;flex-direction:column;justify-content:center;padding:12px 4px 28px;text-shadow:0 2px 6px #010923,0 0 8px #001635}
+.ry-rotatable{touch-action:pan-y;cursor:grab}#screen .ry-world.ry-rotatable{pointer-events:auto}#screen.ry-spatial>*:not(canvas){pointer-events:none}
+#screen.ry-spatial:before{display:none}
+.ry-world{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#screen.ry-spatial h1{font-size:clamp(40px,7vh,62px);margin:4px 0}
+#screen.won.ry-spatial>*:not(canvas){visibility:hidden}
+#screen.ry-spatial #num{margin:7px auto 2px}
+@media(max-height:550px){#screen.ry-spatial{min-height:176px;padding:8px 0 12px}}
 </style>
 <main><header>ПРОТОКОЛ <b>60</b><small>ОДИНОЧНАЯ ТРЕНИРОВКА</small></header>
 <section id="screen"><div id="lamps"></div><small id="num"></small><h1 lang="zh" id="han"></h1><div id="py"></div></section>
 <div id="answers"></div><div id="status" aria-live="polite"><p id="mark"></p><p id="hint"></p></div>
 <button id="again" hidden>Сыграть ещё раз</button></main>
+<script src="../royale-studio.js?v=2ca91195b6"></script>
 <script>
+const studio=window.RoyaleStudio?.create()
 const bank=[['海','hǎi','море'],['山','shān','гора'],['水','shuǐ','вода'],['船','chuán','лодка'],['风','fēng','ветер'],['雨','yǔ','дождь'],['太阳','tàiyáng','солнце'],['月亮','yuèliang','луна'],['朋友','péngyou','друг'],['学校','xuéxiào','школа'],['老师','lǎoshī','учитель'],['教室','jiàoshì','класс'],['椰子','yēzi','кокос'],['芒果','mángguǒ','манго'],['茶','chá','чай'],['米饭','mǐfàn','варёный рис'],['鱼','yú','рыба'],['书','shū','книга'],['手机','shǒujī','телефон'],['地图','dìtú','карта'],['机场','jīchǎng','аэропорт'],['火车','huǒchē','поезд'],['商店','shāngdiàn','магазин'],['房间','fángjiān','комната']]
 const $=s=>document.getElementById(s);let index,round,lock
 function mix(list){let a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function lamps(n){$('lamps').innerHTML=round.map((v,i)=>'<i class="'+(i<n?'on':i===n?'now':'')+'"></i>').join('')}
 function show(){
+ $('screen').classList.remove('won')
+ studio?.($('screen'),{mode:'round',rotatable:true})
  lock=false;let current=round[index];lamps(index)
  $('num').textContent='ВОПРОС　'+(index+1)+' / 6'
- $('han').textContent=current[0];$('py').textContent=current[1];$('mark').textContent='Выбери перевод';$('hint').textContent='Шесть слов до победы. Одна ошибка завершит раунд.'
+ $('han').textContent=current[0];$('py').textContent=current[1];$('mark').textContent='Выбери перевод';$('hint').textContent='Ответь верно шесть раз подряд. Одна ошибка завершит раунд.'
  $('answers').replaceChildren()
  for(let item of mix([current,...mix(bank.filter(x=>x!==current)).slice(0,3)])){
- let b=document.createElement('button');b.textContent=item[2];b.dataset.answer=item[0];b.onclick=()=>check(item);$('answers').append(b)
+ let b=document.createElement('button');b.dataset.letter='ABCD'[$('answers').children.length];b.textContent=item[2];b.dataset.answer=item[0];b.onclick=()=>check(item);$('answers').append(b)
  }}
 function check(item){
  if(lock)return;lock=true;let right=round[index];const ok=item===right
  for(let b of $('answers').children){b.disabled=true;b.className=b.dataset.answer===right[0]?'ok':b.dataset.answer===item[0]?'bad':'dim'}
  if(ok){index++;lamps(index)}
+ if(ok&&index===6){
+   $('screen').classList.add('won')
+   studio?.($('screen'),{mode:'awards',rotatable:true,started:Date.now(),places:[1]})
+ }else studio?.($('screen'),{mode:'round',rotatable:true,feedback:ok?'right':'wrong'})
  $('hint').textContent=right.join(' · ')
  if(!ok||index===6){$('mark').textContent=(ok?'Победа! ':'Раунд завершён. ')+index+' из 6';$('again').hidden=false;return}
  $('mark').textContent='Верно!';setTimeout(show,820)

@@ -94,6 +94,36 @@ class EconomyTests(unittest.TestCase):
 
     # --- панель -------------------------------------------------------------------
 
+    def test_journal_permissions_filters_and_actual_amounts(self):
+        url = "/api/v4/seasons/1/economy/journal"
+        self.assertEqual(self.clients["alice"].get(url).status_code, 403)
+        self.wallet("alice", 7)
+        self.grant(stars_delta=-20, rep_delta=3)
+        data = self.clients["architect"].get(url).json()
+        self.assertEqual(len(data["members"]), 2)
+        row = data["items"][0]
+        self.assertEqual((row["stars_delta"], row["rep_after"], row["staff"]), (-7, 3, "Staff"))
+        self.assertEqual(row["reason"], "за смелость")
+        self.assertNotIn("details_json", row)
+        self.assertEqual(self.clients["admin"].get(url, params={"account_id": self.ids["boris"]}).json()["items"], [])
+        self.execute("INSERT INTO v4_seasons(id,code,name,status) VALUES (2,'trip','Trip','draft')")
+        other = self.clients["admin"].get(url.replace("/1/", "/2/")).json()
+        self.assertFalse(other["active"])
+        self.assertEqual(other["items"], [])
+        self.assertEqual(other["members"], [])
+
+    def test_journal_cursor_and_manual_filter(self):
+        self.grant(rep_delta=1)
+        for i in range(26):
+            self.operation("boris", "case.open", 1, i+1, "2026-03-01T10:00:00Z")
+        url = "/api/v4/seasons/1/economy/journal"
+        get = self.clients["staff"].get
+        first = get(url).json()
+        last = get(url, params={"before": first["next"]}).json()
+        self.assertEqual(len({r["id"] for r in first["items"] + last["items"]}), 27)
+        self.assertIsNone(last["next"])
+        self.assertEqual(get(url+"?manual=true").json()["items"], last["items"][-1:])
+
     def test_days_follow_the_season_time_zone_and_count_minted_and_burned(self):
         # 17:30 UTC 10 сентября — это уже 11 сентября в Шанхае.
         self.operation("alice", "diary.rate", 25, 25, "2026-09-10T17:30:00.000Z")

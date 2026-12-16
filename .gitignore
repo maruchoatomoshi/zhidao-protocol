@@ -23,3 +23,6 @@ node_modules/
 
 tools/promo_video/out/
 tools/promo_video/captures/
+
+# Private season audio and partial uploads
+season-music/
