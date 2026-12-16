@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="ru" data-motion="full"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Протокол 60 · Тренировка</title>
 <style>
 @font-face{font-family:cn;src:url(@cn.otf)}@font-face{font-family:cond;src:url(@oswald-cyrillic.woff2);font-weight:200 700}@font-face{font-family:cond;src:url(@oswald-latin.woff2);font-weight:200 700;unicode-range:U+0000-00FF}
@@ -23,17 +23,30 @@ header b{font-size:1.35em;text-shadow:0 3px #ab5415,0 5px 10px #04122d}
 #answers .ok:before,#answers .bad:before{background:white;font-size:18px}
 #status{min-height:66px}
 @media(max-height:500px){#status{min-height:0}#answers button{min-height:46px}}
+
+#screen.ry-spatial{min-height:clamp(222px,37vh,345px);display:flex;flex-direction:column;justify-content:center;padding:12px 4px 28px;text-shadow:0 2px 6px #010923,0 0 8px #001635}
+.ry-rotatable{touch-action:pan-y;cursor:grab}#screen .ry-world.ry-rotatable{pointer-events:auto}#screen.ry-spatial>*:not(canvas){pointer-events:none}
+#screen.ry-spatial:before{display:none}
+.ry-world{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#screen.ry-spatial h1{font-size:clamp(40px,7vh,62px);margin:4px 0}
+#screen.won.ry-spatial>*:not(canvas){visibility:hidden}
+#screen.ry-spatial #num{margin:7px auto 2px}
+@media(max-height:550px){#screen.ry-spatial{min-height:176px;padding:8px 0 12px}}
 </style>
 <main><header>ПРОТОКОЛ <b>60</b><small>ОДИНОЧНАЯ ТРЕНИРОВКА</small></header>
 <section id="screen"><div id="lamps"></div><small id="num"></small><h1 lang="zh" id="han"></h1><div id="py"></div></section>
 <div id="answers"></div><div id="status" aria-live="polite"><p id="mark"></p><p id="hint"></p></div>
 <button id="again" hidden>Сыграть ещё раз</button></main>
+<script src="../royale-studio.js?v=2ca91195b6"></script>
 <script>
+const studio=window.RoyaleStudio?.create()
 const bank=[['海','hǎi','море'],['山','shān','гора'],['水','shuǐ','вода'],['船','chuán','лодка'],['风','fēng','ветер'],['雨','yǔ','дождь'],['太阳','tàiyáng','солнце'],['月亮','yuèliang','луна'],['朋友','péngyou','друг'],['学校','xuéxiào','школа'],['老师','lǎoshī','учитель'],['教室','jiàoshì','класс'],['椰子','yēzi','кокос'],['芒果','mángguǒ','манго'],['茶','chá','чай'],['米饭','mǐfàn','варёный рис'],['鱼','yú','рыба'],['书','shū','книга'],['手机','shǒujī','телефон'],['地图','dìtú','карта'],['机场','jīchǎng','аэропорт'],['火车','huǒchē','поезд'],['商店','shāngdiàn','магазин'],['房间','fángjiān','комната']]
 const $=s=>document.getElementById(s);let index,round,lock
 function mix(list){let a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function lamps(n){$('lamps').innerHTML=round.map((v,i)=>'<i class="'+(i<n?'on':i===n?'now':'')+'"></i>').join('')}
 function show(){
+ $('screen').classList.remove('won')
+ studio?.($('screen'),{mode:'round',rotatable:true})
  lock=false;let current=round[index];lamps(index)
  $('num').textContent='ВОПРОС　'+(index+1)+' / 6'
  $('han').textContent=current[0];$('py').textContent=current[1];$('mark').textContent='Выбери перевод';$('hint').textContent='Ответь верно шесть раз подряд. Одна ошибка завершит раунд.'
@@ -45,6 +58,10 @@ function check(item){
  if(lock)return;lock=true;let right=round[index];const ok=item===right
  for(let b of $('answers').children){b.disabled=true;b.className=b.dataset.answer===right[0]?'ok':b.dataset.answer===item[0]?'bad':'dim'}
  if(ok){index++;lamps(index)}
+ if(ok&&index===6){
+   $('screen').classList.add('won')
+   studio?.($('screen'),{mode:'awards',rotatable:true,started:Date.now(),places:[1]})
+ }else studio?.($('screen'),{mode:'round',rotatable:true,feedback:ok?'right':'wrong'})
  $('hint').textContent=right.join(' · ')
  if(!ok||index===6){$('mark').textContent=(ok?'Победа! ':'Раунд завершён. ')+index+' из 6';$('again').hidden=false;return}
  $('mark').textContent='Верно!';setTimeout(show,820)

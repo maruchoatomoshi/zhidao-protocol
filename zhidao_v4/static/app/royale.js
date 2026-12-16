@@ -45,6 +45,24 @@
   let tickSecond = null;
   let introTimer = null;
   let justOut = 0;
+  const studio = window.RoyaleStudio?.create();
+  function projectStudio() {
+    if (!studio) return;
+    const game = data?.game;
+    const area = $(stageOpen ? "royaleStage" : "royaleBody");
+    const mount = area.querySelector(".royale-question, .royale-intro, .ry-awards") ||
+      area.querySelector(":scope > .royale-logo");
+    const mode = mount?.classList.contains("ry-awards") ? "awards" :
+      mount?.classList.contains("royale-intro") ? "intro" :
+      mount?.classList.contains("royale-question") ? "round" : "lobby";
+    const q = game?.question;
+    const timed = mode === "round" && game.status === "question" && q?.seconds;
+    const feedback = game?.status === "reveal" && game.me?.choice != null ?
+      (game.me.choice === game.reveal.answer ? "right" : "wrong") : null;
+    studio(mount, { mode, feedback:stageOpen ? null : feedback, duel:q?.final, started:awardsAt,
+      deadline:timed ? timeOf(q.deadline) : 0, duration:timed ? q.seconds*1000 : 1,
+      places:(game?.results || []).filter(r => r.place <= 3).map(r => r.place).sort((a,b) => b-a) });
+  }
   let awardsAt = null;
   let shuffledAt = 0;
   let quietRefresh = true;
@@ -647,6 +665,7 @@
   function closeStage() {
     stageOpen = false;
     $("royaleStage").hidden = true;
+    projectStudio();
     $("royaleStage").querySelector(".royale-fx")?.remove();
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     schedule();
@@ -670,6 +689,7 @@
     }
     renderPanel(freshRound, freshReveal);
     if (stageOpen) renderStage(freshRound, freshReveal);
+    projectStudio();
     if (freshRound) {
       seenRound = roundKey;
       tickSecond = null;
@@ -729,6 +749,7 @@
       data = null;
       signature = "";
       renderPanel(false, false);
+      projectStudio();
       return;
     }
     if (refreshing) return;
@@ -843,6 +864,7 @@
     note = "";
     if (stageOpen) closeStage();
     renderPanel(false, false);
+    projectStudio();
     if (onGames()) refresh();
   });
   window.addEventListener("zhidao:screen", (event) => {
@@ -876,4 +898,5 @@
     if (!document.hidden && (onGames() || stageOpen) && !busy) refresh();
   });
   renderPanel(false, false);
+  projectStudio();
 }());
