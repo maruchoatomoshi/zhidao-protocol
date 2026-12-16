@@ -205,14 +205,47 @@
 
   // Пиньинь под вариантом — в «лишнем слове» на ранних ступенях.
   function withHint(element, question, index) {
+    element.dataset.letter = String.fromCharCode(65 + index);
     const hint = question.hints && question.hints[index];
     if (hint) element.append(node("small", "royale-hint", hint));
     return element;
   }
 
+  function scoreboard(game, fresh = false) {
+    const reveal = game.status === "reveal";
+    const row = node("div", "ry-score");
+    const stat = (label, value) => {
+      const col = node("div", "ry-stat");
+      const num = node("strong");
+      num.append(value);
+      col.append(node("small", null, label), num);
+      row.append(col);
+    };
+    stat("Раунд", String(game.round).padStart(2, "0"));
+    stat("В игре", game.alive + " / " + game.starters);
+    if (reveal) stat("Выбыло", roll(game.reveal.eliminated, fresh));
+    else stat("Ответили", String(game.answered));
+    const clock = countdown(reveal ? game.reveal.until : game.question.deadline, !reveal);
+    stat(reveal ? "Пауза" : "Время", clock);
+    if (!reveal && game.question.seconds > 0) {
+      clock.dataset.duration = String(game.question.seconds * 1000);
+      updateRail(clock, row);
+    }
+    return row;
+  }
+
+  function updateRail(clock, row) {
+    const remaining = Number(clock.dataset.until) - Date.now();
+    const ratio = Math.max(0, Math.min(1, remaining / Number(clock.dataset.duration)));
+    row.style.setProperty("--time", String(ratio));
+    row.classList.toggle("ry-urgent", remaining <= 3000);
+  }
+
   function prompt(question, big, fresh) {
     const box = node("div", `royale-question${big ? " is-big" : ""}${fresh ? " is-new" : ""}`);
     const kind = question.kind || "word";
+    const titles = { odd: "Найди лишнее", pair: "Собери слово", tone: "Определи тон", number: "Числа" };
+    box.append(node("span", "ry-kind", titles[kind] || (question.prompt.zh ? "Выбери перевод" : "Выбери иероглиф")));
     if (question.final) box.append(node("span", "royale-final", "ФИНАЛЬНАЯ ДУЭЛЬ"));
     if (kind === "odd") {
       box.append(node("b", "royale-word", "Какое слово лишнее?"), node("p", "royale-pinyin", "Все, кроме одного, — из одной темы"));
@@ -233,9 +266,15 @@
     const list = node("div", `royale-options is-reveal${kindClass(game.question)}`);
     game.question.options.forEach((text, index) => {
       const item = withHint(node("div", "royale-option", text), game.question, index);
-      if (index === game.reveal.answer) item.classList.add("is-right");
+      if (index === game.reveal.answer) {
+        item.classList.add("is-right");
+        item.append(node("small", "ry-tag", "✓ Верно"));
+      }
       if (index === game.reveal.answer && fresh) item.classList.add("is-flash");
-      if (game.me && game.me.choice === index && index !== game.reveal.answer) item.classList.add("is-wrong");
+      if (game.me && game.me.choice === index && index !== game.reveal.answer) {
+        item.classList.add("is-wrong");
+        item.append(node("small", "ry-tag", "× Ваш ответ"));
+      }
       list.append(item);
     });
     return list;
@@ -275,7 +314,13 @@
   }
 
   function drawLobby(game) {
-    const parts = [logo(false), ...door("open", "Игра открыта", game.me ? "Вы в игре. Ждём старта" : "Можно вступить"), marquee(), node("b", "royale-count", `В лобби: ${game.players}`)];
+    const counter = node("section", "ry-lobby");
+    counter.append(node("strong", null, String(game.players).padStart(2, "0")),
+      node("span", null, "Участников в лобби"));
+    const parts = [logo(false), counter, window.ZhidaoGameDoor.banner("open",
+      game.me ? "Вы в игре" : "Лобби открыто",
+      game.me ? "Ждём сигнала вожатого" : data.can_play ? "Войдите до начала первого раунда" : "Ждём начала игры"),
+      node("p", "door-pitch", "Выбирайте ответ до конца отсчёта. Ошибка или пропуск — переход в зрители.")];
     if (data.can_play) {
       const actions = node("div", "capture-actions game-actionbar door-cta");
       if (game.me) actions.append(button("btn btn-secondary", "Выйти из лобби", () => act("leave")));
@@ -295,9 +340,7 @@
     const parts = [];
     const me = game.me;
     if (me && !me.alive) parts.push(outCard(me, game));
-    const head = node("p", "royale-meta", `Раунд ${game.round} · живых ${game.alive} из ${game.starters} · ответили ${game.answered} · `);
-    head.append(countdown(game.question.deadline, true));
-    parts.push(head, prompt(game.question, false, fresh));
+    parts.push(scoreboard(game), prompt(game.question, false, fresh));
     if (me && me.alive && !me.answered) {
       const options = node("div", `royale-options${kindClass(game.question)}${fresh ? " is-new" : ""}`);
       if (game.question.surprise === "shuffle") options.dataset.shuffle = "1";
@@ -305,6 +348,8 @@
         withHint(button("btn btn-secondary", text, () => act("answer", { choice: index })), game.question, index)));
       parts.push(options);
     } else if (me && me.alive) {
+      const picked = game.question.options[me.choice];
+      if (picked != null) parts.push(node("p", "ry-picked", "Ваш ответ · " + picked));
       parts.push(node("p", "royale-meta is-ok", "Ответ принят. Ждём остальных…"));
     } else if (!me) {
       parts.push(node("p", "royale-meta", "Вы смотрите битву со стороны"));
@@ -316,9 +361,7 @@
     const parts = [];
     const me = game.me;
     if (me && !me.alive) parts.push(outCard(me, game));
-    const head = node("p", "royale-meta", "Выбыло ");
-    head.append(roll(game.reveal.eliminated, fresh), ` · осталось ${game.alive} · следующий раунд через `, countdown(game.reveal.until));
-    parts.push(head, prompt(game.question, false, false), optionsReveal(game, fresh));
+    parts.push(scoreboard(game, fresh), prompt(game.question, false, false), optionsReveal(game, fresh));
     if (game.question.explain) parts.push(node("p", "royale-explain", game.question.explain));
     if (me && me.alive) {
       parts.push(node("p", "royale-meta is-ok", me.choice === game.reveal.answer ? "Верно! Вы в игре" : "Вы в игре"));
@@ -413,6 +456,10 @@
   function renderPanel(freshRound, freshReveal) {
     const body = $("royaleBody");
     const status = $("royaleStatus");
+    const windowEl = $("royaleWindow");
+    const view = !signedIn() || !data ? "loading" : data.game?.intro_until ? "intro" : data.game?.status || "idle";
+    if (windowEl.dataset.ryView !== view) windowEl.scrollTop = 0;
+    windowEl.dataset.ryView = view;
     if (!signedIn() || !data) {
       body.replaceChildren(logo(false), node("p", "spy-lead", LEAD), node("p", "royale-meta", signedIn() ? "Загружаем…" : "Войдите, чтобы играть"));
       status.textContent = "—";
@@ -478,6 +525,8 @@
     const bar = node("div", "royale-stage-bar");
     bar.append(logo(false), button("royale-stage-close", "×", closeStage));
     const parts = [bar];
+    stage.dataset.ryView = game?.intro_until ? "intro" : game?.status || "idle";
+    bar.lastElementChild.setAttribute("aria-label", "Закрыть большой экран");
     if (!game) {
       parts.push(logo(true), node("p", "royale-stage-title", "Ждём лобби"));
     } else if (game.status === "lobby") {
@@ -486,16 +535,12 @@
     } else if (game.status === "question" && game.intro_until) {
       parts.push(intro(game.intro_until, true), grid(game, "play"));
     } else if (game.status === "question" || game.status === "reveal") {
-      const label = game.question.final ? "ФИНАЛ" : `Раунд ${game.round}`;
-      const head = node("p", "royale-stage-head", `${label} · живых ${game.alive} из ${game.starters} · `);
-      head.append(countdown(game.status === "question" ? game.question.deadline : game.reveal.until, game.status === "question"));
-      parts.push(head, prompt(game.question, true, freshRound));
-      if (game.status === "reveal") {
-        const lost = node("p", "royale-stage-head", "Выбыло: ");
-        lost.append(roll(game.reveal.eliminated, freshReveal));
+      const reviewing = game.status === "reveal";
+      parts.push(scoreboard(game, freshReveal), prompt(game.question, true, freshRound));
+      if (reviewing) {
         parts.push(optionsReveal(game, freshReveal));
         if (game.question.explain) parts.push(node("p", "royale-explain", game.question.explain));
-        parts.push(lost);
+
       } else {
         const options = node("div", `royale-options is-big${kindClass(game.question)}${freshRound ? " is-new" : ""}`);
         if (game.question.surprise === "shuffle") options.dataset.shuffle = "1";
@@ -552,7 +597,8 @@
       seenRound = roundKey;
       sound("join");
       if (!stageOpen && game.me && game.me.alive) {
-        window.ZhidaoGameShell?.cue({ name: "start", title: `Раунд ${game.round}`, sub: `Живых ${game.alive} из ${game.starters}` }, "royale");
+        // Keep the timed question visible from the first frame.
+        if (moving()) $("royaleWindow").querySelector(".ry-score")?.classList.add("ry-start");
       }
     }
     if (freshReveal) {
@@ -688,7 +734,9 @@
     }
     document.querySelectorAll(".royale-left").forEach((span) => {
       const left = secondsLeft(span.dataset.until);
-      span.textContent = `${left} с`;
+      const label = `${left} с`;
+      if (span.textContent !== label) span.textContent = label;
+      if (span.dataset.duration) updateRail(span, span.closest(".ry-score"));
       span.classList.toggle("is-hot", Boolean(span.dataset.hot) && left > 0 && left <= 3);
     });
     document.querySelectorAll(".royale-intro-count").forEach((count) => {
