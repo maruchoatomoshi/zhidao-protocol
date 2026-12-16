@@ -40,7 +40,7 @@
   let seenRound = null;         // вопрос, чьё появление уже проиграно
   let seenReveal = null;        // разбор, чьи вспышка и счётчик уже проиграны
   let celebrated = null;        // игра, чей финал уже отпраздновали
-  let stageAlive = new Map();   // кто был жив на прошлой отрисовке большого экрана
+  let waveStart = null; // Preserve elapsed time across vote/poll redraws.
   let stageSeen = new Set();    // кого большой экран уже показал в лобби
   let tickSecond = null;
   let introTimer = null;
@@ -238,7 +238,18 @@
     const remaining = Number(clock.dataset.until) - Date.now();
     const ratio = Math.max(0, Math.min(1, remaining / Number(clock.dataset.duration)));
     row.style.setProperty("--time", String(ratio));
-    row.classList.toggle("ry-urgent", remaining <= 3000);
+    const seconds = Math.max(0, Math.ceil(remaining / 1000));
+    row.classList.toggle("ry-urgent", seconds > 0 && seconds <= 3);
+    row.classList.toggle("ry-expired", seconds === 0);
+    if (clock.dataset.beat !== String(seconds)) {
+      clock.dataset.beat = String(seconds);
+      if (seconds > 0 && seconds <= 3 && moving() && clock.animate) {
+        const elapsed = seconds * 1000 - remaining;
+        if (elapsed < 520) clock.animate([
+          { transform:"scale(1.24)", color:"#fff" }, { transform:"scale(1)", color:"#ff9082" }
+        ], { duration:520, delay:-elapsed, easing:"ease-out" });
+      }
+    }
   }
 
   function prompt(question, big, fresh) {
@@ -246,7 +257,10 @@
     const kind = question.kind || "word";
     const titles = { odd: "Найди лишнее", pair: "Собери слово", tone: "Определи тон", number: "Числа" };
     box.append(node("span", "ry-kind", titles[kind] || (question.prompt.zh ? "Выбери перевод" : "Выбери иероглиф")));
-    if (question.final) box.append(node("span", "royale-final", "ФИНАЛЬНАЯ ДУЭЛЬ"));
+    if (question.final) {
+      box.classList.add("ry-duel");
+      box.prepend(node("span", "royale-final", "Финальная дуэль"));
+    }
     if (kind === "odd") {
       box.append(node("b", "royale-word", "Какое слово лишнее?"), node("p", "royale-pinyin", "Все, кроме одного, — из одной темы"));
     } else if (question.prompt.zh) {
@@ -289,6 +303,7 @@
 
   function outCard(me, game) {
     const card = node("section", `royale-out${Date.now() < justOut ? " is-just-out" : ""}`);
+    if (card.classList.contains("is-just-out")) card.style.animationDelay = (justOut - Date.now() - 550) + "ms";
     card.append(node("b", null, "ВЫ ВЫБЫЛИ"),
       node("p", null, `Раунд ${me.out_round}. В игре ${game.alive} из ${game.starters} — следите за битвой`));
     return card;
@@ -497,7 +512,9 @@
 
   function grid(game, mode) {
     const box = node("div", "royale-grid");
-    let falling = 0;
+    const elapsed = waveStart == null ? Infinity : Date.now() - waveStart;
+    const falling = (game.grid || []).filter(p => !p.alive && p.out_round === game.round);
+    let index = 0;
     (game.grid || []).forEach((p) => {
       const cell = node("span", "royale-avatar", initial(p.name));
       cell.title = p.name;
@@ -507,14 +524,15 @@
       if (p.answered) cell.classList.add("is-answered");
       if (p.revived && p.alive) cell.classList.add("is-revived");
       if (mode === "lobby" && !stageSeen.has(p.name)) cell.classList.add("is-joining");
-      if (mode === "play" && stageAlive.get(p.name) === true && !p.alive) {
-        cell.classList.add("is-falling");
-        cell.style.animationDelay = `${falling * 70}ms`;
-        falling += 1;
+      if (mode === "play" && game.status === "reveal" && !p.alive && p.out_round === game.round && moving()) {
+        const delay = 320 * index++ / Math.max(1, falling.length - 1) - elapsed;
+        if (delay > -640) {
+          cell.classList.add("is-falling");
+          cell.style.animationDelay = delay + "ms";
+        }
       }
       box.append(cell);
     });
-    stageAlive = new Map((game.grid || []).map((p) => [p.name, p.alive]));
     stageSeen = new Set((game.grid || []).map((p) => p.name));
     return box;
   }
@@ -547,7 +565,17 @@
         game.question.options.forEach((text, index) => options.append(withHint(node("div", "royale-option", text), game.question, index)));
         parts.push(options);
       }
-      parts.push(grid(game, "play"));
+      const finalists = (game.grid || []).filter(p => p.alive);
+      if (!reviewing && game.question.final && finalists.length === 2) {
+        const duel = node("div", "ry-match");
+        finalists.forEach((p, i) => {
+          if (i) duel.append(node("strong", null, "VS"));
+          const side = node("div", "ry-side");
+          side.append(node("b", null, p.name), node("small", null, p.answered ? "✓ Ответ принят" : "Выбирает ответ"));
+          duel.append(side);
+        });
+        parts.push(duel);
+      } else parts.push(grid(game, "play"));
     } else if (game.cancelled) {
       parts.push(node("p", "royale-stage-title", "Игра остановлена"));
     } else {
@@ -567,7 +595,7 @@
 
   function openStage() {
     stageOpen = true;
-    stageAlive = new Map();
+    waveStart = null;
     stageSeen = new Set();
     $("royaleStage").hidden = false;
     draw();
@@ -587,14 +615,17 @@
 
   function draw() {
     const game = data && data.game;
-    const roundKey = game && game.status === "question" && game.question ? `${game.id}:${game.round}` : null;
+    const roundKey = game && game.status === "question" && game.question && !game.intro_until ? `${game.id}:${game.round}` : null;
     const revealKey = game && game.status === "reveal" ? `${game.id}:${game.round}` : null;
     const freshRound = Boolean(roundKey && roundKey !== seenRound);
     const freshReveal = Boolean(revealKey && revealKey !== seenReveal);
+    if (!stageOpen || !revealKey) waveStart = null;
+    else if (freshReveal && moving()) waveStart = Date.now();
     renderPanel(freshRound, freshReveal);
     if (stageOpen) renderStage(freshRound, freshReveal);
     if (freshRound) {
       seenRound = roundKey;
+      tickSecond = null;
       sound("join");
       if (!stageOpen && game.me && game.me.alive) {
         // Keep the timed question visible from the first frame.
@@ -632,11 +663,11 @@
     data = body;
     const after = data.game;
     if (first) {
-      seenRound = after && after.status === "question" && after.question ? `${after.id}:${after.round}` : null;
+      seenRound = after && after.status === "question" && after.question && !after.intro_until ? `${after.id}:${after.round}` : null;
       seenReveal = after && after.status === "reveal" ? `${after.id}:${after.round}` : null;
       justOut = 0;
       tickSecond = null;
-      stageAlive = new Map((after?.grid || []).map((p) => [p.name, p.alive]));
+      waveStart = null;
       stageSeen = new Set((after?.grid || []).map((p) => p.name));
     }
     quietRefresh = false;
@@ -645,10 +676,8 @@
     const wasMe = before && before.me;
     const nowMe = after && after.me;
     if (wasMe && nowMe && wasMe.alive && nowMe.alive === false) {
-      justOut = Date.now() + 1800;
+      justOut = moving() ? Date.now() + 550 : 0;
       sound("buy");
-      window.ZhidaoGameShell?.cue({ name: "alert", title: "Вы выбыли",
-        sub: nowMe.can_revive ? `Воскрешение — ${after.revive_price}★` : "Следите за битвой" }, "royale");
     }
     if (wasMe && nowMe && wasMe.alive === false && nowMe.alive && nowMe.revived) {
       sound("rare");
@@ -743,7 +772,7 @@
       count.textContent = String(Math.max(1, secondsLeft(count.dataset.until)));
     });
     const game = data && data.game;
-    if (game && game.status === "question" && game.question) {
+    if (game && game.status === "question" && game.question && !game.intro_until) {
       const left = secondsLeft(timeOf(game.question.deadline));
       if (left >= 1 && left <= 3 && left !== tickSecond) {
         tickSecond = left;
