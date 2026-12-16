@@ -15,7 +15,7 @@
 (function () {
   const SOURCE = "/api/v4/cases/rules";
 
-  let built = false;
+  let built = false, generation = 0;
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -27,7 +27,7 @@
   /* Проценты округляются по-разному в зависимости от величины: 0,2% нельзя
      показать как 0%, а 33,92% незачем показывать с сотыми. */
   function percent(value) {
-    return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value)}%`;
+    return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 6 }).format(value)}%`;
   }
 
   function buildTier(tier, tierShare) {
@@ -76,24 +76,27 @@
     return block;
   }
 
-  async function build() {
-    if (built) return;
+  async function build(active) {
+    if (built && !active) return;
+    const request = ++generation;
     const host = document.querySelector("#caseRules");
     if (!host) return;
     built = true;
 
-    let data;
-    try {
+    let data = active;
+    if (!active) try {
       const response = await fetch(SOURCE);
       if (!response.ok) throw new Error(String(response.status));
       data = await response.json();
     } catch (err) {
+      if (request !== generation) return;
       built = false;
       host.innerHTML = "";
       host.append(el("p", "case-loading", "Правила не загрузились. Проверьте связь и откройте снова."));
       return;
     }
 
+    if (request !== generation) return;
     host.innerHTML = "";
 
     const action = data.action || {};
@@ -143,5 +146,12 @@
     if (data.source_note) host.append(el("p", "case-footnote", data.source_note));
   }
 
-  window.initCaseRules = build;
+  window.initCaseRules = () => build();
+  window.updateCaseRules = data => {
+    generation++;
+    built = false;
+    document.querySelector("#caseRules")?.replaceChildren();
+    if (data) build(data);
+    else if (document.documentElement.dataset.currentScreen === "cases") build();
+  };
 }());

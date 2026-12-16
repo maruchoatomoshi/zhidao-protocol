@@ -1,0 +1,21 @@
+
+/* The viewport is contained by the host. Do not add Android status-bar
+   spacing a second time inside the MAX webview or a web client frame. */
+:root { --top: 0px }
+@media (display-mode: standalone) {
+  :root { --top: env(safe-area-inset-top, 0px) }
+}
+header { padding: calc(var(--top) + 8px) 12px 3px; gap: 8px }
+#pilot { min-width: 0 }
+#pilot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#pilot img, #ring, #discKey, #pay { flex-shrink: 0 }
+#ribbon { flex: none; min-height: calc(44px + var(--top)); padding-right: 12px }
+#ribbon button { min-height: 43px }
+#ribbon #title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+@media(max-width: 354px) {
+  header { padding-inline: 9px; gap: 5px }
+}
+@media(min-height: 680px) and (max-aspect-ratio: 4/5) {
+  #desk:has(~ #now[hidden]) #icons { inset-block: 7%; align-content: space-between }
+  #desk:has(~ #now[hidden]) .short img { width: clamp(58px,9.8dvh,84px); height: clamp(58px,9.8dvh,84px) }
+}
