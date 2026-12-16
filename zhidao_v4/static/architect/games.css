@@ -1,0 +1,14 @@
+#gamePanel { padding:clamp(14px,2vw,28px); border-radius:24px; margin-bottom:20px; }
+#gamePanel summary { cursor:pointer; font-size:clamp(18px,2vw,24px); font-weight:750; }
+#gpFields { min-width:0; border:none; margin:0; padding:0; }
+#gamePanel .ecoLine { margin:16px 0; }
+.gpGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px; }
+.gpGrid article { padding:15px; border-radius:18px; background:#ffffffcc; border-top:4px solid #009f87; }
+.gpGrid article[data-on="false"] { background:#fff6e8; border-color:#db8c20; }
+.gpGrid label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; min-height:44px; }
+.gpGrid label:first-child { font-size:17px; font-weight:750; cursor:pointer; }
+.gpGrid small { display:block; font-size:13px; color:#365b72; line-height:1.55; margin:5px 0; }
+.gpGrid small:first-of-type { font-weight:700; color:#00665b; }
+.gpGrid [data-on="false"] small:first-of-type { color:#924108; }
+.gpGrid input[type=checkbox] { width:24px; height:24px; flex:none; accent-color:#007d78; }
+.gpGrid input[type=number] { width:75px; font-size:16px; height:42px; color:#123758; padding:6px; border:1px solid #9dbccd; border-radius:10px; background:white; }

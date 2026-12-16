@@ -1,0 +1,23 @@
+#cardsPanel {min-width:0;overflow-wrap:anywhere}
+#cardsPanel .pcFilters,#cardsPanel .pcLayout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:1rem}
+#cardsPanel .pcFilters {grid-template-columns:repeat(2,minmax(0,1fr))}
+.pcFilters label {display:grid;gap:.4rem;font-weight:600;min-width:0}
+.pcFilters :is(input,select) {border:1px solid #65cace;border-radius:12px;background:#f7ffff;color:#073550;font-size:16px;padding:.7rem;min-width:0;width:100%}
+#pcList {display:grid;align-content:start;max-height:34rem;overflow:auto;gap:.45rem}
+#pcList button,#pcCard button {border-radius:14px;border:1px solid #56b5ce80;color:#064870;background:linear-gradient(#fff,#e3f6ff);padding:.65rem;min-height:44px;font:inherit;cursor:pointer}
+#pcList button {display:grid;text-align:left;gap:.25rem;overflow-wrap:anywhere}
+#cardsPanel button[aria-pressed=true] {background:linear-gradient(#067fa5,#035369);color:white;border-color:#037396}
+#pcCard {min-width:0;scroll-margin-top:6rem}
+#pcCard header {border-radius:20px;padding:1rem;background:linear-gradient(125deg,#004267,#006f7b);color:white}
+#pcCard header h3 {color:white;font-size:1.35rem;margin:.5rem 0}
+#pcCard header strong {display:block;margin:.65rem 0;color:#ffef9e}
+#pcCard .pcTabs {display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}
+#pcCard .pcTabs button {font-size:.9rem}
+#pcCard .pcHistory {max-height:24rem;overflow:auto}
+#pcCard .pcHistory article {border-radius:12px;border:1px solid #56b5ce4d;background:#ffffff75;display:grid;gap:.3rem;margin-bottom:.4rem;padding:.7rem}
+#pcCard .pcHistory p {margin:.3rem 0 .7rem}
+#pcCard .pcHistory small {color:#315471}
+@media(max-width:720px){
+ #cardsPanel .pcLayout,#cardsPanel .pcFilters {grid-template-columns:minmax(0,1fr)}
+ #pcList {max-height:12rem}
+}

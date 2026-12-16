@@ -120,8 +120,6 @@
 @keyframes royale-rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .royale-left.is-hot { color: #ff2d55; }
-:root[data-motion="full"] .royale-left.is-hot { display: inline-block; animation: royale-pulse .5s steps(2) infinite; }
-@keyframes royale-pulse { 50% { transform: scale(1.35); } }
 
 :root[data-motion="full"] .royale-option.is-flash { animation: royale-flash .9s steps(6) 1; }
 @keyframes royale-flash { 0%, 40%, 80% { box-shadow: 0 0 0 4px #7dffb0, 0 0 24px #7dffb0; } 20%, 60%, 100% { box-shadow: none; } }
@@ -129,12 +127,15 @@
 
 .royale-avatar { border: 3px solid var(--faction, transparent); }
 :root[data-motion="full"] .royale-avatar.is-joining { animation: royale-pop .4s steps(4) both; }
-:root[data-motion="full"] .royale-avatar.is-falling { animation: royale-fall .8s steps(8) both; }
-:root[data-motion="full"] .royale-avatar.is-revived { animation: royale-glow 1.2s steps(6) infinite alternate; }
-@keyframes royale-fall {
-  0% { transform: none; opacity: 1; }
-  30% { transform: translateY(-6px) rotate(-8deg); background: #ff2d55; }
-  100% { transform: translateY(18px) scale(.82) rotate(12deg); opacity: .35; }
+:root[data-motion="full"] .royale-avatar.is-revived:not(.is-out) { animation: royale-glow 1.2s steps(6) infinite alternate; }
+@media (prefers-reduced-motion:no-preference) {
+ :root[data-motion="full"] .royale-avatar.is-falling {animation:royale-fall .64s ease-in-out both}
+ @keyframes royale-fall {
+  0% {transform:none;opacity:1;background:var(--glass)}
+  25% {transform:translateY(-4px);opacity:1;background:#a63249;box-shadow:0 0 0 2px #ffbda0,0 0 16px #ef542a}
+  74% {transform:translateY(5px) scale(.65);opacity:.22}
+  100% {transform:scale(.82);opacity:.35}
+ }
 }
 @keyframes royale-glow { from { box-shadow: 0 0 0 3px #ffd54a, 0 0 6px #ffd54a; } to { box-shadow: 0 0 0 5px #ffd54a, 0 0 24px #ffd54a; } }
 :root[data-motion="full"] .royale-stage.is-shake { animation: royale-shake .6s steps(6); }
@@ -155,16 +156,15 @@
 }
 .royale-out b { font: 900 28px/1.1 "Arial Black", Impact, sans-serif; letter-spacing: .06em; color: #ff2d55; }
 .royale-out p { margin: 0; font: 13px/1.4 Tahoma, sans-serif; color: #d9c8ff; }
-:root[data-motion="full"] .royale-out.is-just-out { animation: royale-flash-red .45s steps(2) 3; }
-@keyframes royale-flash-red { 50% { background: #b02a1a; } }
+@media (prefers-reduced-motion:no-preference) {
+ :root[data-motion="full"] .royale-out.is-just-out {animation:ry-exit .55s ease-out both}
+ @keyframes ry-exit {from{transform:translateY(-8px);box-shadow:inset 0 0 32px #ff886777}}
+}
 .royale-win { display: grid; gap: 4px; justify-items: center; padding: 14px; border: 2px solid #f0a800; border-radius: 10px; background: linear-gradient(180deg, #fff6c8, #ffd54a); text-align: center; }
 .royale-win b { font: 900 32px/1.1 "Arial Black", Impact, sans-serif; color: #8a4b00; text-shadow: 1px 1px 0 #fff; }
 .royale-win p { margin: 0; font: 700 14px/1.4 Tahoma, sans-serif; color: #5a3d00; }
 
 /* Этап 2: финальная дуэль, тоны, числа, зеркальный иероглиф. */
-.royale-final { padding: 3px 12px; border-radius: 12px; background: #b02a1a; color: #ffd54a; font: 900 13px/1.3 "Arial Black", Impact, sans-serif; letter-spacing: .12em; }
-.royale-stage .royale-final { font-size: clamp(18px, 2.4vw, 32px); padding: 6px 20px; }
-:root[data-motion="full"] .royale-final { animation: royale-pulse 1s steps(2) infinite; }
 .royale-hanzi.is-mirror { display: inline-block; transform: scaleX(-1); }
 .royale-options.is-pinyin .btn, .royale-options.is-pinyin .royale-option { font: 700 24px/1 Georgia, "Times New Roman", serif; }
 .royale-options.is-number { grid-template-columns: repeat(2, 1fr); }
@@ -197,87 +197,208 @@
 :root[data-motion="full"] .royale-results-podium .podium-slot.third { animation-delay: 120ms; }
 :root[data-motion="full"] .royale-results-podium .podium-slot.first { animation-delay: 260ms; }
 
-/* ===================== Протокол 60: телевикторина на телефоне ================================
-   Окно участника подтянуто к уже готовому большому экрану: фиолетовая сцена, золото,
-   варианты как плашки A-D, вопрос под лучом прожектора. Две палитры (светлая и тёмная
-   тема). Всё под id окна: design-system.css держит свои классы royale той же специфичности. */
-
-#royaleWindow {
-  --ry-bg1: #f4eeff; --ry-bg2: #e5daff; --ry-glow: #b58cff55; --ry-panel: #ffffffee; --ry-panel2: #f3ebffee;
-  --ry-line: #7b3fd6; --ry-gold: #a86e00; --ry-ink: #2b0d57; --ry-mute: #5c4a78; --ry-pink: #c2186f;
-  --ry-ok: #12813d; --ry-ok-bg: #12813d1a; --ry-bad: #b02a1a; --ry-bad-bg: #b02a1a1a;
-  --ry-pill-1: #ffffff; --ry-pill-2: #efe5ff; --ry-halo: 0 2px 8px #7b3fd633; --ry-text-glow: none;
+/* Studio lights match the blue and gold stage on the season cover. */
+#royaleWindow,#royaleStage {
+  --gold:#ffdf80;--ice:#a8e7ff;--shine:linear-gradient(#fff9c9,#ffda70 46%,#ffb631 53%,#ffda79);
+  --glass:linear-gradient(180deg,#245aab,#103878 49%,#092a61 51%,#0d3672);
+  --face:"Segoe UI",Arial,"Noto Sans CJK SC",sans-serif;
+  color:#f6fbff;font-family:var(--face);background:
+   radial-gradient(ellipse at 50% 4%,#2668bb88,transparent 58%),
+   linear-gradient(116deg,#3b86e91c,transparent 20%),linear-gradient(242deg,#3b86e91c,transparent 20%),#041433;
 }
-:root[data-theme="dark"] #royaleWindow {
-  --ry-bg1: #12062a; --ry-bg2: #1f0f49; --ry-glow: #8f5cff55; --ry-panel: #2a1558dd; --ry-panel2: #1a0b3dee;
-  --ry-line: #b58cff; --ry-gold: #ffd54a; --ry-ink: #f4ecff; --ry-mute: #cdbcf0; --ry-pink: #ff7ab8;
-  --ry-ok: #7dffb0; --ry-ok-bg: #1f9d5533; --ry-bad: #ff8a7a; --ry-bad-bg: #ff452e26;
-  --ry-pill-1: #3a1c78; --ry-pill-2: #26104f; --ry-halo: 0 0 14px #8f5cff55; --ry-text-glow: 0 0 12px #b58cffaa;
+html[data-game-full] #royaleWindow[data-catalog] {top:0;bottom:0;left:0;right:0;height:100vh;height:100dvh}
+#royaleWindow>.case-titlebar {background:linear-gradient(#154987,#06214b);border-bottom:1px solid #6189c1;color:white}
+#royaleWindow>.case-titlebar h2 {font:italic 900 16px var(--face);color:white;text-shadow:none}
+#royaleWindow>.case-titlebar span {color:var(--gold)}
+#royaleWindow>.case-statusbar {background:#04112d;color:var(--ice);border-top:1px solid #21528b;padding:6px 15px;letter-spacing:.1em}
+#royaleWindow .game-banner {display:none}
+#royaleWindow .game-help-row {background:none;padding:0;position:absolute;top:calc(65px + env(safe-area-inset-top));right:12px;z-index:2}
+#royaleWindow .guide-btn {background:#031637d9;color:white;font:600 12px var(--face);min-height:36px;border:1px solid #92c7f7}
+#royaleWindow[data-ry-view=question] .game-help-row,#royaleWindow[data-ry-view=reveal] .game-help-row,
+#royaleWindow[data-ry-view=over] .game-help-row,#royaleWindow[data-ry-view=intro] .game-help-row {display:none}
+#royaleWindow #royaleBody {padding:0 16px 14px;gap:0;min-width:0;background:transparent;color:inherit}
+#royaleBody>* {flex-shrink:0;margin-top:12px;min-width:0}
+#royaleBody>.royale-logo {
+ display:flex;align-items:flex-end;justify-content:center;align-self:stretch;width:calc(100% + 32px);
+ margin:0 -16px 6px;padding:0 0 10px;height:clamp(196px,31vh,289px);border:0;border-radius:0;
+ background:linear-gradient(0deg,#071d42 1%,#071d42df 12%,transparent 55%),url(./assets/games/cover-royale.webp) center 0/auto 91% no-repeat;
+ box-shadow:none;transform:none;gap:0
+}
+#royaleBody .royale-logo b,#royaleStage .royale-logo b {background:none;-webkit-text-fill-color:white;color:white;
+ font:italic 1000 clamp(30px,8.5vw,47px)/1 var(--face);letter-spacing:-.05em;text-shadow:0 3px #1455a4,0 6px 12px #020a21}
+#royaleBody .royale-logo span,#royaleStage .royale-logo span {font:italic 1000 clamp(46px,13vw,68px)/.87 var(--face);color:var(--gold);letter-spacing:-.07em;margin-left:6px;text-shadow:0 3px #be6315,0 5px 10px #020a21}
+#royaleBody .royale-logo i,#royaleStage .royale-logo i {display:none}
+#royaleBody .ry-lobby {display:grid;justify-items:center;text-align:center;margin:10px 0}
+#royaleBody .ry-lobby strong,#royaleStage .royale-stage-count {font:900 clamp(58px,10vh,90px)/1 var(--face);color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:-.04em;text-shadow:0 0 30px #ffbd425e}
+#royaleBody .ry-lobby span,.ry-kind,.ry-stat small {font:700 11px/1.35 var(--face);text-transform:uppercase;letter-spacing:.13em;color:var(--ice)}
+#royaleBody .door-state {background:linear-gradient(110deg,#124d80,#0e2e5e);color:white;border:1px solid #427ac1;padding:13px;border-radius:16px}
+#royaleBody .door-state.is-open {background:linear-gradient(108deg,#075462,#083650);border-color:#19aa9f}
+#royaleBody .door-state-text b,#royaleBody .door-how h3 {color:white;font:700 17px/1.4 var(--face)}
+#royaleBody .door-state-text small,#royaleBody .door-note {color:#bcecff;font:14px/1.4 var(--face)}
+#royaleBody .door-pitch,#royaleBody .spy-lead,#royaleBody .royale-meta,#royaleBody .door-steps li {font:500 16px/1.5 var(--face);text-align:center;color:#d9ecff;margin:14px 0}
+#royaleBody .door-facts,#royaleWindow[data-ry-view=idle] .door-pitch {display:none}
+#royaleBody .door-how {color:white;background:#091f47;border:1px solid #284d80;border-radius:16px}
+#royaleBody .door-steps li {margin:4px 0;text-align:left;font-size:15px}
+#royaleBody .door-prizes li {background:#12386d;color:var(--gold);border:1px solid #366ca8}
+#royaleBody .door-prizes li b,#royaleBody .door-prizes li span {color:inherit}
+#royaleWindow #royaleBody>.game-actionbar {background:linear-gradient(transparent,#05142f 12%);border:0;padding:14px 16px 12px;margin: auto -16px 0;bottom:26px}
+#royaleBody .btn {font:700 16px/1.2 var(--face);color:#fff;background:var(--glass);border:1px solid #5b9dde;min-height:48px;box-shadow:inset 0 1px 0 #ffffff45,0 3px 0 #010f2b;border-radius:16px 6px}
+#royaleWindow #royaleBody .btn-primary {background:var(--shine);border:1px solid #fff4bd;color:#392409;text-shadow:0 1px #ffebac;font-weight:800;box-shadow:0 3px #a45712,0 4px 18px #ffa72b40}
+#royaleBody .case-message:empty {display:none}
+#royaleBody .case-message,#royaleBody .capture-label {color:var(--gold);font:600 14px/1.4 var(--face)}
+#royaleBody .royale-meta.is-ok {color:#7bffdb}
+#royaleBody .ry-picked,#royaleBody .royale-explain,#royaleStage .royale-explain {padding:12px;background:#103768;color:#e3f7ff;border-radius:12px;text-align:center}
+#royaleBody .ry-picked {font:700 22px/1.3 var(--face)}
+.ry-score {position:relative;display:grid;grid-template-columns:1fr 1.4fr 1.26fr 1fr;align-items:center;text-align:center;
+ padding:9px 0 15px;background:#021536ba;border:1px solid #4076b3;border-radius:17px 6px;overflow:hidden;font-variant-numeric:tabular-nums}
+.ry-score::after {content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ffae31,#fff2ac);
+ transform-origin:left;transform:scaleX(var(--time,1));box-shadow:0 0 10px #ffbb32}
+.ry-score.ry-urgent::after {background:#ff6760;box-shadow:0 0 10px #ff6d61}
+.ry-stat+.ry-stat {border-left:1px solid #86ceff44}
+.ry-stat small {display:block;font-size:clamp(9px,2.4vw,12px);letter-spacing:.075em}
+.ry-stat strong {display:block;font:800 clamp(18px,5vw,24px)/1.2 var(--face);color:white;margin-top:4px;white-space:nowrap}
+.ry-stat .royale-roll {color:#ffb1a7;font:inherit}
+#royaleWindow .ry-stat .royale-left,#royaleStage .ry-stat .royale-left {color:var(--gold);font:inherit}
+#royaleWindow .ry-urgent .royale-left,#royaleStage .ry-urgent .royale-left {color:#ff9082}
+#royaleBody .royale-question,#royaleStage .royale-question {
+ position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:center;justify-items:center;
+ min-height:clamp(166px,29vh,286px);margin:14px 0 0;padding:18px 9px;gap:9px;text-align:center;
+ border:1px solid #91caff;border-radius:28px 8px;box-shadow:0 6px 14px #0006,inset 0 0 0 3px #2061a0,inset 0 0 30px #0f86ff61;
+ background:radial-gradient(ellipse at 50% 40%,#1c5fad 0%,#062653ed 61%,#030f37b5),url(./assets/games/cover-royale.webp) center/cover
+}
+#royaleBody .royale-question::before,#royaleStage .royale-question::before {
+ content:"";position:absolute;pointer-events:none;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:87%;padding-bottom:87%;border-radius:50%;border:1px solid #82ceff69;
+ background:repeating-conic-gradient(#93d9ff88 0deg 1deg,transparent 1deg 6deg);
+ -webkit-mask:radial-gradient(circle closest-side,transparent 94%,black 95%)
+}
+.ry-kind {color:var(--gold);font-size:12px}
+#royaleBody .royale-hanzi,#royaleBody .royale-word,#royaleStage .royale-hanzi,#royaleStage .royale-word {
+ color:white;text-shadow:0 3px 0 #123466,0 3px 18px #5ac1ff8a;line-height:1.16;overflow-wrap:anywhere;max-width:100%;
+ font-family:var(--face);font-weight:800;font-size:clamp(45px,15vw,80px)
+}
+#royaleBody .royale-word {font-size:clamp(24px,7vw,34px)}
+#royaleBody .royale-pinyin,#royaleStage .royale-pinyin {font:500 19px/1.3 var(--face);color:#c3ecff;margin:0}
+#royaleBody .royale-surprise,#royaleStage .royale-surprise {color:#fff1b7;background:#622e1b;border:1px solid #ffc966}
+#royaleBody .royale-options,#royaleStage .royale-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 0}
+#royaleBody .royale-options:not([data-shuffle])>:nth-child(odd):last-child {grid-column:1/-1}
+#royaleBody .royale-options>[data-letter],#royaleStage .royale-options>[data-letter] {
+ display:flex;position:relative;align-items:center;justify-content:center;flex-direction:column;min-width:0;min-height:clamp(64px,10vh,92px);
+ padding:10px 10px 10px 39px;margin:0;border:1px solid #589ee8;border-radius:17px 6px;overflow-wrap:anywhere;white-space:normal;
+ text-align:center;color:white;background:var(--glass);box-shadow:0 4px 0 #010922,0 6px 10px #0003,inset 0 1px 0 #c6ebff87;
+ font:700 clamp(16px,4.4vw,20px)/1.22 var(--face);text-shadow:0 1px 3px #05295c
+}
+#royaleBody .royale-options>[data-letter]::before,#royaleStage .royale-options>[data-letter]::before {
+ content:attr(data-letter);display:grid;place-items:center;position:absolute;left:8px;top:50%;transform:translateY(-50%);
+ width:25px;height:25px;border:1px solid #ffe696;border-radius:50%;background:var(--shine);color:#462704;
+ font:900 14px/1 var(--face);text-shadow:none;box-shadow:0 2px 6px #0007
+}
+#royaleBody .royale-options.is-hanzi>[data-letter],#royaleBody .royale-options.is-number>[data-letter],#royaleBody .royale-options.is-pinyin>[data-letter] {font-size:24px}
+#royaleBody .royale-options .btn:active,#royaleBody .btn:focus-visible {border-color:#ffe773;outline:2px solid #ffdb58;outline-offset:1px}
+#royaleBody .royale-options>.is-right,#royaleStage .royale-options>.is-right {background:linear-gradient(#08796c,#004c49);border-color:#61ffca;color:#edfff9}
+#royaleBody .royale-options>.is-wrong,#royaleStage .royale-options>.is-wrong {background:linear-gradient(#9b3655,#671935);border-color:#ff9b98;text-decoration:none;color:#fff4f4}
+.ry-tag {font:700 12px/1.25 var(--face);padding-top:3px}
+#royaleBody .royale-options.is-mirror>[data-letter]::before,#royaleStage .royale-options.is-mirror>[data-letter]::before {transform:translateY(-50%) scaleX(-1)}
+.royale-options.is-mirror .ry-tag {transform:scaleX(-1)}
+#royaleBody .royale-out {display:flex;align-items:center;gap:12px;background:#411d38;border:1px solid #ac586d;padding:10px 12px}
+#royaleBody .royale-out b {font:800 16px/1.2 var(--face);color:#ffb39e}
+#royaleBody .royale-out p {font:13px/1.35 var(--face);color:#fff}
+#royaleBody .royale-votes {grid-template-columns:1fr 1fr;gap:8px}
+#royaleBody .royale-votes .btn {font-size:14px}
+#royaleBody .royale-votes .btn[aria-pressed=true] {border-color:#ffd357;color:#241902;background:var(--shine)}
+#royaleBody .royale-results li {background:#0b2854;border-radius:9px;padding:9px;color:white;font:600 16px var(--face)}
+#royaleBody .royale-results li span,#royaleBody .royale-intro-label {color:var(--ice)}
+#royaleWindow[data-ry-view=question] #royaleBody>.royale-question {flex:1 0 auto;max-height:47vh}
+#royaleWindow[data-ry-view=question] #royaleBody>.royale-options {margin-bottom:auto}
+@media (prefers-reduced-motion:no-preference) {
+ :root[data-motion="full"] .ry-start {animation:ry-light .42s ease-out}
+ @keyframes ry-light {from{box-shadow:0 0 28px #64cfff}}
+}
+@media (max-height:680px) {
+ #royaleWindow #royaleBody>* {margin-top:7px}
+ #royaleWindow #royaleBody>.royale-logo {margin-top:0}
+ #royaleBody .royale-question {min-height:138px;padding:8px;gap:4px}
+ #royaleBody .royale-options>[data-letter] {min-height:54px;padding-block:6px}
+ #royaleBody .royale-options {gap:7px}
+}
+#royaleStage[hidden] {display:none}
+#royaleStage {top:0;left:0;right:0;bottom:0;grid-template-columns:minmax(0,1fr);gap:1.8vh;padding:1.6vh 4vw}
+#royaleStage .royale-logo {background:none;border:none;box-shadow:none;transform:none}
+#royaleStage .royale-stage-bar .royale-logo b {font-size:21px}
+#royaleStage .royale-stage-bar .royale-logo span {font-size:32px}
+#royaleStage .royale-stage-title {font:800 clamp(22px,4vh,52px)/1.2 var(--face)}
+#royaleStage .royale-stage-rest {color:var(--ice)}
+#royaleStage .royale-grid {display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:6px}
+#royaleStage .royale-avatar {width:clamp(26px,4.5vh,52px);height:clamp(26px,4.5vh,52px);font-size:clamp(14px,2.4vh,26px);margin:1px}
+#royaleStage .royale-avatar:not(.is-out) {background:var(--glass)}
+#royaleStage .royale-question,#royaleStage .royale-options {margin:0}
+#royaleStage .royale-question {min-height:30vh;padding:1.4vh;gap:1vh}
+#royaleStage .royale-question::before {width:42vh;padding-bottom:42vh}
+#royaleStage .royale-hanzi {font-size:clamp(48px,13vh,160px)}
+#royaleStage .royale-word {font-size:clamp(32px,7vh,88px)}
+#royaleStage .royale-pinyin {font-size:clamp(18px,3.5vh,38px)}
+#royaleStage .ry-kind,#royaleStage .ry-stat small {font-size:clamp(12px,2vh,24px)}
+#royaleStage .ry-stat strong {font-size:clamp(22px,4.4vh,56px)}
+@media(min-width:900px) {
+ #royaleStage .royale-options {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+ #royaleStage .royale-options>[data-letter] {font-size:clamp(20px,2vw,36px);min-height:12vh}
+}
+#royaleBody .podium-rep {color:var(--gold);font:700 13px/1.35 var(--face)}
+#royaleBody .podium-name {color:white}
+#royaleStage .royale-marquee {background:#021536}
+:root:not([data-motion="full"]) #royaleStage .royale-marquee-track {width:auto;text-align:center}
+:root:not([data-motion="full"]) #royaleStage .royale-marquee-track span {white-space:normal;flex:1}
+#royaleWindow[data-ry-view=reveal] .royale-question {min-height:17vh;padding:8px;gap:4px}
+#royaleWindow[data-ry-view=reveal] .royale-hanzi {font-size:44px}
+#royaleWindow[data-ry-view=reveal] .royale-options>[data-letter] {min-height:62px;padding-block:6px}
+#royaleBody .royale-votes .btn:last-child:nth-child(odd) {grid-column:1/-1}
+#royaleBody .royale-votes .btn {min-height:44px;white-space:normal}
+@media (max-width:360px) {
+ #royaleWindow #royaleBody {padding-inline:10px}
+ #royaleBody>.royale-logo {width:calc(100% + 20px);margin-inline:-10px}
+ #royaleWindow #royaleBody>.game-actionbar {margin-inline:-10px;padding-inline:10px}
+ #royaleBody .royale-options>[data-letter] {padding-left:32px;padding-right:4px}
+ #royaleBody .royale-options>[data-letter]::before {left:4px;width:22px;height:22px}
+ #royaleBody .ry-stat strong {font-size:16px}
 }
 
-#royaleWindow {
-  color: var(--ry-ink);
-  background:
-    radial-gradient(ellipse at 50% -8%, var(--ry-glow), transparent 58%),
-    linear-gradient(180deg, var(--ry-bg1), var(--ry-bg2));
+/* Final three seconds stay inside the clock column. */
+.ry-score .royale-left {display:inline-block;transform-origin:center}
+.ry-score .ry-stat:last-child {position:relative}
+.ry-score.ry-urgent .ry-stat:last-child::before {
+ content:"";position:absolute;top:-15px;bottom:-18px;left:0;right:0;pointer-events:none;
+ background:linear-gradient(90deg,#ff4a220d,#fc382636);box-shadow:inset 0 0 14px #ff453144
 }
-#royaleWindow .royale-meta { color: var(--ry-mute); font: 14px/1.5 Tahoma, "Noto Sans SC", "Microsoft YaHei", sans-serif; }
-#royaleWindow .royale-meta.is-ok { color: var(--ry-ok); }
-#royaleWindow .royale-count { color: var(--ry-gold); text-shadow: var(--ry-text-glow); }
-#royaleWindow .royale-left { color: var(--ry-pink); font: 700 16px/1 "Courier New", monospace; text-shadow: var(--ry-text-glow); }
-
-/* Вопрос под прожектором: золотые уголки и свечение */
-#royaleWindow .royale-question {
-  position: relative; padding: 18px 14px; border: 1px solid var(--ry-line); border-radius: 6px; color: var(--ry-ink);
-  background:
-    linear-gradient(var(--ry-gold), var(--ry-gold)) top left / 18px 3px no-repeat,
-    linear-gradient(var(--ry-gold), var(--ry-gold)) top left / 3px 18px no-repeat,
-    linear-gradient(var(--ry-gold), var(--ry-gold)) top right / 18px 3px no-repeat,
-    linear-gradient(var(--ry-gold), var(--ry-gold)) top right / 3px 18px no-repeat,
-    linear-gradient(var(--ry-gold), var(--ry-gold)) bottom left / 18px 3px no-repeat,
-    linear-gradient(var(--ry-gold), var(--ry-gold)) bottom left / 3px 18px no-repeat,
-    linear-gradient(var(--ry-gold), var(--ry-gold)) bottom right / 18px 3px no-repeat,
-    linear-gradient(var(--ry-gold), var(--ry-gold)) bottom right / 3px 18px no-repeat,
-    radial-gradient(ellipse at 50% 0%, var(--ry-glow), transparent 70%),
-    linear-gradient(180deg, var(--ry-panel), var(--ry-panel2));
-  box-shadow: var(--ry-halo);
+.ry-score.ry-expired .ry-stat:last-child {opacity:.78}
+#royaleBody .royale-question.ry-duel,#royaleStage .royale-question.ry-duel {
+ background:radial-gradient(ellipse,#101d47 4%,transparent 71%),
+ linear-gradient(110deg,#075dbecf,#041d48ee 43%,#3a143dec 57%,#b53240bf),
+ url(./assets/games/cover-royale.webp) center/cover;
+ border-color:#ffe49a;box-shadow:inset 0 0 0 3px #a2783c,inset 0 0 18px #ffc14b36,0 4px 18px #0008
 }
-#royaleWindow .royale-hanzi,
-#royaleWindow .royale-word { color: var(--ry-ink); text-shadow: var(--ry-text-glow); }
-#royaleWindow .royale-pinyin { color: var(--ry-mute); }
-#royaleWindow .royale-surprise { border-color: var(--ry-pink); background: transparent; color: var(--ry-pink); }
-
-/* Варианты ответа: плашки A-D */
-#royaleWindow .royale-options { counter-reset: ry-opt; }
-#royaleWindow .royale-options .btn,
-#royaleWindow .royale-option {
-  position: relative; justify-content: flex-start; gap: 12px; min-height: 52px; padding: 8px 14px 8px 46px; border: 1px solid var(--ry-line);
-  border-radius: 6px; background: linear-gradient(180deg, var(--ry-pill-1), var(--ry-pill-2)); color: var(--ry-ink); text-shadow: none;
-  font: 700 16px/1.25 Tahoma, "Noto Sans SC", "Microsoft YaHei", sans-serif; text-align: left; box-shadow: var(--ry-halo);
+#royaleBody .ry-duel::before,#royaleStage .ry-duel::before {
+ background:repeating-conic-gradient(#ffdb83 0deg 1.4deg,transparent 1.4deg 6deg);border-color:#fbd17a91
 }
-#royaleWindow .royale-options .btn::before,
-#royaleWindow .royale-option::before {
-  counter-increment: ry-opt; content: counter(ry-opt, upper-latin); display: grid; place-items: center; position: absolute;
-  inset: 50% auto auto 10px; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; opacity: 1;
-  background: var(--ry-gold); color: #1a1000; font: 900 14px/1 "Arial Black", Impact, sans-serif;
+.ry-duel .royale-final {
+ background:none;padding:2px 0;
+ display:flex;align-items:center;justify-content:center;gap:10px;text-transform:uppercase;
+ color:var(--gold);font:italic 900 clamp(17px,5vw,26px)/1.22 var(--face);letter-spacing:.04em;
+ text-shadow:0 2px 0 #6a3509,0 0 14px #ffac4044
 }
-#royaleWindow .royale-options .btn:hover:not(:disabled) { border-color: var(--ry-gold); box-shadow: 0 0 14px var(--ry-gold); filter: none; }
-#royaleWindow .royale-options .btn:active:not(:disabled) { transform: scale(.985); }
-#royaleWindow .royale-options.is-hanzi .btn,
-#royaleWindow .royale-options.is-hanzi .royale-option { justify-content: center; padding-left: 40px; font: 700 26px/1 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
-#royaleWindow .royale-option.is-right { border-color: var(--ry-ok); background: var(--ry-ok-bg); color: var(--ry-ok); }
-#royaleWindow .royale-option.is-right::before { background: var(--ry-ok); color: #021a0c; }
-#royaleWindow .royale-option.is-wrong { border-color: var(--ry-bad); background: var(--ry-bad-bg); color: var(--ry-bad); }
-#royaleWindow .royale-option.is-wrong::before { background: var(--ry-bad); color: #1a0300; }
-
-/* Голосование за сюрприз, итоги */
-#royaleWindow .royale-votes .btn { justify-content: center; padding-left: 14px; }
-#royaleWindow .royale-votes .btn::before { display: none; }
-#royaleWindow .royale-votes .btn[aria-pressed="true"] { border-color: var(--ry-pink); background: var(--ry-bad-bg); color: var(--ry-pink); }
-#royaleWindow .royale-results li { color: var(--ry-ink); }
-#royaleWindow .royale-results li span { color: var(--ry-mute); }
-#royaleWindow .royale-results li.is-place-1 b { color: var(--ry-gold); }
-
-/* Прочие кнопки окна (вход, выход, воскрешение) -- фиолетово-золотые */
-#royaleWindow .btn-primary { background: linear-gradient(180deg, #a678ff, #6a35c9); border-color: var(--ry-gold); color: #fff; }
-#royaleWindow .case-statusbar { background: var(--ry-panel2); color: var(--ry-mute); border-top: 1px solid var(--ry-line); }
+.ry-duel .royale-final::before,.ry-duel .royale-final::after {
+ content:"";width:clamp(12px,5vw,52px);height:4px;border-block:1px solid currentColor;transform:skew(-32deg)
+}
+#royaleStage .ry-duel .royale-final {font-size:clamp(20px,3.5vh,44px)}
+.ry-match {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2vw;margin:1vh auto;width:94%}
+.ry-match strong {color:var(--gold);font:italic 900 clamp(24px,6vh,76px)/1 var(--face);text-shadow:0 3px #92580b}
+.ry-side {text-align:center;padding:1.5vh 10px;border:1px solid #7bceff;background:linear-gradient(105deg,#092f62,#1758a6);border-radius:30px 6px;box-shadow:inset 0 0 0 3px #080c2b70}
+.ry-side:last-child {background:linear-gradient(105deg,#962141,#491630);border-color:#ff9c91;border-radius:6px 30px}
+.ry-side b {display:block;overflow-wrap:anywhere;font-size:clamp(17px,4.2vh,52px)}
+.ry-side small {font-size:clamp(13px,2.3vh,26px);color:#fff5ce}
+@media (prefers-reduced-motion:no-preference) {
+ :root[data-motion="full"] .ry-duel.is-new .royale-final {animation:ry-title .52s ease-out}
+ @keyframes ry-title {from {transform:scale(.84);opacity:.55}}
+}
+@media (prefers-reduced-motion:reduce) {
+ #royaleBody *,#royaleStage * {animation:none!important;transition:none!important}
+}

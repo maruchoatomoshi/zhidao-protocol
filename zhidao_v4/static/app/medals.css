@@ -1,0 +1,27 @@
+#medals19 {
+  box-sizing:border-box;width:min(94vw,640px);max-height:86dvh;overflow:auto;
+  margin:auto;padding:0 14px 18px;border:1px solid #fff;border-radius:26px;
+  color:#063855;background:linear-gradient(155deg,#d9faff,#aadef3 50%,#ccf6ec);
+  box-shadow:0 20px 70px #00355566,inset 0 1px 5px white;
+  font:15px/1.35 system-ui,sans-serif;overscroll-behavior:contain
+}
+#medals19::backdrop {background:#002a4b99;backdrop-filter:blur(5px)}
+#medals19 header {display:flex;align-items:center;justify-content:space-between;gap:6px;position:sticky;top:0;z-index:1;
+  margin:0 -14px;padding:12px 14px;background:linear-gradient(#078eaa,#07527e);color:white;font-size:18px}
+#medals19 button {font:600 14px system-ui;color:#073a55;background:linear-gradient(white,#bce6f6);
+  border:1px solid #fff;border-radius:24px;padding:0 13px;min-height:44px;cursor:pointer}
+#medals19 p {margin:14px 2px;color:#0c4c67}
+#medals19 section {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,143px),1fr));gap:10px}
+#medals19 article {background:#ffffffa8;border:1px solid white;border-radius:18px;display:flex;
+  flex-direction:column;align-items:center;text-align:center;padding:14px 8px;gap:6px;overflow-wrap:anywhere}
+#medals19 article.earned {background:linear-gradient(#fffde9,#fff6cb)}
+#medals19 article.rare {background:linear-gradient(#fff,#eaddff)}
+#medals19 article b {box-sizing:border-box;display:grid;place-items:center;width:60px;height:60px;
+  font:800 28px/1 system-ui;border:4px double white;border-radius:50%;color:#385570;
+  background:linear-gradient(#f6fbff,#afc6d7);box-shadow:0 4px 8px #00365524,inset 0 -3px 4px #00445626}
+#medals19 .earned b {color:#753c0a;background:radial-gradient(ellipse at 38% 20%,white,#ffe674 35%,#ee9d20 80%)}
+#medals19 .rare b {color:#431371;background:radial-gradient(ellipse at 38% 20%,white,#e5baff 35%,#a580ee 85%)}
+#medals19 h3 {margin:2px 0;font:750 16px/1.18 system-ui;color:#103c5b}
+#medals19 article span {font-size:13px;flex:1}
+#medals19 progress {width:86%;height:9px;accent-color:#008479}
+#medals19 small {font-weight:700;color:#0a5960}
