@@ -247,7 +247,7 @@ class ZeroCoreTests(unittest.TestCase):
                  for f in zero.option_flags(o)}
         for ending in zero.ENDINGS:                       # эпилоги ссылаются только на существующие следы
             for row in data["finale"]["epilogues"][ending]:
-                self.assertLessEqual(set(row.get("any", [])) | set(row.get("all", [])), flags, row)
+                self.assertLessEqual(set(row.get("any", [])) | set(row.get("all", [])), flags | {"anchor_restore"}, row)
         for code, event in data["events"].items():             # у каждого события есть вступление для каждого допуска
             for faction in zero.FACTIONS:
                 intro = event["intro"] if "sender" in event["intro"] else (
@@ -311,10 +311,11 @@ class FinaleTableTests(unittest.TestCase):
     def test_every_epilogue_row(self):
         cases = [
             ("control", {"order_obeyed", "file_kept"}, 0), ("control", {"copy_saved"}, 1), ("control", {"file_kept"}, 1),
-            ("control", set(), 2),
+            ("control", set(), 3), ("control", {"anchor_restore"}, 2),
             ("balance", {"phrase_shared", "false_report", "confessed"}, 0), ("balance", {"false_report", "confessed"}, 1),
-            ("balance", {"false_report"}, 2), ("balance", set(), 2),
-            ("freedom", {"d2_see", "own_path"}, 0), ("freedom", {"own_path"}, 1), ("freedom", set(), 2),
+            ("balance", {"false_report"}, 3), ("balance", set(), 3), ("balance", {"anchor_restore"}, 2),
+            ("freedom", {"d2_see", "anchor_restore"}, 0), ("freedom", {"d2_see", "own_path"}, 1),
+            ("freedom", {"own_path"}, 2), ("freedom", set(), 3),
             ("reboot", {"view_alive_yes", "d1_listened"}, 0), ("reboot", {"d1_listened"}, 1), ("reboot", set(), 2),
         ]
         for ending, traces, row in cases:
@@ -594,7 +595,7 @@ class ZeroCampaignTests(ZeroCoreTests):
         finale = self.get("kid1").json()["finale"]
         self.assertEqual((finale["ending"], finale["modifiers"]), ("freedom", ["butterfly"]))
         self.assertEqual(finale["after_credits"], {"version": "A", "teaser": True, "genesis": False})
-        self.assertEqual(finale["epilogue"]["row"], 2)
+        self.assertEqual(finale["epilogue"]["row"], 3)
         self.assertEqual(finale["counts"], {})           # меньше пяти — числа прячутся
         self.now = JAN(18, 3)                # день вылета: финал остаётся
         self.assertIn("finale", self.get("kid1").json())

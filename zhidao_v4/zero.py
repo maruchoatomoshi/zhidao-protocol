@@ -582,7 +582,8 @@ def finale(conn, season_id: int, account_id: int) -> dict:
                       "title": config["new_order"]["title"] if "new_order" in modifiers else config["endings"][ending]["title"],
                       "modifiers": {m: config["modifier_names"][m] for m in modifiers},
                       "after_credits": config["after_credits"]},
-            "epilogue": epilogue_for(ending, traces_of(conn, season_id, account_id)),
+            "epilogue": epilogue_for(ending, traces_of(conn, season_id, account_id) | {
+                "anchor_restore" if results.get("asya_anchor") == "restore" else "anchor_hide"}),
             "counts": public_counts(conn, season_id, config["public_counts"]),
             "count_names_ru": dict(config["public_counts"])}
 
