@@ -548,9 +548,32 @@
     return box;
   }
 
+  // «Пока тебя не было»: закрытые события, где ребёнок не ответил. Тепло и без упрёка: смена справилась без него.
+  function missedCard() {
+    const missed = data.events.filter((e) => e.closed && e.my_option == null && e.options.length && e.day < data.day)
+      .sort((a, b) => b.day - a.day);
+    if (!missed.length) return null;
+    const box = h("details", "zx-card zx-missed");
+    box.append(h("summary", "", `Пока тебя не было · ${missed.length}`));
+    box.append(h("p", "zx-hint", "Ничего страшного: смена справилась без тебя. Вот что произошло."));
+    const list = h("ul", "zx-summary");
+    missed.slice(0, 6).forEach((e) => {
+      const o = e.options.find((x) => x.code === e.result);
+      const outcome = e.result ? (o ? o.label_ru : (RESULT_RU[e.result] || "итог подведён")) : "этот выбор закрыт";
+      const li = h("li");
+      li.append(h("b", "", `ДЕНЬ ${pad2(e.day)} · ${e.title_ru}`), document.createTextNode(` — ${outcome}`));
+      list.append(li);
+    });
+    if (missed.length > 6) list.append(h("li", "zx-hint", `…и ещё ${missed.length - 6}`));
+    box.append(list);
+    return box;
+  }
+
   function hubView() {
     const wrap = h("div", "zx-pad");
     if (data.finale) wrap.append(finaleCard(data.finale));
+    const missed = missedCard();
+    if (missed) wrap.append(missed);
     const n = openEvents().length;
     wrap.append(h("p", "zx-sub", n ? `НОВЫХ СООБЩЕНИЙ: ${n}` : "СВЯЗЬ"));
     const list = h("div", "zx-contacts");

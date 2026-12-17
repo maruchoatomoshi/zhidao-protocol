@@ -237,3 +237,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zx-chat { min-height: 0; }
 
 .zx-log-bar { display: flex; gap: 8px; padding: 10px 12px 4px; }
+
+.zx-missed summary { cursor: pointer; font: 500 18px cond, sans-serif; letter-spacing: 0.04em; color: #fff28d; }
+.zx-missed .zx-summary li { padding: 4px 0; border-bottom: 1px solid #8fdcff22; }
+.zx-missed .zx-summary b { font: 500 14px cond, sans-serif; letter-spacing: 0.06em; color: var(--cyan); }
