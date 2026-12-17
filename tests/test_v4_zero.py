@@ -357,9 +357,13 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(self.post("kid1", "/answer", {"event": "d2_reply", "option": "who"}).status_code, 409)
         self.now = JAN(13)                     # день 12: файл ещё можно решить
         self.assertEqual(self.post("kid1", "/answer", {"event": "d4_file", "option": "kept"}).status_code, 200)
+        self.now = JAN(13, 4)                  # 12:00 по Хайнаню: письма МЮ ещё нет
+        self.assertNotIn("d13_mu_compare", self.events("kid1"))
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d13_mu_compare", "option": "match"}).status_code, 409)
+        self.now = JAN(13, 12)                 # 20:00: после БЛЭКАУТА
+        self.assertEqual(self.events("kid1")["d13_mu_compare"]["code"], "d13_mu_compare")   # открыт файлом
         self.now = JAN(14)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d4_file", "option": "deleted"}).status_code, 409)
-        self.assertEqual(self.events("kid1")["d13_mu_compare"]["code"], "d13_mu_compare")   # открыт файлом
 
     def test_reply_to_the_file_depends_on_the_faction(self):
         self.set_faction("kid1", "agent")
@@ -370,7 +374,7 @@ class ZeroCampaignTests(ZeroCoreTests):
 
     def test_faction_switch_happens_once(self):
         self.set_faction("kid1", "agent")
-        self.now = JAN(9)
+        self.now = JAN(8)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "stay"}).status_code, 200)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "liaison"}).status_code, 200)
         self.assertEqual(self.get("kid1").json()["faction"]["code"], "liaison")

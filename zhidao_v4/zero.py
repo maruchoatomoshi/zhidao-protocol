@@ -358,6 +358,14 @@ def resolve_due(conn, season, day: int, now: datetime | None = None) -> None:
             _decide_now(conn, season["id"], code, None, now)
 
 
+def _event_open(conn, season, event: dict, day: int, now: datetime | None) -> bool:
+    """Событие с `open_hour` приходит вечером своей даты, а не утром вместе с остальными."""
+    hour = event.get("open_hour")
+    if hour is None or event["day"] < day:
+        return True
+    return is_past(conn, season, event["day"], now, hour)
+
+
 def _personal_closed(conn, season, event: dict, now: datetime | None) -> bool:
     return is_past(conn, season, event.get("closes_day", event["day"]), now)
 
@@ -369,7 +377,7 @@ def answer(conn, account_id: int, season_id: int, code: str, option: str, now: d
         raise CaseError("Такого события нет.", 404)
     event = events[code]
     day = campaign_day(conn, season, now)
-    if event["day"] > day:
+    if event["day"] > day or not _event_open(conn, season, event, day, now):
         raise CaseError("Это событие ещё не наступило.", 409)
     resolve_due(conn, season, day, now)
     player = assign(conn, season_id, account_id, now)
@@ -612,7 +620,8 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
     faction = data["factions"][faction_code]
     events = []
     for code, event in data["events"].items():
-        if event["day"] > day or not _visible(event, faction_code, traces):
+        if event["day"] > day or not _event_open(conn, season, event, day, now) \
+                or not _visible(event, faction_code, traces):
             continue
         options = event_options(event, faction_code)
         closed = code in results if event["kind"] != "personal" else _personal_closed(conn, season, event, now)
