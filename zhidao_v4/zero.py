@@ -621,6 +621,13 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
         intro = event.get("intro")
         if intro:
             item["intro"] = intro if "sender" in intro else (intro.get(faction_code) or intro.get("all"))
+        prelude = event.get("prelude")
+        if prelude:         # утро дня: голос зависит от общего итога прошлого голосования (d3 → день 4)
+            texts = prelude["texts"]
+            item["prelude"] = texts.get(results.get(prelude["by_result"], "neutral")) or texts.get("neutral")
+        if code in results and event.get("result_texts"):
+            texts = event["result_texts"]
+            item["result_card"] = texts.get(results[code]) or texts.get("quarantine")
         if event.get("effect") == "switch_faction" and mine.get(code) in FACTIONS:
             item["closed"] = True
         note = event.get("note_ru")
@@ -690,6 +697,10 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
     decisions = {code: results[code] for code in data["decisions"] if code in results}
     if decisions:
         body["decisions"] = decisions
+        body["decision_cards"] = [
+            {"code": code, "day": data["decisions"][code]["day"], "title_ru": data["decisions"][code]["title_ru"],
+             **data["decisions"][code]["cards"][value]}
+            for code, value in decisions.items() if value in data["decisions"][code].get("cards", {})]
     if day >= data["echoes"]["day"]:
         echoes = [{"speaker_ru": e["speaker_ru"], "text_ru": e["text_ru"]} for e in data["echoes"]["items"]
                   if e["if"] in traces]

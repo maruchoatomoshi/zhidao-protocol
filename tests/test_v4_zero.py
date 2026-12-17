@@ -465,6 +465,20 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(self.post("architect", "/director/resolve", {"event": "d15_stand"}).status_code, 409)
         self.assertEqual(self.sql("SELECT 1 FROM v4_zero_results WHERE event_code='d15_stand'"), [])
 
+    def test_morning_of_day_4_answers_the_day_3_result_and_decisions_get_cards(self):
+        self.post("kid1", "/answer", {"event": "d3_choice", "option": "reply"})
+        self.post("kid2", "/answer", {"event": "d3_choice", "option": "reply"})
+        self.post("kid3", "/answer", {"event": "d3_choice", "option": "reply"})
+        self.now = JAN(7)
+        d4 = next(e for e in self.get("kid1").json()["events"] if e["code"] == "d4_file")
+        self.assertIn("prelude", d4)
+        self.assertIn(d4["prelude"]["sender"], ("zero", "xiaozhi"))     # три «ответить»: голос ZERO, а при нейтральном итоге Сяочжи
+        self.result("asya_anchor", "hide")
+        self.now = JAN(14)
+        cards = self.get("kid1").json()["decision_cards"]
+        self.assertEqual(cards[0]["sender"], "asya")
+        self.assertIn("спрятала", cards[0]["ru"])
+
     def test_forced_day_never_closes_votes_by_itself(self):
         self.get("kid1")
         self.assertEqual(self.post("architect", "/director/day", {"day": 15}).status_code, 200)

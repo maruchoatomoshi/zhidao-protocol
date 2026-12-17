@@ -139,6 +139,9 @@
       out.push({ code: "letter", day: 2, title_ru: "Допуск", intro: data.letter, options: [], closed: true, pseudo: true });
     }
     data.events.forEach((e) => { if (e.intro && e.intro.sender === code) out.push(e); });
+    (data.decision_cards || []).forEach((c) => {
+      if (c.sender === code) out.push({ code: `card:${c.code}`, day: c.day, title_ru: c.title_ru, intro: { sender: code, ru: c.ru }, options: [], closed: true, pseudo: true });
+    });
     (data.echoes || []).forEach((m, i) => {
       const who = Object.keys(data.senders).find((k) => data.senders[k] === m.speaker_ru) || "system";
       if (who === code) out.push({ code: `echo${i}`, day: 16, title_ru: "Отголосок", intro: { sender: code, ru: m.text_ru }, options: [], closed: true, pseudo: true });
@@ -174,8 +177,9 @@
     if (m.tail) el.append(h("span", "zx-tail", m.tail));
   }
 
-  function message(code, m, key) {
+  function message(code, m, key, owner) {
     const box = h("div", `zx-msg${code === "zero" ? " is-zero" : ""}`);
+    if (owner && code !== owner) box.append(h("span", "zx-label", nameOf(code)));     // голос другого героя в чужой переписке
     const body = h("div", "zx-msg-body");
     lines(body, m);
     box.append(body);
@@ -295,6 +299,7 @@
     items.forEach((e) => {
       if (e.day !== lastDay) { stream.append(h("div", "zx-divider", `ДЕНЬ ${pad2(e.day)}`)); lastDay = e.day; }
       if (e.title_ru && !e.pseudo) stream.append(h("div", "zx-divider", e.title_ru));
+      if (e.prelude) stream.append(message(e.prelude.sender, e.prelude, `p:${e.code}`, code));
       if (e.intro) stream.append(message(code, e.intro, `i:${e.code}`));
       if (e.code === "d1_track" && !e.closed) stream.append(voiceBubble(e));
       if (e.note_ru && !e.closed) stream.append(h("p", "zx-note", e.note_ru));
@@ -307,6 +312,7 @@
       }
       if (e.summary && Object.keys(e.summary).length) stream.append(summaryList(e));
       if (e.result) stream.append(resultLine(e));
+      if (e.result_card) stream.append(message(e.result_card.sender, e.result_card, `c:${e.code}`, code));
       if (!e.closed && e.options.length) live.push(e);
     });
 
@@ -337,6 +343,7 @@
 
   function beatsOf(code, e) {
     const beats = [];
+    if (e.prelude) beats.push({ who: e.prelude.sender, zh: e.prelude.zh, pinyin: e.prelude.pinyin, ru: e.prelude.ru });
     if (e.intro) {
       const parts = sentences(e.intro.ru);
       if (!parts.length) parts.push("");
@@ -355,6 +362,7 @@
       if (r.reply) out.push({ who: code, ...r.reply });
       else if (r.ru) sentences(r.ru).forEach((p) => out.push({ who: code, ru: p }));
     }
+    if (e.result_card) out.push({ who: e.result_card.sender, ru: e.result_card.ru });
     if (e.result) out.push({ who: "system", ru: `Итог смены: ${(e.options.find((x) => x.code === e.result) || {}).label_ru || RESULT_RU[e.result] || "подведён"}` });
     return out;
   }
@@ -364,7 +372,7 @@
     const items = entriesOf(code);
     const real = items.filter((e) => !e.pseudo);
     const current = items.find((e) => !e.closed && e.options.length && e.my_option == null) || real[real.length - 1] || items[items.length - 1];
-    const echoes = items.filter((e) => e.pseudo && e.code.startsWith("echo") && e.day >= current.day && e !== current);
+    const echoes = items.filter((e) => e.pseudo && (e.code.startsWith("echo") || e.code.startsWith("card:")) && e.day >= current.day && e !== current);
     const beats = [...beatsOf(code, current), ...afterBeats(code, current)];
     echoes.forEach((e) => beats.push(...beatsOf(code, e)));
     const pastBeats = [];
