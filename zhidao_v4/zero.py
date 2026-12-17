@@ -560,6 +560,10 @@ def finale(conn, season_id: int, account_id: int) -> dict:
     modifiers = modifiers_for(ending, results, genesis_reached(conn, season_id, results))
     config = scenario()["finale"]
     return {"ending": ending, "modifiers": modifiers, "after_credits": after_credits(ending, modifiers),
+            "texts": {"ending": config["endings"][ending],
+                      "title": config["new_order"]["title"] if "new_order" in modifiers else config["endings"][ending]["title"],
+                      "modifiers": {m: config["modifier_names"][m] for m in modifiers},
+                      "after_credits": config["after_credits"]},
             "epilogue": epilogue_for(ending, traces_of(conn, season_id, account_id)),
             "counts": public_counts(conn, season_id, config["public_counts"]),
             "count_names_ru": dict(config["public_counts"])}
@@ -594,8 +598,11 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
         options = event_options(event, faction_code)
         closed = code in results if event["kind"] != "personal" else _personal_closed(conn, season, event, now)
         item = {"code": code, "day": event["day"], "kind": event["kind"], "title_ru": event["title_ru"],
-                "options": [{"code": o["code"], "label_ru": o["label_ru"]} for o in options],
+                "options": [{k: o[k] for k in ("code", "label_ru", "pinyin", "gloss_ru") if k in o} for o in options],
                 "my_option": mine.get(code), "closed": closed}
+        intro = event.get("intro")
+        if intro:
+            item["intro"] = intro if "sender" in intro else (intro.get(faction_code) or intro.get("all"))
         if event.get("effect") == "switch_faction" and mine.get(code) in FACTIONS:
             item["closed"] = True
         note = event.get("note_ru")
@@ -621,6 +628,9 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
     body = {"season_id": season_id, "day": day,
             "faction": {"code": faction_code, "name_ru": faction["name_ru"], "icon": faction["icon"]},
             "events": events, "puzzles": puzzles}
+    if day >= data["letters_day"]:
+        body["letter"] = dict(data["letters"][faction_code])
+    body["senders"] = data["senders"]
     body["stamps"] = [{"code": st["code"], "name_ru": st["name_ru"]} for st in data["stamps"]
                       if traces.intersection(st["any"])]
     keys = public_counts(conn, season_id, {"solved:d3_key": "Ключей собрано"})
@@ -628,8 +638,10 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
         body["keys_solved"] = keys["solved:d3_key"]
     blackout = data["blackout"]
     if day >= blackout["day"]:
-        body["blackout"] = {"open": _evening_open(conn, season, blackout, now),
-                            "cause": results.get("_cause", "c4_plan")}
+        cause = results.get("_cause", "c4_plan")
+        body["blackout"] = {"open": _evening_open(conn, season, blackout, now), "cause": cause,
+                            "texts": {"cause": blackout["causes"][cause], "common_ru": blackout["common_ru"],
+                                      "xiaozhi_ru": blackout["xiaozhi_ru"], "seconds": blackout["seconds"]}}
     if day >= data["ghosts"]["day"]:
         body["ghosts"] = _ghosts_view(conn, season_id, traces, slot)
     documents = {}

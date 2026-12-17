@@ -39,6 +39,7 @@
   <link rel="stylesheet" href="./retro.css?v=09be6e88c2">
   <link rel="stylesheet" href="./campus-marks.css?v=d723432a5a">
   <link rel="stylesheet" href="./story.css?v=43a4df0a2d">
+  <link rel="stylesheet" href="./zero.css?v=cefa6b1d4a">
   <link rel="stylesheet" href="./royale.css?v=6f79461874">
   <link rel="stylesheet" href="./capture.css?v=578017c5a0">
   <link rel="stylesheet" href="./capture-sheet.css?v=d62f31e4c8">
@@ -261,6 +262,14 @@
           <div class="zd-ticker-window"><div class="zd-ticker-track" id="homeTicker"><span class="zd-ticker-run"><span>ZHIDAO Hainan на связи</span></span></div></div>
         </div>
 
+        <!-- PROJECT ZERO: карточка «Сигнал 00». Рисует zero.js; видна, когда у сезона есть сюжет. -->
+        <section class="home-zero" id="homeZero" aria-label="Сигнал 00" hidden>
+          <button type="button" class="home-zero-btn" data-open-screen="zero">
+            <span class="home-zero-icon" id="homeZeroIcon" aria-hidden="true"></span>
+            <span class="home-zero-text"><small>零号 · SIGNAL 00</small><b>Сигнал 00</b><span id="homeZeroSub">Новых сообщений нет</span></span>
+            <em class="home-zero-badge" id="homeZeroBadge" hidden>0</em>
+          </button>
+        </section>
         <!-- Кампания поездки: полоса актов, Дом и три приказа штаба. Рисует home-campaign.js по GET /api/v4/campaign. -->
         <section class="home-campaign" id="homeCampaign" aria-label="Кампания поездки" aria-live="polite" hidden></section>
         <!-- Финал: аукцион Архитектора и итоги поездки. Рисует home-finale.js по GET /api/v4/campaign/finale. -->
@@ -873,6 +882,24 @@
       </section>
 
       <!-- ============================================================
+           PROJECT ZERO: «Сигнал 00». Рисует zero.js по GET /api/v4/zero; решает всё сервер.
+           ============================================================ -->
+      <section class="screen zero-screen" data-screen="zero" aria-labelledby="zeroTitle" hidden>
+        <div class="map-screen-head">
+          <button class="map-back btn btn-icon btn-secondary" type="button" data-open-screen="schedule" aria-label="Назад">&lsaquo;</button>
+          <div><h1 id="zeroTitle" class="display-title">Сигнал 00</h1><p class="screen-sub"><span class="screen-sub-mark">&gt;</span> líng hào <span class="screen-sub-sep">//</span> неизвестный источник</p></div>
+        </div>
+        <div class="zr-root" id="zeroRoot" data-glitch="0">
+          <header class="zr-hud">
+            <div class="zr-hud-ring" id="zeroRing"></div>
+            <div class="zr-hud-line"><span id="zeroDay">ДЕНЬ --</span><span class="zr-faction" id="zeroFaction"></span><span class="zr-meter" id="zeroMeter" aria-label="Уровень вторжения"></span></div>
+          </header>
+          <div class="zr-tabs" id="zeroTabs" role="tablist" aria-label="Разделы сигнала"></div>
+          <div class="zr-panel" id="zeroPanel" role="tabpanel" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
            МАСТЕРСКАЯ — переплавка дубликатов (V4_GAMES.md §4.8).
            Четыре одинаковых → один новый, конкретный имплант. Рецепт
            детерминирован: сервер не выбирает исход случайно.
@@ -1380,6 +1407,9 @@
   <script src="./retro.js?v=9f6ba5dc8d" defer></script>
   <script src="./campus-marks.js?v=0cb06daa30" defer></script>
   <script src="./story.js?v=4f9b3a5cdd" defer></script>
+  <script src="./zero.js?v=d00b41a5d8" defer></script>
+  <div class="zr-notice" id="zeroNotice" role="status" hidden></div>
+  <div class="zr-blackout" id="zeroBlackout" role="dialog" aria-label="Сбой системы" hidden></div>
   <div class="royale-stage" id="royaleStage" role="dialog" aria-label="Протокол 60 — большой экран" hidden></div>
   <script src="./game-door.js?v=79e968f320" defer></script>
   <script src="./royale.js?v=217389e3a5" defer></script>

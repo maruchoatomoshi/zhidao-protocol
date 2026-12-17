@@ -244,6 +244,11 @@ class ZeroCoreTests(unittest.TestCase):
         for ending in zero.ENDINGS:                       # эпилоги ссылаются только на существующие следы
             for row in data["finale"]["epilogues"][ending]:
                 self.assertLessEqual(set(row.get("any", [])) | set(row.get("all", [])), flags, row)
+        for code, event in data["events"].items():             # у каждого события есть вступление для каждого допуска
+            for faction in zero.FACTIONS:
+                intro = event["intro"] if "sender" in event["intro"] else (
+                    event["intro"].get(faction) or event["intro"].get("all"))
+                self.assertIn(intro["sender"], data["senders"], (code, faction))
         for event in data["events"].values():
             if event.get("requires"):
                 self.assertIn(event["requires"], flags)
@@ -531,7 +536,8 @@ class ZeroCampaignTests(ZeroCoreTests):
     def test_blackout_opens_at_19_on_day_12_and_carries_the_cause(self):
         self.result("d11_key", "mu")
         self.now = JAN(13, 4)                # 12:00 по Хайнаню
-        self.assertEqual(self.get("kid1").json()["blackout"], {"open": False, "cause": "c2_purge"})
+        blackout = self.get("kid1").json()["blackout"]
+        self.assertEqual((blackout["open"], blackout["cause"], blackout["texts"]["cause"]["tone"]), (False, "c2_purge", "gold"))
         self.now = JAN(13, 11)               # 19:00
         self.assertTrue(self.get("kid1").json()["blackout"]["open"])
         self.now = JAN(12, 11)
