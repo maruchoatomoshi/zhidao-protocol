@@ -182,6 +182,64 @@
     box.hidden = false;
   }
 
+  // --- окна-призраки (день 6) -------------------------------------------------------------------------------
+  // Серверу нужны пять «разделов» (today, rep, games, cases, more); в OS их роль играют места: «Сегодня», «Пропуск»,
+  // игра, «Кейсы», «Магазин». Окно появляется поверх открытого места, пока слово не найдено. Нажал: сервер отдаёт слово.
+
+  const GHOST_PLACE = { day: "today", profile: "rep", cases: "cases", mart: "more" };
+  let ghostEl = null;
+  let ghostTimer = null;
+
+  const csrf = () => {
+    const c = document.cookie.split("; ").find((v) => v.startsWith("zhidao_v4_csrf="));
+    return c ? decodeURIComponent(c.slice(c.indexOf("=") + 1)) : "";
+  };
+
+  function hideGhost() { clearTimeout(ghostTimer); if (ghostEl) ghostEl.hidden = true; }
+
+  function maybeGhost(tab) {
+    const g = data && data.ghosts;
+    if (!g || !g.active || !g.pending.includes(tab) || !visible() || blackoutOn || (win && !win.hidden)) return;
+    const dev = device();
+    if (!ghostEl) { ghostEl = h("button", "zb-ghost"); ghostEl.type = "button"; ghostEl.setAttribute("aria-label", "Полупрозрачное окно"); dev.append(ghostEl); }
+    ghostEl.className = "zb-ghost";
+    ghostEl.replaceChildren(h("i", "zb-ghost-bar"), h("span", "zb-ghost-ring"), h("small", "", "…"));
+    ghostEl.dataset.spot = String(Math.floor(Math.random() * 3));
+    ghostEl.hidden = false;
+    ghostEl.onclick = async () => {
+      ghostEl.onclick = null;
+      try {
+        const r = await fetch("/api/v4/zero/ghosts", { method: "POST", credentials: "same-origin", cache: "no-store",
+          headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRF-Token": csrf() }, body: JSON.stringify({ tab }) });
+        const body = await r.json();
+        if (!r.ok) throw new Error("no");
+        ghostEl.classList.add("is-word");
+        ghostEl.replaceChildren(h("b", "", body.word));
+        clearTimeout(ghostTimer);
+        ghostTimer = setTimeout(() => { hideGhost(); load().then(sync); }, 2200);
+      } catch (e) { hideGhost(); }
+    };
+    clearTimeout(ghostTimer);
+    ghostTimer = setTimeout(hideGhost, 9000);
+  }
+
+  document.addEventListener("click", (event) => {
+    const t = event.target.closest && event.target.closest("[data-open]");
+    const tab = t && GHOST_PLACE[t.dataset.open];
+    if (!tab) return;
+    hideGhost();
+    setTimeout(() => maybeGhost(tab), 1500);
+  }, true);
+
+  function watchGame() {
+    const app = document.getElementById("app");
+    if (!app) return;
+    new MutationObserver(() => {
+      if (app.hidden) { hideGhost(); return; }
+      setTimeout(() => { if (!app.hidden) maybeGhost("games"); }, 1800);
+    }).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+  }
+
   // --- общий цикл ---------------------------------------------------------------------------------------------
 
   function sync() {
@@ -191,6 +249,7 @@
   }
 
   function start() {
+    watchGame();
     const icons = document.getElementById("icons");
     if (icons) new MutationObserver(() => { if (data && !icons.querySelector("[data-zero]")) ensureIcon(); }).observe(icons, { childList: true });
     load().then(sync);
