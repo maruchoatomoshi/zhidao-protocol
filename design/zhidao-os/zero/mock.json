@@ -1,0 +1,102 @@
+{
+  "season_id": 1,
+  "day": 3,
+  "reviewed": false,
+  "faction": {
+    "code": "liaison",
+    "name_ru": "Связной",
+    "icon": "ring"
+  },
+  "events": [
+    {
+      "code": "d1_track",
+      "day": 1,
+      "kind": "personal",
+      "title_ru": "Трек 00",
+      "options": [
+        {
+          "code": "listened",
+          "label_ru": "Послушать до конца"
+        },
+        {
+          "code": "asked_staff",
+          "label_ru": "Спросить вожатого"
+        },
+        {
+          "code": "later",
+          "label_ru": "Оставить на потом"
+        }
+      ],
+      "my_option": null,
+      "closed": false
+    },
+    {
+      "code": "d2_reply",
+      "day": 2,
+      "kind": "personal",
+      "title_ru": "Ответ неизвестному",
+      "options": [
+        {
+          "code": "see",
+          "label_ru": "我能看见你"
+        },
+        {
+          "code": "who",
+          "label_ru": "你是谁？"
+        },
+        {
+          "code": "where",
+          "label_ru": "你在哪里？"
+        },
+        {
+          "code": "later",
+          "label_ru": "Подожду"
+        }
+      ],
+      "my_option": null,
+      "closed": false
+    },
+    {
+      "code": "d3_choice",
+      "day": 3,
+      "kind": "vote",
+      "title_ru": "Что мы делаем со знаком?",
+      "options": [
+        {
+          "code": "reply",
+          "label_ru": "Ответить на сигнал"
+        },
+        {
+          "code": "ask",
+          "label_ru": "Спросить ещё"
+        },
+        {
+          "code": "staff",
+          "label_ru": "Сказать вожатому"
+        }
+      ],
+      "my_option": null,
+      "closed": false
+    }
+  ],
+  "puzzles": {
+    "d3_key": {
+      "label": 4,
+      "solved": false,
+      "blocks": [
+        {
+          "zh": "我们",
+          "pinyin": "wǒmen",
+          "ru": "мы"
+        },
+        {
+          "zh": "在",
+          "pinyin": "zài",
+          "ru": "находиться"
+        },
+        null
+      ],
+      "find_hint_ru": "Спроси вслух: у кого на экране 🌴?"
+    }
+  }
+}
