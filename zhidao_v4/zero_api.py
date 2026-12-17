@@ -38,6 +38,17 @@ class HintsPayload(BaseModel):
     open: bool
 
 
+class GhostPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tab: str = Field(min_length=1, max_length=20)
+
+
+class DecidePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: str = Field(min_length=1, max_length=40)
+    value: str = Field(min_length=1, max_length=20)
+
+
 class ResolvePayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     event: str = Field(min_length=1, max_length=40)
@@ -96,8 +107,16 @@ def register_zero(app, current_principal, csrf_principal):
             with immediate_transaction(conn):
                 body = zero.answer(conn, principal.account_id, season_id, payload.event, payload.option)
             if body.get("closed"):
-                raise HTTPException(409, "Голосование закрыто: итог уже подведён.")
+                raise HTTPException(409, "Этот выбор уже закрыт.")
             return body
+
+    @app.post("/api/v4/zero/ghosts")
+    def zero_ghost(payload: GhostPayload, principal=Depends(csrf_principal)):
+        throttle(principal.account_id)
+        with database() as conn:
+            season_id = season_of(conn, principal.account_id)
+            with immediate_transaction(conn):
+                return zero.ghost(conn, principal.account_id, season_id, payload.tab)
 
     @app.post("/api/v4/zero/puzzles/{code}/solve")
     def zero_solve(code: str, payload: PhrasePayload, principal=Depends(csrf_principal)):
@@ -141,3 +160,13 @@ def register_zero(app, current_principal, csrf_principal):
             season_id = season_of(conn, principal.account_id)
             with immediate_transaction(conn):
                 return zero.director_resolve(conn, principal.account_id, season_id, payload.event)
+
+    @app.post("/api/v4/zero/director/decide")
+    def zero_director_decide(payload: DecidePayload, principal=Depends(csrf_principal)):
+        with database() as conn:
+            season_id = season_of(conn, principal.account_id)
+            with immediate_transaction(conn):
+                body = zero.director_decide(conn, principal.account_id, season_id, payload.decision, payload.value)
+            if body.get("closed"):
+                raise HTTPException(409, "Решение уже принято, его нельзя изменить.")
+            return body

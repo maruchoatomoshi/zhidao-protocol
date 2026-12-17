@@ -231,9 +231,302 @@ class ZeroCoreTests(unittest.TestCase):
 
     def test_scenario_is_consistent(self):
         data = zero.scenario()
+        only_some = {"d9_second_key": {"netrunner"}, "d10_share": {"liaison"}}
         for code, event in data["events"].items():
             for faction in zero.FACTIONS:
-                self.assertTrue(zero.event_options(event, faction), (code, faction))
+                expected = faction in only_some.get(code, set(zero.FACTIONS))
+                self.assertEqual(bool(zero.event_options(event, faction)), expected, (code, faction))
+        for ending in zero.ENDINGS:                       # у каждого финала есть тёплая строка «иначе»
+            self.assertNotIn("any", data["finale"]["epilogues"][ending][-1])
+            self.assertNotIn("all", data["finale"]["epilogues"][ending][-1])
+        flags = {f for e in data["events"].values() for opts in e["options"].values() for o in opts
+                 for f in zero.option_flags(o)}
+        for ending in zero.ENDINGS:                       # эпилоги ссылаются только на существующие следы
+            for row in data["finale"]["epilogues"][ending]:
+                self.assertLessEqual(set(row.get("any", [])) | set(row.get("all", [])), flags, row)
+        for event in data["events"].values():
+            if event.get("requires"):
+                self.assertIn(event["requires"], flags)
+
+
+class FinaleTableTests(unittest.TestCase):
+    """ZERO_DAYS_13-18.md §4–5: каждая строка таблиц финала, модификаторов, сцены после титров и эпилогов."""
+
+    def test_main_ending_follows_the_day15_vote(self):
+        for stand, ending in (("mu", "control"), ("architect", "balance"), ("zero", "freedom")):
+            self.assertEqual(zero.ending_for({"d15_stand": stand}), ending)
+
+    def test_mixed_day15_falls_back_to_the_blackout_cause(self):
+        for cause, ending in (("c1_zero", "freedom"), ("c2_purge", "control"), ("c3_protect", "balance"),
+                              ("c4_plan", "balance")):
+            self.assertEqual(zero.ending_for({"d15_stand": "mixed", "_cause": cause}), ending)
+
+    def test_day15_tie_is_broken_by_cause_and_neutral_goes_to_the_architect(self):
+        event = zero.scenario()["events"]["d15_stand"]
+        tie = {"neutral": False, "weights": {"mu": 1.0, "zero": 1.0}}
+        self.assertEqual(zero.decide(event, tie, set(), {"_cause": "c1_zero"}), "zero")
+        self.assertEqual(zero.decide(event, tie, set(), {"_cause": "c2_purge"}), "mu")
+        self.assertEqual(zero.decide(event, tie, set(), {"_cause": "c3_protect"}), "mixed")
+        tie3 = {"neutral": False, "weights": {"mu": 1.0, "architect": 1.0}}
+        self.assertEqual(zero.decide(event, tie3, set(), {"_cause": "c4_plan"}), "architect")
+        self.assertEqual(zero.decide(event, {"neutral": True, "weights": {}}, set(), {}), "architect")
+
+    def test_reboot_needs_freedom_restored_anchor_and_destroyed_copy(self):
+        base = {"d15_stand": "zero", "asya_anchor": "restore", "d8_copy": "destroyed"}
+        self.assertEqual(zero.ending_for(base), "reboot")
+        self.assertEqual(zero.ending_for(dict(base, d8_copy="saved")), "freedom")
+        self.assertEqual(zero.ending_for(dict(base, asya_anchor="hide")), "freedom")
+        self.assertEqual(zero.ending_for(dict(base, d15_stand="architect")), "balance")
+
+    def test_modifiers(self):
+        hide, publish = {"asya_anchor": "hide"}, {"tianhao_archive": "publish"}
+        self.assertEqual(zero.modifiers_for("freedom", hide, False), ["butterfly"])
+        self.assertEqual(zero.modifiers_for("balance", hide, False), ["butterfly"])
+        self.assertEqual(zero.modifiers_for("control", hide, False), [])
+        self.assertEqual(zero.modifiers_for("reboot", hide, False), [])
+        self.assertEqual(zero.modifiers_for("balance", publish, False), ["white_tiger"])
+        self.assertEqual(zero.modifiers_for("control", publish, False), ["white_tiger", "new_order"])
+        self.assertEqual(zero.modifiers_for("control", {"tianhao_archive": "keep"}, False), [])
+        self.assertEqual(zero.modifiers_for("control", {}, True), ["genesis"])
+
+    def test_after_credits(self):
+        self.assertEqual(zero.after_credits("control", ["white_tiger", "new_order"])["version"], "B")
+        self.assertEqual(zero.after_credits("freedom", ["white_tiger"]),
+                         {"version": "B", "teaser": False, "genesis": False})
+        for ending in ("freedom", "balance"):
+            self.assertEqual(zero.after_credits(ending, []), {"version": "A", "teaser": True, "genesis": False})
+        for ending in ("control", "reboot"):
+            self.assertEqual(zero.after_credits(ending, []), {"version": "A", "teaser": False, "genesis": False})
+        self.assertTrue(zero.after_credits("reboot", ["genesis"])["genesis"])
+
+    def test_every_epilogue_row(self):
+        cases = [
+            ("control", {"order_obeyed", "file_kept"}, 0), ("control", {"copy_saved"}, 1), ("control", {"file_kept"}, 1),
+            ("control", set(), 2),
+            ("balance", {"phrase_shared", "false_report", "confessed"}, 0), ("balance", {"false_report", "confessed"}, 1),
+            ("balance", {"false_report"}, 2), ("balance", set(), 2),
+            ("freedom", {"d2_see", "own_path"}, 0), ("freedom", {"own_path"}, 1), ("freedom", set(), 2),
+            ("reboot", {"view_alive_yes", "d1_listened"}, 0), ("reboot", {"d1_listened"}, 1), ("reboot", set(), 2),
+        ]
+        for ending, traces, row in cases:
+            self.assertEqual(zero.epilogue_for(ending, traces)["row"], row, (ending, traces))
+
+
+class ZeroCampaignTests(ZeroCoreTests):
+    """Дни 4–18 на живой базе: слитые даты, закрытие, смена допуска, решения героев, финал."""
+
+    def run_sql(self, query, values=()):
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                conn.execute(query, values)
+        finally:
+            conn.close()
+
+    def result(self, code, value):
+        self.run_sql("INSERT INTO v4_zero_results(season_id, event_code, result, detail_json, resolved_at)"
+                     " VALUES (1, ?, ?, '{}', ?)", (code, value, JAN(3).isoformat()))
+
+    def set_faction(self, who, faction):
+        self.get(who)
+        self.run_sql("UPDATE v4_zero_players SET faction=? WHERE account_id=?", (faction, self.kids[who]))
+
+    def events(self, who):
+        return {e["code"]: e for e in self.get(who).json()["events"]}
+
+    def test_merged_dates_keep_both_days_open_until_the_date_ends(self):
+        self.now = JAN(16, 4)                  # 16 января, 12:00 по Хайнаню: дни 16 и 17
+        events = self.events("kid1")
+        self.assertFalse(events["d16_advice"]["closed"])
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d16_advice", "option": "publish"}).status_code, 200)
+
+    def test_personal_choice_closes_when_its_date_passes_and_the_file_waits_until_day12(self):
+        self.now = JAN(5)
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d2_reply", "option": "see"}).status_code, 200)
+        self.now = JAN(6)
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d2_reply", "option": "who"}).status_code, 409)
+        self.now = JAN(13)                     # день 12: файл ещё можно решить
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d4_file", "option": "kept"}).status_code, 200)
+        self.now = JAN(14)
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d4_file", "option": "deleted"}).status_code, 409)
+        self.assertEqual(self.events("kid1")["d13_mu_compare"]["code"], "d13_mu_compare")   # открыт файлом
+
+    def test_reply_to_the_file_depends_on_the_faction(self):
+        self.set_faction("kid1", "agent")
+        self.now = JAN(7)
+        body = self.post("kid1", "/answer", {"event": "d4_file", "option": "to_asya"}).json()
+        self.assertEqual(body["reply_ru"], "Если найдёшь ещё записи, сохрани их.")
+        self.assertEqual(self.events("kid1")["d4_file"]["reply_ru"], body["reply_ru"])
+
+    def test_faction_switch_happens_once(self):
+        self.set_faction("kid1", "agent")
+        self.now = JAN(9)
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "stay"}).status_code, 200)
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "liaison"}).status_code, 200)
+        self.assertEqual(self.get("kid1").json()["faction"]["code"], "liaison")
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "observer"}).status_code, 409)
+        self.assertTrue(self.events("kid1")["d6_switch"]["closed"])
+        self.assertIn("faction_switched", self.traces("kid1"))
+
+    def traces(self, who):
+        conn = connect_database(self.db_path)
+        try:
+            return zero.traces_of(conn, 1, self.kids[who])
+        finally:
+            conn.close()
+
+    def test_events_with_requirements_and_faction_only_events_stay_hidden(self):
+        self.set_faction("kid1", "engineer")
+        self.set_faction("kid2", "netrunner")
+        self.now = JAN(10)
+        self.post("kid1", "/answer", {"event": "d8_copy", "option": "false_report"})
+        self.post("kid2", "/answer", {"event": "d8_copy", "option": "note"})
+        self.now = JAN(11)
+        self.assertNotIn("d9_second_key", self.events("kid1"))
+        self.assertIn("d9_second_key", self.events("kid2"))
+        self.assertNotIn("d10_share", self.events("kid2"))
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d9_second_key", "option": "open"}).status_code, 404)
+        self.now = JAN(16)
+        self.assertIn("d16_confess", self.events("kid1"))
+        self.assertNotIn("d16_confess", self.events("kid2"))
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d16_confess", "option": "confess"}).status_code, 200)
+
+    def test_own_path_is_marked_only_against_the_faction_line(self):
+        self.set_faction("kid1", "agent")
+        self.set_faction("kid2", "observer")
+        self.now = JAN(15)
+        self.post("kid1", "/answer", {"event": "d15_stand", "option": "zero"})
+        self.post("kid2", "/answer", {"event": "d15_stand", "option": "zero"})
+        self.assertIn("own_path", self.traces("kid1"))
+        self.assertNotIn("own_path", self.traces("kid2"))
+        self.post("kid1", "/answer", {"event": "d15_stand", "option": "mu"})
+        self.assertNotIn("own_path", self.traces("kid1"))
+        self.assertTrue(self.events("kid1")["d15_stand"]["note_ru"])
+
+    def test_friend_phrase_needs_five_answers(self):
+        self.now = JAN(9)
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                for account_id in range(2000, 2005):
+                    zero.assign(conn, 1, account_id, JAN(9))
+                    conn.execute("INSERT INTO v4_zero_answers VALUES (1, ?, 'd7_friend', 'listens', ?)",
+                                 (account_id, JAN(9).isoformat()))
+                conn.execute("INSERT INTO v4_zero_answers VALUES (1, 2009, 'd7_friend', 'icecream', ?)",
+                             (JAN(9).isoformat(),))
+        finally:
+            conn.close()
+        self.now = JAN(13)
+        body = self.get("kid1").json()
+        self.assertEqual(body["friend_phrase_ru"], "Друг слушает")
+        self.assertEqual(self.sql("SELECT result FROM v4_zero_results WHERE event_code='d7_friend'")[0]["result"], "listens")
+
+    def test_friend_phrase_with_few_answers_is_none(self):
+        self.now = JAN(9)
+        self.post("kid1", "/answer", {"event": "d7_friend", "option": "listens"})
+        self.now = JAN(13)
+        self.assertNotIn("friend_phrase_ru", self.get("kid1").json())
+
+    def test_hero_decision_is_staff_only_and_irreversible(self):
+        self.now = JAN(10)
+        self.assertEqual(self.post("architect", "/director/decide",
+                                   {"decision": "asya_anchor", "value": "restore"}).status_code, 409)   # рано
+        self.now = JAN(14, 10)               # 18:00 по Хайнаню
+        self.assertEqual(self.post("kid1", "/director/decide",
+                                   {"decision": "asya_anchor", "value": "hide"}).status_code, 403)
+        self.assertEqual(self.post("architect", "/director/decide",
+                                   {"decision": "asya_anchor", "value": "maybe"}).status_code, 400)
+        done = self.post("architect", "/director/decide", {"decision": "asya_anchor", "value": "restore"})
+        self.assertEqual(done.json(), {"decision": "asya_anchor", "value": "restore"})
+        self.assertEqual(self.post("architect", "/director/decide",
+                                   {"decision": "asya_anchor", "value": "hide"}).status_code, 409)
+        self.assertEqual(self.sql("SELECT result FROM v4_zero_results WHERE event_code='asya_anchor'")[0]["result"],
+                         "restore")
+        self.assertEqual(len(self.sql("SELECT 1 FROM v4_zero_results WHERE event_code='d14_advice'")), 1)  # совет заморожен
+        decision = self.get("architect", "/api/v4/zero/director").json()["decisions"][0]
+        self.assertEqual((decision["value"], decision["by"]), ("restore", "staff"))
+        self.assertEqual(self.get("kid1").json()["decisions"], {"asya_anchor": "restore"})
+
+    def test_without_a_press_the_decision_follows_the_advice_at_21(self):
+        self.now = JAN(16, 12)               # 20:00 — ещё ждём
+        self.get("kid1")
+        self.assertEqual(self.sql("SELECT 1 FROM v4_zero_results WHERE event_code='tianhao_archive'"), [])
+        self.result("d16_advice", "publish")
+        self.now = JAN(16, 13)               # 21:00 — срок
+        self.assertEqual(self.get("kid1").json()["decisions"]["tianhao_archive"], "publish")
+
+    def test_neutral_advice_falls_back_to_the_default(self):
+        self.now = JAN(14, 13)
+        self.post("kid1", "/answer", {"event": "d14_advice", "option": "restore"})      # один голос — нейтрально
+        self.assertEqual(self.get("kid1").json()["decisions"]["asya_anchor"], "hide")
+        self.now = JAN(17, 2)                # ночь после 16-го: срок Тяньхао тоже прошёл
+        self.assertEqual(self.get("kid1").json()["decisions"]["tianhao_archive"], "keep")
+
+    def test_documents_colours_and_reveal(self):
+        self.now = JAN(8)
+        documents = self.get("kid1").json()["documents"]["d5"]
+        self.assertEqual(list(documents["items"]), [documents["mine"]])
+        self.post("kid1", "/answer", {"event": "d5_compare", "option": "mismatch"})
+        self.assertEqual(set(self.get("kid1").json()["documents"]["d5"]["items"]), {"red", "blue"})
+        self.now = JAN(9)
+        self.assertEqual(set(self.get("kid2").json()["documents"]["d5"]["items"]), {"red", "blue"})
+
+    def test_ghosts_only_on_their_day(self):
+        self.now = JAN(8)
+        self.assertEqual(self.post("kid1", "/ghosts", {"tab": "rep"}).status_code, 409)
+        self.now = JAN(9)
+        self.assertEqual(self.post("kid1", "/ghosts", {"tab": "rep"}).json(), {"tab": "rep", "word": "не"})
+        self.assertEqual(self.post("kid1", "/ghosts", {"tab": "nowhere"}).status_code, 404)
+        ghosts = self.get("kid1").json()["ghosts"]
+        self.assertEqual((ghosts["found"], len(ghosts["pending"]), ghosts["active"]), ({"rep": "не"}, 4, True))
+        self.assertNotIn("complete_count", ghosts)
+        self.now = JAN(10)
+        self.assertEqual(self.get("kid1").json()["ghosts"]["pending"], [])
+
+    def test_voices_echoes_and_experiment(self):
+        self.now = JAN(12)
+        voices = self.get("kid1").json()["voices"]
+        self.assertEqual(len({v["code"] for v in voices}), 2)
+        self.now = JAN(16)
+        body = self.get("kid1").json()
+        self.assertEqual(body["echoes"][0]["speaker_ru"], "Сяочжи")
+        self.assertFalse(body["experiment04"])
+        self.result("tianhao_archive", "publish")
+        self.assertTrue(self.get("kid1").json()["experiment04"])
+
+    def test_finale_opens_on_the_evening_of_january_17(self):
+        self.result("d11_key", "zero")
+        self.result("d8_copy", "saved")
+        self.result("asya_anchor", "hide")
+        self.result("tianhao_archive", "keep")
+        self.result("d15_stand", "zero")
+        self.now = JAN(17, 4)                # 12:00 — финала ещё нет
+        self.assertNotIn("finale", self.get("kid1").json())
+        self.now = JAN(17, 11)               # 19:00
+        finale = self.get("kid1").json()["finale"]
+        self.assertEqual((finale["ending"], finale["modifiers"]), ("freedom", ["butterfly"]))
+        self.assertEqual(finale["after_credits"], {"version": "A", "teaser": True, "genesis": False})
+        self.assertEqual(finale["epilogue"]["row"], 2)
+        self.assertEqual(finale["counts"], {})           # меньше пяти — числа прячутся
+        self.now = JAN(18, 3)                # день вылета: финал остаётся
+        self.assertIn("finale", self.get("kid1").json())
+
+    def test_genesis_needs_every_label(self):
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                for name in ("kid1", "kid2", "kid3"):
+                    zero.assign(conn, 1, self.kids[name], JAN(6))
+                    conn.execute("INSERT INTO v4_zero_solved VALUES (1, ?, 'd3_key', ?)", (self.kids[name], JAN(6).isoformat()))
+                    conn.execute("INSERT INTO v4_zero_answers VALUES (1, ?, 'd9_conclusion', 'zero', ?)",
+                                 (self.kids[name], JAN(11).isoformat()))
+            self.assertFalse(zero.genesis_reached(conn, 1, {"d7_friend": "none"}))
+            self.assertTrue(zero.genesis_reached(conn, 1, {"d7_friend": "listens"}))
+            with immediate_transaction(conn):
+                conn.execute("DELETE FROM v4_zero_answers WHERE account_id=?", (self.kids["kid2"],))
+            self.assertFalse(zero.genesis_reached(conn, 1, {"d7_friend": "listens"}))
+        finally:
+            conn.close()
 
 
 if __name__ == "__main__":

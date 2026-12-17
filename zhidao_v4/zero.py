@@ -47,13 +47,22 @@ def scenario() -> dict:
         if type(data.get(key)) is not int or data[key] < 1:
             raise ValueError(f"zero_scenario.json: {key} — целое от 1")
     for code, puzzle in data["puzzles"].items():
-        if len(puzzle["blocks"]) != 3 or not puzzle["accept"]:
-            raise ValueError(f"zero_scenario.json: ключ {code} — три блока и ответы")
-        if not any(normalize(answer) == normalize(puzzle["accept"][0]) for answer in puzzle["accept"]):
+        if len(puzzle["blocks"]) != 3:
+            raise ValueError(f"zero_scenario.json: ключ {code} — три блока")
+        if "solve_by" in puzzle:
+            target = data["events"].get(puzzle["solve_by"]["event"])
+            if not target or not any(o["code"] == puzzle["solve_by"]["option"] for opts in target["options"].values()
+                                     for o in opts):
+                raise ValueError(f"zero_scenario.json: ключ {code} решается несуществующим ответом")
+        elif not puzzle.get("accept") or not any(
+                normalize(answer) == normalize(puzzle["accept"][0]) for answer in puzzle["accept"]):
             raise ValueError(f"zero_scenario.json: ключ {code} задан неверно")
+    days = {day for values in data["calendar"].values() for day in values}
+    if days != set(range(1, 19)):
+        raise ValueError("zero_scenario.json: календарь должен покрыть дни 1–18 ровно по разу")
     for code, event in data["events"].items():
-        if event["kind"] not in ("personal", "vote"):
-            raise ValueError(f"zero_scenario.json: событие {code} — personal или vote")
+        if event["kind"] not in ("personal", "vote", "poll"):
+            raise ValueError(f"zero_scenario.json: событие {code} — personal, vote или poll")
         for faction, options in event["options"].items():
             if faction != "all" and faction not in FACTIONS:
                 raise ValueError(f"zero_scenario.json: у {code} неизвестный допуск {faction}")
@@ -63,22 +72,61 @@ def scenario() -> dict:
         if event["kind"] == "vote" and not any(
                 option.get("axis") for options in event["options"].values() for option in options):
             raise ValueError(f"zero_scenario.json: у голосования {code} нет ни одной оси")
+    for code, decision in data["decisions"].items():
+        advice = data["events"].get(decision["advice"])
+        if not advice or advice["kind"] != "vote" or decision["default"] not in decision["values"]:
+            raise ValueError(f"zero_scenario.json: решение {code} задано неверно")
     return data
+
+
+def option_flags(option: dict) -> list[str]:
+    flag = option.get("flag")
+    if not flag:
+        return []
+    return [flag] if isinstance(flag, str) else list(flag)
 
 
 # --- календарь ----------------------------------------------------------------------------------
 
-def campaign_day(conn, season, now: datetime | None = None) -> int:
-    """День кампании: принудительный от режиссёра, иначе по календарю сценария (последняя дата не позже сегодня)."""
+def slot_of(day: int) -> float:
+    """Номер календарной даты, на которую приходится день кампании (дни 6+7 и др. делят одну дату)."""
+    for index, (_, days) in enumerate(sorted(scenario()["calendar"].items())):
+        if day in days:
+            return index
+    return -1
+
+
+def clock(conn, season, now: datetime | None = None) -> tuple[int, float]:
+    """(день кампании, слот). Слот — индекс даты; после последней даты +0.5, чтобы всё последнее считалось прошедшим.
+
+    Режиссёр может принудительно поставить день: тогда слот берётся по этому дню."""
     row = conn.execute("SELECT forced_day FROM v4_zero_season WHERE season_id=?", (season["id"],)).fetchone()
     if row and row["forced_day"] is not None:
-        return int(row["forced_day"])
+        return int(row["forced_day"]), slot_of(int(row["forced_day"]))
     today = shop.shop_day(season, now or utcnow())
-    day = 0
-    for date_key, days in sorted(scenario()["calendar"].items()):
+    day, slot = 0, -1.0
+    for index, (date_key, days) in enumerate(sorted(scenario()["calendar"].items())):
         if date_key <= today:
-            day = max(days)
-    return day
+            day, slot = max(days), index + (0.5 if date_key < today else 0)
+    return day, slot
+
+
+def campaign_day(conn, season, now: datetime | None = None) -> int:
+    """День кампании: принудительный от режиссёра, иначе по календарю сценария (последняя дата не позже сегодня)."""
+    return clock(conn, season, now)[0]
+
+
+def is_past(conn, season, day: int, now: datetime | None = None, hour: int | None = None) -> bool:
+    """Прошла ли дата дня `day`; с `hour` — наступил ли в эту дату вечерний срок (до 07:00 ещё тот же игровой день)."""
+    now = now or utcnow()
+    _, current = clock(conn, season, now)
+    target = slot_of(day)
+    if current > target:
+        return True
+    if current == target and hour is not None:
+        local_hour = now.astimezone(shop._zone(season)).hour
+        return local_hour >= hour or local_hour < 7
+    return False
 
 
 # --- назначение допуска и метки ---------------------------------------------------------------
@@ -169,11 +217,19 @@ def decide(event: dict, outcome: dict, flags: set[str], results: dict[str, str])
     return "mixed"
 
 
-# --- события и ответы -------------------------------------------------------------------------------
+# --- события, следы и ответы ------------------------------------------------------------------------
 
 def event_options(event: dict, faction: str) -> list[dict]:
     options = event["options"]
     return options.get(faction) or options.get("all") or []
+
+
+def _option(event: dict, faction: str, code: str) -> dict | None:
+    return next((o for o in event_options(event, faction) if o["code"] == code), None)
+
+
+def _players(conn, season_id: int) -> dict[int, dict]:
+    return {r["account_id"]: dict(r) for r in conn.execute("SELECT * FROM v4_zero_players WHERE season_id=?", (season_id,))}
 
 
 def _sizes(conn, season_id: int) -> dict[str, int]:
@@ -182,33 +238,73 @@ def _sizes(conn, season_id: int) -> dict[str, int]:
 
 
 def _results(conn, season_id: int) -> dict[str, str]:
-    return {r["event_code"]: r["result"] for r in conn.execute(
+    results = {r["event_code"]: r["result"] for r in conn.execute(
         "SELECT event_code, result FROM v4_zero_results WHERE season_id=?", (season_id,))}
+    if "d11_key" in results:
+        results["_cause"] = scenario()["causes"].get(results["d11_key"], "c4_plan")
+    return results
+
+
+def all_traces(conn, season_id: int) -> dict[int, set[str]]:
+    """Личные следы всех игроков: флаги выбранных вариантов и решённые ключи. Ничего не пишет."""
+    events = scenario()["events"]
+    players = _players(conn, season_id)
+    traces: dict[int, set[str]] = {account_id: set() for account_id in players}
+    for row in conn.execute("SELECT account_id, event_code, option_code FROM v4_zero_answers WHERE season_id=?",
+                            (season_id,)):
+        player = players.get(row["account_id"])
+        event = events.get(row["event_code"])
+        if player is None or event is None:
+            continue
+        option = _option(event, player["faction"], row["option_code"])
+        if option is not None:
+            traces[row["account_id"]].update(option_flags(option))
+    for row in conn.execute("SELECT account_id, puzzle_code FROM v4_zero_solved WHERE season_id=?", (season_id,)):
+        if row["account_id"] in traces:
+            traces[row["account_id"]].add("solved:" + row["puzzle_code"])
+    return traces
+
+
+def traces_of(conn, season_id: int, account_id: int) -> set[str]:
+    return all_traces(conn, season_id).get(account_id, set())
+
+
+def _visible(event: dict, faction: str, traces: set[str]) -> bool:
+    return bool(event_options(event, faction)) and (not event.get("requires") or event["requires"] in traces)
 
 
 def compute(conn, season_id: int, code: str) -> tuple[dict, str]:
-    """Расчёт итога события по ответам сейчас (ничего не пишет)."""
+    """Расчёт итога события по ответам сейчас (ничего не пишет). vote — по допускам, poll — по головам."""
     event = scenario()["events"][code]
     config = scenario()
-    players = {r["account_id"]: r["faction"] for r in conn.execute(
-        "SELECT account_id, faction FROM v4_zero_players WHERE season_id=?", (season_id,))}
+    players = _players(conn, season_id)
+    answers = [(players[r["account_id"]]["faction"], r["option_code"]) for r in conn.execute(
+        "SELECT account_id, option_code FROM v4_zero_answers WHERE season_id=? AND event_code=?", (season_id, code))
+        if r["account_id"] in players]
+    if event["kind"] == "poll":
+        counts = Counter(option for faction, option in answers if _option(event, faction, option))
+        order = [o["code"] for o in event_options(event, "all")]
+        best = max(counts.values(), default=0)
+        leader = next((c for c in order if counts.get(c) == best), None)
+        result = leader if best >= config["min_public_count"] else event.get("neutral_result", "none")
+        return {"counts": dict(counts)}, result
     votes: dict[str, list[str]] = defaultdict(list)
     flags: set[str] = set()
-    for row in conn.execute("SELECT account_id, option_code FROM v4_zero_answers WHERE season_id=? AND event_code=?",
-                            (season_id, code)):
-        faction = players.get(row["account_id"])
-        if faction is None:
-            continue
-        option = next((o for o in event_options(event, faction) if o["code"] == row["option_code"]), None)
+    for faction, option_code in answers:
+        option = _option(event, faction, option_code)
         if option is None:
             continue
-        if option.get("flag"):
-            flags.add(option["flag"])
+        flags.update(option_flags(option))
         if option.get("axis"):
             votes[faction].append(option["axis"])
     outcome = tally(votes, _sizes(conn, season_id), min_voters=config["min_voters"],
                     full_share_pct=config["full_share_pct"], min_factions=config["min_factions"])
     return outcome, decide(event, outcome, flags, _results(conn, season_id))
+
+
+def _write_result(conn, season_id: int, code: str, result: str, detail: dict, now: datetime | None) -> None:
+    conn.execute("INSERT INTO v4_zero_results(season_id, event_code, result, detail_json, resolved_at) VALUES (?,?,?,?,?)",
+                 (season_id, code, result, json.dumps(detail, ensure_ascii=False), iso(now or utcnow())))
 
 
 def resolve(conn, season_id: int, code: str, now: datetime | None = None) -> str:
@@ -218,16 +314,38 @@ def resolve(conn, season_id: int, code: str, now: datetime | None = None) -> str
     if existing:
         return existing["result"]
     outcome, result = compute(conn, season_id, code)
-    conn.execute("INSERT INTO v4_zero_results(season_id, event_code, result, detail_json, resolved_at) VALUES (?,?,?,?,?)",
-                 (season_id, code, result, json.dumps(outcome, ensure_ascii=False), iso(now or utcnow())))
+    _write_result(conn, season_id, code, result, outcome, now)
     return result
 
 
+def _decide_now(conn, season_id: int, code: str, value: str | None, now: datetime | None) -> str:
+    """Решение героя: кнопкой (value) или по совету смены. Совет при этом закрывается тоже."""
+    decision = scenario()["decisions"][code]
+    advice = resolve(conn, season_id, decision["advice"], now)
+    if value is None:
+        by, value = "advice", advice if advice in decision["values"] else decision["default"]
+    else:
+        by = "staff"
+    _write_result(conn, season_id, code, value, {"by": by, "advice": advice}, now)
+    return value
+
+
 def resolve_due(conn, season, day: int, now: datetime | None = None) -> None:
-    """Голосование закрывается, когда день кампании ушёл дальше дня события."""
-    for code, event in scenario()["events"].items():
-        if event["kind"] == "vote" and event["day"] < day:
+    """Голосование закрывается, когда прошла его дата (или наступил его вечерний срок); решение героя без нажатия
+    к 21:00 принимается по совету смены."""
+    data = scenario()
+    results = _results(conn, season["id"])
+    for code, event in data["events"].items():
+        if event["kind"] in ("vote", "poll") and code not in results and is_past(
+                conn, season, event["day"], now, event.get("closes_hour")):
             resolve(conn, season["id"], code, now)
+    for code, decision in data["decisions"].items():
+        if code not in results and is_past(conn, season, decision["day"], now, decision["deadline_hour"]):
+            _decide_now(conn, season["id"], code, None, now)
+
+
+def _personal_closed(conn, season, event: dict, now: datetime | None) -> bool:
+    return is_past(conn, season, event.get("closes_day", event["day"]), now)
 
 
 def answer(conn, account_id: int, season_id: int, code: str, option: str, now: datetime | None = None) -> dict:
@@ -241,26 +359,61 @@ def answer(conn, account_id: int, season_id: int, code: str, option: str, now: d
         raise CaseError("Это событие ещё не наступило.", 409)
     resolve_due(conn, season, day, now)
     player = assign(conn, season_id, account_id, now)
-    if conn.execute("SELECT 1 FROM v4_zero_results WHERE season_id=? AND event_code=?", (season_id, code)).fetchone():
-        # Не исключение: итог только что мог быть записан этой же транзакцией, и откат стёр бы его.
+    # Закрытое — не исключение: итог только что мог быть записан этой же транзакцией, и откат стёр бы его.
+    if event["kind"] == "personal":
+        if _personal_closed(conn, season, event, now):
+            return {"event": code, "closed": True}
+    elif conn.execute("SELECT 1 FROM v4_zero_results WHERE season_id=? AND event_code=?", (season_id, code)).fetchone():
         return {"event": code, "closed": True}
-    if not any(o["code"] == option for o in event_options(event, player["faction"])):
+    if not _visible(event, player["faction"], traces_of(conn, season_id, account_id)):
+        raise CaseError("Это событие не для тебя.", 404)
+    chosen = _option(event, player["faction"], option)
+    if chosen is None:
         raise CaseError("Такого варианта нет.", 400)
+    if event.get("effect") == "switch_faction":
+        before = conn.execute("SELECT option_code FROM v4_zero_answers WHERE season_id=? AND account_id=? AND event_code=?",
+                              (season_id, account_id, code)).fetchone()
+        if before and before["option_code"] in FACTIONS:
+            return {"event": code, "closed": True}          # допуск меняется один раз
+        if option == player["faction"]:
+            option = "stay"
+        elif option in FACTIONS:
+            conn.execute("UPDATE v4_zero_players SET faction=? WHERE season_id=? AND account_id=?",
+                         (option, season_id, account_id))
     conn.execute(
         """INSERT INTO v4_zero_answers(season_id, account_id, event_code, option_code, answered_at) VALUES (?,?,?,?,?)
            ON CONFLICT(season_id, account_id, event_code) DO UPDATE SET option_code=excluded.option_code,
            answered_at=excluded.answered_at""",
         (season_id, account_id, code, option, iso(now or utcnow())))
-    return {"event": code, "option": option}
+    body = {"event": code, "option": option}
+    reply = _reply(chosen, player["faction"])
+    if reply:
+        body["reply_ru"] = reply
+    return body
 
 
-# --- ключ-фраза --------------------------------------------------------------------------------------------
+def _reply(option: dict, faction: str) -> str | None:
+    reply = option.get("reply_ru")
+    return reply.get(faction) if isinstance(reply, dict) else reply
+
+
+# --- ключи «две из трёх» и призраки -------------------------------------------------------------------------
+
+def _story_solved(conn, season_id: int, puzzle: dict) -> set[int]:
+    rule = puzzle["solve_by"]
+    return {r["account_id"] for r in conn.execute(
+        "SELECT account_id FROM v4_zero_answers WHERE season_id=? AND event_code=? AND option_code=?",
+        (season_id, rule["event"], rule["option"]))}
+
 
 def puzzle_view(player, puzzle: dict, solved: bool) -> dict:
     hidden = HIDDEN_BLOCK[player["holder"]]
     blocks = [None if index == hidden else dict(block) for index, block in enumerate(puzzle["blocks"])]
-    return {"label": player["label"], "blocks": blocks, "solved": solved,
+    body = {"label": player["label"], "blocks": blocks, "solved": solved,
             "find_hint_ru": "Спроси вслух: у кого такой же значок?"}
+    if "solve_by" in puzzle:
+        body["solve_by"] = dict(puzzle["solve_by"])
+    return body
 
 
 def solve(conn, account_id: int, season_id: int, code: str, phrase: str, now: datetime | None = None) -> dict:
@@ -268,6 +421,8 @@ def solve(conn, account_id: int, season_id: int, code: str, phrase: str, now: da
     puzzle = scenario()["puzzles"].get(code)
     if puzzle is None:
         raise CaseError("Такого ключа нет.", 404)
+    if "solve_by" in puzzle:
+        raise CaseError("Этот ключ решается выводом, а не фразой.", 400)
     if puzzle["day"] > campaign_day(conn, season, now):
         raise CaseError("Этот ключ ещё не появился.", 409)
     assign(conn, season_id, account_id, now)
@@ -278,51 +433,250 @@ def solve(conn, account_id: int, season_id: int, code: str, phrase: str, now: da
     return {"solved": True}
 
 
+def _hints_open(conn, season_id: int) -> bool:
+    flag = conn.execute("SELECT hints_open FROM v4_zero_season WHERE season_id=?", (season_id,)).fetchone()
+    return bool(flag and flag["hints_open"])
+
+
 def hint(conn, account_id: int, season_id: int, code: str, now: datetime | None = None) -> dict:
     """Запасной вход: после дня ключа или по кнопке режиссёра Сяочжи показывает скрытый блок. Ничего не ухудшает."""
     season = authorize(conn, account_id, season_id, write=True)
     puzzle = scenario()["puzzles"].get(code)
     if puzzle is None:
         raise CaseError("Такого ключа нет.", 404)
-    flag = conn.execute("SELECT hints_open FROM v4_zero_season WHERE season_id=?", (season_id,)).fetchone()
-    if not (flag and flag["hints_open"]) and campaign_day(conn, season, now) <= puzzle["day"]:
+    if not _hints_open(conn, season_id) and campaign_day(conn, season, now) <= puzzle["day"]:
         raise CaseError("Подсказка появится вечером.", 409)
     player = assign(conn, season_id, account_id, now)
     return {"block": puzzle["blocks"][HIDDEN_BLOCK[player["holder"]]]}
 
 
+def ghost(conn, account_id: int, season_id: int, tab: str, now: datetime | None = None) -> dict:
+    """День 6: окно-призрак в разделе приложения. Найденное слово хранится как решённый «ключ» ghost:<раздел>."""
+    season = authorize(conn, account_id, season_id, write=True)
+    config = scenario()["ghosts"]
+    if tab not in config["tabs"]:
+        raise CaseError("Здесь призраков нет.", 404)
+    _, slot = clock(conn, season, now)
+    if slot != slot_of(config["day"]):
+        raise CaseError("Призраки появляются только в свой день.", 409)
+    assign(conn, season_id, account_id, now)
+    conn.execute("INSERT OR IGNORE INTO v4_zero_solved(season_id, account_id, puzzle_code, solved_at) VALUES (?,?,?,?)",
+                 (season_id, account_id, "ghost:" + tab, iso(now or utcnow())))
+    return {"tab": tab, "word": config["tabs"][tab]}
+
+
+# --- финал ---------------------------------------------------------------------------------------------------
+
+ENDINGS = ("control", "balance", "freedom", "reboot")
+
+
+def ending_for(results: dict[str, str]) -> str:
+    """Главный финал по голосу D15; mixed — по причине BLACKOUT; FREEDOM без памяти о детях превращается в REBOOT."""
+    config = scenario()["finale"]
+    ending = config["by_stand"].get(results.get("d15_stand", ""))
+    if ending is None:
+        ending = config["by_cause"].get(results.get("_cause", ""), "balance")
+    if ending == "freedom" and results.get("asya_anchor") == "restore" and results.get("d8_copy") == "destroyed":
+        ending = "reboot"
+    return ending
+
+
+def modifiers_for(ending: str, results: dict[str, str], genesis: bool) -> list[str]:
+    modifiers = []
+    if results.get("asya_anchor") == "hide" and ending in ("freedom", "balance"):
+        modifiers.append("butterfly")
+    if results.get("tianhao_archive") == "publish":
+        modifiers.append("white_tiger")
+        if ending == "control":
+            modifiers.append("new_order")
+    if genesis:
+        modifiers.append("genesis")
+    return modifiers
+
+
+def after_credits(ending: str, modifiers: list[str]) -> dict:
+    """Сцена после титров: версия B при WHITE TIGER, иначе A; тизер — если ZERO сохранился без WHITE TIGER."""
+    tiger = "white_tiger" in modifiers
+    return {"version": "B" if tiger else "A",
+            "teaser": not tiger and ending in ("freedom", "balance"),
+            "genesis": "genesis" in modifiers}
+
+
+def epilogue_for(ending: str, traces: set[str]) -> dict:
+    """Первая подходящая строка таблицы эпилогов; последняя строка — тёплое «иначе» для всех."""
+    rows = scenario()["finale"]["epilogues"][ending]
+    for index, row in enumerate(rows):
+        if "any" in row and not traces.intersection(row["any"]):
+            continue
+        if "all" in row and not set(row["all"]) <= traces:
+            continue
+        return {"row": index, "speaker_ru": row["speaker_ru"], "text_ru": row["text_ru"]}
+    raise ValueError("в таблице эпилогов нет строки «иначе»")
+
+
+def genesis_reached(conn, season_id: int, results: dict[str, str]) -> bool:
+    """GENESIS: в каждой метке, где есть игроки, кто-то собрал ключ D3 и кто-то — историю D9; фраза о друге выбрана ≥5."""
+    if results.get("d7_friend") in (None, scenario()["events"]["d7_friend"].get("neutral_result", "none")):
+        return False
+    players = _players(conn, season_id)
+    labels = {p["label"] for p in players.values()}
+    if not labels:
+        return False
+    key = {players[r["account_id"]]["label"] for r in conn.execute(
+        "SELECT account_id FROM v4_zero_solved WHERE season_id=? AND puzzle_code='d3_key'", (season_id,))
+        if r["account_id"] in players}
+    story = {players[a]["label"] for a in _story_solved(conn, season_id, scenario()["puzzles"]["d9_story"])
+             if a in players}
+    return labels <= key and labels <= story
+
+
+def public_counts(conn, season_id: int, names: dict[str, str]) -> dict[str, int]:
+    """Только числа не меньше min_public_count; меньшие группы прячутся."""
+    limit = scenario()["min_public_count"]
+    values = {}
+    traces = all_traces(conn, season_id)
+    for key in names:
+        if key == "keys":
+            count = sum(1 for t in traces.values() if "solved:d3_key" in t) + len(
+                _story_solved(conn, season_id, scenario()["puzzles"]["d9_story"]))
+        elif key == "votes":
+            votes = [c for c, e in scenario()["events"].items() if e["kind"] == "vote"]
+            count = conn.execute(f"SELECT COUNT(*) FROM v4_zero_answers WHERE season_id=? AND event_code IN "
+                                 f"({','.join('?' * len(votes))})", (season_id, *votes)).fetchone()[0]
+        elif key == "copies":
+            count = sum(1 for t in traces.values() if "copy_saved" in t)
+        else:
+            count = sum(1 for t in traces.values() if key in t)
+        if count >= limit:
+            values[key] = count
+    return values
+
+
+def finale(conn, season_id: int, account_id: int) -> dict:
+    results = _results(conn, season_id)
+    ending = ending_for(results)
+    modifiers = modifiers_for(ending, results, genesis_reached(conn, season_id, results))
+    config = scenario()["finale"]
+    return {"ending": ending, "modifiers": modifiers, "after_credits": after_credits(ending, modifiers),
+            "epilogue": epilogue_for(ending, traces_of(conn, season_id, account_id)),
+            "counts": public_counts(conn, season_id, config["public_counts"]),
+            "count_names_ru": dict(config["public_counts"])}
+
+
 # --- сводка для участника -----------------------------------------------------------------------------------
+
+def _summary(conn, season_id: int, code: str) -> dict:
+    counts = Counter(r["option_code"] for r in conn.execute(
+        "SELECT option_code FROM v4_zero_answers WHERE season_id=? AND event_code=?", (season_id, code)))
+    total = sum(counts.values())
+    limit = scenario()["min_public_count"]
+    return {option: round(count * 100 / total) for option, count in counts.items() if count >= limit}
+
 
 def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> dict:
     season = authorize(conn, account_id, season_id)
     data = scenario()
-    day = campaign_day(conn, season, now)
+    day, slot = clock(conn, season, now)
     player = assign(conn, season_id, account_id, now)
     resolve_due(conn, season, day, now)
     results = _results(conn, season_id)
+    traces = traces_of(conn, season_id, account_id)
     mine = {r["event_code"]: r["option_code"] for r in conn.execute(
         "SELECT event_code, option_code FROM v4_zero_answers WHERE season_id=? AND account_id=?", (season_id, account_id))}
-    solved = {r["puzzle_code"] for r in conn.execute(
-        "SELECT puzzle_code FROM v4_zero_solved WHERE season_id=? AND account_id=?", (season_id, account_id))}
-    faction = data["factions"][player["faction"]]
+    faction_code = player["faction"]
+    faction = data["factions"][faction_code]
     events = []
     for code, event in data["events"].items():
-        if event["day"] > day:
+        if event["day"] > day or not _visible(event, faction_code, traces):
             continue
+        options = event_options(event, faction_code)
+        closed = code in results if event["kind"] != "personal" else _personal_closed(conn, season, event, now)
         item = {"code": code, "day": event["day"], "kind": event["kind"], "title_ru": event["title_ru"],
-                "options": [{"code": o["code"], "label_ru": o["label_ru"]} for o in event_options(event, player["faction"])],
-                "my_option": mine.get(code), "closed": code in results}
+                "options": [{"code": o["code"], "label_ru": o["label_ru"]} for o in options],
+                "my_option": mine.get(code), "closed": closed}
+        if event.get("effect") == "switch_faction" and mine.get(code) in FACTIONS:
+            item["closed"] = True
+        note = event.get("note_ru")
+        if note:
+            item["note_ru"] = note.get(faction_code) if isinstance(note, dict) else note
+        chosen = _option(event, faction_code, mine.get(code, ""))
+        if chosen and _reply(chosen, faction_code):
+            item["reply_ru"] = _reply(chosen, faction_code)
         if code in results:
             item["result"] = results[code]
+        if event.get("public_summary"):
+            item["summary"] = _summary(conn, season_id, code)
         events.append(item)
-    puzzles = {code: puzzle_view(player, puzzle, code in solved)
-               for code, puzzle in data["puzzles"].items() if puzzle["day"] <= day}
+    puzzles = {}
+    for code, puzzle in data["puzzles"].items():
+        if puzzle["day"] > day:
+            continue
+        solved = (account_id in _story_solved(conn, season_id, puzzle)) if "solve_by" in puzzle else (
+            "solved:" + code in traces)
+        puzzles[code] = puzzle_view(player, puzzle, solved)
     body = {"season_id": season_id, "day": day,
-            "faction": {"code": player["faction"], "name_ru": faction["name_ru"], "icon": faction["icon"]},
+            "faction": {"code": faction_code, "name_ru": faction["name_ru"], "icon": faction["icon"]},
             "events": events, "puzzles": puzzles}
-    key_result = results.get("d11_key")
-    if key_result and day >= 12:
-        body["cause"] = data["causes"].get(key_result, "c4_plan")
+    if day >= data["ghosts"]["day"]:
+        body["ghosts"] = _ghosts_view(conn, season_id, traces, slot)
+    documents = {}
+    for code, doc in data["documents"].items():
+        if doc["day"] > day:
+            continue
+        colour = "red" if (player["label"] + player["holder"]) % 2 == 0 else "blue"
+        other = "blue" if colour == "red" else "red"
+        items = {colour: doc["items"][colour]}
+        if "compared" in traces or _hints_open(conn, season_id) or is_past(conn, season, doc["day"], now):
+            items[other] = doc["items"][other]
+        documents[code] = {"mine": colour, "items": items}
+    if documents:
+        body["documents"] = documents
+    if day >= data["voices"]["day"]:
+        own = data["voices"]["own"][faction_code]
+        rng = random.Random(f"zero:voices:{season_id}:{account_id}")
+        other = rng.choice(sorted(k for k in data["voices"]["items"] if k != own))
+        body["voices"] = [dict(data["voices"]["items"][key], code=key) for key in (own, other)]
+    if day >= data["friend_phrase_day"]:
+        phrase = _option(data["events"]["d7_friend"], "all", results.get("d7_friend", ""))
+        if phrase:
+            body["friend_phrase_ru"] = phrase["label_ru"]
+    if "_cause" in results and day >= 12:
+        body["cause"] = results["_cause"]
+    if day >= data["blackout_counts"]["day"]:
+        body["blackout_counts"] = public_counts(conn, season_id, data["blackout_counts"]["flags"])
+    decisions = {code: results[code] for code in data["decisions"] if code in results}
+    if decisions:
+        body["decisions"] = decisions
+    if day >= data["echoes"]["day"]:
+        echoes = [{"speaker_ru": e["speaker_ru"], "text_ru": e["text_ru"]} for e in data["echoes"]["items"]
+                  if e["if"] in traces]
+        body["echoes"] = echoes or [dict(data["echoes"]["none"])]
+    if day >= data["experiment04"]["day"]:
+        rule = data["experiment04"]
+        body["experiment04"] = any(results.get(k) == v for k, v in rule["public_if"].items()) or bool(
+            traces.intersection(rule["private_if"]))
+    if day >= data["finale"]["day"] and _finale_open(conn, season, now):
+        body["finale"] = finale(conn, season_id, account_id)
+    return body
+
+
+def _finale_open(conn, season, now: datetime | None) -> bool:
+    row = conn.execute("SELECT forced_day FROM v4_zero_season WHERE season_id=?", (season["id"],)).fetchone()
+    if row and row["forced_day"] is not None:
+        return True         # режиссёр вручную выставил день: показываем сразу (репетиция)
+    return is_past(conn, season, scenario()["finale"]["day"], now, scenario()["finale"]["open_hour"])
+
+
+def _ghosts_view(conn, season_id: int, traces: set[str], slot: float) -> dict:
+    config = scenario()["ghosts"]
+    found = {tab: word for tab, word in config["tabs"].items() if "solved:ghost:" + tab in traces}
+    active = slot == slot_of(config["day"])
+    body = {"active": active, "found": found, "total": len(config["tabs"]),
+            "pending": [tab for tab in config["tabs"] if tab not in found] if active else []}
+    complete = sum(1 for t in all_traces(conn, season_id).values()
+                   if all("solved:ghost:" + tab in t for tab in config["tabs"]))
+    if complete >= scenario()["min_public_count"]:
+        body["complete_count"] = complete
     return body
 
 
@@ -346,14 +700,25 @@ def director_view(conn, account_id: int, season_id: int, now: datetime | None = 
             answered[r["faction"]] += 1
         item = {"code": code, "day": event["day"], "kind": event["kind"], "answered": dict(answered),
                 "closed": code in results, "result": results.get(code)}
-        if event["kind"] == "vote" and code not in results:
+        if event["kind"] in ("vote", "poll") and code not in results:
             outcome, provisional = compute(conn, season_id, code)
-            item["provisional"] = {"result": provisional, "voting_factions": outcome["voting_factions"],
-                                   "neutral": outcome["neutral"], "weights": outcome["weights"]}
+            item["provisional"] = {"result": provisional, "voting_factions": outcome.get("voting_factions"),
+                                   "neutral": outcome.get("neutral"), "weights": outcome.get("weights")}
         events.append(item)
+    decisions = []
+    for code, decision in data["decisions"].items():
+        item = {"code": code, "day": decision["day"], "title_ru": decision["title_ru"], "values": decision["values"],
+                "default": decision["default"], "deadline_hour": decision["deadline_hour"], "value": results.get(code)}
+        if code in results:
+            detail = conn.execute("SELECT detail_json FROM v4_zero_results WHERE season_id=? AND event_code=?",
+                                  (season_id, code)).fetchone()
+            item.update(json.loads(detail["detail_json"]))
+        else:
+            item["advice"] = results.get(decision["advice"]) or compute(conn, season_id, decision["advice"])[1]
+        decisions.append(item)
     return {"day": campaign_day(conn, season, now), "forced_day": flag["forced_day"] if flag else None,
             "hints_open": bool(flag["hints_open"]) if flag else False, "players": sizes,
-            "keys_solved": dict(solved), "events": events}
+            "keys_solved": dict(solved), "events": events, "decisions": decisions}
 
 
 def _season_row(conn, season_id: int, now: datetime):
@@ -381,6 +746,28 @@ def director_hints(conn, account_id: int, season_id: int, open_: bool, now: date
 def director_resolve(conn, account_id: int, season_id: int, code: str, now: datetime | None = None) -> dict:
     authorize(conn, account_id, season_id, manage=True, write=True)
     event = scenario()["events"].get(code)
-    if event is None or event["kind"] != "vote":
+    if event is None or event["kind"] not in ("vote", "poll"):
         raise CaseError("Это не голосование.", 404)
     return {"event": code, "result": resolve(conn, season_id, code, now)}
+
+
+def director_decide(conn, account_id: int, season_id: int, code: str, value: str, now: datetime | None = None) -> dict:
+    """Необратимое решение героя (Ася — якорь, Тяньхао — архив). Нажимает тот, кто играет героя; отменить нельзя.
+
+    Возвращает {"closed": True}, если решение уже записано (в том числе только что — по сроку 21:00):
+    исключение откатило бы эту запись."""
+    season = authorize(conn, account_id, season_id, manage=True, write=True)
+    decision = scenario()["decisions"].get(code)
+    if decision is None:
+        raise CaseError("Такого решения нет.", 404)
+    if value not in decision["values"]:
+        raise CaseError("Такого варианта нет.", 400)
+    day = campaign_day(conn, season, now)
+    if slot_of(day) < slot_of(decision["day"]) and day < decision["day"]:
+        raise CaseError("Время этого решения ещё не пришло.", 409)
+    resolve_due(conn, season, day, now)
+    existing = conn.execute("SELECT result FROM v4_zero_results WHERE season_id=? AND event_code=?",
+                            (season_id, code)).fetchone()
+    if existing:
+        return {"decision": code, "value": existing["result"], "closed": True}
+    return {"decision": code, "value": _decide_now(conn, season_id, code, value, now)}

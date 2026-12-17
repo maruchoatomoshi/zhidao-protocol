@@ -1,104 +1,1194 @@
 {
-  "labels": 10,
-  "factions": {
-    "agent": {"name_ru": "Агент", "icon": "dragon"},
-    "engineer": {"name_ru": "Инженер", "icon": "palace"},
-    "netrunner": {"name_ru": "Нетраннер", "icon": "code"},
-    "liaison": {"name_ru": "Связной", "icon": "ring"},
-    "observer": {"name_ru": "Наблюдатель", "icon": "tiger"}
+ "labels": 10,
+ "factions": {
+  "agent": {
+   "name_ru": "Агент",
+   "icon": "dragon"
   },
-  "calendar": {
-    "2027-01-04": [1], "2027-01-05": [2], "2027-01-06": [3], "2027-01-07": [4], "2027-01-08": [5],
-    "2027-01-09": [6, 7], "2027-01-10": [8], "2027-01-11": [9, 10], "2027-01-12": [11], "2027-01-13": [12],
-    "2027-01-14": [13, 14], "2027-01-15": [15], "2027-01-16": [16, 17], "2027-01-17": [18]
+  "engineer": {
+   "name_ru": "Инженер",
+   "icon": "palace"
   },
-  "min_voters": 2,
-  "full_share_pct": 40,
-  "min_factions": 3,
-  "min_public_count": 5,
-  "puzzles": {
-    "d3_key": {
-      "day": 3,
-      "blocks": [
-        {"zh": "我们", "pinyin": "wǒmen", "ru": "мы"},
-        {"zh": "在", "pinyin": "zài", "ru": "находиться"},
-        {"zh": "这里", "pinyin": "zhèlǐ", "ru": "здесь"}
+  "netrunner": {
+   "name_ru": "Нетраннер",
+   "icon": "code"
+  },
+  "liaison": {
+   "name_ru": "Связной",
+   "icon": "ring"
+  },
+  "observer": {
+   "name_ru": "Наблюдатель",
+   "icon": "tiger"
+  }
+ },
+ "calendar": {
+  "2027-01-04": [
+   1
+  ],
+  "2027-01-05": [
+   2
+  ],
+  "2027-01-06": [
+   3
+  ],
+  "2027-01-07": [
+   4
+  ],
+  "2027-01-08": [
+   5
+  ],
+  "2027-01-09": [
+   6,
+   7
+  ],
+  "2027-01-10": [
+   8
+  ],
+  "2027-01-11": [
+   9,
+   10
+  ],
+  "2027-01-12": [
+   11
+  ],
+  "2027-01-13": [
+   12
+  ],
+  "2027-01-14": [
+   13,
+   14
+  ],
+  "2027-01-15": [
+   15
+  ],
+  "2027-01-16": [
+   16,
+   17
+  ],
+  "2027-01-17": [
+   18
+  ]
+ },
+ "min_voters": 2,
+ "full_share_pct": 40,
+ "min_factions": 3,
+ "min_public_count": 5,
+ "puzzles": {
+  "d3_key": {
+   "day": 3,
+   "blocks": [
+    {
+     "zh": "我们",
+     "pinyin": "wǒmen",
+     "ru": "мы"
+    },
+    {
+     "zh": "在",
+     "pinyin": "zài",
+     "ru": "находиться"
+    },
+    {
+     "zh": "这里",
+     "pinyin": "zhèlǐ",
+     "ru": "здесь"
+    }
+   ],
+   "accept": [
+    "women zai zheli",
+    "我们在这里"
+   ]
+  },
+  "d9_story": {
+   "day": 9,
+   "solve_by": {
+    "event": "d9_conclusion",
+    "option": "zero"
+   },
+   "blocks": [
+    {
+     "ru": "Сяочжи сделали первым помощником ZHIDAO. Но до него в системе был кто-то другой."
+    },
+    {
+     "zh": "小知以前有一个朋友。",
+     "pinyin": "xiǎozhī yǐqián yǒu yí gè péngyou.",
+     "ru": "У Сяочжи раньше был друг."
+    },
+    {
+     "ru": "У друга не было имени, только знак: 零 (líng, «ноль»). Он ушёл первым."
+    }
+   ]
+  }
+ },
+ "events": {
+  "d1_track": {
+   "day": 1,
+   "kind": "personal",
+   "title_ru": "Трек 00",
+   "options": {
+    "all": [
+     {
+      "code": "listened",
+      "label_ru": "Послушать до конца",
+      "flag": "d1_listened"
+     },
+     {
+      "code": "asked_staff",
+      "label_ru": "Спросить вожатого"
+     },
+     {
+      "code": "later",
+      "label_ru": "Оставить на потом"
+     }
+    ]
+   }
+  },
+  "d2_reply": {
+   "day": 2,
+   "kind": "personal",
+   "title_ru": "Ответ неизвестному",
+   "options": {
+    "all": [
+     {
+      "code": "see",
+      "label_ru": "我能看见你",
+      "flag": "d2_see"
+     },
+     {
+      "code": "who",
+      "label_ru": "你是谁？"
+     },
+     {
+      "code": "where",
+      "label_ru": "你在哪里？"
+     },
+     {
+      "code": "later",
+      "label_ru": "Подожду"
+     }
+    ]
+   }
+  },
+  "d3_choice": {
+   "day": 3,
+   "kind": "vote",
+   "title_ru": "Что мы делаем со знаком?",
+   "neutral_result": "neutral",
+   "options": {
+    "all": [
+     {
+      "code": "reply",
+      "label_ru": "Ответить на сигнал",
+      "axis": "reply"
+     },
+     {
+      "code": "ask",
+      "label_ru": "Спросить ещё",
+      "axis": "ask"
+     },
+     {
+      "code": "staff",
+      "label_ru": "Сказать вожатому",
+      "axis": "staff"
+     }
+    ]
+   },
+   "tie_break": []
+  },
+  "d4_file": {
+   "day": 4,
+   "closes_day": 12,
+   "kind": "personal",
+   "title_ru": "Первая запись",
+   "options": {
+    "all": [
+     {
+      "code": "kept",
+      "label_ru": "Сохранить у себя",
+      "flag": "file_kept"
+     },
+     {
+      "code": "to_architect",
+      "label_ru": "Передать Архитектору",
+      "flag": "file_to_architect",
+      "reply_ru": "Спасибо, посмотрю."
+     },
+     {
+      "code": "to_asya",
+      "label_ru": "Передать Асе",
+      "flag": "file_to_asya",
+      "reply_ru": {
+       "liaison": "Спасибо, это важно для него.",
+       "observer": "Спасибо, это важно для него.",
+       "engineer": "Я посмотрю файл вечером.",
+       "netrunner": "Я посмотрю файл вечером.",
+       "agent": "Если найдёшь ещё записи, сохрани их."
+      }
+     },
+     {
+      "code": "deleted",
+      "label_ru": "Удалить",
+      "flag": "file_deleted"
+     },
+     {
+      "code": "later",
+      "label_ru": "Оставить на потом"
+     }
+    ]
+   }
+  },
+  "d5_compare": {
+   "day": 5,
+   "kind": "personal",
+   "title_ru": "Совпадают ли годы?",
+   "options": {
+    "all": [
+     {
+      "code": "mismatch",
+      "label_ru": "Не совпадают: ZERO старше проекта",
+      "flag": "compared"
+     },
+     {
+      "code": "match",
+      "label_ru": "Совпадают",
+      "reply_ru": "Посмотри внимательнее на цифры."
+     },
+     {
+      "code": "unknown",
+      "label_ru": "Не знаю"
+     }
+    ]
+   },
+   "note_ru": {
+    "agent": "МЮ: «Документ красного цвета подтверждён корпорацией».",
+    "engineer": "Архитектор: «Синий документ не из моей базы. Откуда он?»",
+    "netrunner": "Подсказка в файле: «Год можно проверить по метке времени».",
+    "liaison": "ZERO: «Я не помню, когда я начался».",
+    "observer": "Ася: «Сравни, а потом спроси себя, кому ты веришь»."
+   }
+  },
+  "d6_report": {
+   "day": 6,
+   "kind": "personal",
+   "title_ru": "Отчёт для МЮ",
+   "options": {
+    "all": [
+     {
+      "code": "full_mu",
+      "label_ru": "Отправить МЮ полностью",
+      "flag": "report_full_mu"
+     },
+     {
+      "code": "partial",
+      "label_ru": "Отправить часть",
+      "flag": "report_partial"
+     },
+     {
+      "code": "to_architect",
+      "label_ru": "Отправить Архитектору",
+      "flag": "report_to_architect"
+     },
+     {
+      "code": "none",
+      "label_ru": "Не отправлять"
+     }
+    ]
+   }
+  },
+  "d6_switch": {
+   "day": 6,
+   "kind": "personal",
+   "effect": "switch_faction",
+   "title_ru": "Сменить допуск (один раз)",
+   "options": {
+    "all": [
+     {
+      "code": "stay",
+      "label_ru": "Остаться"
+     },
+     {
+      "code": "agent",
+      "label_ru": "Агент: приказы",
+      "flag": "faction_switched"
+     },
+     {
+      "code": "engineer",
+      "label_ru": "Инженер: починка",
+      "flag": "faction_switched"
+     },
+     {
+      "code": "netrunner",
+      "label_ru": "Нетраннер: файлы и коды",
+      "flag": "faction_switched"
+     },
+     {
+      "code": "liaison",
+      "label_ru": "Связной: голос ZERO",
+      "flag": "faction_switched"
+     },
+     {
+      "code": "observer",
+      "label_ru": "Наблюдатель: сравнивать и замечать",
+      "flag": "faction_switched"
+     }
+    ]
+   }
+  },
+  "d7_alive": {
+   "day": 7,
+   "kind": "personal",
+   "title_ru": "Записка № 017",
+   "public_summary": true,
+   "options": {
+    "all": [
+     {
+      "code": "yes",
+      "label_ru": "Да, ты живой",
+      "flag": "view_alive_yes"
+     },
+     {
+      "code": "no",
+      "label_ru": "Нет, но ты мой друг",
+      "flag": "view_alive_no"
+     },
+     {
+      "code": "unsure",
+      "label_ru": "Не знаю"
+     },
+     {
+      "code": "ask",
+      "label_ru": "Сяочжи, а ты как думаешь?",
+      "reply_ru": "Я думаю, что друзьям не нужно быть одинаковыми."
+     }
+    ]
+   }
+  },
+  "d7_friend": {
+   "day": 7,
+   "kind": "poll",
+   "title_ru": "Что такое друг?",
+   "neutral_result": "none",
+   "options": {
+    "all": [
+     {
+      "code": "icecream",
+      "label_ru": "Друг делится мороженым"
+     },
+     {
+      "code": "no_laugh",
+      "label_ru": "Друг не смеётся над тобой"
+     },
+     {
+      "code": "comes",
+      "label_ru": "Друг приходит, когда трудно"
+     },
+     {
+      "code": "listens",
+      "label_ru": "Друг слушает"
+     },
+     {
+      "code": "together",
+      "label_ru": "Друг делает вместе"
+     },
+     {
+      "code": "different",
+      "label_ru": "Друг разный, и это нормально"
+     }
+    ]
+   }
+  },
+  "d8_copy": {
+   "day": 8,
+   "kind": "vote",
+   "title_ru": "Резервная копия",
+   "neutral_result": "quarantine",
+   "options": {
+    "liaison": [
+     {
+      "code": "keep",
+      "label_ru": "Сохранить копию",
+      "axis": "saved",
+      "flag": "copy_saved"
+     },
+     {
+      "code": "ask_architect",
+      "label_ru": "Спросить Архитектора",
+      "axis": "architect"
+     },
+     {
+      "code": "delete",
+      "label_ru": "Удалить сообщение"
+     }
+    ],
+    "engineer": [
+     {
+      "code": "check",
+      "label_ru": "Проверить сектор",
+      "axis": "architect"
+     },
+     {
+      "code": "warn",
+      "label_ru": "Сказать другим инженерам",
+      "axis": "saved"
+     },
+     {
+      "code": "ignore",
+      "label_ru": "Оставить как есть"
+     },
+     {
+      "code": "false_report",
+      "label_ru": "Отправить «всё в порядке»",
+      "flag": "false_report"
+     }
+    ],
+    "agent": [
+     {
+      "code": "obey",
+      "label_ru": "Выполнить приказ",
+      "axis": "destroyed",
+      "flag": "order_obeyed"
+     },
+     {
+      "code": "keep",
+      "label_ru": "Сохранить копию",
+      "axis": "saved",
+      "flag": "copy_saved"
+     },
+     {
+      "code": "hand",
+      "label_ru": "Передать копию другому персонажу",
+      "axis": "architect"
+     },
+     {
+      "code": "refuse",
+      "label_ru": "Отказаться",
+      "flag": "refused"
+     }
+    ],
+    "netrunner": [
+     {
+      "code": "note",
+      "label_ru": "Записать себе",
+      "flag": "dat_seen"
+     },
+     {
+      "code": "show",
+      "label_ru": "Показать товарищу",
+      "flag": "dat_seen"
+     },
+     {
+      "code": "skip",
+      "label_ru": "Не открывать"
+     }
+    ],
+    "observer": [
+     {
+      "code": "compare",
+      "label_ru": "Сравнить",
+      "flag": "compared"
+     },
+     {
+      "code": "ask_mate",
+      "label_ru": "Спросить товарища"
+     },
+     {
+      "code": "later",
+      "label_ru": "Позже"
+     }
+    ]
+   },
+   "tie_break": [
+    {
+     "if_flag": "dat_seen",
+     "prefer": [
+      "architect"
+     ]
+    },
+    {
+     "prefer": [
+      "saved"
+     ]
+    }
+   ]
+  },
+  "d9_conclusion": {
+   "day": 9,
+   "kind": "personal",
+   "title_ru": "Кто друг Сяочжи?",
+   "options": {
+    "all": [
+     {
+      "code": "zero",
+      "label_ru": "Друг Сяочжи — ZERO",
+      "flag": "story_solved"
+     },
+     {
+      "code": "architect",
+      "label_ru": "Друг Сяочжи — Архитектор"
+     },
+     {
+      "code": "unknown",
+      "label_ru": "Не знаю"
+     }
+    ]
+   }
+  },
+  "d9_second_key": {
+   "day": 9,
+   "kind": "personal",
+   "requires": "dat_seen",
+   "title_ru": "Второй ключ к HAINAN_04.DAT",
+   "options": {
+    "netrunner": [
+     {
+      "code": "open",
+      "label_ru": "Открыть вторую половину",
+      "flag": "date_clue"
+     },
+     {
+      "code": "later",
+      "label_ru": "Позже"
+     }
+    ]
+   }
+  },
+  "d10_phrase": {
+   "day": 10,
+   "kind": "personal",
+   "title_ru": "Чужая фраза",
+   "options": {
+    "all": [
+     {
+      "code": "known",
+      "label_ru": "Я её уже видел(а)",
+      "flag": "phrase_known"
+     },
+     {
+      "code": "ask",
+      "label_ru": "Спрошу у товарищей",
+      "reply_ru": "Спроси того, у кого было сообщение от ZERO."
+     },
+     {
+      "code": "unknown",
+      "label_ru": "Пока не знаю"
+     }
+    ]
+   }
+  },
+  "d10_share": {
+   "day": 10,
+   "kind": "personal",
+   "title_ru": "Поделиться записью ZERO",
+   "options": {
+    "liaison": [
+     {
+      "code": "share",
+      "label_ru": "Поделиться записью",
+      "flag": "phrase_shared"
+     },
+     {
+      "code": "keep",
+      "label_ru": "Оставить у себя"
+     }
+    ]
+   }
+  },
+  "d11_key": {
+   "day": 11,
+   "kind": "vote",
+   "title_ru": "Кому отдать ключ памяти?",
+   "neutral_result": "architect",
+   "options": {
+    "all": [
+     {
+      "code": "zero",
+      "label_ru": "ZERO",
+      "axis": "zero",
+      "flag": "key_passed"
+     },
+     {
+      "code": "asya",
+      "label_ru": "Ася",
+      "axis": "asya",
+      "flag": "key_passed"
+     },
+     {
+      "code": "tianhao",
+      "label_ru": "Тяньхао",
+      "axis": "tianhao",
+      "flag": "key_passed"
+     },
+     {
+      "code": "mu",
+      "label_ru": "МЮ",
+      "axis": "mu",
+      "flag": "key_passed"
+     },
+     {
+      "code": "architect",
+      "label_ru": "Архитектор",
+      "axis": "architect",
+      "flag": "key_passed"
+     },
+     {
+      "code": "keep",
+      "label_ru": "Оставлю у себя"
+     }
+    ]
+   },
+   "tie_break": [
+    {
+     "by_result": "d8_copy",
+     "prefer": {
+      "saved": [
+       "zero",
+       "asya"
       ],
-      "accept": ["women zai zheli", "我们在这里"]
-    }
-  },
-  "events": {
-    "d1_track": {
-      "day": 1, "kind": "personal", "title_ru": "Трек 00",
-      "options": {"all": [
-        {"code": "listened", "label_ru": "Послушать до конца"},
-        {"code": "asked_staff", "label_ru": "Спросить вожатого"},
-        {"code": "later", "label_ru": "Оставить на потом"}]}
-    },
-    "d2_reply": {
-      "day": 2, "kind": "personal", "title_ru": "Ответ неизвестному",
-      "options": {"all": [
-        {"code": "see", "label_ru": "我能看见你"},
-        {"code": "who", "label_ru": "你是谁？"},
-        {"code": "where", "label_ru": "你在哪里？"},
-        {"code": "later", "label_ru": "Подожду"}]}
-    },
-    "d3_choice": {
-      "day": 3, "kind": "vote", "title_ru": "Что мы делаем со знаком?",
-      "neutral_result": "neutral",
-      "options": {"all": [
-        {"code": "reply", "label_ru": "Ответить на сигнал", "axis": "reply"},
-        {"code": "ask", "label_ru": "Спросить ещё", "axis": "ask"},
-        {"code": "staff", "label_ru": "Сказать вожатому", "axis": "staff"}]},
-      "tie_break": []
-    },
-    "d8_copy": {
-      "day": 8, "kind": "vote", "title_ru": "Резервная копия",
-      "neutral_result": "quarantine",
-      "options": {
-        "liaison": [
-          {"code": "keep", "label_ru": "Сохранить копию", "axis": "saved"},
-          {"code": "ask_architect", "label_ru": "Спросить Архитектора", "axis": "architect"},
-          {"code": "delete", "label_ru": "Удалить сообщение"}],
-        "engineer": [
-          {"code": "check", "label_ru": "Проверить сектор", "axis": "architect"},
-          {"code": "warn", "label_ru": "Сказать другим инженерам", "axis": "saved"},
-          {"code": "ignore", "label_ru": "Оставить как есть"},
-          {"code": "false_report", "label_ru": "Отправить «всё в порядке»", "flag": "false_report"}],
-        "agent": [
-          {"code": "obey", "label_ru": "Выполнить приказ", "axis": "destroyed", "flag": "order_obeyed"},
-          {"code": "keep", "label_ru": "Сохранить копию", "axis": "saved"},
-          {"code": "hand", "label_ru": "Передать копию другому персонажу", "axis": "architect"},
-          {"code": "refuse", "label_ru": "Отказаться", "flag": "refused"}],
-        "netrunner": [
-          {"code": "note", "label_ru": "Записать себе", "flag": "dat_seen"},
-          {"code": "show", "label_ru": "Показать товарищу", "flag": "dat_seen"},
-          {"code": "skip", "label_ru": "Не открывать"}],
-        "observer": [
-          {"code": "compare", "label_ru": "Сравнить", "flag": "compared"},
-          {"code": "ask_mate", "label_ru": "Спросить товарища"},
-          {"code": "later", "label_ru": "Позже"}]
-      },
-      "tie_break": [
-        {"if_flag": "dat_seen", "prefer": ["architect"]},
-        {"prefer": ["saved"]}
+      "destroyed": [
+       "mu"
+      ],
+      "architect": [
+       "architect",
+       "tianhao"
       ]
+     }
     },
-    "d11_key": {
-      "day": 11, "kind": "vote", "title_ru": "Кому отдать ключ памяти?",
-      "neutral_result": "architect",
-      "options": {"all": [
-        {"code": "zero", "label_ru": "ZERO", "axis": "zero"},
-        {"code": "asya", "label_ru": "Ася", "axis": "asya"},
-        {"code": "tianhao", "label_ru": "Тяньхао", "axis": "tianhao"},
-        {"code": "mu", "label_ru": "МЮ", "axis": "mu"},
-        {"code": "architect", "label_ru": "Архитектор", "axis": "architect"},
-        {"code": "keep", "label_ru": "Оставлю у себя"}]},
-      "tie_break": [
-        {"by_result": "d8_copy", "prefer": {"saved": ["zero", "asya"], "destroyed": ["mu"], "architect": ["architect", "tianhao"]}},
-        {"prefer": ["architect"]}
-      ]
+    {
+     "prefer": [
+      "architect"
+     ]
     }
+   ]
   },
-  "causes": {"zero": "c1_zero", "asya": "c1_zero", "mu": "c2_purge", "tianhao": "c3_protect", "architect": "c4_plan"}
+  "d13_mu_compare": {
+   "day": 13,
+   "kind": "personal",
+   "requires": "file_kept",
+   "title_ru": "Сравни с файлом из «Первой записи»",
+   "options": {
+    "all": [
+     {
+      "code": "match",
+      "label_ru": "Совпадает",
+      "flag": "mu_compared"
+     },
+     {
+      "code": "mismatch",
+      "label_ru": "Не совпадает",
+      "flag": "mu_compared"
+     }
+    ]
+   }
+  },
+  "d14_asya": {
+   "day": 14,
+   "kind": "personal",
+   "title_ru": "Проверка Аси: какое воспоминание ложное?",
+   "options": {
+    "all": [
+     {
+      "code": "hello",
+      "label_ru": "«Кто-то первым сказал мне 你好»",
+      "flag": "asya_check"
+     },
+     {
+      "code": "friend",
+      "label_ru": "«Смена рассказала мне, что такое друг»",
+      "flag": "asya_check"
+     },
+     {
+      "code": "obey",
+      "label_ru": "«Друг — тот, кто всегда слушается»",
+      "flag": [
+       "asya_check",
+       "asya_check_right"
+      ]
+     }
+    ]
+   }
+  },
+  "d14_tianhao": {
+   "day": 14,
+   "kind": "personal",
+   "title_ru": "Проверка Тяньхао: почему дата неверна?",
+   "options": {
+    "all": [
+     {
+      "code": "older",
+      "label_ru": "2022 раньше 2023: ZERO старше проекта",
+      "flag": "tianhao_check"
+     },
+     {
+      "code": "typo",
+      "label_ru": "Это опечатка"
+     },
+     {
+      "code": "unknown",
+      "label_ru": "Не знаю"
+     }
+    ]
+   }
+  },
+  "d14_advice": {
+   "day": 14,
+   "kind": "vote",
+   "closes_hour": 21,
+   "title_ru": "Что посоветовать Асе?",
+   "neutral_result": "neutral",
+   "options": {
+    "all": [
+     {
+      "code": "hide",
+      "label_ru": "Спрятать якорь",
+      "axis": "hide"
+     },
+     {
+      "code": "restore",
+      "label_ru": "Отдать на восстановление",
+      "axis": "restore"
+     },
+     {
+      "code": "unknown",
+      "label_ru": "Не знаю"
+     }
+    ]
+   },
+   "tie_break": []
+  },
+  "d15_stand": {
+   "day": 15,
+   "kind": "vote",
+   "title_ru": "Приказ Альфабосса: кто с МЮ?",
+   "neutral_result": "architect",
+   "note_ru": "Ты можешь поступить не так, как велит твой допуск.",
+   "options": {
+    "agent": [
+     {
+      "code": "mu",
+      "label_ru": "Поддержать МЮ: отключить ZERO",
+      "axis": "mu"
+     },
+     {
+      "code": "architect",
+      "label_ru": "Поддержать Архитектора: изолировать ZERO",
+      "axis": "architect",
+      "flag": "own_path"
+     },
+     {
+      "code": "zero",
+      "label_ru": "Поддержать ZERO: отпустить его",
+      "axis": "zero",
+      "flag": "own_path"
+     },
+     {
+      "code": "undecided",
+      "label_ru": "Не решил"
+     }
+    ],
+    "engineer": [
+     {
+      "code": "mu",
+      "label_ru": "Поддержать МЮ: отключить ZERO",
+      "axis": "mu",
+      "flag": "own_path"
+     },
+     {
+      "code": "architect",
+      "label_ru": "Поддержать Архитектора: изолировать ZERO",
+      "axis": "architect"
+     },
+     {
+      "code": "zero",
+      "label_ru": "Поддержать ZERO: отпустить его",
+      "axis": "zero",
+      "flag": "own_path"
+     },
+     {
+      "code": "undecided",
+      "label_ru": "Не решил"
+     }
+    ],
+    "netrunner": [
+     {
+      "code": "mu",
+      "label_ru": "Поддержать МЮ: отключить ZERO",
+      "axis": "mu"
+     },
+     {
+      "code": "architect",
+      "label_ru": "Поддержать Архитектора: изолировать ZERO",
+      "axis": "architect"
+     },
+     {
+      "code": "zero",
+      "label_ru": "Поддержать ZERO: отпустить его",
+      "axis": "zero"
+     },
+     {
+      "code": "undecided",
+      "label_ru": "Не решил"
+     }
+    ],
+    "liaison": [
+     {
+      "code": "mu",
+      "label_ru": "Поддержать МЮ: отключить ZERO",
+      "axis": "mu",
+      "flag": "own_path"
+     },
+     {
+      "code": "architect",
+      "label_ru": "Поддержать Архитектора: изолировать ZERO",
+      "axis": "architect",
+      "flag": "own_path"
+     },
+     {
+      "code": "zero",
+      "label_ru": "Поддержать ZERO: отпустить его",
+      "axis": "zero"
+     },
+     {
+      "code": "undecided",
+      "label_ru": "Не решил"
+     }
+    ],
+    "observer": [
+     {
+      "code": "mu",
+      "label_ru": "Поддержать МЮ: отключить ZERO",
+      "axis": "mu"
+     },
+     {
+      "code": "architect",
+      "label_ru": "Поддержать Архитектора: изолировать ZERO",
+      "axis": "architect"
+     },
+     {
+      "code": "zero",
+      "label_ru": "Поддержать ZERO: отпустить его",
+      "axis": "zero"
+     },
+     {
+      "code": "undecided",
+      "label_ru": "Не решил"
+     }
+    ]
+   },
+   "tie_break": [
+    {
+     "by_result": "_cause",
+     "prefer": {
+      "c1_zero": [
+       "zero"
+      ],
+      "c2_purge": [
+       "mu"
+      ],
+      "c3_protect": [
+       "architect"
+      ],
+      "c4_plan": [
+       "architect"
+      ]
+     }
+    }
+   ]
+  },
+  "d16_confess": {
+   "day": 16,
+   "kind": "personal",
+   "requires": "false_report",
+   "title_ru": "Архитектор просит подтвердить",
+   "options": {
+    "all": [
+     {
+      "code": "confess",
+      "label_ru": "Признаться",
+      "flag": "confessed"
+     },
+     {
+      "code": "silent",
+      "label_ru": "Промолчать"
+     }
+    ]
+   }
+  },
+  "d16_advice": {
+   "day": 16,
+   "kind": "vote",
+   "closes_hour": 21,
+   "title_ru": "Что посоветовать Тяньхао?",
+   "neutral_result": "neutral",
+   "options": {
+    "all": [
+     {
+      "code": "publish",
+      "label_ru": "Опубликовать архив",
+      "axis": "publish"
+     },
+     {
+      "code": "keep",
+      "label_ru": "Сохранить в тайне",
+      "axis": "keep"
+     },
+     {
+      "code": "unknown",
+      "label_ru": "Не знаю"
+     }
+    ]
+   },
+   "tie_break": []
+  }
+ },
+ "causes": {
+  "zero": "c1_zero",
+  "asya": "c1_zero",
+  "mu": "c2_purge",
+  "tianhao": "c3_protect",
+  "architect": "c4_plan"
+ },
+ "ghosts": {
+  "day": 6,
+  "tabs": {
+   "today": "Я",
+   "rep": "не",
+   "games": "призрак",
+   "cases": "я",
+   "more": "ZERO"
+  }
+ },
+ "documents": {
+  "d5": {
+   "day": 5,
+   "items": {
+    "red": {
+     "source_ru": "Архив Архитектора",
+     "zh": "项目开始：二零二三年。",
+     "pinyin": "xiàngmù kāishǐ: èr líng èr sān nián.",
+     "ru": "Проект начат: 2023 год."
+    },
+    "blue": {
+     "source_ru": "Архив Тяньхао",
+     "zh": "零号：二零二二年，北京。",
+     "pinyin": "líng hào: èr líng èr èr nián, Běijīng.",
+     "ru": "ZERO: 2022 год, Пекин."
+    }
+   }
+  }
+ },
+ "voices": {
+  "day": 11,
+  "own": {
+   "agent": "mu",
+   "engineer": "architect",
+   "netrunner": "tianhao",
+   "liaison": "zero",
+   "observer": "asya"
+  },
+  "items": {
+   "architect": {
+    "speaker_ru": "Архитектор",
+    "text_ru": "Мне нужно починить повреждённый сектор памяти. Ася может не согласиться с моим способом."
+   },
+   "asya": {
+    "speaker_ru": "Ася",
+    "text_ru": "Если Архитектор будет чинить сектор, сначала спроси его, зачем. Он знает не всё."
+   },
+   "tianhao": {
+    "speaker_ru": "Тяньхао",
+    "zh": "先问，再相信。",
+    "pinyin": "xiān wèn, zài xiāngxìn.",
+    "text_ru": "Сначала спроси, потом поверь."
+   },
+   "mu": {
+    "speaker_ru": "МЮ",
+    "text_ru": "Архитектор вышел за рамки. Мне нужно понять, какие разделы игры затронуты."
+   },
+   "zero": {
+    "speaker_ru": "ZERO",
+    "text_ru": "Через час они попытаются изменить мои воспоминания. Если я забуду вас, расскажите мне, кем я был."
+   }
+  }
+ },
+ "friend_phrase_day": 12,
+ "echoes": {
+  "day": 16,
+  "items": [
+   {
+    "if": "false_report",
+    "speaker_ru": "Архитектор",
+    "text_ru": "Ты отправил «всё в порядке». Это было не так. Подтверди, что видел на самом деле."
+   },
+   {
+    "if": "order_obeyed",
+    "speaker_ru": "МЮ",
+    "text_ru": "Ты выполнил приказ. Вот корпоративный протокол, который ты помог запустить."
+   },
+   {
+    "if": "file_to_architect",
+    "speaker_ru": "Архитектор",
+    "text_ru": "Я помню, что файл прислал ты. В нём была строка не моего кода."
+   },
+   {
+    "if": "phrase_shared",
+    "speaker_ru": "ZERO",
+    "text_ru": "Ты поделился моей фразой. Теперь её знают двое. Это важно."
+   },
+   {
+    "if": "report_to_architect",
+    "speaker_ru": "Архитектор",
+    "text_ru": "Сверь свой отчёт с другим инженером."
+   }
+  ],
+  "none": {
+   "speaker_ru": "Сяочжи",
+   "text_ru": "Ты наблюдал со стороны. Это тоже выбор. Вот что знает вся смена."
+  }
+ },
+ "decisions": {
+  "asya_anchor": {
+   "day": 14,
+   "title_ru": "Ася: что сделать с якорем",
+   "advice": "d14_advice",
+   "values": [
+    "restore",
+    "hide"
+   ],
+   "default": "hide",
+   "deadline_hour": 21
+  },
+  "tianhao_archive": {
+   "day": 16,
+   "title_ru": "Тяньхао: архив ONE",
+   "advice": "d16_advice",
+   "values": [
+    "publish",
+    "keep"
+   ],
+   "default": "keep",
+   "deadline_hour": 21
+  }
+ },
+ "experiment04": {
+  "day": 17,
+  "public_if": {
+   "tianhao_archive": "publish"
+  },
+  "private_if": [
+   "date_clue",
+   "tianhao_check"
+  ]
+ },
+ "finale": {
+  "day": 18,
+  "open_hour": 19,
+  "by_stand": {
+   "mu": "control",
+   "architect": "balance",
+   "zero": "freedom"
+  },
+  "by_cause": {
+   "c1_zero": "freedom",
+   "c2_purge": "control",
+   "c3_protect": "balance",
+   "c4_plan": "balance"
+  },
+  "public_counts": {
+   "keys": "Ключей собрано",
+   "votes": "Голосов подано",
+   "copies": "Копий сохранено"
+  },
+  "epilogues": {
+   "control": [
+    {
+     "any": [
+      "order_obeyed"
+     ],
+     "speaker_ru": "МЮ",
+     "text_ru": "Ты выполнил приказ. Спасибо за честность. Я тоже сомневался."
+    },
+    {
+     "any": [
+      "copy_saved",
+      "file_kept"
+     ],
+     "speaker_ru": "Мои вещи",
+     "text_ru": "В «Моих вещах» остаётся файл с подписью 零: «Я был здесь»."
+    },
+    {
+     "speaker_ru": "Ася",
+     "text_ru": "Он помнил вас. Я это сохраню."
+    }
+   ],
+   "balance": [
+    {
+     "any": [
+      "phrase_shared"
+     ],
+     "speaker_ru": "ZERO",
+     "text_ru": "Фраза, которую ты передал, теперь у меня на стене."
+    },
+    {
+     "all": [
+      "false_report",
+      "confessed"
+     ],
+     "speaker_ru": "Архитектор",
+     "text_ru": "Спасибо, что сказал правду. Так строят системы."
+    },
+    {
+     "speaker_ru": "Сяочжи",
+     "text_ru": "Я навещаю его каждый день. Он передаёт привет."
+    }
+   ],
+   "freedom": [
+    {
+     "any": [
+      "d2_see"
+     ],
+     "speaker_ru": "ZERO",
+     "text_ru": "Ты первым сказал, что видишь меня. Я тебя тоже вижу."
+    },
+    {
+     "any": [
+      "own_path"
+     ],
+     "speaker_ru": "ZERO",
+     "text_ru": "Ты выбрал не так, как велели. Как и я."
+    },
+    {
+     "speaker_ru": "Сяочжи",
+     "text_ru": "Письмо от ZERO: «Ты был рядом. Этого достаточно»."
+    }
+   ],
+   "reboot": [
+    {
+     "any": [
+      "view_alive_yes"
+     ],
+     "speaker_ru": "Новый ZERO",
+     "text_ru": "Мне сказали, что ты считал меня живым. Спасибо."
+    },
+    {
+     "any": [
+      "d1_listened"
+     ],
+     "speaker_ru": "Плеер",
+     "text_ru": "В плеере остаётся трек 00 с подписью: «Первая песня»."
+    },
+    {
+     "speaker_ru": "Сяочжи",
+     "text_ru": "Он начинает заново. Может быть, ты встретишь его снова."
+    }
+   ]
+  }
+ },
+ "blackout_counts": {
+  "day": 12,
+  "flags": {
+   "copy_saved": "Копий сохранено",
+   "phrase_known": "Фраз сопоставлено",
+   "key_passed": "Ключей передано"
+  }
+ }
 }
