@@ -389,6 +389,8 @@ def answer(conn, account_id: int, season_id: int, code: str, option: str, now: d
     reply = _reply(chosen, player["faction"])
     if reply:
         body["reply_ru"] = reply
+    if chosen.get("reply"):
+        body["reply"] = dict(chosen["reply"])
     return body
 
 
@@ -602,6 +604,8 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
         chosen = _option(event, faction_code, mine.get(code, ""))
         if chosen and _reply(chosen, faction_code):
             item["reply_ru"] = _reply(chosen, faction_code)
+        if chosen and chosen.get("reply"):
+            item["reply"] = dict(chosen["reply"])
         if code in results:
             item["result"] = results[code]
         if event.get("public_summary"):
@@ -617,6 +621,15 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
     body = {"season_id": season_id, "day": day,
             "faction": {"code": faction_code, "name_ru": faction["name_ru"], "icon": faction["icon"]},
             "events": events, "puzzles": puzzles}
+    body["stamps"] = [{"code": st["code"], "name_ru": st["name_ru"]} for st in data["stamps"]
+                      if traces.intersection(st["any"])]
+    keys = public_counts(conn, season_id, {"solved:d3_key": "Ключей собрано"})
+    if keys:
+        body["keys_solved"] = keys["solved:d3_key"]
+    blackout = data["blackout"]
+    if day >= blackout["day"]:
+        body["blackout"] = {"open": _evening_open(conn, season, blackout, now),
+                            "cause": results.get("_cause", "c4_plan")}
     if day >= data["ghosts"]["day"]:
         body["ghosts"] = _ghosts_view(conn, season_id, traces, slot)
     documents = {}
@@ -660,11 +673,15 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
     return body
 
 
-def _finale_open(conn, season, now: datetime | None) -> bool:
+def _evening_open(conn, season, rule: dict, now: datetime | None) -> bool:
     row = conn.execute("SELECT forced_day FROM v4_zero_season WHERE season_id=?", (season["id"],)).fetchone()
     if row and row["forced_day"] is not None:
         return True         # режиссёр вручную выставил день: показываем сразу (репетиция)
-    return is_past(conn, season, scenario()["finale"]["day"], now, scenario()["finale"]["open_hour"])
+    return is_past(conn, season, rule["day"], now, rule["open_hour"])
+
+
+def _finale_open(conn, season, now: datetime | None) -> bool:
+    return _evening_open(conn, season, scenario()["finale"], now)
 
 
 def _ghosts_view(conn, season_id: int, traces: set[str], slot: float) -> dict:

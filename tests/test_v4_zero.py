@@ -494,6 +494,49 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.result("tianhao_archive", "publish")
         self.assertTrue(self.get("kid1").json()["experiment04"])
 
+    def test_day2_reply_comes_with_the_message_and_earns_stamps(self):
+        self.now = JAN(5)
+        body = self.post("kid1", "/answer", {"event": "d2_reply", "option": "where"}).json()
+        self.assertEqual(body["reply"]["zh"], "我在……很黑。")
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d2_reply", "option": "later"}).json().get("reply"), None)
+        self.assertEqual(self.get("kid1").json()["stamps"], [])
+        self.post("kid1", "/answer", {"event": "d2_reply", "option": "see"})
+        self.assertEqual([st["code"] for st in self.get("kid1").json()["stamps"]], ["first_contact"])
+        self.now = JAN(4)
+        self.post("kid1", "/answer", {"event": "d1_track", "option": "listened"})
+        self.assertEqual([st["code"] for st in self.get("kid1").json()["stamps"]], ["signal00", "first_contact"])
+        self.now = JAN(5)
+        self.assertEqual(self.events("kid1")["d2_reply"]["reply"]["pinyin"], "tài hǎo le!")
+
+    def test_key_stamp_and_vote_stamp(self):
+        self.post("kid1", "/puzzles/d3_key/solve", {"phrase": "我们在这里"})
+        self.post("kid1", "/answer", {"event": "d3_choice", "option": "ask"})
+        self.assertEqual([st["code"] for st in self.get("kid1").json()["stamps"]], ["key_done", "voice_counted"])
+
+    def test_key_count_is_public_only_from_five(self):
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                for account_id in range(3000, 3004):
+                    zero.assign(conn, 1, account_id, JAN(6))
+                    conn.execute("INSERT INTO v4_zero_solved VALUES (1, ?, 'd3_key', ?)", (account_id, JAN(6).isoformat()))
+            self.assertNotIn("keys_solved", self.get("kid1").json())
+            with immediate_transaction(conn):
+                zero.assign(conn, 1, 3005, JAN(6))
+                conn.execute("INSERT INTO v4_zero_solved VALUES (1, 3005, 'd3_key', ?)", (JAN(6).isoformat(),))
+        finally:
+            conn.close()
+        self.assertEqual(self.get("kid1").json()["keys_solved"], 5)
+
+    def test_blackout_opens_at_19_on_day_12_and_carries_the_cause(self):
+        self.result("d11_key", "mu")
+        self.now = JAN(13, 4)                # 12:00 по Хайнаню
+        self.assertEqual(self.get("kid1").json()["blackout"], {"open": False, "cause": "c2_purge"})
+        self.now = JAN(13, 11)               # 19:00
+        self.assertTrue(self.get("kid1").json()["blackout"]["open"])
+        self.now = JAN(12, 11)
+        self.assertNotIn("blackout", self.get("kid1").json())
+
     def test_finale_opens_on_the_evening_of_january_17(self):
         self.result("d11_key", "zero")
         self.result("d8_copy", "saved")

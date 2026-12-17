@@ -152,15 +152,38 @@
      {
       "code": "see",
       "label_ru": "我能看见你",
-      "flag": "d2_see"
+      "flag": [
+       "d2_see",
+       "contact"
+      ],
+      "reply": {
+       "zh": "太好了！",
+       "pinyin": "tài hǎo le!",
+       "ru": "Здорово!",
+       "tail": "Ты первый, кто это сказал."
+      }
      },
      {
       "code": "who",
-      "label_ru": "你是谁？"
+      "label_ru": "你是谁？",
+      "reply": {
+       "zh": "我叫零号。",
+       "pinyin": "wǒ jiào líng hào.",
+       "ru": "Меня зовут Ноль.",
+       "tail": "Больше я ничего не помню."
+      },
+      "flag": "contact"
      },
      {
       "code": "where",
-      "label_ru": "你在哪里？"
+      "label_ru": "你在哪里？",
+      "reply": {
+       "zh": "我在……很黑。",
+       "pinyin": "wǒ zài… hěn hēi.",
+       "ru": "Я где-то… очень темно.",
+       "tail": "Но я слышу вас."
+      },
+      "flag": "contact"
      },
      {
       "code": "later",
@@ -179,17 +202,20 @@
      {
       "code": "reply",
       "label_ru": "Ответить на сигнал",
-      "axis": "reply"
+      "axis": "reply",
+      "flag": "voted_d3"
      },
      {
       "code": "ask",
       "label_ru": "Спросить ещё",
-      "axis": "ask"
+      "axis": "ask",
+      "flag": "voted_d3"
      },
      {
       "code": "staff",
       "label_ru": "Сказать вожатому",
-      "axis": "staff"
+      "axis": "staff",
+      "flag": "voted_d3"
      }
     ]
    },
@@ -1190,5 +1216,53 @@
    "phrase_known": "Фраз сопоставлено",
    "key_passed": "Ключей передано"
   }
+ },
+ "stamps": [
+  {
+   "code": "signal00",
+   "name_ru": "Сигнал 00",
+   "any": [
+    "d1_listened"
+   ]
+  },
+  {
+   "code": "first_contact",
+   "name_ru": "Первый контакт",
+   "any": [
+    "contact"
+   ]
+  },
+  {
+   "code": "key_done",
+   "name_ru": "Знак собран",
+   "any": [
+    "solved:d3_key"
+   ]
+  },
+  {
+   "code": "voice_counted",
+   "name_ru": "Твой голос учтён",
+   "any": [
+    "voted_d3"
+   ]
+  },
+  {
+   "code": "discrepancy",
+   "name_ru": "Расхождение",
+   "any": [
+    "compared"
+   ]
+  },
+  {
+   "code": "own_path",
+   "name_ru": "Свой путь",
+   "any": [
+    "own_path"
+   ]
+  }
+ ],
+ "blackout": {
+  "day": 12,
+  "open_hour": 19
  }
 }
