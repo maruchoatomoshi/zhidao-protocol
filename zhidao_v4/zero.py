@@ -345,6 +345,9 @@ def resolve_due(conn, season, day: int, now: datetime | None = None) -> None:
     """Голосование закрывается, когда прошла его дата (или наступил его вечерний срок); решение героя без нажатия
     к 21:00 принимается по совету смены."""
     data = scenario()
+    forced = conn.execute("SELECT forced_day FROM v4_zero_season WHERE season_id=?", (season["id"],)).fetchone()
+    if forced and forced["forced_day"] is not None:
+        return          # репетиция: ручной день ничего не закрывает сам, иначе возврат к календарю не откатит итоги
     results = _results(conn, season["id"])
     for code, event in data["events"].items():
         if event["kind"] in ("vote", "poll") and code not in results and is_past(
@@ -598,8 +601,8 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
     season = authorize(conn, account_id, season_id)
     data = scenario()
     day, slot = clock(conn, season, now)
+    resolve_due(conn, season, day, now)       # до assign: новичок не должен менять вес голосов, которые уже подводят
     player = assign(conn, season_id, account_id, now)
-    resolve_due(conn, season, day, now)
     results = _results(conn, season_id)
     traces = traces_of(conn, season_id, account_id)
     mine = {r["event_code"]: r["option_code"] for r in conn.execute(

@@ -465,6 +465,13 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(self.post("architect", "/director/resolve", {"event": "d15_stand"}).status_code, 409)
         self.assertEqual(self.sql("SELECT 1 FROM v4_zero_results WHERE event_code='d15_stand'"), [])
 
+    def test_forced_day_never_closes_votes_by_itself(self):
+        self.get("kid1")
+        self.assertEqual(self.post("architect", "/director/day", {"day": 15}).status_code, 200)
+        self.get("kid1")
+        self.assertEqual(self.sql("SELECT 1 FROM v4_zero_results"), [])
+        self.assertEqual(self.post("architect", "/director/day", {"day": None}).status_code, 200)
+
     def test_staff_run_the_game_but_do_not_play_it(self):
         self.assertEqual(self.post("architect", "/answer", {"event": "d3_choice", "option": "reply"}).status_code, 403)
         self.assertTrue(self.get("architect").json().get("staff"))
