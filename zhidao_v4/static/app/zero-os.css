@@ -235,3 +235,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zx-row > div { min-width: 0; }
 .zx-composer { max-height: 46dvh; overflow-y: auto; }
 .zx-chat { min-height: 0; }
+
+.zx-log-bar { display: flex; gap: 8px; padding: 10px 12px 4px; }

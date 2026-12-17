@@ -143,7 +143,7 @@
       const who = Object.keys(data.senders).find((k) => data.senders[k] === m.speaker_ru) || "system";
       if (who === code) out.push({ code: `echo${i}`, day: 16, title_ru: "Отголосок", intro: { sender: code, ru: m.text_ru }, options: [], closed: true, pseudo: true });
     });
-    return out.sort((a, b) => a.day - b.day);
+    return out.sort((a, b) => a.day - b.day || (a.pseudo ? 1 : 0) - (b.pseudo ? 1 : 0));
   }
 
   function contacts() {
@@ -314,7 +314,7 @@
     live.forEach((e) => {
       if (live.length > 1) composer.append(h("span", "zx-label", e.title_ru));
       e.options.forEach((o, i) => composer.append(chip(e, o, i)));
-      if (e.kind === "vote" && e.my_option == null) composer.append(h("p", "zx-hint", "До закрытия голосования ответ можно изменить."));
+      if (e.kind === "vote") composer.append(h("p", "zx-hint", "До закрытия голосования ответ можно изменить."));
       if (flash[e.code]) { const err = h("p", "zx-error", flash[e.code]); err.setAttribute("role", "alert"); composer.append(err); }
     });
     if (!live.length) composer.append(h("p", "zx-hint", "Новых сообщений нет. Загляни позже."));
@@ -362,10 +362,13 @@
   function novelView(code) {
     clearInterval(novelTimer);
     const items = entriesOf(code);
-    const current = items.find((e) => !e.closed && e.options.length && e.my_option == null) || items[items.length - 1];
+    const real = items.filter((e) => !e.pseudo);
+    const current = items.find((e) => !e.closed && e.options.length && e.my_option == null) || real[real.length - 1] || items[items.length - 1];
+    const echoes = items.filter((e) => e.pseudo && e.code.startsWith("echo") && e.day >= current.day && e !== current);
     const beats = [...beatsOf(code, current), ...afterBeats(code, current)];
+    echoes.forEach((e) => beats.push(...beatsOf(code, e)));
     const pastBeats = [];
-    items.filter((e) => e !== current).forEach((e) => pastBeats.push({ who: "system", ru: `ДЕНЬ ${pad2(e.day)} · ${e.title_ru}` }, ...beatsOf(code, e), ...afterBeats(code, e)));
+    items.filter((e) => e !== current && !echoes.includes(e)).forEach((e) => pastBeats.push({ who: "system", ru: `ДЕНЬ ${pad2(e.day)} · ${e.title_ru}` }, ...beatsOf(code, e), ...afterBeats(code, e)));
     const choosing = !current.closed && current.options.length && current.my_option == null;
     const wrap = h("section", "zx-vn");
     wrap.dataset.who = code;
@@ -478,7 +481,7 @@
 
     logBtn.addEventListener("click", () => {
       const log = h("div", "zx-log");
-      const bar = h("div", "zx-vn-top");
+      const bar = h("div", "zx-log-bar");
       const close = h("button", "zx-soft", "Закрыть журнал");
       close.type = "button";
       close.addEventListener("click", () => log.remove());
@@ -567,12 +570,15 @@
     const t = h("h3");
     t.append(h("span", "zx-day", `МЕТКА ${pad2(p.label)}`), document.createTextNode(code === "d3_key" ? "Две из трёх" : "Три фрагмента"));
     const mark = h("div", "zx-mark");
-    mark.append(icon(p.label), h("span", "", "Найди того, у кого такой же значок"));
-    box.append(t, mark, h("p", "zx-note", p.find_hint_ru));
+    if (p.solved) box.append(t);
+    else {
+      mark.append(icon(p.label), h("span", "", "Найди того, у кого такой же значок"));
+      box.append(t, mark, h("p", "zx-note", p.find_hint_ru));
+    }
     const slots = h("div", "zx-slots");
     p.blocks.forEach((b) => {
       const s = h("div", `zx-slot${b ? "" : " is-hidden"}`);
-      if (!b) s.append(icon("lock"), h("small", "", "спрятано")); else lines(s, b);
+      if (!b) { if (p.solved) return; s.append(icon("lock"), h("small", "", "спрятано")); } else lines(s, b);
       slots.append(s);
     });
     box.append(slots);
@@ -681,10 +687,16 @@
     const items = [];
     data.events.filter((e) => e.my_option != null).forEach((e) => {
       const o = e.options.find((x) => x.code === e.my_option);
-      items.push([e.day, `${e.title_ru}${o ? `: ${o.label_ru}` : ""}`]);
+      const glue = /[?!.]$/.test(e.title_ru) ? " " : ": ";
+      items.push([e.day, `${e.title_ru}${o ? `${glue}${o.label_ru}${o.pinyin ? ` · ${o.pinyin}` : ""}` : ""}`]);
     });
-    if (data.blackout) items.push([12, `BLACKOUT · ${data.blackout.texts.cause.title}`]);
-    for (const [code, value] of Object.entries(data.decisions || {})) items.push([code === "asya_anchor" ? 14 : 16, `Решение героя: ${value}`]);
+    if (data.blackout && data.blackout.open) items.push([12, `BLACKOUT · ${data.blackout.texts.cause.title}`]);
+    const DECISION_RU = { asya_anchor: [14, "Ася и якорь", { restore: "память восстановили", hide: "якорь спрятали" }],
+                          tianhao_archive: [16, "Тяньхао и архив ONE", { publish: "архив опубликовали", keep: "архив сохранили" }] };
+    for (const [code, value] of Object.entries(data.decisions || {})) {
+      const info = DECISION_RU[code];
+      if (info) items.push([info[0], `${info[1]}: ${info[2][value] || value}`]);
+    }
     items.sort((a, b) => a[0] - b[0]).forEach(([d, text]) => {
       const li = h("li");
       li.append(h("small", "", `ДЕНЬ ${pad2(d)}`), h("span", "", text));

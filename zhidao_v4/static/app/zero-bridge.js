@@ -25,8 +25,10 @@
   const gameOpen = () => { const a = document.getElementById("app"); return Boolean(a && !a.hidden); };
   const visible = () => { const d = device(); return Boolean(d && !d.hidden && !d.hasAttribute("inert")); };
   const openEvents = () => (data ? data.events.filter((e) => !e.closed && e.options.length && e.my_option == null) : []);
-  const readSet = (key) => { try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); } catch (e) { return new Set(); } };
-  const writeSet = (key, set) => { try { localStorage.setItem(key, JSON.stringify([...set])); } catch (e) { /* приватный режим */ } };
+  // Отметки «уже показано» хранятся отдельно для каждого ребёнка: на одном телефоне могут играть двое.
+  const who = () => { const n = document.getElementById("name19"); return n ? n.textContent.trim() : ""; };
+  const readSet = (key) => { try { return new Set(JSON.parse(localStorage.getItem(`${key}:${who()}`) || "[]")); } catch (e) { return new Set(); } };
+  const writeSet = (key, set) => { try { localStorage.setItem(`${key}:${who()}`, JSON.stringify([...set])); } catch (e) { /* приватный режим */ } };
 
   function h(tag, cls, text) {
     const n = document.createElement(tag);
@@ -62,7 +64,7 @@
       btn.addEventListener("click", openWindow);
       icons.append(btn);
     }
-    const n = openEvents().length;
+    const n = openEvents().length + (data.finale && !readSet(SEEN_KEY).has("finale") ? 1 : 0);
     const badge = btn.querySelector(".zb-badge");
     badge.textContent = n ? String(n) : "";
     badge.hidden = !n;
@@ -76,6 +78,7 @@
     const dev = device();
     if (!dev) return;
     hideNotice();
+    if (data && data.finale) { const seen = readSet(SEEN_KEY); seen.add("finale"); writeSet(SEEN_KEY, seen); }
     if (!win) {
       win = h("div", "zb-win");
       win.setAttribute("role", "dialog");
@@ -115,8 +118,10 @@
   function maybeNotify() {
     const dev = device();
     if (!dev || !visible() || gameOpen() || blackoutOn || (win && !win.hidden)) return;
+    if (notice && !notice.hidden) return;            // не сменять одно уведомление другим, пока оно висит
     const seen = readSet(SEEN_KEY);
-    const fresh = openEvents().find((e) => !seen.has(e.code));
+    let fresh = openEvents().find((e) => !seen.has(e.code));
+    if (!fresh && data.finale && !seen.has("finale")) fresh = { code: "finale", title_ru: "Последний протокол", intro: null };
     if (!fresh) return;
     seen.add(fresh.code);
     writeSet(SEEN_KEY, seen);
@@ -127,6 +132,8 @@
       dev.append(notice);
     }
     const who = fresh.intro && data.senders[fresh.intro.sender] ? data.senders[fresh.intro.sender] : "ZERO";
+    const foot = dev.querySelector("footer");
+    notice.style.setProperty("--zb-foot", `${foot ? foot.offsetHeight : 56}px`);
     notice.replaceChildren(h("small", "", `НОВОЕ СООБЩЕНИЕ · ${who}`), h("b", "", fresh.title_ru));
     notice.hidden = false;
     clearTimeout(noticeTimer);
@@ -201,7 +208,9 @@
     const g = data && data.ghosts;
     if (!g || !g.active || !g.pending.includes(tab) || !visible() || blackoutOn || (win && !win.hidden)) return;
     const dev = device();
-    if (!ghostEl) { ghostEl = h("button", "zb-ghost"); ghostEl.type = "button"; ghostEl.setAttribute("aria-label", "Полупрозрачное окно"); dev.append(ghostEl); }
+    if (!ghostEl) { ghostEl = h("button", "zb-ghost"); ghostEl.type = "button"; ghostEl.setAttribute("aria-label", "Полупрозрачное окно"); }
+    const host = document.querySelector("dialog[open]") || dev;        // «Пропуск» — модальный dialog, выше него видно только его детей
+    if (ghostEl.parentNode !== host) host.append(ghostEl);
     ghostEl.className = "zb-ghost";
     ghostEl.replaceChildren(h("i", "zb-ghost-bar"), h("span", "zb-ghost-ring"), h("small", "", "…"));
     ghostEl.dataset.spot = String(Math.floor(Math.random() * 3));
@@ -223,11 +232,15 @@
     ghostTimer = setTimeout(hideGhost, 9000);
   }
 
+  let placeAt = 0;
   document.addEventListener("click", (event) => {
+    const menu = event.target.closest && event.target.closest("#hub, #windows, #prefs");
+    if (menu && win && !win.hidden) win.hidden = true;        // меню OS открывается под окном: уступаем ему место
     const t = event.target.closest && event.target.closest("[data-open]");
     const tab = t && GHOST_PLACE[t.dataset.open];
     if (!tab) return;
     hideGhost();
+    placeAt = Date.now();
     setTimeout(() => maybeGhost(tab), 1500);
   }, true);
 
@@ -236,6 +249,7 @@
     if (!app) return;
     new MutationObserver(() => {
       if (app.hidden) { hideGhost(); return; }
+      if (Date.now() - placeAt < 4000) return;        // «Кейсы» и «Магазин» тоже открываются в #app, но у них свой призрак
       setTimeout(() => { if (!app.hidden) maybeGhost("games"); }, 1800);
     }).observe(app, { attributes: true, attributeFilter: ["hidden"] });
   }
