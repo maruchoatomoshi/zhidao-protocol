@@ -20,6 +20,7 @@ async function loadCampaign() {
     camp.staff = staff;
     camp.finale = finale;
     renderCampaign();
+    loadZeroDirector();
   } catch (error) {
     if (error.status === 401) { resetState(); showLogin(); return; }
     showToast(friendlyError(error, "Не удалось загрузить кампанию"), true);
@@ -170,4 +171,120 @@ function renderCampAuction() {
     }
   });
   card.append(close);
+}
+
+// --- PROJECT ZERO: режиссёр (решения Аси и Тяньхао, день, подсказки, подведение голосований) -------------------------
+// Решение героя необратимо: его нажимает тот, кто играет Асю или Тяньхао. Права и сроки проверяет сервер.
+
+const ZERO_VALUE_RU = {
+  restore: "Восстановить якорь", hide: "Спрятать якорь", publish: "Опубликовать архив", keep: "Сохранить архив",
+  neutral: "нейтрально", mixed: "мнения разошлись",
+};
+const zero = { data: null, busy: false };
+
+async function loadZeroDirector() {
+  const card = document.getElementById("zeroDirector");
+  if (!card) return;
+  try {
+    zero.data = await api("/api/v4/zero/director");
+    renderZeroDirector();
+  } catch (error) {
+    zero.data = null;
+    card.hidden = true;     // нет прав режиссёра или у сезона нет сюжета: панель просто не нужна
+  }
+}
+
+async function zeroCall(path, body, ok) {
+  if (zero.busy) return;
+  zero.busy = true;
+  try {
+    await api(`/api/v4/zero/director/${path}`, { method: "POST", body });
+    showToast(ok);
+  } catch (error) {
+    showToast(friendlyError(error, "Не удалось сохранить"), true);
+  } finally {
+    zero.busy = false;
+    await loadZeroDirector();
+  }
+}
+
+function zeroDecision(d) {
+  const box = campNode("div", "camp-row zero-decision");
+  box.append(campNode("strong", "", `${d.title_ru} · день ${d.day}`));
+  const label = (v) => ZERO_VALUE_RU[v] || v;
+  if (d.value) {
+    box.append(campNode("span", "camp-status", `Решено: ${label(d.value)}`));
+    box.append(campNode("small", "camp-muted", "Решение принято, изменить нельзя."));
+    return box;
+  }
+  box.append(campNode("span", "camp-muted",
+    `Совет смены: ${d.advice ? label(d.advice) : "ещё нет"} · срок ${d.deadline_hour}:00, потом сработает «${label(d.default)}»`));
+  const row = campNode("div", "camp-form");
+  d.values.forEach((value) => {
+    const btn = campNode("button", "primary-button camp-btn", label(value));
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      if (!window.confirm(`${d.title_ru}: «${label(value)}». Решение необратимо. Принять?`)) return;
+      zeroCall("decide", { decision: d.code, value }, "Решение принято");
+    });
+    row.append(btn);
+  });
+  box.append(row);
+  return box;
+}
+
+function renderZeroDirector() {
+  const card = document.getElementById("zeroDirector");
+  const z = zero.data;
+  card.hidden = false;
+  card.replaceChildren(campNode("p", "eyebrow", "PROJECT ZERO"), campNode("h3", "", "Режиссёр: решения героев"));
+  const players = Object.entries(z.players || {}).map(([k, n]) => `${k}: ${n}`).join(" · ");
+  card.append(campNode("p", "camp-note", `День сюжета: ${z.day}${z.forced_day != null ? " (выставлен вручную)" : ""}${players ? ` · игроки — ${players}` : ""}`));
+  const decisions = campNode("div", "camp-rows");
+  z.decisions.forEach((d) => decisions.append(zeroDecision(d)));
+  card.append(decisions);
+
+  const form = campNode("form", "camp-form");
+  const input = campNode("input");
+  input.type = "number"; input.min = "0"; input.max = "18";
+  input.placeholder = "день 0–18";
+  input.setAttribute("aria-label", "День сюжета");
+  const set = campNode("button", "ghost-button camp-btn", "Выставить день");
+  set.type = "submit";
+  const reset = campNode("button", "ghost-button camp-btn", "Вернуть по календарю");
+  reset.type = "button";
+  form.append(input, set, reset);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (input.value === "") return;
+    zeroCall("day", { day: Number(input.value) }, "День выставлен");
+  });
+  reset.addEventListener("click", () => zeroCall("day", { day: null }, "День по календарю"));
+  card.append(campNode("p", "camp-note", "Ручной день нужен для репетиции: вечерние события и BLACKOUT открываются сразу."), form);
+
+  const hints = campNode("button", "ghost-button camp-btn", z.hints_open ? "Закрыть подсказки Сяочжи" : "Открыть подсказки Сяочжи");
+  hints.type = "button";
+  hints.addEventListener("click", () => zeroCall("hints", { open: !z.hints_open }, z.hints_open ? "Подсказки закрыты" : "Подсказки открыты"));
+  card.append(hints);
+
+  const open = z.events.filter((e) => !e.closed && (e.kind === "vote" || e.kind === "poll"));
+  if (open.length) {
+    card.append(campNode("p", "camp-note", "Открытые голосования. «Подвести итог» закрывает голосование раньше срока."));
+    const list = campNode("div", "camp-rows");
+    open.forEach((e) => {
+      const row = campNode("div", "camp-row");
+      const counts = Object.entries(e.answered || {}).map(([k, n]) => `${k} ${n}`).join(", ") || "ответов нет";
+      const prov = e.provisional ? ` · сейчас: ${ZERO_VALUE_RU[e.provisional.result] || e.provisional.result || "—"}` : "";
+      row.append(campNode("strong", "", `${e.code} · день ${e.day}`), campNode("span", "camp-muted", `${counts}${prov}`));
+      const btn = campNode("button", "ghost-button camp-btn camp-danger", "Подвести итог");
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        if (!window.confirm(`Подвести итог голосования ${e.code} сейчас? Отменить нельзя.`)) return;
+        zeroCall("resolve", { event: e.code }, "Итог подведён");
+      });
+      row.append(btn);
+      list.append(row);
+    });
+    card.append(list);
+  }
 }

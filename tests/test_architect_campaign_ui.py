@@ -28,3 +28,12 @@ def test_closing_the_auction_asks_for_confirmation():
 def test_no_font_below_12px():
     for size in re.findall(r"font(?:-size)?:[^;]*?(\d+(?:\.\d+)?)px", CSS):
         assert float(size) >= 12
+
+
+def test_zero_director_card_is_wired_and_decisions_are_confirmed():
+    assert 'id="zeroDirector"' in HTML
+    for route in ("/api/v4/zero/director", "director/${path}"):
+        assert route in JS
+    for call in ('"decide"', '"day"', '"hints"', '"resolve"'):
+        assert call in JS
+    assert JS.count("window.confirm(") >= 3

@@ -15,3 +15,5 @@
 .camp-form input { min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255, 255, 255, .8); color: var(--ink); font: inherit; }
 .camp-btn { min-height: 42px; padding: 0 18px; }
 .camp-danger { color: #a3281f; border-color: rgba(163, 40, 31, .35); align-self: flex-start; }
+.zero-decision { flex-direction: column; align-items: stretch; }
+.zero-decision + .camp-form input, #zeroDirector .camp-form input { width: 130px; }
