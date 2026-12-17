@@ -493,7 +493,8 @@
      },
      {
       "code": "delete",
-      "label_ru": "Удалить сообщение"
+      "label_ru": "Удалить сообщение",
+      "axis": "destroyed"
      }
     ],
     "engineer": [
@@ -545,27 +546,32 @@
      {
       "code": "note",
       "label_ru": "Записать себе",
-      "flag": "dat_seen"
+      "flag": "dat_seen",
+      "axis": "saved"
      },
      {
       "code": "show",
       "label_ru": "Показать товарищу",
-      "flag": "dat_seen"
+      "flag": "dat_seen",
+      "axis": "architect"
      },
      {
       "code": "skip",
-      "label_ru": "Не открывать"
+      "label_ru": "Не открывать",
+      "axis": "destroyed"
      }
     ],
     "observer": [
      {
       "code": "compare",
       "label_ru": "Сравнить",
-      "flag": "compared"
+      "flag": "compared",
+      "axis": "saved"
      },
      {
       "code": "ask_mate",
-      "label_ru": "Спросить товарища"
+      "label_ru": "Спросить товарища",
+      "axis": "architect"
      },
      {
       "code": "later",
