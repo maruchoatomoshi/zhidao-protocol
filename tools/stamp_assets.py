@@ -47,6 +47,15 @@ IN_CODE = {
         re.compile(r'(?P<prefix>SOURCE = "\./)(?P<path>[^"?]+)\?v=(?P<version>[^"]*)"'),
         None,
     ),
+    # Мост PROJECT ZERO в сборке OS 1.9 и страница «Сигнал 00»: ссылки «../» из os-1.9/ считаются от APP_DIR.
+    APP_DIR / "os-1.9" / "index.html": (
+        re.compile(r'(?P<prefix>(?:src|href)="\.\./)(?P<path>zero-bridge\.(?:js|css))\?v=(?P<version>[^"]*)"'),
+        None,
+    ),
+    APP_DIR / "zero-os.html": (
+        re.compile(r'(?P<prefix>(?:src|href)="\./)(?P<path>zero-os\.(?:js|css))\?v=(?P<version>[^"]*)"'),
+        None,
+    ),
     APP_DIR / "royale-stage.html": (
         re.compile(r'(?P<prefix>(?:src|href)=")(?P<path>[^"?]+)\?v=(?P<version>[^"]*)"'),
         None,
