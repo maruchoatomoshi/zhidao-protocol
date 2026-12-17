@@ -748,6 +748,48 @@ def _ghosts_view(conn, season_id: int, traces: set[str], slot: float) -> dict:
     return body
 
 
+def marks_view(conn, account_id: int, season_id: int, now: datetime | None = None) -> dict:
+    """Для вожатых: метки, кто с кем в паре, у кого собран ключ. Без ответов детей: только да/нет."""
+    season = authorize(conn, account_id, season_id, manage=True)
+    data = scenario()
+    now = now or utcnow()
+    day = campaign_day(conn, season, now)
+    today = shop.shop_day(season, now)
+    names = {r["account_id"]: (r["profile_name"] or r["display_name"]) for r in conn.execute(
+        """SELECT m.account_id, m.profile_name, a.display_name FROM v4_season_memberships m
+           JOIN v4_accounts a ON a.id=m.account_id WHERE m.season_id=? AND m.status IN ('active','completed')""",
+        (season_id,))}
+    players = _players(conn, season_id)
+    key = {r["account_id"] for r in conn.execute(
+        "SELECT account_id FROM v4_zero_solved WHERE season_id=? AND puzzle_code='d3_key'", (season_id,))}
+    story = _story_solved(conn, season_id, data["puzzles"]["d9_story"])
+    active_today = set()
+    for r in conn.execute("SELECT account_id, answered_at FROM v4_zero_answers WHERE season_id=?", (season_id,)):
+        try:
+            if shop.shop_day(season, datetime.fromisoformat(r["answered_at"].replace("Z", "+00:00"))) == today:
+                active_today.add(r["account_id"])
+        except ValueError:
+            continue
+    labels: dict[int, list[dict]] = defaultdict(list)
+    for pid, player in players.items():
+        if pid not in names:
+            continue          # вожатые и выбывшие в метках не нужны
+        labels[player["label"]].append({
+            "account_id": pid, "name": names[pid], "faction": player["faction"],
+            "part": "АБВ"[player["holder"]], "colour": "red" if (player["label"] + player["holder"]) % 2 == 0 else "blue",
+            "key": pid in key, "story": pid in story, "today": pid in active_today})
+    groups = []
+    for label in sorted(labels):
+        members = sorted(labels[label], key=lambda m: m["name"])
+        groups.append({"label": label, "members": members, "lonely": len(members) < 2,
+                       "key_done": any(m["key"] for m in members), "story_done": any(m["story"] for m in members)})
+    not_started = sorted(name for pid, name in names.items()
+                         if pid not in players and not can_manage(conn, pid, season_id))
+    return {"day": day, "key_day": data["puzzles"]["d3_key"]["day"], "story_day": data["puzzles"]["d9_story"]["day"],
+            "groups": groups, "not_started": not_started,
+            "silent_today": sorted(m["name"] for g in groups for m in g["members"] if not m["today"])}
+
+
 # --- режиссёр ----------------------------------------------------------------------------------------------
 
 def director_view(conn, account_id: int, season_id: int, now: datetime | None = None) -> dict:

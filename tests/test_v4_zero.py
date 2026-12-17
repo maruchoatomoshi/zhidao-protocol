@@ -228,6 +228,19 @@ class ZeroCoreTests(unittest.TestCase):
         self.now = JAN(13)
         self.assertEqual(self.get("kid1").json()["cause"], "c2_purge")
 
+    def test_marks_page_for_counselors_shows_pairs_without_answers(self):
+        self.now = JAN(7)
+        self.get("kid1")
+        self.post("kid1", "/answer", {"event": "d4_file", "option": "kept"})
+        self.assertEqual(self.get("kid1", "/api/v4/zero/marks").status_code, 403)
+        body = self.get("architect", "/api/v4/zero/marks").json()
+        members = [m for g in body["groups"] for m in g["members"]]
+        self.assertEqual(len(members), 1)
+        self.assertTrue(members[0]["today"])
+        self.assertNotIn("kept", json.dumps(body))
+        self.assertTrue(body["groups"][0]["lonely"])
+        self.assertEqual(body["silent_today"], [])
+
     def test_staff_without_a_membership_gets_no_player_row(self):
         body = self.get("architect").json()
         self.assertTrue(body.get("staff"))

@@ -144,6 +144,12 @@ def register_zero(app, current_principal, csrf_principal):
             season_id = season_of(conn, principal.account_id)
             return zero.director_view(conn, principal.account_id, season_id)
 
+    @app.get("/api/v4/zero/marks")
+    def zero_marks(principal=Depends(current_principal)):
+        with database() as conn:
+            season_id = season_of(conn, principal.account_id)
+            return zero.marks_view(conn, principal.account_id, season_id)
+
     @app.post("/api/v4/zero/director/day")
     def zero_director_day(payload: DayPayload, principal=Depends(csrf_principal)):
         with database() as conn:

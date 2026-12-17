@@ -21,6 +21,7 @@ async function loadCampaign() {
     camp.finale = finale;
     renderCampaign();
     loadZeroDirector();
+    loadZeroMarks();
   } catch (error) {
     if (error.status === 401) { resetState(); showLogin(); return; }
     showToast(friendlyError(error, "Не удалось загрузить кампанию"), true);
@@ -289,5 +290,50 @@ function renderZeroDirector() {
       list.append(row);
     });
     card.append(list);
+  }
+}
+
+// --- PROJECT ZERO: метки и пары для вожатых (ответы детей не показываются, только «сделано / нет») ------------------
+
+const ZERO_FACTION_RU = { agent: "Агент", engineer: "Инженер", netrunner: "Нетраннер", liaison: "Связной", observer: "Наблюдатель" };
+
+async function loadZeroMarks() {
+  const card = document.getElementById("zeroMarks");
+  if (!card) return;
+  try {
+    renderZeroMarks(card, await api("/api/v4/zero/marks"));
+  } catch (error) {
+    card.hidden = true;
+  }
+}
+
+function renderZeroMarks(card, m) {
+  card.hidden = false;
+  card.replaceChildren(campNode("p", "eyebrow", "PROJECT ZERO"), campNode("h3", "", "Метки и пары"));
+  card.append(campNode("p", "camp-note",
+    `Дети с одной меткой должны найти друг друга: у каждого видна не вся история. Ключ собирают с ${m.key_day}-го дня, историю — с ${m.story_day}-го. Ответов детей здесь нет.`));
+  const refresh = campNode("button", "ghost-button camp-btn", "Обновить");
+  refresh.type = "button";
+  refresh.addEventListener("click", loadZeroMarks);
+  card.append(refresh);
+  const mark = (done) => (done ? "✓" : "—");
+  const rows = campNode("div", "camp-rows");
+  m.groups.forEach((g) => {
+    const row = campNode("div", "camp-row zero-mark");
+    row.append(campNode("strong", "", `Метка ${g.label}${g.lonely ? " · пара не набралась" : ""}`));
+    g.members.forEach((p) => {
+      const line = `${p.name} · ${ZERO_FACTION_RU[p.faction] || p.faction} · часть ${p.part} · цвет ${p.colour === "red" ? "красный" : "синий"}`
+        + ` · ключ ${mark(p.key)} · история ${mark(p.story)} · сегодня ${mark(p.today)}`;
+      row.append(campNode("span", "camp-muted", line));
+    });
+    rows.append(row);
+  });
+  if (!m.groups.length) rows.append(campNode("p", "camp-muted", "Пока никто не открыл «Сигнал 00»."));
+  card.append(rows);
+  if (m.not_started.length) {
+    card.append(campNode("p", "camp-note", `Ещё не открыли «Сигнал 00» (${m.not_started.length}): ${m.not_started.join(", ")}`));
+  }
+  if (m.silent_today.length) {
+    card.append(campNode("p", "camp-note", `Сегодня ничего не отвечали (${m.silent_today.length}): ${m.silent_today.join(", ")}`));
   }
 }
