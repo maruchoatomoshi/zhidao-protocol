@@ -86,15 +86,19 @@ def register_zero(app, current_principal, csrf_principal):
             raise HTTPException(409, "Нет активного сезона.")
         return season_id
 
+    def player_season(conn, account_id: int) -> int:
+        season_id = season_of(conn, account_id)
+        if can_manage(conn, account_id, season_id):
+            raise HTTPException(403, "Вожатые ведут игру из консоли режиссёра, а не играют в неё.")
+        return season_id
+
     @app.get("/api/v4/zero")
     def zero_view(principal=Depends(current_principal)):
         with database() as conn:
             season_id = campus.active_season_id(conn, principal.account_id)
             if season_id is None:
                 return {"season_id": None, "events": [], "puzzles": {}}
-            if can_manage(conn, principal.account_id, season_id) and not conn.execute(
-                    "SELECT 1 FROM v4_season_memberships WHERE season_id=? AND account_id=?",
-                    (season_id, principal.account_id)).fetchone():
+            if can_manage(conn, principal.account_id, season_id):   # вожатые ведут игру, а не играют: даже с членством
                 return {"season_id": season_id, "staff": True, "events": [], "puzzles": {}}
             with immediate_transaction(conn):
                 return zero.view(conn, principal.account_id, season_id)
@@ -103,7 +107,7 @@ def register_zero(app, current_principal, csrf_principal):
     def zero_answer(payload: AnswerPayload, principal=Depends(csrf_principal)):
         throttle(principal.account_id)
         with database() as conn:
-            season_id = season_of(conn, principal.account_id)
+            season_id = player_season(conn, principal.account_id)
             with immediate_transaction(conn):
                 body = zero.answer(conn, principal.account_id, season_id, payload.event, payload.option)
             if body.get("closed"):
@@ -114,7 +118,7 @@ def register_zero(app, current_principal, csrf_principal):
     def zero_ghost(payload: GhostPayload, principal=Depends(csrf_principal)):
         throttle(principal.account_id)
         with database() as conn:
-            season_id = season_of(conn, principal.account_id)
+            season_id = player_season(conn, principal.account_id)
             with immediate_transaction(conn):
                 return zero.ghost(conn, principal.account_id, season_id, payload.tab)
 
@@ -122,7 +126,7 @@ def register_zero(app, current_principal, csrf_principal):
     def zero_solve(code: str, payload: PhrasePayload, principal=Depends(csrf_principal)):
         throttle(principal.account_id)
         with database() as conn:
-            season_id = season_of(conn, principal.account_id)
+            season_id = player_season(conn, principal.account_id)
             with immediate_transaction(conn):
                 return zero.solve(conn, principal.account_id, season_id, code, payload.phrase)
 
@@ -130,7 +134,7 @@ def register_zero(app, current_principal, csrf_principal):
     def zero_hint(code: str, principal=Depends(csrf_principal)):
         throttle(principal.account_id)
         with database() as conn:
-            season_id = season_of(conn, principal.account_id)
+            season_id = player_season(conn, principal.account_id)
             with immediate_transaction(conn):
                 return zero.hint(conn, principal.account_id, season_id, code)
 

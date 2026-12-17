@@ -318,15 +318,26 @@ def resolve(conn, season_id: int, code: str, now: datetime | None = None) -> str
     return result
 
 
-def _decide_now(conn, season_id: int, code: str, value: str | None, now: datetime | None) -> str:
-    """Решение героя: кнопкой (value) или по совету смены. Совет при этом закрывается тоже."""
+def _decide_now(conn, season_id: int, code: str, value: str | None, now: datetime | None,
+                actor: int | None = None) -> str:
+    """Решение героя: кнопкой (value) или по совету смены. По сроку совет закрывается тоже; кнопкой, раньше
+    срока, совет остаётся открытым: поздние голоса детей не теряются (в решение идёт его текущий итог)."""
     decision = scenario()["decisions"][code]
-    advice = resolve(conn, season_id, decision["advice"], now)
     if value is None:
+        advice = resolve(conn, season_id, decision["advice"], now)
         by, value = "advice", advice if advice in decision["values"] else decision["default"]
     else:
+        advice = _results(conn, season_id).get(decision["advice"]) or compute(conn, season_id, decision["advice"])[1]
         by = "staff"
-    _write_result(conn, season_id, code, value, {"by": by, "advice": advice}, now)
+    detail = {"by": by, "advice": advice}
+    if actor is not None:
+        detail["actor_account_id"] = actor
+    _write_result(conn, season_id, code, value, detail, now)
+    if actor is not None:
+        conn.execute(
+            """INSERT INTO v4_audit_log(actor_account_id, season_id, action, entity_type, entity_id, after_json)
+               VALUES (?, ?, 'zero.decide', 'season', ?, ?)""",
+            (actor, season_id, str(season_id), json.dumps({"decision": code, "value": value}, ensure_ascii=False)))
     return value
 
 
@@ -435,6 +446,10 @@ def solve(conn, account_id: int, season_id: int, code: str, phrase: str, now: da
     return {"solved": True}
 
 
+HINT_HOUR = 19          # подсказка Сяочжи открывается сама вечером даты ключа, режиссёр может открыть раньше
+DECIDE_HOUR = 18        # кнопка решения Аси/Тяньхао открывается вечером даты решения
+
+
 def _hints_open(conn, season_id: int) -> bool:
     flag = conn.execute("SELECT hints_open FROM v4_zero_season WHERE season_id=?", (season_id,)).fetchone()
     return bool(flag and flag["hints_open"])
@@ -446,7 +461,7 @@ def hint(conn, account_id: int, season_id: int, code: str, now: datetime | None 
     puzzle = scenario()["puzzles"].get(code)
     if puzzle is None:
         raise CaseError("Такого ключа нет.", 404)
-    if not _hints_open(conn, season_id) and campaign_day(conn, season, now) <= puzzle["day"]:
+    if not _hints_open(conn, season_id) and not is_past(conn, season, puzzle["day"], now, HINT_HOUR):
         raise CaseError("Подсказка появится вечером.", 409)
     player = assign(conn, season_id, account_id, now)
     return {"block": puzzle["blocks"][HIDDEN_BLOCK[player["holder"]]]}
@@ -777,6 +792,10 @@ def director_resolve(conn, account_id: int, season_id: int, code: str, now: date
     event = scenario()["events"].get(code)
     if event is None or event["kind"] not in ("vote", "poll"):
         raise CaseError("Это не голосование.", 404)
+    season = authorize(conn, account_id, season_id, manage=True, write=True)
+    _, slot = clock(conn, season, now)
+    if slot < slot_of(event["day"]):
+        raise CaseError("Это голосование ещё не началось: итог до его даты подвести нельзя.", 409)
     return {"event": code, "result": resolve(conn, season_id, code, now)}
 
 
@@ -794,9 +813,11 @@ def director_decide(conn, account_id: int, season_id: int, code: str, value: str
     day = campaign_day(conn, season, now)
     if slot_of(day) < slot_of(decision["day"]) and day < decision["day"]:
         raise CaseError("Время этого решения ещё не пришло.", 409)
+    if not _evening_open(conn, season, {"day": decision["day"], "open_hour": DECIDE_HOUR}, now):
+        raise CaseError(f"Решение открывается в {DECIDE_HOUR}:00 даты события.", 409)
     resolve_due(conn, season, day, now)
     existing = conn.execute("SELECT result FROM v4_zero_results WHERE season_id=? AND event_code=?",
                             (season_id, code)).fetchone()
     if existing:
         return {"decision": code, "value": existing["result"], "closed": True}
-    return {"decision": code, "value": _decide_now(conn, season_id, code, value, now)}
+    return {"decision": code, "value": _decide_now(conn, season_id, code, value, now, account_id)}

@@ -194,8 +194,12 @@ class ZeroCoreTests(unittest.TestCase):
         self.assertTrue(self.get("kid1").json()["puzzles"]["d3_key"]["solved"])
 
     def test_hint_waits_for_the_evening_or_the_director(self):
+        self.now = JAN(6, 4)                 # 12:00 по Хайнаню
         self.get("kid1")
         self.assertEqual(self.post("kid1", "/puzzles/d3_key/hint").status_code, 409)
+        self.now = JAN(6, 11)                # 19:00: вечер даты ключа, подсказка открывается сама
+        self.assertEqual(self.post("kid1", "/puzzles/d3_key/hint").status_code, 200)
+        self.now = JAN(6, 4)
         self.assertEqual(self.post("architect", "/director/hints", {"open": True}).status_code, 200)
         hint = self.post("kid1", "/puzzles/d3_key/hint")
         self.assertEqual(hint.status_code, 200)
@@ -447,10 +451,24 @@ class ZeroCampaignTests(ZeroCoreTests):
                                    {"decision": "asya_anchor", "value": "hide"}).status_code, 409)
         self.assertEqual(self.sql("SELECT result FROM v4_zero_results WHERE event_code='asya_anchor'")[0]["result"],
                          "restore")
-        self.assertEqual(len(self.sql("SELECT 1 FROM v4_zero_results WHERE event_code='d14_advice'")), 1)  # совет заморожен
+        self.assertEqual(len(self.sql("SELECT 1 FROM v4_zero_results WHERE event_code='d14_advice'")), 0)  # совет не закрыт
+        self.assertEqual(len(self.sql("SELECT 1 FROM v4_audit_log WHERE action='zero.decide'")), 1)          # кто нажал, записано
         decision = self.get("architect", "/api/v4/zero/director").json()["decisions"][0]
         self.assertEqual((decision["value"], decision["by"]), ("restore", "staff"))
         self.assertEqual(self.get("kid1").json()["decisions"], {"asya_anchor": "restore"})
+
+    def test_hero_button_opens_only_in_the_evening_and_future_votes_cannot_be_resolved(self):
+        self.now = JAN(14, 2)                # 10:00: рано, совет смены ещё собирает голоса
+        self.assertEqual(self.post("architect", "/director/decide",
+                                   {"decision": "asya_anchor", "value": "restore"}).status_code, 409)
+        self.now = JAN(10)
+        self.assertEqual(self.post("architect", "/director/resolve", {"event": "d15_stand"}).status_code, 409)
+        self.assertEqual(self.sql("SELECT 1 FROM v4_zero_results WHERE event_code='d15_stand'"), [])
+
+    def test_staff_run_the_game_but_do_not_play_it(self):
+        self.assertEqual(self.post("architect", "/answer", {"event": "d3_choice", "option": "reply"}).status_code, 403)
+        self.assertTrue(self.get("architect").json().get("staff"))
+        self.assertEqual(self.sql("SELECT 1 FROM v4_zero_answers"), [])
 
     def test_without_a_press_the_decision_follows_the_advice_at_21(self):
         self.now = JAN(16, 12)               # 20:00 — ещё ждём

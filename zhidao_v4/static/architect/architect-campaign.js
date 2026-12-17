@@ -267,7 +267,10 @@ function renderZeroDirector() {
   hints.addEventListener("click", () => zeroCall("hints", { open: !z.hints_open }, z.hints_open ? "Подсказки закрыты" : "Подсказки открыты"));
   card.append(hints);
 
-  const open = z.events.filter((e) => !e.closed && (e.kind === "vote" || e.kind === "poll"));
+  if (z.forced_day != null) {
+    card.append(campNode("p", "camp-note camp-danger", "Ручной день включён: календарь стоит, голосования по датам не закрываются и BLACKOUT не наступит. Перед настоящими днями нажмите «Вернуть по календарю»."));
+  }
+  const open = z.events.filter((e) => !e.closed && (e.kind === "vote" || e.kind === "poll") && e.day <= z.day);
   if (open.length) {
     card.append(campNode("p", "camp-note", "Открытые голосования. «Подвести итог» закрывает голосование раньше срока."));
     const list = campNode("div", "camp-rows");
