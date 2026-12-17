@@ -37,6 +37,7 @@ from .workshop_api import register_workshop
 from .marks_api import register_marks
 from .places_api import register_places
 from .story_api import register_story
+from .zero_api import register_zero
 from .beacons_api import register_beacons
 from .campaign_api import register_campaign
 from .capture_api import register_capture
@@ -804,6 +805,7 @@ def create_app(
     register_marks(app, _current_principal, _csrf_principal)
     register_places(app, _current_principal, _csrf_principal)
     register_story(app, _current_principal, _csrf_principal)
+    register_zero(app, _current_principal, _csrf_principal)
     register_capture(app, _current_principal, _csrf_principal)
     register_beacons(app, _current_principal, _csrf_principal)
     register_royale(app, _current_principal, _csrf_principal)

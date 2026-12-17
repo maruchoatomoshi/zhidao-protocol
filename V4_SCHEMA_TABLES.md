@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0036**. Таблиц: **81**, явных индексов: **37**, триггеров: **15**.
+Последняя миграция: **0037**. Таблиц: **86**, явных индексов: **37**, триггеров: **15**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -49,6 +49,7 @@
 | 0034 | `0034_daily_chinese.sql` | Only correct completions. No submitted answers, names or device information. |
 | 0035 | `0035_map_places.sql` | Свои точки на карте и карта вожатых. |
 | 0036 | `0036_royale_score_mode.sql` | Протокол 60, режим «по очкам» (решения пользователя 2026-12-14): без выбывания, три уровня |
+| 0037 | `0037_zero_core.sql` | PROJECT ZERO, ядро (черновик 2026-12-17): допуск и метка ребёнка, личные выборы, ключ-фраза, |
 
 ## Таблицы
 
@@ -1613,3 +1614,79 @@ _создана в 0035_
 Индексы и уникальность:
 - `v4_map_places_author_idx`: индекс — (season_id, account_id, day)
 - `v4_map_places_season_idx`: индекс — (season_id, state)
+
+### Созданы в 0037 — `0037_zero_core.sql`
+
+#### `v4_zero_answers`
+
+_создана в 0037_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `event_code` | TEXT | да |  | 3 |
+| `option_code` | TEXT | да |  |  |
+| `answered_at` | TEXT | да |  |  |
+
+Внешние ключи:
+- (season_id) → `v4_seasons`(id) ON DELETE RESTRICT
+
+#### `v4_zero_players`
+
+_создана в 0037_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `faction` | TEXT | да |  |  |
+| `label` | INTEGER | да |  |  |
+| `holder` | INTEGER | да |  |  |
+| `assigned_at` | TEXT | да |  |  |
+
+Внешние ключи:
+- (season_id) → `v4_seasons`(id) ON DELETE RESTRICT
+
+#### `v4_zero_results`
+
+_создана в 0037_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `event_code` | TEXT | да |  | 2 |
+| `result` | TEXT | да |  |  |
+| `detail_json` | TEXT | да |  |  |
+| `resolved_at` | TEXT | да |  |  |
+
+Внешние ключи:
+- (season_id) → `v4_seasons`(id) ON DELETE RESTRICT
+
+#### `v4_zero_season`
+
+_создана в 0037_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER |  |  | 1 |
+| `forced_day` | INTEGER |  |  |  |
+| `hints_open` | INTEGER | да | `0` |  |
+| `updated_at` | TEXT | да |  |  |
+
+Внешние ключи:
+- (season_id) → `v4_seasons`(id) ON DELETE RESTRICT
+
+#### `v4_zero_solved`
+
+_создана в 0037_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `puzzle_code` | TEXT | да |  | 3 |
+| `solved_at` | TEXT | да |  |  |
+
+Внешние ключи:
+- (season_id) → `v4_seasons`(id) ON DELETE RESTRICT
