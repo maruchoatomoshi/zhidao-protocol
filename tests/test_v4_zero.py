@@ -235,7 +235,8 @@ class ZeroCoreTests(unittest.TestCase):
 
     def test_scenario_is_consistent(self):
         data = zero.scenario()
-        only_some = {"d9_second_key": {"netrunner"}, "d10_share": {"liaison"}}
+        only_some = {"d9_second_key": {"netrunner"}, "d10_share": {"liaison"},
+                     "d8_dat_stamps": {"netrunner"}, "d8_order": {"observer"}}
         for code, event in data["events"].items():
             for faction in zero.FACTIONS:
                 expected = faction in only_some.get(code, set(zero.FACTIONS))
