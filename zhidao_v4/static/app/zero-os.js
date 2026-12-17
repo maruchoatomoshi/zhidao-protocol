@@ -777,6 +777,7 @@
   function paintTop() {
     top.replaceChildren();
     top.append(h("b", "", "СИГНАЛ 00"));
+    top.style.setProperty("--prog", data ? `${Math.min(100, Math.round(data.day * 100 / 18))}%` : "0%");
     if (data) {
       top.append(h("small", "", `ДЕНЬ ${pad2(data.day)}`));
       const meter = h("span", "zx-meter");

@@ -241,3 +241,58 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zx-missed summary { cursor: pointer; font: 500 18px cond, sans-serif; letter-spacing: 0.04em; color: #fff28d; }
 .zx-missed .zx-summary li { padding: 4px 0; border-bottom: 1px solid #8fdcff22; }
 .zx-missed .zx-summary b { font: 500 14px cond, sans-serif; letter-spacing: 0.06em; color: var(--cyan); }
+
+
+/* --- доработка дизайна: «технологичнее» --------------------------------------------------------------------------- */
+
+/* фон: ночной Хайнань OS под тёмной вуалью, сетка и мягкое свечение сверху; без фильтров и размытий (дёшево для слабых телефонов) */
+body { background: linear-gradient(#010a1ad9, #02163cf2 60%, #010a1af5), url(./os-1.9/bg.jpg) center / cover fixed, #010a1a; }
+#zx::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5;
+  background: linear-gradient(#38f3e10a 1px, transparent 1px) 0 0 / 100% 26px, radial-gradient(ellipse at 50% -10%, #38f3e133, transparent 60%); }
+#zxTop, #zxView, #zxNav { position: relative; z-index: 1; }
+#zx.is-vn::before { display: none; }
+
+/* полоса прогресса по дням под верхней панелью: сколько из 18 дней пройдено */
+#zxTop::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: var(--prog, 0%); background: linear-gradient(90deg, #38f3e1, #fff28d); box-shadow: 0 0 8px #38f3e1; transition: width 0.6s cubic-bezier(0.2, 0.9, 0.2, 1); }
+#zxTop { position: relative; }
+
+/* карточки: уголки-«прицел» и бегущий блик */
+.zx-card::before, .zx-card::after { content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none; border: 0 solid #38f3e1; opacity: 0.8; }
+.zx-card::before { top: 5px; left: 5px; border-top-width: 2px; border-left-width: 2px; }
+.zx-card::after { right: 5px; bottom: 5px; border-bottom-width: 2px; border-right-width: 2px; }
+.zx-card.is-solved::before, .zx-card.is-solved::after { border-color: #ffd12e; }
+
+/* контакты: сканирующий блик при наведении и пульсирующее кольцо у непрочитанных */
+.zx-row { overflow: hidden; }
+.zx-row::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; pointer-events: none; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, #ffffff26, transparent); transition: left 0.6s ease; }
+.zx-row:hover::after, .zx-row:focus-visible::after { left: 120%; }
+.zx-row { position: relative; }
+.zx-row:has(.zx-badge) .zx-ava { animation: zx-ring 2.4s ease-in-out infinite; }
+@keyframes zx-ring { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 22%, transparent), 0 0 16px color-mix(in srgb, var(--tone) 55%, transparent); } }
+
+/* входящие ZERO: акцентная полоса слева и «скан» при появлении; чипы с отдачей */
+.zx-msg.is-zero { border-left: 3px solid #38f3e1; }
+.zx-msg { position: relative; overflow: hidden; }
+.zx-msg.is-zero::after { content: ""; position: absolute; left: 0; right: 0; top: -100%; height: 100%; pointer-events: none; background: linear-gradient(transparent, #38f3e133, transparent); animation: zx-scan 1.1s ease-out 0.15s 1 both; }
+@keyframes zx-scan { to { top: 100%; } }
+.zx-chip { position: relative; overflow: hidden; }
+.zx-chip:hover { filter: brightness(1.06); }
+
+/* новелла: кинематографические полосы сверху и снизу, виньетка */
+.zx-vn-bg::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(#000c 0, transparent 16%, transparent 70%, #000d 100%), radial-gradient(ellipse at 50% 40%, transparent 55%, #0008 100%); }
+.zx-dialog { background-image: linear-gradient(#0d3a64ea, #031a3bf2 55%, #020f26f7), linear-gradient(90deg, transparent, #38f3e122, transparent); }
+.zx-dialog::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--tone), transparent); }
+.zx-line .zx-ru { text-wrap: pretty; }
+.zx-name { transition: transform 0.2s; }
+.zx-vn.is-talking .zx-name { transform: translateY(-2px); }
+
+/* переход в чат ZERO: короткий RGB-сдвиг шапки (по уровню помех дня) */
+#zx[data-glitch="1"] .zx-chat-head b, #zx[data-glitch="2"] .zx-chat-head b, #zx[data-glitch="3"] .zx-chat-head b { animation: zx-split 0.5s steps(2) 1; }
+@keyframes zx-split { 0% { text-shadow: 3px 0 #ff4d8d, -3px 0 #38f3e1; transform: translateX(2px); } 100% { text-shadow: none; transform: none; } }
+
+/* десктоп: колонка шире и со свечением по краям, чтобы окно не терялось на тёмном поле */
+@media (min-width: 700px) {
+  #zx { box-shadow: 0 0 0 1px #38f3e133, 0 0 40px #38f3e122; }
+}
+.zx-stream > * { flex: none; }
