@@ -826,9 +826,14 @@ def director_view(conn, account_id: int, season_id: int, now: datetime | None = 
         else:
             item["advice"] = results.get(decision["advice"]) or compute(conn, season_id, decision["advice"])[1]
         decisions.append(item)
+    ending = ending_for(results)
+    modifiers = modifiers_for(ending, results, genesis_reached(conn, season_id, results))
+    preview = {"ending": ending, "modifiers": modifiers, "after_credits": after_credits(ending, modifiers),
+               "settled": "d15_stand" in results,        # пока голосование не подведено, это только ожидание
+               "open": _finale_open(conn, season, now)}
     return {"day": campaign_day(conn, season, now), "forced_day": flag["forced_day"] if flag else None,
             "hints_open": bool(flag["hints_open"]) if flag else False, "players": sizes,
-            "keys_solved": dict(solved), "events": events, "decisions": decisions}
+            "keys_solved": dict(solved), "events": events, "decisions": decisions, "finale": preview}
 
 
 def _season_row(conn, season_id: int, now: datetime):

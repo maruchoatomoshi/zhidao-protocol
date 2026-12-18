@@ -241,6 +241,14 @@ class ZeroCoreTests(unittest.TestCase):
         self.assertTrue(body["groups"][0]["lonely"])
         self.assertEqual(body["silent_today"], [])
 
+    def test_director_sees_which_finale_is_coming(self):
+        self.now = JAN(10)
+        body = self.get("architect", "/api/v4/zero/director").json()
+        self.assertFalse(body["finale"]["settled"])
+        self.assertFalse(body["finale"]["open"])
+        self.assertIn(body["finale"]["ending"], ("control", "balance", "freedom", "reboot"))
+        self.assertIn(body["finale"]["after_credits"]["version"], ("A", "B"))
+
     def test_staff_without_a_membership_gets_no_player_row(self):
         body = self.get("architect").json()
         self.assertTrue(body.get("staff"))

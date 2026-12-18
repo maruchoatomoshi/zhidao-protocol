@@ -245,6 +245,12 @@ function renderZeroDirector() {
   z.decisions.forEach((d) => decisions.append(zeroDecision(d)));
   card.append(decisions);
 
+  if (z.finale) {
+    const f = z.finale;
+    const mods = f.modifiers.length ? ` + ${f.modifiers.join(", ")}` : "";
+    card.append(campNode("p", "camp-note",
+      `Финал сейчас: ${f.ending.toUpperCase()}${mods} · сцена после титров: версия ${f.after_credits.version}${f.settled ? "" : " · голосование Альфабосса ещё не подведено, это предположение"}${f.open ? " · финал открыт" : ""}`));
+  }
   const form = campNode("form", "camp-form");
   const input = campNode("input");
   input.type = "number"; input.min = "0"; input.max = "18";
