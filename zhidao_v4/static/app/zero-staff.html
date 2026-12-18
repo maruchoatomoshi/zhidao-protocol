@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#063a57">
+  <title>ZERO для вожатых · ZHIDAO</title>
+  <link rel="stylesheet" href="./diaries.css">
+  <link rel="stylesheet" href="./zero-staff.css">
+  <link rel="stylesheet" href="./staff-os.css?v=3055aba4">
+  <script defer src="./zero-staff.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav><a id="back" href="./os-1.9/">‹ В приложение</a><span>零　/　ZERO</span></nav>
+  <h1>ZERO: что спросить у детей</h1>
+  <div class="line" id="picker" hidden>
+    <select id="season" aria-label="Поездка"></select>
+    <button id="refresh" type="button">Обновить</button>
+  </div>
+  <div id="stamp"></div>
+</header>
+<section class="paper">
+  <p id="notice" role="status">Загружаю…</p>
+  <div id="desk" hidden>
+    <div id="days" class="chips" role="group" aria-label="Дата"></div>
+    <article class="card"><small>Что придёт в приложение</small><p id="came"></p></article>
+    <article class="card accent"><small>Вопрос детям</small><p id="question"></p></article>
+    <article class="card"><small>Если спросят</small><p id="ask"></p></article>
+    <details><summary>Четыре правила вожатого</summary><ol id="rules"></ol></details>
+
+    <div class="line"><h2>Метки и пары</h2><button id="marksLoad" type="button">Показать</button></div>
+    <small>Дети с одной меткой ищут друг друга. Ответов детей здесь нет, только «сделано / нет».</small>
+    <div id="marks"></div>
+  </div>
+</section>
+</main>
+</body></html>

@@ -208,7 +208,7 @@ window.account19 = (() => {
     }
     request()
   }
-  const tools19={counselor:'Вожатый',diaries:'Дневники',rollcall:'Переклички',season:'Сезон'}
+  const tools19={counselor:'Вожатый',diaries:'Дневники',rollcall:'Переклички',season:'Сезон','zero-staff':'ZERO'}
   let frame, staffSeason
   function leaveStaff(){
     frame?.remove()
@@ -404,6 +404,7 @@ window.account19 = (() => {
     ['rollcall','Переклички','desktop-shield.svg'],
     ['diaries','Дневники','nav-schedule.png'],
     ['season','Сезон','desktop-archive.svg'],
+    ['zero-staff','ZERO','desktop-info.svg'],
     ['open:inbox','Входящие','desktop-bell.svg'],
     ['open:rating','Рейтинг','nav-rating.png'],
     ['mode','Игрок','desktop-spy.svg']
