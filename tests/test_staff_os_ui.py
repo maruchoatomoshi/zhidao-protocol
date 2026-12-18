@@ -7,7 +7,7 @@ APP = Path(__file__).resolve().parents[1] / "zhidao_v4" / "static" / "app"
 
 class StaffOsSkinTests(unittest.TestCase):
     def test_every_counsellor_page_loads_the_os_skin_last(self):
-        for name in ("counselor", "rollcall", "diaries"):
+        for name in ("counselor", "rollcall", "diaries", "season"):
             html = (APP / f"{name}.html").read_text(encoding="utf-8")
             sheets = re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
             self.assertTrue(sheets[-1].startswith("./staff-os.css?v="), name)
@@ -18,6 +18,18 @@ class StaffOsSkinTests(unittest.TestCase):
             self.assertIn(label, js)
         self.assertIn("zhidao.asParticipant", js)
         self.assertIn("deskSet(true)", js)
+
+    def test_season_tool_is_reachable_from_the_counsellor_panel(self):
+        js = (APP / "os-1.9" / "account.js").read_text(encoding="utf-8")
+        self.assertIn("season:'Сезон'", js)
+        self.assertIn('data-tool="season"', (APP / "counselor.html").read_text(encoding="utf-8"))
+        page = (APP / "season.html").read_text(encoding="utf-8")
+        script = (APP / "season.js").read_text(encoding="utf-8")
+        import re as _re
+        ids = set(_re.findall(r'\$\("([A-Za-z0-9]+)"\)', script))
+        self.assertEqual([i for i in sorted(ids) if f'id="{i}"' not in page], [])
+        self.assertNotIn("http://", script)
+        self.assertNotIn("https://", script)
 
 
 if __name__ == "__main__":

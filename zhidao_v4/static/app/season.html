@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#063a57">
+  <title>Сезон · ZHIDAO</title>
+  <link rel="stylesheet" href="./diaries.css">
+  <link rel="stylesheet" href="./season.css">
+  <link rel="stylesheet" href="./staff-os.css?v=3055aba4">
+  <script defer src="./season.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav><a id="back" href="./os-1.9/">‹ В приложение</a><span>海南　/　日程</span></nav>
+  <h1>Сезон и календарь</h1>
+  <div class="line" id="picker" hidden>
+    <select id="season" aria-label="Поездка"></select>
+    <button id="refresh" type="button">Обновить</button>
+  </div>
+  <div id="stamp"></div>
+</header>
+<section class="paper">
+  <p id="notice" role="status">Загружаю поездки…</p>
+  <div id="desk" hidden>
+    <h2>Параметры</h2>
+    <small id="paramsNote"></small>
+    <form id="params">
+      <fieldset id="paramsFields">
+        <label class="field">Код<input id="code" disabled></label>
+        <label class="field">Название<input id="name" maxlength="120" required></label>
+        <div class="pair">
+          <label class="field">Начало<input id="starts" type="date"></label>
+          <label class="field">Конец<input id="ends" type="date"></label>
+        </div>
+        <div class="pair">
+          <label class="field">Часовой пояс
+            <select id="zone">
+              <option value="Asia/Shanghai">Asia/Shanghai · Китай</option>
+              <option value="Europe/Moscow">Europe/Moscow</option>
+              <option value="UTC">UTC</option>
+            </select>
+          </label>
+          <label class="field">Тема
+            <select id="theme">
+              <option value="hainan-aqua">Hainan Aqua</option>
+              <option value="protocol-pearl">Protocol Pearl</option>
+              <option value="legacy-blackwall">Legacy BLACKWALL</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+      <div class="line"><span id="paramsState"></span><button class="primary" id="paramsSave" type="submit">Сохранить</button></div>
+    </form>
+    <div id="actions" class="chips"></div>
+
+    <div class="line"><h2>Календарь поездки</h2><strong id="countdown"></strong></div>
+    <div id="days" class="chips" role="group" aria-label="Дни поездки"></div>
+    <div id="events"></div>
+    <button id="newEvent" type="button" disabled>＋ Событие</button>
+    <form id="eventForm" hidden>
+      <fieldset>
+        <label class="field">Название<input id="eTitle" maxlength="100" required></label>
+        <label class="field">Дата<input id="eDay" type="date" required></label>
+        <div class="pair">
+          <label class="field">С<input id="eFrom" type="time" required></label>
+          <label class="field">До<input id="eTo" type="time" required></label>
+        </div>
+        <div class="pair">
+          <label class="field">Вид
+            <select id="eKind">
+              <option value="tour">Экскурсия</option><option value="lesson">Занятие</option>
+              <option value="meal">Питание</option><option value="free">Свободное время</option>
+              <option value="other">Другое</option>
+            </select>
+          </label>
+          <label class="field">Отряд<select id="eGroup"></select></label>
+        </div>
+        <label class="field">Место сбора<input id="ePlace" maxlength="120"></label>
+      </fieldset>
+      <div class="line"><button id="eCancel" type="button">Отмена</button><button class="primary" id="eSave" type="submit">Сохранить событие</button></div>
+      <p id="eError" role="alert"></p>
+    </form>
+  </div>
+</section>
+</main>
+</body></html>

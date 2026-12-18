@@ -1,0 +1,14 @@
+.field{display:grid;gap:5px;font-size:14px;margin-bottom:12px}
+.field input,.field select{width:100%}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#days{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+#days button{flex:none;font-size:13px}
+#params{margin-top:10px}
+#paramsState,#countdown{font-size:14px}
+#events article{display:grid;gap:4px}
+#events .acts{display:flex;gap:8px;margin-top:6px}
+#events .acts button{flex:1;white-space:nowrap;padding:8px 6px}
+#newEvent{width:100%;margin:12px 0}
+#eventForm{margin-top:6px}
+#eError{color:#a53617;margin:8px 0 0}
