@@ -1,0 +1,41 @@
+html[data-wallpaper="wp_sunrise"] body, [data-wallpaper-preview="wp_sunrise"] {
+  background: radial-gradient(circle at 70% 40%,#fffac1 0 9%,transparent 10%),linear-gradient(#69cdff,#ffb488 49%,#fff2bf 50%,#37d3c4 52%,#034873) !important;
+}
+[data-frame="fr_shell"] { outline: 4px double #ffe2ed !important; box-shadow: 0 0 0 6px #7ce7ff, 0 0 17px 6px #7ce7ff !important; }
+html[data-wallpaper="wp_terrace"] body, [data-wallpaper-preview="wp_terrace"] {
+  background: repeating-radial-gradient(ellipse at 5% 110%,#164e46 0 7%,#85ce76 8% 10%,#cde9ae 11%,transparent 12% 16%),linear-gradient(#a3dfc5,#1c674c) !important;
+}
+[data-frame="fr_fern"] { outline: 4px dashed #b0f779 !important; box-shadow: 0 0 0 6px #0c845c, 0 0 17px 6px #0c845c !important; }
+html[data-wallpaper="wp_reef"] body, [data-wallpaper-preview="wp_reef"] {
+  background: repeating-linear-gradient(90deg,#10367244 0 4%,transparent 4% 8%),repeating-linear-gradient(0deg,#fff3 0 6%,transparent 6% 12%),linear-gradient(#22e2db,#1450a3 66%,#fa6c82 67%,#92266f) !important;
+}
+[data-frame="fr_sunset"] { outline: 4px solid #ffac44 !important; box-shadow: 0 0 0 6px #eb41ef, 0 0 17px 6px #eb41ef !important; }
+html[data-wallpaper="wp_orbit"] body, [data-wallpaper-preview="wp_orbit"] {
+  background: radial-gradient(ellipse at 63% 45%,transparent 30%,#bbfaff 31%,transparent 33%),radial-gradient(circle at 63% 45%,#88deff,#3847bb 20%,transparent 21%),linear-gradient(125deg,#070e39,#583678) !important;
+}
+[data-frame="fr_saturn"] { outline: 4px dotted #ccfaff !important; box-shadow: 0 0 0 6px #416bff, 0 0 17px 6px #416bff !important; }
+html[data-wallpaper="wp_lantern"] body, [data-wallpaper-preview="wp_lantern"] {
+  background: radial-gradient(ellipse 10% 18% at 20% 30%,#ffdd5e,#ed2727 75%,transparent),radial-gradient(ellipse 8% 14% at 74% 60%,#ffdd5e,#fd3920 75%,transparent),linear-gradient(150deg,#45104c,#ab1e48,#180d37) !important;
+}
+[data-frame="fr_lantern"] { outline: 4px double #ffcf52 !important; box-shadow: 0 0 0 6px #e01439, 0 0 17px 6px #e01439 !important; }
+html[data-wallpaper="wp_fireworks"] body, [data-wallpaper-preview="wp_fireworks"] {
+  background: radial-gradient(circle at 32% 38%,#fff6ab,transparent 11%),repeating-conic-gradient(from 6deg at 32% 38%,#ffd46577 0deg 1deg,transparent 2deg 14deg),linear-gradient(#201349,#891744) !important;
+}
+[data-frame="fr_sun"] { outline: 4px dashed #ffed88 !important; box-shadow: 0 0 0 6px #ff9116, 0 0 17px 6px #ff9116 !important; }
+.dropBanner { position:relative; isolation:isolate; overflow:hidden; padding:14px 16px; border-radius:16px; color:white; display:grid; gap:4px; font-size:13px; line-height:1.35; }
+.dropBanner::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(95deg,#031730ec,#061a39aa 65%,#08264255); }
+.dropBanner strong { font-size:clamp(19px,5vw,25px); line-height:1.1; }
+.dropBanner span:first-child { color:#ffeb9c; letter-spacing:2px; font-weight:700; }
+#store { padding:clamp(14px,2vw,28px); border-radius:24px; margin-bottom:20px; }
+#store summary { cursor:pointer; font-size:clamp(18px,2vw,24px); font-weight:750; }
+#storeCards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:14px; }
+#storeCards form { display:grid; gap:12px; padding:16px; border-radius:18px; background:#ffffffbb; align-content:start; }
+#storeCards header { display:flex; align-items:center; gap:16px; }
+#storeCards small { display:block; font-size:13px; color:#365b72; }
+#storeCards i { display:grid; place-items:center; flex:none; margin:6px; height:48px; width:48px; background:linear-gradient(#139cb2,#072858); color:white; border-radius:50%; font:700 22px system-ui; }
+#storeCards i[data-wallpaper-preview] { width:68px; border-radius:11px; }
+#store input,#store select { max-width:100%; min-height:44px; padding:6px; border:1px solid #9dbccd; border-radius:12px; background:white; color:#123758; font-size:16px; }
+#store label { display:grid; font-size:13px; gap:4px; }
+#store input[type=checkbox] { width:22px; accent-color:#007d78; margin:auto; }
+#storeCards fieldset { display:flex; gap:12px; flex-wrap:wrap; border:none; margin:0; padding:0; min-width:0; }
+#store input[type=number] { width:72px; }

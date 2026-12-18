@@ -168,11 +168,41 @@ def operation_view(row):
     return value
 
 
+def weights(data):
+    return {entry['code']: entry['weight'] for tier in data['tiers']
+            for entry in [tier, *tier['prizes']]}
+
+
+def season_rules(season):
+    meta = json.loads(season['metadata_json'] or '{}')
+    return apply_weights(meta.get('case_weights', {}))
+
+
+def apply_weights(values):
+    base = rules()
+    if not values or values == weights(base):
+        return base
+    if values.keys() != weights(base).keys():
+        raise CaseError('Состав каталога изменился. Обновите панель.', 409)
+    tiers = []
+    for tier in base['tiers']:
+        share = values[tier['code']]
+        prizes = [dict(p, weight=values[p['code']]) for p in tier['prizes'] if values[p['code']]]
+        if not share or not any(p['code'] not in ('empty', 'scan') for p in prizes):
+            raise CaseError('Каждому кейсу нужен положительный вес и хотя бы одна награда.', 422)
+        tiers.append(dict(tier, weight=share, prizes=prizes))
+    data = dict(base, tiers=tiers, status_note='Правила сезона',
+                source_note='Шансы рассчитаны для выбранного сезона до применения Гаранта судьбы.')
+    data['rules_version'] = hashlib.sha256(encoded(data).encode()).hexdigest()[:16]
+    return data
+
+
 def state(conn, account_id, season_id):
     season = authorize(conn, account_id, season_id)
-    return {'season_id': season_id, 'season_status': season['status'],
+    active_rules = season_rules(season)
+    return {'season_id': season_id, 'season_status': season['status'], 'rules': active_rules,
             **wallet(conn, account_id, season_id), 'inventory': inventory(conn, account_id, season_id),
-            'history': history(conn, account_id, season_id), 'rules_version': rules()['rules_version']}
+            'history': history(conn, account_id, season_id), 'rules_version': active_rules['rules_version']}
 
 
 def replay(conn, account_id, operation, key, payload):
@@ -213,17 +243,19 @@ def record(conn, actor, account_id, season_id, operation, before, after, details
     return cursor.lastrowid
 
 
-def open_case(conn, actor, season_id, key, request_id=None):
+def open_case(conn, actor, season_id, key, request_id=None, expected_version=None):
     authorize(conn, actor, season_id)
     key, digest, old = replay(conn, actor, 'case.open', key, {'season_id': season_id})
     if old is not None:
         return old, True
-    authorize(conn, actor, season_id, write=True)
+    current = season_rules(authorize(conn, actor, season_id, write=True))
+    if (expected_version or rules()['rules_version']) != current['rules_version']:
+        raise CaseError('Шансы изменились. Обновите кейсы и проверьте шансы. Попытка сохранена.', 409)
     before = wallet(conn, actor, season_id)
-    if before['scans'] < rules()['scan_cost']:
+    if before['scans'] < current['scan_cost']:
         raise CaseError('Нет попыток. Их выдаёт организатор.', 409)
     ensure_wallet(conn, actor, season_id)
-    tier = weighted(rules()['tiers'])
+    tier = weighted(current['tiers'])
     prize = weighted(tier['prizes'])
     guard_used = False
     if prize['code'] == 'empty':
@@ -234,12 +266,12 @@ def open_case(conn, actor, season_id, key, request_id=None):
                 WHERE season_id=? AND account_id=? AND item_code='fate_guard' ''', (season_id, actor))
             prize = weighted([p for p in tier['prizes'] if p['code'] != 'empty'])
             guard_used = True
-    after = {'stars': before['stars'], 'scans': before['scans'] - rules()['scan_cost']}
+    after = {'stars': before['stars'], 'scans': before['scans'] - current['scan_cost']}
     reward = prize['reward']
     if reward['kind'] == 'stars':
         after['stars'] += reward['amount']
     elif reward['kind'] == 'scan':
-        after['scans'] = min(rules()['scan_cap'], after['scans'] + reward['amount'])
+        after['scans'] = min(current['scan_cap'], after['scans'] + reward['amount'])
     elif reward['kind'] == 'item':
         conn.execute('''INSERT INTO v4_case_inventory(season_id,account_id,item_code,quantity,effect_state)
             VALUES (?,?,?,1,?) ON CONFLICT(season_id,account_id,item_code)
@@ -248,7 +280,7 @@ def open_case(conn, actor, season_id, key, request_id=None):
     conn.execute('UPDATE v4_case_wallets SET stars=?,scans=? WHERE season_id=? AND account_id=?',
                  (after['stars'], after['scans'], season_id, actor))
     details = {'prize': prize, 'tier': tier['code'], 'guard_used': guard_used,
-               'rules_version': rules()['rules_version']}
+               'rules_version': current['rules_version']}
     opening_id = record(conn, actor, actor, season_id, 'case.open', before, after, details)
     response = {'opening_id': opening_id, 'season_id': season_id, **after, **details}
     finish(conn, actor, season_id, 'case.open', key, digest, response, request_id)
@@ -261,7 +293,7 @@ STAFF_ROLE_SQL = '''EXISTS (SELECT 1 FROM v4_role_assignments ra WHERE ra.accoun
 
 
 def roster(conn, actor, season_id):
-    authorize(conn, actor, season_id, manage=True)
+    season = authorize(conn, actor, season_id, manage=True)
     members = conn.execute(f'''SELECT a.id, a.display_name, COALESCE(w.scans,0) AS scans
         FROM v4_season_memberships m JOIN v4_accounts a ON a.id=m.account_id
         LEFT JOIN v4_case_wallets w ON w.season_id=m.season_id AND w.account_id=m.account_id
@@ -278,7 +310,7 @@ def roster(conn, actor, season_id):
           AND (m.id IS NULL OR m.status='active')
         ORDER BY a.display_name,a.id''', (season_id, season_id, season_id)).fetchall()
     groups = conn.execute("SELECT id,name FROM v4_groups WHERE season_id=? AND status='active' ORDER BY name", (season_id,)).fetchall()
-    return {'members': [dict(r) for r in members], 'staff': [dict(r) for r in staff],
+    return {'rules': season_rules(season), 'members': [dict(r) for r in members], 'staff': [dict(r) for r in staff],
             'groups': [dict(r) for r in groups]}
 
 
