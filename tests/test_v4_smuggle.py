@@ -306,6 +306,23 @@ class SmuggleTests(unittest.TestCase):
             self.ok(self.act("kid1", "pass", {"merchant": self.ids[who]}))
         return self.seen("kid2")
 
+    def test_prize_frozen_at_start_and_no_prize_when_zero(self):
+        path = "/api/v4/admin/games/1"
+        with TestClient(self.app) as admin:
+            login = self.ok(admin.post("/api/v4/auth/login", json={"username":"architect","password":ADMIN_PASSWORD}))
+            headers = {"X-CSRF-Token":login["csrf_token"]}
+            values = self.ok(admin.get(path))["settings"]
+            values["stars"] = 24
+            saved = self.ok(admin.put(path, json=values, headers=headers))["settings"]
+            self.table()
+            saved["stars"] = 0
+            self.ok(admin.put(path, json=saved, headers=headers))
+            self.assertEqual(self.finish_with_kid2_ahead()["result"]["stars"], 24)
+            self.assertEqual(self.wallet("kid2"), 24)
+            self.ok(self.act("kid1", "start"))
+            self.assertEqual(self.finish_with_kid2_ahead()["result"]["prizes"], {})
+            self.assertEqual(self.wallet("kid2"), 24)
+
     def test_the_final_score_counts_money_goods_kings_and_the_winner_gets_ten_stars_once_a_day(self):
         self.table()
         game = self.finish_with_kid2_ahead()

@@ -6,7 +6,18 @@
   <meta name="theme-color" content="#c8f5ff">
   <meta name="color-scheme" content="light">
   <title>ZHIDAO V4 · Architect Console</title>
-  <link rel="stylesheet" href="./architect.css?v=20260830b">
+  <link rel="stylesheet" href="./availability.css?v=20261213f">
+  <link rel="stylesheet" href="./architect.css?v=20261213e">
+  <link rel="stylesheet" href="/app/cosmetics.css">
+  <link rel="stylesheet" href="/app/drops.css?v=20261213i">
+  <link rel="stylesheet" href="./analytics.css?v=1">
+  <link rel="stylesheet" href="./readiness.css?v=1">
+  <link rel="stylesheet" href="./music.css?v=1">
+  <link rel="stylesheet" href="./awards.css?v=1">
+  <link rel="stylesheet" href="./notices.css?v=1">
+  <link rel="stylesheet" href="./games.css?v=1">
+  <link rel="stylesheet" href="./odds.css?v=1">
+  <link rel="stylesheet" href="./treasury.css?v=20261213g">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -46,9 +57,9 @@
         </div>
         <div class="eyebrow">ZHIDAO PROTOCOL · V4</div>
         <h2 id="loginTitle">Вход Архитектора</h2>
-        <p class="login-copy">Управление экспедиционным контуром Hainan. Подтвердите локальную идентичность.</p>
+        <p class="login-copy">Войдите, чтобы настроить поездку и подключить участников к MAX.</p>
 
-        <form id="loginForm" class="login-form">
+        <form id="loginForm" method="post" class="login-form">
           <label class="field">
             <span>Идентификатор</span>
             <input id="usernameInput" name="username" autocomplete="username" inputmode="text" required maxlength="64" placeholder="architect">
@@ -61,7 +72,7 @@
             </span>
           </div>
           <button id="loginButton" class="primary-button login-button" type="submit">
-            <span>Открыть контур</span><span aria-hidden="true">→</span>
+            <span>Войти в панель</span><span aria-hidden="true">→</span>
           </button>
           <p id="loginError" class="form-error" role="alert" hidden></p>
         </form>
@@ -92,8 +103,9 @@
         <button class="nav-item active" type="button" data-view="overview">
           <span class="nav-glyph">◈</span><span>Обзор</span>
         </button>
+        <button class="nav-item" type="button" data-view="accounts"><span class="nav-glyph">人</span><span>Аккаунты</span></button>
         <button class="nav-item" type="button" data-view="season">
-          <span class="nav-glyph">◎</span><span>Сезон Hainan</span>
+          <span class="nav-glyph">◎</span><span>Сезоны</span>
         </button>
         <button class="nav-item" type="button" data-view="system">
           <span class="nav-glyph">⌁</span><span>Система</span>
@@ -101,9 +113,9 @@
       </nav>
 
       <div class="scope-card">
-        <span class="scope-label">ТЕКУЩИЙ КОНТУР</span>
+        <span class="scope-label">ЭКСПЕДИЦИЯ</span>
         <strong>Travel · Hainan</strong>
-        <span><i class="status-dot"></i> Локальная разработка</span>
+        <span><i class="status-dot"></i> Панель Архитектора</span>
         <div class="scope-route"><b>MOW</b><i></i><b>SYX</b></div>
       </div>
 
@@ -113,11 +125,11 @@
     <main class="workspace">
       <header class="topbar">
         <div>
-          <p id="viewKicker" class="eyebrow">CONTROL SURFACE</p>
-          <h1 id="viewTitle">Обзор протокола</h1>
+          <p id="viewKicker" class="eyebrow">ZHIDAO  /  HAINAN</p>
+          <h1 id="viewTitle">Панель Архитектора</h1>
         </div>
         <div class="topbar-actions">
-          <div class="weather-chip" aria-hidden="true"><span>HAINAN</span><strong>28°</strong><i>☼</i></div>
+          <a class="os-link" href="/app/os-1.9/" aria-label="Вернуться в ZHIDAO OS 1.9">‹ OS 1.9</a>
           <button id="refreshButton" class="icon-button" type="button" aria-label="Обновить данные">↻</button>
           <div class="identity-chip">
             <span id="identityInitial" class="identity-avatar">A</span>
@@ -131,11 +143,12 @@
           <div class="hero-index" aria-hidden="true"><span>EXPEDITION / 04</span><span>18°19′N</span></div>
           <div class="hero-copy">
             <div class="status-pill"><i></i><span id="heroSeasonStatus">DRAFT</span></div>
-            <p class="eyebrow">PRIMARY TRAVEL SEASON</p>
+            <p class="eyebrow">СЕЗОН ПОЕЗДКИ</p>
             <h2 id="heroSeasonName">ZHIDAO Protocol V4.0 Hainan</h2>
             <p id="heroSeasonMeta">Конфигурация сезона загружается…</p>
             <div class="hero-actions">
               <button id="editSeasonButton" class="primary-button" type="button">Настроить сезон</button>
+              <button class="accounts-link" type="button" data-view="accounts">Аккаунты и MAX <b id="accountCount">—</b></button>
               <span id="heroRevision" class="revision-label">REV —</span>
             </div>
           </div>
@@ -148,6 +161,9 @@
           <span class="hero-wordmark" aria-hidden="true">HAI<br>NAN</span>
         </article>
 
+        <button type="button" class="glass-panel" id="readyJump" hidden>
+          <strong>Готовность поездки</strong><span id="readyBrief"></span><b>Проверить →</b>
+        </button>
         <div class="metric-grid" aria-label="Состояние системы">
           <article class="metric-card"><span class="metric-icon mint">◌</span><div><strong id="metricSeasons">—</strong><span>Сезоны</span></div></article>
           <article class="metric-card"><span class="metric-icon blue">◇</span><div><strong id="metricDrafts">—</strong><span>Черновики</span></div></article>
@@ -159,27 +175,244 @@
           <article class="glass-panel activity-panel">
             <div class="panel-heading">
               <div><p class="eyebrow">AUDIT STREAM</p><h3>Последние действия</h3></div>
-              <span class="live-badge"><i></i> LIVE</span>
+              <span class="live-badge"><i></i> V4</span>
             </div>
             <div id="activityList" class="activity-list" aria-live="polite"></div>
           </article>
 
           <article class="glass-panel boundaries-panel">
-            <div class="panel-heading"><div><p class="eyebrow">SCOPE LOCK</p><h3>Границы этапа</h3></div></div>
-            <ul class="boundary-list">
-              <li><span class="check">✓</span><div><strong>Архитектор и Hainan</strong><small>Активный контур разработки</small></div></li>
-              <li><span class="pause">—</span><div><strong>Участники</strong><small>Выдача аккаунтов отложена</small></div></li>
-              <li><span class="pause">—</span><div><strong>Экономика и ★</strong><small>Rollover выполняется последним</small></div></li>
-            </ul>
+            <p class="eyebrow">MAX / 接入</p>
+            <h3>Подключение к MAX</h3>
+            <p>Найдите участника по имени и выдайте ему личный код для первого входа.</p>
+            <button class="primary-button" data-view="accounts" type="button">Открыть аккаунты →</button>
           </article>
         </div>
       </section>
 
+      <section class="view-panel" data-panel="accounts" hidden>
+        <article class="glass-panel directory">
+          <p class="eyebrow">ZHIDAO / MAX</p>
+          <h2>Привязка MAX</h2>
+          <p>Все аккаунты V4, включая организаторов. Перед выдачей кода сверьте имя и логин.</p>
+          <div class="enrollActions">
+            <button type="button" class="primary-button" data-enroll="create">+ Новый аккаунт</button>
+            <button type="button" class="ghost-button" data-enroll="import">Импорт списка</button>
+            <button type="button" class="ghost-button" data-enroll="assign">Распределить</button>
+          </div>
+          <form id="lookup" class="lookup">
+            <input type="search" id="person" placeholder="Имя или логин" aria-label="Имя или логин" autocomplete="off" maxlength="100">
+            <select id="filterMax" aria-label="Статус MAX">
+              <option value="any">Все аккаунты</option>
+              <option value="free">Без привязки</option>
+              <option value="linked">MAX подключён</option>
+              <option value="inactive">Неактивные</option>
+            </select>
+            <button type="reset" class="ghost-button">Сбросить</button>
+          </form>
+          <p id="resultCount" role="status"></p>
+          <ul id="people"></ul>
+          <button type="button" class="ghost-button" id="morePeople" hidden>Показать ещё</button>
+        </article>
+      </section>
+
       <section id="seasonPanel" class="view-panel" data-panel="season" hidden>
+        <div class="tripTools glass-panel">
+          <select aria-label="Выбрать поездку" id="tripSelect"></select>
+          <button class="ghost-button" id="newTrip">＋ Новый сезон</button>
+          <button type="button" id="openCalls">Переклички</button>
+          <div id="tripActions"></div>
+          <strong id="tripCountdown"></strong>
+        </div>
+        <details class="glass-panel" id="readyPanel">
+          <summary>Готовность поездки · <span id="readySummary"></span></summary>
+          <div class="ecoLine"><strong id="readyName"></strong><button type="button" class="ghost-button" id="readyReload">Проверить снова</button></div>
+          <p id="readyStatus" role="status"></p>
+          <div id="readyStats"></div>
+          <div id="readyIssues"></div>
+          <div id="readyGroups"></div>
+        </details>
+        <details class="glass-panel" id="analyticsPanel">
+          <summary>Аналитика поездки · активность, REP и покупки</summary>
+          <form id="anForm">
+            <label>С даты<input id="anFrom" type="date"></label>
+            <label>По дату<input id="anTo" type="date"></label>
+            <button type="submit" class="primary-button">Показать</button>
+            <button type="button" class="ghost-button" id="anAll">Весь сезон</button>
+          </form>
+          <p role="status" id="anStatus"></p>
+          <div id="anReport"></div>
+        </details>
+        <details class="glass-panel" id="accessPanel">
+          <summary>Доступность функций <small id="accessSummary"></small></summary>
+          <p>Настройки действуют ежедневно для участников выбранного сезона. У организаторов сохраняется доступ. Расписание поездки и личный баланс доступны всегда.</p>
+          <form id="accessForm">
+            <fieldset id="accessFields" disabled>
+              <div id="hoursRows"></div>
+              <p>Время окончания раньше начала означает переход через полночь. Ночной режим имеет приоритет над часами доступа. Таймеры игр не останавливаются.</p>
+              <button class="primary-button" type="submit" id="saveAccess">Сохранить доступ</button>
+              <button class="ghost-button" type="button" id="undoAccess">Отменить правки</button>
+            </fieldset>
+            <p id="accessNote" role="status"></p>
+          </form>
+        </details>
+        <details class="glass-panel" id="musicPanel">
+          <summary>Музыка · плейлисты сезона</summary>
+          <div class="ecoLine"><strong id="muSeason"></strong><button class="ghost-button" id="muReload">Обновить</button></div>
+          <p role="status" id="muNote"></p>
+          <fieldset id="muFields" disabled>
+            <label>MP3 до 20 МБ · до 40 треков<input type="file" id="muFile" accept=".mp3,audio/mpeg"></label>
+            <label>Название трека<input id="muTitle" maxlength="64"></label>
+            <button type="button" class="ghost-button" id="muUpload">Загрузить в коллекцию</button>
+            <audio id="muAudio" controls preload="none" hidden></audio>
+            <h3>Коллекция</h3>
+            <div id="muCatalog"></div>
+            <div class="ecoLine"><label>Редактировать<select id="muSelect"></select></label>
+              <button class="ghost-button" id="muNew">+ Плейлист</button>
+              <button class="ghost-button" id="muDrop">Убрать плейлист</button>
+            </div>
+            <label>Название плейлиста<input id="muName" maxlength="64"></label>
+            <div id="muOrder"></div>
+            <label>В плеере участников<select id="muActive"></select></label>
+            <p>Плейлист появится после шести встроенных дисков. Изменения вступят в силу после сохранения.</p>
+            <button class="primary-button" id="muSave">Сохранить плейлисты и выбор</button>
+          </fieldset>
+        </details>
+
+        <details class="glass-panel" id="awardPanel">
+          <summary>Итоги поездки · рейтинг и награды</summary>
+          <div class="ecoLine"><strong id="awSeason"></strong><button class="ghost-button" id="awReload">Обновить рейтинг</button></div>
+          <p id="awNote" role="status"></p>
+          <details id="awRanks" hidden>
+            <summary>Рейтинг участников · только для Архитектора</summary>
+            <div id="awRows"></div>
+          </details>
+          <form id="awForm" hidden>
+            <p>При равном REP места идут по имени. В дневниках учитываются звёзды, затем дни с оценкой, бонусы и имя. Нулевые результаты пропускаются.</p>
+            <p>Выбери награды и укажи от 0 до 50 ★ за каждую. С нулём участник получит только титул. Награды суммируются.</p>
+            <fieldset id="awFields"></fieldset>
+            <button class="ghost-button" id="awCheck">Проверить выдачу</button>
+          </form>
+          <div id="awResult" aria-live="polite"></div>
+          <button type="button" class="primary-button" id="awSend" hidden>Подтвердить выдачу</button>
+        </details>
+
+        <details class="glass-panel" id="noticePanel">
+          <summary>Уведомления · приложение и MAX</summary>
+          <div class="ecoLine"><strong id="ntSeason"></strong><button class="ghost-button" id="ntSync">Обновить историю</button></div>
+          <form id="ntForm">
+            <fieldset id="ntFields" disabled>
+              <label>Получатели<select id="ntTo" required></select></label>
+              <label>Заголовок<input id="ntTitle" maxlength="100" required placeholder="Утренний сбор"></label>
+              <label>Сообщение<textarea id="ntBody" required rows="4" maxlength="1800" placeholder="Укажи время и место встречи"></textarea></label>
+              <label class="ecoLine"><input type="checkbox" id="ntMax">Также отправить в личные сообщения MAX</label>
+              <small id="ntChannel"></small>
+              <button class="ghost-button">Предпросмотр</button>
+            </fieldset>
+          </form>
+          <article id="ntPreview" hidden>
+            <strong id="ntAudience"></strong>
+            <h3 id="ntHeading"></h3><p id="ntCopy"></p>
+            <button type="button" class="primary-button" id="ntSend">Опубликовать</button>
+          </article>
+          <p role="status" id="ntNote"></p>
+          <h3>Последние 50 объявлений</h3>
+          <div id="ntHistory"></div>
+        </details>
+        <details class="glass-panel" id="gamePanel">
+          <summary>Игры · доступ и награды</summary>
+          <div class="ecoLine">
+            <strong id="gpSummary"></strong>
+            <button type="button" class="ghost-button" id="gpReload">Обновить</button>
+          </div>
+          <p>Пауза закрывает новые старты и вход. Текущие партии можно закончить. Общее расписание и глобальные запреты остаются в силе.</p>
+          <form id="gpForm" hidden>
+            <fieldset id="gpFields">
+              <h3>Вечерние игры</h3>
+              <div id="gpTables" class="gpGrid"></div>
+              <h3>События и игры сезона</h3>
+              <div id="gpEvents" class="gpGrid"></div>
+              <div class="ecoLine">
+                <button class="primary-button" id="gpSave">Сохранить изменения</button>
+                <button class="ghost-button" type="button" id="gpUndo">Отменить правки</button>
+              </div>
+            </fieldset>
+          </form>
+          <p id="gpNote" role="status"></p>
+        </details>
+        <details class="glass-panel" id="odds">
+          <summary>Кейсы · шансы и попытки</summary>
+          <div class="ecoLine">
+            <button type="button" class="ghost-button" id="oddsReload">Обновить</button>
+            <a id="oddsGrant" hidden target="_blank" rel="noopener">Выдать попытки и открыть журнал ↗</a>
+          </div>
+          <form id="oddsForm" hidden>
+            <fieldset id="oddsFields">
+              <p>Чем больше вес, тем выше шанс. Укажите 0, чтобы убрать приз. Каждый кейс должен содержать награду.</p>
+              <div class="ecoLine">
+                <button type="button" class="ghost-button" id="oddsBase">Исходные веса</button>
+                <button type="button" class="ghost-button" id="oddsHainan">Хайнань · 18 дней</button>
+                <button type="button" class="ghost-button" id="oddsUndo">Отменить правки</button>
+              </div>
+              <div id="oddsEstimate" aria-live="polite"></div>
+              <small>Прогноз на 18 открытий с нулевым запасом Гарантов. Дополнительные попытки отдельно. Шансы в карточках указаны до переброса.</small>
+              <div id="oddsTiers"></div>
+              <button class="primary-button" id="oddsSave">Сохранить шансы сезона</button>
+            </fieldset>
+          </form>
+          <p role="status" id="oddsNote"></p>
+        </details>
+        <details class="glass-panel" id="store">
+          <summary>Магазин · 6 коллекций</summary>
+          <p id="storeInfo"></p>
+          <div class="ecoLine">
+            <select id="storePick" aria-label="Коллекция"></select>
+            <button type="button" class="ghost-button" id="storeRefresh">Обновить</button>
+          </div>
+          <p id="storeNote" role="status"></p>
+          <div id="storeCards"></div>
+        </details>
+        <details class="glass-panel" id="treasury">
+          <summary>Экономика сезона <small id="ecoTotal"></small></summary>
+          <div class="ecoLine"><strong id="ecoTitle"></strong><button class="ghost-button" id="ecoSync">Обновить</button></div>
+          <p role="status" id="ecoNote"></p>
+          <div id="ecoData" hidden>
+            <div id="ecoMetrics"></div>
+            <div class="ecoGrid">
+              <form id="ecoForm">
+                <h3>Баланс участника</h3>
+                <label>Участник<select id="ecoPerson"></select></label>
+                <output id="ecoBalance"></output>
+                <fieldset id="ecoFields" disabled>
+                  <label>Операция<select id="ecoKind"><option value="1">Награда</option><option value="-1">Штраф</option></select></label>
+                  <div class="ecoAmounts">
+                    <label>Звёзды ★<input type="number" inputmode="numeric" id="ecoStars" min="0" value="0" required></label>
+                    <label>Репутация<input type="number" inputmode="numeric" id="ecoRep" min="0" value="0" required></label>
+                  </div>
+                  <label>Причина<textarea id="ecoWhy" minlength="3" maxlength="300" required placeholder="Например, помог группе на экскурсии"></textarea></label>
+                  <output id="ecoAfter"></output>
+                  <button class="primary-button" id="ecoApply" disabled>Начислить</button>
+                </fieldset>
+              </form>
+              <section>
+                <h3>История операций</h3>
+                <label class="ecoFilter"><input type="checkbox" id="ecoManual"> Только ручные изменения</label>
+                <p id="ecoInfo" role="status"></p>
+                <div id="ecoRows"></div>
+                <button class="ghost-button" id="ecoMore" hidden>Показать ещё</button>
+              </section>
+            </div>
+          </div>
+        </details>
+        <article class="glass-panel tripAgenda">
+          <p class="eyebrow" id="tripZone">ВРЕМЯ ПОЕЗДКИ</p>
+          <div class="tripBar"><h2>Календарь</h2><button class="primary-button" id="newActivity" disabled>＋ Событие</button></div>
+          <div id="tripDays" aria-label="Дни поездки"></div>
+          <div id="tripEvents" aria-live="polite"></div>
+        </article>
         <div class="season-layout">
           <article class="glass-panel season-form-card">
             <div class="panel-heading">
-              <div><p class="eyebrow">SEASON CONFIG</p><h3>Параметры Hainan</h3></div>
+              <div><p class="eyebrow">SEASON CONFIG</p><h3>Параметры сезона</h3></div>
               <span id="seasonStatusBadge" class="status-pill compact"><i></i>DRAFT</span>
             </div>
             <form id="seasonForm" class="season-form">
@@ -211,7 +444,7 @@
                 </label>
               </div>
               <div class="form-notice">
-                <span>i</span><p>Пока сезон находится в статусе DRAFT, настройки можно менять безопасно. Запуск сезона ещё не реализован.</p>
+                <span>i</span><p>Даты и оформление можно менять в черновике и на паузе. Расписание можно обновлять и во время поездки.</p>
               </div>
               <div class="form-actions">
                 <span id="seasonSaveState" class="save-state">Изменений нет</span>
@@ -235,16 +468,16 @@
         <div class="system-grid">
           <article class="glass-panel system-card">
             <span class="system-glyph">⌁</span><p class="eyebrow">API CORE</p><h3>Travel V4</h3>
-            <dl><div><dt>Статус</dt><dd class="ok-text">ONLINE</dd></div><div><dt>Схема</dt><dd id="systemSchema">—</dd></div><div><dt>Режим</dt><dd>Architect only</dd></div></dl>
+            <dl><div><dt>Статус</dt><dd class="ok-text">ONLINE</dd></div><div><dt>Схема</dt><dd id="systemSchema">—</dd></div><div><dt>Режим</dt><dd>Travel V4</dd></div></dl>
           </article>
           <article class="glass-panel system-card">
             <span class="system-glyph">◇</span><p class="eyebrow">IDENTITY</p><h3 id="systemIdentity">Architect</h3>
-            <dl><div><dt>Провайдер</dt><dd>Local</dd></div><div><dt>Роль</dt><dd>Architect</dd></div><div><dt>Сессия</dt><dd class="ok-text">ACTIVE</dd></div></dl>
+            <dl><div><dt>Аккаунт</dt><dd>V4</dd></div><div><dt>Роль</dt><dd id="actualRole">—</dd></div><div><dt>Сессия</dt><dd class="ok-text">ACTIVE</dd></div></dl>
             <button id="systemLogoutButton" class="ghost-button system-logout" type="button">Завершить сессию</button>
           </article>
           <article class="glass-panel system-card muted-card">
-            <span class="system-glyph">◎</span><p class="eyebrow">PARTICIPANTS</p><h3>Контур отключён</h3>
-            <p>Аккаунты детей, отряды и массовые операции появятся отдельным этапом.</p>
+            <span class="system-glyph">◎</span><p class="eyebrow">PARTICIPANTS</p><h3>Аккаунты и MAX</h3>
+            <p>Статус привязки и одноразовые коды доступны в разделе «Аккаунты».</p>
           </article>
         </div>
       </section>
@@ -252,12 +485,94 @@
 
     <nav class="mobile-nav" aria-label="Мобильная навигация">
       <button class="active" type="button" data-view="overview"><span>◈</span>Обзор</button>
-      <button type="button" data-view="season"><span>◎</span>Hainan</button>
+      <button type="button" data-view="accounts"><span>人</span>Аккаунты</button>
+      <button type="button" data-view="season"><span>◎</span>Сезоны</button>
       <button type="button" data-view="system"><span>⌁</span>Система</button>
     </nav>
   </div>
 
+  <dialog id="tripDialog" aria-labelledby="tripTitle">
+    <form id="tripForm" method="post">
+      <p class="eyebrow">ZHIDAO / TRAVEL</p>
+      <h2 id="tripTitle"></h2>
+      <fieldset id="tripFields">
+        <label>Название<input required maxlength="120" id="tripName"></label>
+        <label>Код латиницей<input required pattern="[a-z0-9][a-z0-9\-]{1,63}" placeholder="hainan-2027" id="tripCode"></label>
+        <label>Начало<input type="date" id="tripStart" required></label>
+        <label>Завершение<input type="date" id="tripEnd" required></label>
+        <label>Часовой пояс<select id="tripTimezone"><option>Asia/Shanghai</option><option>Europe/Moscow</option><option>UTC</option></select></label>
+      </fieldset>
+      <fieldset id="activityFields">
+        <label>Название<input required id="activityName" maxlength="100"></label>
+        <label>Дата<input type="date" required id="activityDay"></label>
+        <div class="timePair"><label>С<input type="time" id="activityFrom" required></label><label>До<input type="time" id="activityTo" required></label></div>
+        <label>Вид события<select id="activityKind"><option value="tour">Экскурсия</option><option value="lesson">Занятие</option><option value="meal">Питание</option><option value="free">Свободное время</option><option value="other">Другое</option></select></label>
+        <label>Отряд<select id="activityGroup"></select></label>
+        <label>Место сбора<input maxlength="120" id="activityPlace"></label>
+      </fieldset>
+      <p id="tripPrompt"></p>
+      <p role="alert" id="tripError"></p>
+      <button type="button" class="ghost-button" id="tripCancel">Отмена</button>
+      <button class="primary-button" id="tripSubmit">Сохранить</button>
+    </form>
+  </dialog>
+  <dialog id="enroll" aria-labelledby="enrollTitle">
+    <div class="enrollHead"><p class="eyebrow">HAINAN / СЕЗОН</p><button id="exitEnroll" aria-label="Закрыть">×</button></div>
+    <h2 id="enrollTitle">Участники поездки</h2>
+    <form id="rosterForm" autocomplete="off" method="post">
+      <fieldset id="editor">
+        <label>Сезон<select id="trip" required></select></label>
+        <section id="singleEntry">
+          <label>Имя и фамилия<input id="newName" maxlength="100" placeholder="Имя участника"></label>
+          <label>Логин<input id="newLogin" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="Например, hainan.01"></label>
+        </section>
+        <label id="choosePerson">Существующий аккаунт<select id="accountChoice"></select></label>
+        <section id="singleGroup">
+          <label>Отряд<input id="team" list="teamNames" maxlength="64" placeholder="Выберите или введите название"></label>
+          <datalist id="teamNames"></datalist>
+          <label class="checkStaff"><input id="staff" type="checkbox"> Вожатый на весь выбранный сезон</label>
+        </section>
+        <section id="bulk">
+          <p>Вставьте три столбца из Excel или загрузите CSV в UTF-8. До 50 учеников за раз. Разделители — табуляция, запятая или точка с запятой.</p>
+          <label>Имя · Логин · Отряд<textarea rows="5" maxlength="32000" id="sheet" spellcheck="false" placeholder="Имя;Логин;Отряд&#10;Анна;hainan.01;Море&#10;Иван;hainan.02;Горы"></textarea></label>
+          <input id="upload" type="file" accept=".csv,.tsv,.txt" aria-label="Загрузить список">
+        </section>
+        <div id="squads"></div>
+      </fieldset>
+      <section id="reviewList" hidden></section>
+      <p id="rosterNote" role="status"></p>
+      <button type="button" class="ghost-button" id="revise" hidden>Исправить</button>
+      <button type="submit" class="primary-button" id="commitRoster">Проверить</button>
+    </form>
+    <section id="credentials" hidden>
+      <p>Пароли доступны только сейчас. Передайте каждому участнику его собственные данные лично. Для входа через MAX выдайте код в разделе «Аккаунты».</p>
+      <div id="secrets"></div>
+      <button id="doneEnroll" class="primary-button">Готово</button>
+    </section>
+  </dialog>
+  <dialog id="pairDialog" aria-labelledby="pairTitle">
+    <p class="eyebrow">MAX / ПРИВЯЗКА</p>
+    <h2 id="pairTitle"></h2>
+    <p id="pairLogin"></p>
+    <p id="pairNotice" role="status"></p>
+    <output id="pairCode" hidden></output>
+    <button type="button" class="primary-button" id="issueCode">Выдать код</button>
+    <button type="button" class="ghost-button" id="closePair">Закрыть</button>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=20260830b" defer></script>
+  <script src="./architect.js?v=20261213p" defer></script>
+  <script src="./enrollment.js?v=20261213e" defer></script>
+  <script src="./calendar.js?v=20261213e" defer></script>
+  <script src="./availability.js?v=20261213f" defer></script>
+  <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
+  <script src="./analytics.js?v=1" defer></script>
+  <script src="./readiness.js?v=1" defer></script>
+  <script src="./music.js?v=1" defer></script>
+  <script src="./awards.js?v=1" defer></script>
+  <script src="./notices.js?v=1" defer></script>
+  <script src="./games.js?v=1" defer></script>
+  <script src="./odds.js?v=1" defer></script>
+  <script src="./store.js?v=20261213i" defer></script>
+  <script src="./treasury.js?v=20261213g" defer></script>
 </body>
 </html>
