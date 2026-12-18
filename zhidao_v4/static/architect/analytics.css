@@ -1,0 +1,17 @@
+#analyticsPanel {min-width:0;overflow-wrap:anywhere}
+#anForm {display:flex;align-items:end;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
+#anForm label {display:grid;min-width:0;gap:.35rem;flex:1 1 9rem}
+#anForm input {width:100%;min-width:0;color:#093751;background:#f6ffff;border:1px solid #65cace;padding:.55rem;border-radius:12px;font:inherit}
+#anReport .anTiles {display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+#anReport .anTiles div {padding:.9rem;border:1px solid #55bfce66;border-radius:16px;background:linear-gradient(130deg,#ffffff91,#4ee0ca30)}
+#anReport strong {display:block;font-size:1.55rem;font-variant-numeric:tabular-nums}
+#anReport .anScroll {overflow:auto;max-height:23rem;border-radius:14px;background:#ffffff63}
+#anReport table {width:100%;border-spacing:0;font-variant-numeric:tabular-nums;text-align:right}
+#anReport :is(th,td) {padding:.6rem;white-space:nowrap;border-bottom:1px solid #1cb7b52b}
+#anReport th {position:sticky;top:0;background:#d3f5f8;color:#073550;z-index:1}
+#anReport :is(th,td):first-child {text-align:left}
+#anReport progress {width:clamp(3rem,10vw,8rem);height:.7rem;accent-color:#008a92;margin-left:.5rem}
+#anReport h3 {margin:1.4rem 0 .55rem}
+#anReport small {display:block;margin:.5rem 0;line-height:1.5}
+#anReport .anGain {color:#006653}
+#anReport .anLoss {color:#aa3327}
