@@ -1,0 +1,12 @@
+#muFields {display:grid;min-width:0;margin:0;padding:0;gap:.8rem;border:0}
+#muFields label {display:grid;gap:.35rem;min-width:0}
+#muFields :is(input,select,audio) {min-width:0;width:100%;max-width:100%;font-size:16px}
+#muFields :is(input,select) {border:1px solid #61bdd4;border-radius:12px;padding:.7rem;background:#effdff;color:#043049}
+#muCatalog,#muOrder {overflow:auto;max-height:17rem}
+#muCatalog div,#muOrder div {display:flex;align-items:center;gap:.35rem;padding:.45rem;background:#32becb14;border-bottom:1px solid #65cace66;flex-wrap:wrap}
+#muFields span {flex:1 1 8rem;overflow-wrap:anywhere}
+#muFields button {min-height:42px}
+#muFields button:disabled {opacity:.55}
+#muFields h3 {margin:.3rem 0 0}
+#muFields .ecoLine {flex-wrap:wrap}
+#muFields .ecoLine label {flex:1 1 10rem}
