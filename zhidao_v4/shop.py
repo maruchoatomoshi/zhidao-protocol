@@ -1,10 +1,9 @@
-"""Витрина дня: косметика и «+30 минут». Все записи — внутри BEGIN IMMEDIATE.
+"""Коллекции по три дня: косметика и «+30 минут». Все записи — внутри BEGIN IMMEDIATE.
 
 Витрина — главная трата сезона (V4_GAMES.md §5). Её обещания:
 
-- **Одна на весь сезон-день.** Набор товаров и запас выбираются один раз,
-  когда витрину впервые открыли после 07:00 по поясу сезона, и сохраняются в
-  базе: перезапуск сервера, второй вожатый или новый участник видят то же.
+- **Одна на весь сезон-день.** Набор определяется датой старта сезона,
+  дневной запас сохраняется в базе при первом открытии после 07:00.
 - **Дефицит настоящий.** У товара 3–5 штук на день; последнюю штуку покупает
   один человек, второй получает «закончилось», даже если нажали одновременно.
 - **Покупка — операция журнала.** С защитой от повторной отправки: потерянный
@@ -20,8 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-import random
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -43,6 +41,10 @@ def utcnow() -> datetime:
 @lru_cache(maxsize=1)
 def catalogue() -> dict:
     data = json.loads(CATALOGUE_PATH.read_text(encoding="utf-8"))
+    drops = json.loads((CATALOGUE_PATH.parents[2] / "drops.json").read_text(encoding="utf-8"))
+    data["items"].extend(drops["items"])
+    data["sets"] = drops["sets"]
+    data["note_ru"] = "Шесть коллекций по три дня. Пополнение ежедневно в 07:00 по времени сезона."
     codes = set()
     cosmetics = 0
     for item in data["items"]:
@@ -70,6 +72,12 @@ def catalogue() -> dict:
         raise ValueError("shop.json: косметики меньше, чем мест на витрине")
     if not 1 <= data["stock_min"] <= data["stock_max"]:
         raise ValueError("shop.json: неверный запас")
+    slots = {i["code"]: i["slot"] for i in data["items"] if i["kind"] == "cosmetic"}
+    if len(data["sets"]) != 6 or sorted(c for group in data["sets"] for c in group["codes"]) != sorted(slots):
+        raise ValueError("Каждый товар должен входить ровно в одну из шести коллекций")
+    for group in data["sets"]:
+        if sorted(slots[c] for c in group["codes"]) != ["frame", "frame", "sounds", "wallpaper", "wallpaper"]:
+            raise ValueError("Неполная коллекция")
     data["catalogue_version"] = hashlib.sha256(encoded(data).encode()).hexdigest()[:16]
     return data
 
@@ -94,22 +102,50 @@ def refresh_at(season, day: str) -> str:
     return (start + timedelta(days=1, hours=catalogue()["refresh_hour"])).isoformat()
 
 
-def _ensure_stock(conn, season_id: int, day: str) -> None:
-    if conn.execute("SELECT 1 FROM v4_shop_stock WHERE season_id=? AND shop_day=? LIMIT 1",
-                    (season_id, day)).fetchone():
-        return
-    data = catalogue()
-    # Набор дня выбирает системный жребий, а сохранённая строка делает его
-    # неизменным до следующего утра.
-    rng = random.SystemRandom()
-    cosmetics = [item for item in data["items"] if item["kind"] == "cosmetic"]
-    chosen = [items_by_code()[WALK_CODE]] + rng.sample(cosmetics, data["cosmetics_per_day"])
-    for item in chosen:
+def rotation(conn, season, day):
+    first = season["starts_on"] or conn.execute(
+        "SELECT min(shop_day) FROM v4_shop_stock WHERE season_id=?", (season["id"],)
+    ).fetchone()[0]
+    start = date.fromisoformat(first or day)
+    elapsed = max(0, (date.fromisoformat(day) - start).days)
+    cycle, offset = divmod(elapsed, 18)
+    groups = []
+    for i, group in enumerate(catalogue()["sets"]):
+        begin = start + timedelta(days=cycle * 18 + i * 3)
+        end = begin + timedelta(days=2)
+        groups.append(dict(group, number=i+1, starts_on=begin.isoformat(), ends_on=end.isoformat(),
+                           changes_at=refresh_at(season, end.isoformat())))
+    return groups, groups[offset // 3]
+
+
+def offers(season):
+    settings = json.loads(season["metadata_json"] or "{}").get("store", {})
+    return {code: dict(item, **{"stock": 3 if code == WALK_CODE else 5, "enabled": True,
+                               **settings.get(code, {})})
+            for code, item in items_by_code().items() if item["kind"] != "award"}
+
+
+def _ensure_stock(conn, season, day, group):
+    from .promotions import active
+    available = offers(season)
+    sales = active(season, "sale")
+    chosen = {}
+    for code in [WALK_CODE, *group["codes"]]:
+        item = available[code]
+        if not item["enabled"]:
+            continue
+        sale = next((s for s in sales if not s["item"] or s["item"] == code), None)
+        if sale:
+            original = item["price"]
+            item["price"] = max(1, original * (100 - sale["percent"]) // 100)
+            item["note_ru"] = f'{sale["title"]} · было {original}★. ' + item["note_ru"]
+            item["promo_id"] = sale["id"]
+            item["regular_price"] = original
+        chosen[code] = item
         conn.execute(
             """INSERT OR IGNORE INTO v4_shop_stock(season_id, shop_day, item_code, stock, sold)
-               VALUES (?, ?, ?, ?, 0)""",
-            (season_id, day, item["code"], rng.randint(data["stock_min"], data["stock_max"])),
-        )
+               VALUES (?, ?, ?, ?, 0)""", (season["id"], day, code, item["stock"]))
+    return chosen
 
 
 def _owned(conn, account_id: int, season_id: int) -> dict[str, int]:
@@ -132,8 +168,8 @@ def state(conn, account_id: int, season_id: int) -> dict:
     """Витрина дня и то, что у человека уже есть."""
     season = authorize(conn, account_id, season_id)
     day = shop_day(season)
-    if season["status"] == "active":
-        _ensure_stock(conn, season_id, day)
+    _, group = rotation(conn, season, day)
+    chosen = _ensure_stock(conn, season, day, group) if season["status"] == "active" else {}
     owned = _owned(conn, account_id, season_id)
     catalogue_items = items_by_code()
     vitrine = []
@@ -141,7 +177,7 @@ def state(conn, account_id: int, season_id: int) -> dict:
         "SELECT item_code, stock, sold FROM v4_shop_stock WHERE season_id=? AND shop_day=?",
         (season_id, day),
     ):
-        item = catalogue_items.get(row["item_code"])
+        item = chosen.get(row["item_code"])
         if item is None:
             continue  # товар убрали из каталога посреди дня — не продаём
         vitrine.append({
@@ -155,6 +191,7 @@ def state(conn, account_id: int, season_id: int) -> dict:
         "season_id": season_id,
         "season_status": season["status"],
         "shop_day": day,
+        "collection": group,
         "refresh_at": refresh_at(season, day),
         "stars": full_wallet(conn, account_id, season_id)["stars"],
         "vitrine": vitrine,
@@ -167,9 +204,11 @@ def state(conn, account_id: int, season_id: int) -> dict:
     }
 
 
-def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, request_id=None):
+def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, request_id=None, expected_price=None):
     authorize(conn, actor, season_id)
     payload = {"season_id": season_id, "item_code": item_code, "shop_day": day}
+    if expected_price is not None:
+        payload["expected_price"] = expected_price
     key, digest, old = replay(conn, actor, BUY_OPERATION, key, payload)
     if old is not None:
         return old, True
@@ -180,7 +219,11 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     item = items_by_code().get(item_code)
     if item is None:
         raise CaseError("Такого товара нет.", 404)
-    _ensure_stock(conn, season_id, today)
+    _, group = rotation(conn, season, today)
+    quoted = item["price"] if expected_price is None else expected_price
+    item = _ensure_stock(conn, season, today, group).get(item_code)
+    if not item or item["price"] != quoted:
+        raise CaseError("Товар или цена изменились. Обновите витрину.", 409)
     row = conn.execute(
         "SELECT stock, sold FROM v4_shop_stock WHERE season_id=? AND shop_day=? AND item_code=?",
         (season_id, today, item_code),
@@ -213,6 +256,8 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     )
     details = {"item_code": item_code, "price": item["price"], "shop_day": today,
                "catalogue_version": catalogue()["catalogue_version"]}
+    if "promo_id" in item:
+        details.update(promo_id=item["promo_id"], regular_price=item["regular_price"])
     cursor = conn.execute(
         """INSERT INTO v4_economy_operations(season_id, account_id, actor_account_id, operation,
                stars_delta, scans_delta, rep_delta, stars_after, scans_after, rep_after, details_json)
