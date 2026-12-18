@@ -291,15 +291,8 @@
       row.append(node("i", "admin-mark", season.status));
       row.append(node("small", null,
         `${season.code} · ${season.starts_on || "—"} → ${season.ends_on || "—"} · ${season.timezone || "—"}`));
-      // Строка открывает параметры и календарь сезона (season-admin.js).
-      row.tabIndex = 0;
-      row.setAttribute("role", "button");
-      const pick = () => window.dispatchEvent(new CustomEvent("zhidao:admin-season-pick", { detail: season.id }));
-      row.addEventListener("click", pick);
-      row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
       host.append(row);
     }
-    window.dispatchEvent(new CustomEvent("zhidao:admin-seasons", { detail: items }));
   }
 
   function newSeasonKey() {

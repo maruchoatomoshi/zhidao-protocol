@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./app.css?v=344107fdc7">
   <link rel="stylesheet" href="./aero.css?v=d08eb67ebc">
   <link rel="stylesheet" href="./aero-grade.css?v=4c6e1191e0">
-  <link rel="stylesheet" href="./case-workstation.css?v=00bfafba3c">
+  <link rel="stylesheet" href="./case-workstation.css?v=4010aa12e0">
   <link rel="stylesheet" href="./smuggle.css?v=e1e0678314">
   <link rel="stylesheet" href="./smuggle-scene.css?v=1b409b2fe3">
   <link rel="stylesheet" href="./smuggle-fx.css?v=8b0a014a6b">
@@ -820,64 +820,6 @@
             <div class="case-titlebar"><h2>Сезоны</h2><span aria-hidden="true">▣</span></div>
             <div class="case-list admin-seasons" id="adminSeasons"><p class="case-message">Список появится после входа.</p></div>
           </article>
-          <article class="case-window" id="adminSeasonCard" hidden>
-            <div class="case-titlebar"><h2>Параметры сезона</h2><span id="adminSeasonBadge" aria-hidden="true">DRAFT</span></div>
-            <p class="case-message admin-note" id="adminSeasonNote">Выберите сезон в списке выше.</p>
-            <form id="adminSeasonForm" class="case-admin-form">
-              <fieldset id="adminSeasonFields">
-                <label>Код <input id="adminSeasonCode" type="text" disabled></label>
-                <label>Название <input id="adminSeasonName" type="text" maxlength="120" required></label>
-                <label>Начало <input id="adminSeasonStart" type="date"></label>
-                <label>Конец <input id="adminSeasonEnd" type="date"></label>
-                <label>Часовой пояс
-                  <select id="adminSeasonZone">
-                    <option value="Asia/Shanghai">Asia/Shanghai · Китай</option>
-                    <option value="Europe/Moscow">Europe/Moscow</option>
-                    <option value="UTC">UTC</option>
-                  </select>
-                </label>
-                <label>Визуальная тема
-                  <select id="adminSeasonTheme">
-                    <option value="hainan-aqua">Hainan Aqua</option>
-                    <option value="protocol-pearl">Protocol Pearl</option>
-                    <option value="legacy-blackwall">Legacy BLACKWALL</option>
-                  </select>
-                </label>
-              </fieldset>
-              <button class="btn btn-primary" id="adminSeasonSave" type="submit">Сохранить параметры</button>
-              <p class="case-message" id="adminSeasonStatus" role="status"></p>
-            </form>
-            <div class="admin-season-actions" id="adminSeasonActions"></div>
-          </article>
-          <article class="case-window" id="adminCalendarCard" hidden>
-            <div class="case-titlebar"><h2>Календарь поездки</h2><span id="adminCalendarZone" aria-hidden="true">日程</span></div>
-            <p class="case-message admin-note" id="adminCalendarNote"></p>
-            <div class="admin-days" id="adminCalendarDays" role="group" aria-label="Дни поездки"></div>
-            <div class="case-list" id="adminCalendarList"></div>
-            <div class="admin-season-actions"><button class="btn btn-secondary" type="button" id="adminEventNew" disabled>＋ Событие</button></div>
-            <form id="adminEventForm" class="case-admin-form" hidden>
-              <fieldset>
-                <label>Название <input id="adminEventTitle" type="text" maxlength="100" required></label>
-                <label>Дата <input id="adminEventDay" type="date" required></label>
-                <label>С <input id="adminEventFrom" type="time" required></label>
-                <label>До <input id="adminEventTo" type="time" required></label>
-                <label>Вид
-                  <select id="adminEventKind">
-                    <option value="tour">Экскурсия</option>
-                    <option value="lesson">Занятие</option>
-                    <option value="meal">Питание</option>
-                    <option value="free">Свободное время</option>
-                    <option value="other">Другое</option>
-                  </select>
-                </label>
-                <label>Отряд <select id="adminEventGroup"></select></label>
-                <label>Место сбора <input id="adminEventPlace" type="text" maxlength="120"></label>
-              </fieldset>
-              <button class="btn btn-primary" id="adminEventSave" type="submit">Сохранить событие</button>
-              <button class="btn btn-secondary" id="adminEventCancel" type="button">Отмена</button>
-              <p class="case-message" id="adminEventStatus" role="status"></p>
-            </form>
-          </article>
           <article class="case-window">
             <div class="case-titlebar"><h2>Новый сезон</h2><span aria-hidden="true">+</span></div>
             <p class="case-message admin-note">Создаётся черновиком — участников и экономику включает отдельно тот, кто ведёт сезон. Код — латиницей и цифрами, без пробелов.</p>
@@ -1402,8 +1344,7 @@
   <script src="./cases.js?v=2ba85d26fe" defer></script>
   <script src="./case-play.js?v=6bbe3ceadc" defer></script>
   <script src="./implants.js?v=5da3978cfe" defer></script>
-  <script src="./admin.js?v=c45b06a531" defer></script>
-  <script src="./season-admin.js?v=75da58d376" defer></script>
+  <script src="./admin.js?v=0625b47f1a" defer></script>
   <script src="./games.js?v=5c9f3ee5f0" defer></script>
   <script src="./coach-marks.js?v=e628ade682" defer></script>
   <script src="./tutorial.js?v=cb68ff4ca9" defer></script>
