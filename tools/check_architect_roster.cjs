@@ -1,0 +1,62 @@
+// Run against python -m tools.preview_v4_cases --port 8897 only.
+const {chromium} = require("playwright");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({executablePath: process.env.CHROME});
+  try {
+    const p = await browser.newPage({viewport:{width:1360,height:810},reducedMotion:"reduce"});
+    const errors = [];
+    p.on("pageerror", e => errors.push(e.message));
+    p.setDefaultTimeout(5000);
+    await p.goto("http://127.0.0.1:8897/architect/");
+    await p.fill("#usernameInput","case.operator");
+    await p.fill("#passwordInput","preview-only-passphrase");
+    await p.click("#loginButton");
+    await p.waitForSelector("#accountCount:text-is('2')");
+    await p.click(".accounts-link");
+    await p.waitForSelector("#people li");
+    assert.equal(await p.locator("#people li").count(),2);
+    await p.click("[data-enroll=import]");
+    await p.setInputFiles("#upload",{name:"test.csv",mimeType:"text/csv",
+      buffer:Buffer.from("Имя;Логин;Отряд\nОля;new.01;Море\nСаша;new.02;Море")});
+    await p.waitForFunction(()=>document.querySelector("#sheet").value.includes("Саша"));
+    await p.click("#commitRoster");
+    await p.waitForSelector("#reviewList strong");
+    assert.equal(await p.locator("#reviewList strong").count(),2);
+    await p.click("#revise");
+    await p.click("#commitRoster");
+    await p.waitForSelector("#reviewList strong");
+    await p.click("#commitRoster");
+    await p.waitForSelector("#secrets details");
+    assert.equal(await p.locator("#secrets details").count(),2);
+    await p.click("#doneEnroll");
+    assert.equal(await p.textContent("#secrets"),"");
+    await p.waitForSelector("#people li:nth-child(4)");
+    await p.setViewportSize({width:320,height:650});
+    await p.click("[data-enroll=assign]");
+    await p.waitForSelector("#accountChoice option:nth-child(2)",{state:"attached"});
+    const value=await p.locator("#accountChoice option").filter({hasText:"new.01"}).getAttribute("value");
+    await p.selectOption("#accountChoice",value);
+    await p.fill("#team","Горы");
+    await p.check("#staff");
+    await p.click("#commitRoster");
+    await p.waitForSelector("#reviewList strong");
+    assert((await p.innerText("#rosterNote")).includes("права оператора"));
+    await p.click("#commitRoster");
+    await p.click("#doneEnroll");
+    await p.click("[data-enroll=create]");
+    await p.waitForSelector("#squads details");
+    assert((await p.textContent("#squads")).includes("Оля · вожатый"));
+    assert(await p.evaluate(()=>document.querySelector("#enroll").scrollWidth<=innerWidth));
+    await p.fill("#newName","Новый ученик");
+    await p.fill("#newLogin","new.03");
+    await p.fill("#team","Море");
+    await p.click("#commitRoster");
+    await p.waitForSelector("#reviewList strong");
+    await p.click("#commitRoster");
+    await p.click("#doneEnroll");
+    await p.waitForSelector("#people li:nth-child(5)");
+    assert.deepEqual(errors,[]);
+    console.log("Roster UI passed");
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});
