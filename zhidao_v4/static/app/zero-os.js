@@ -538,98 +538,98 @@
     }
   }
 
+  // Страница-комикс: панели (рисунки Codex) открываются по нажатию, реплики-облачка делает код, пиньинь по нажатию на облачко.
   function memoryView(code) {
     clearInterval(novelTimer);
     const m = (data.memories || []).find((x) => x.code === code);
     if (!m) { view = { kind: "hub" }; return hubView(); }
-    const wrap = h("section", "zx-vn");
+    const wrap = h("section", "zx-comic");
     wrap.dataset.who = m.hero;
-    const bg = h("div", "zx-vn-bg is-memory");
-    bg.style.setProperty("--frame", `url(./assets/zero/memories/${m.frame}.webp)`);
-    const stage = h("div", "zx-vn-stage");
     const topbar = h("div", "zx-vn-top");
     const back = h("button", "zx-back", "‹");
     back.type = "button";
     back.setAttribute("aria-label", "Назад к контактам");
-    back.addEventListener("click", () => { clearInterval(novelTimer); view = { kind: "hub" }; paint(true); });
+    back.addEventListener("click", () => { view = { kind: "hub" }; paint(true); });
     topbar.append(back, h("span", "zx-vn-title", `ДЕНЬ ${pad2(m.day)} · ${m.title_ru}`));
-    const dialog = h("div", "zx-dialog");
-    const name = h("div", "zx-name");
-    const line = h("div", "zx-line");
-    const next = h("span", "zx-next", "▼");
-    next.setAttribute("aria-hidden", "true");
-    dialog.append(name, line, next);
-    wrap.append(bg, stage, topbar, dialog);
-    let i = m.my_reaction ? m.lines.length - 1 : -1;
-    let typing = false;
-    let pose = 0;
-    const portrait = (who) => {
-      stage.replaceChildren();
-      if (!POSES[who] && who !== "asya") return;      // у Сяочжи и ZERO портрета нет: говорит кадр
-      if (who === "asya") { const wings = h("img", "zx-wings"); wings.alt = ""; wings.src = "./assets/zero/portraits/asya-wings.webp"; stage.append(wings); }
-      const img = h("img", `zx-portrait${POSES[who] ? "" : " is-svg"}`);
-      img.alt = "";
-      img.src = POSES[who] ? `./assets/zero/portraits/${POSES[who][pose % POSES[who].length]}.webp` : "./assets/zero/asya.svg";
-      stage.append(img);
-    };
-    const finish = () => { typing = false; clearInterval(novelTimer); wrap.classList.remove("is-talking"); next.hidden = false; };
-    const say = (b) => {
-      line.replaceChildren();
-      name.textContent = nameOf(b.who);
-      line.setAttribute("aria-label", [b.zh, b.pinyin, b.ru].filter(Boolean).join(" "));
-      if (b.zh) line.append(h("span", "zx-zh", b.zh));
-      if (b.pinyin) line.append(h("span", "zx-pin", b.pinyin));
-      const ru = h("span", "zx-ru");
-      const shown = h("span"), rest = h("span", "zx-rest");
-      ru.append(shown, rest);
-      line.append(ru);
-      const text = b.ru || "";
-      if (!motionOn() || !text) { shown.textContent = text; return finish(); }
-      typing = true; next.hidden = true; wrap.classList.add("is-talking");
-      let n = 0;
-      rest.textContent = text;
-      novelTimer = setInterval(() => {
-        n += 2;
-        shown.textContent = text.slice(0, n);
-        rest.textContent = text.slice(n);
-        if (n >= text.length) finish();
-      }, 26);
-    };
-    const finale = () => {
-      dialog.hidden = true;
-      const box = h("div", m.my_reaction ? "zx-vn-end" : "zx-choices");
-      if (m.my_reaction) {
-        box.append(h("p", "", m.reply_ru || "Сцена окончена"));
+    const page = h("div", "zx-page");
+    const panels = m.panels.map((pn, k) => {
+      const box = h("div", "zx-panel");
+      box.dataset.size = pn.size;
+      const art = h("img", "zx-panel-art");
+      art.alt = "";
+      art.src = `./assets/zero/memories/${pn.code}.webp`;
+      art.addEventListener("error", () => {                      // рисунка ещё нет: на панели стоит портрет героя
+        art.remove();
+        box.classList.add("is-missing");
+        const who = pn.lines.map((i) => m.lines[i].who).find((w) => POSES[w]);
+        if (who) { const face = h("img", "zx-panel-face"); face.alt = ""; face.src = `./assets/zero/portraits/${POSES[who][k % POSES[who].length]}.webp`; box.prepend(face); }
+      });
+      box.append(art);
+      if (pn.sfx) box.append(h("span", "zx-sfx", pn.sfx));
+      const talk = h("div", "zx-talk");
+      pn.lines.forEach((li, n) => {
+        const line = m.lines[li];
+        const bub = h("div", `zx-bubble${line.who === "system" ? " is-caption" : ""}${n % 2 ? " is-right" : ""}`);
+        bub.dataset.who = line.who;
+        if (line.who !== "system") bub.append(h("small", "", nameOf(line.who)));
+        if (line.zh) bub.append(h("span", "zx-zh", line.zh));
+        let pin = null;
+        if (line.pinyin) { pin = h("span", "zx-pin", line.pinyin); pin.hidden = true; bub.append(pin); }
+        bub.append(h("span", "zx-ru", line.ru));
+        if (pin) {
+          bub.tabIndex = 0;
+          bub.setAttribute("role", "button");
+          bub.setAttribute("aria-label", `${line.zh} ${line.ru}. Нажми, чтобы увидеть пиньинь`);
+          const toggle = () => { pin.hidden = !pin.hidden; };
+          bub.addEventListener("click", (ev) => { ev.stopPropagation(); toggle(); });
+          bub.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); } });
+        }
+        talk.append(bub);
+      });
+      box.append(talk);
+      return box;
+    });
+    page.append(...panels);
+    const foot = h("div", "zx-comic-foot");
+    let shown = m.my_reaction ? panels.length : 0;
+    const showFoot = () => {
+      foot.replaceChildren();
+      if (shown < panels.length) {
+        const next = h("button", "zx-gold", shown ? "Дальше ▼" : "Читать");
+        next.type = "button";
+        next.addEventListener("click", reveal);
+        foot.append(next);
+      } else if (m.my_reaction) {
+        foot.append(h("p", "zx-ru", m.reply_ru || "Сцена окончена"));
         const leave = h("button", "zx-gold", "К контактам");
         leave.type = "button";
         leave.addEventListener("click", () => { view = { kind: "hub" }; paint(true); });
-        box.append(leave);
+        foot.append(leave);
       } else {
+        const box = h("div", "zx-choices");
         m.reactions.forEach((r) => {
           const c = h("button", "zx-chip", r.label_ru);
           c.type = "button";
           c.addEventListener("click", () => reactMemory(m.code, r.code));
           box.append(c);
         });
+        foot.append(box);
       }
       const err = flash[`memory:${m.code}`];
-      if (err) { const e = h("p", "zx-error", err); e.setAttribute("role", "alert"); box.append(e); }
-      wrap.append(box);
+      if (err) { const e = h("p", "zx-error", err); e.setAttribute("role", "alert"); foot.append(e); }
     };
-    const advance = () => {
-      if (typing) { finish(); return; }
-      if (wrap.querySelector(".zx-choices, .zx-vn-end")) return;
-      i += 1;
-      if (i >= m.lines.length) { finale(); return; }
-      if (i > 0 && m.lines[i].who === m.lines[i - 1].who) pose += 1;
-      portrait(m.lines[i].who);
-      say(m.lines[i]);
-    };
-    dialog.addEventListener("click", advance);
-    dialog.tabIndex = 0;
-    dialog.setAttribute("role", "button");
-    dialog.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); advance(); } });
-    advance();
+    const paintPanels = () => panels.forEach((p, k) => { p.hidden = k >= shown; });
+    function reveal() {
+      if (shown >= panels.length) return;
+      panels[shown].classList.add("is-new");
+      shown += 1;
+      paintPanels();
+      showFoot();
+      requestAnimationFrame(() => { panels[shown - 1].scrollIntoView({ block: "nearest", behavior: motionOn() ? "smooth" : "auto" }); });
+    }
+    paintPanels();
+    showFoot();
+    wrap.append(topbar, page, foot);
     return wrap;
   }
 
@@ -961,7 +961,7 @@
   function paint(animate) {
     root.dataset.glitch = String(glitchLevel());
     const inScene = tab === "link" && data && view.kind !== "hub";
-    root.classList.toggle("is-vn", Boolean(inScene && (view.kind === "novel" || view.kind === "memory")));
+    root.classList.toggle("is-vn", Boolean(inScene && view.kind === "novel"));
     paintTop();
     paintNav();
     let content;
@@ -976,7 +976,7 @@
     const st = viewBox.scrollTop;
     if (animate && motionOn()) { content.classList.add("zx-view-in"); }
     viewBox.replaceChildren(content);
-    viewBox.style.overflowY = view.kind === "hub" || tab !== "link" ? "auto" : "hidden";
+    viewBox.style.overflowY = view.kind === "hub" || view.kind === "memory" || tab !== "link" ? "auto" : "hidden";
     viewBox.style.height = "";
     if (!animate) viewBox.scrollTop = st;
   }

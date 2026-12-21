@@ -1791,7 +1791,6 @@
    "day": 3,
    "hero": "xiaozhi",
    "title_ru": "Тихая комната",
-   "frame": "xiaozhi_quiet",
    "lines": [
     {
      "who": "xiaozhi",
@@ -1828,14 +1827,39 @@
      "reply_ru": "Потом. Сначала посмотрим, что случится с ZERO."
     }
    ],
-   "reviewed": false
+   "reviewed": false,
+   "panels": [
+    {
+     "code": "xiaozhi_quiet_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "…"
+    },
+    {
+     "code": "xiaozhi_quiet_2",
+     "lines": [
+      2,
+      3
+     ],
+     "size": "half"
+    },
+    {
+     "code": "xiaozhi_quiet_3",
+     "lines": [
+      4
+     ],
+     "size": "half"
+    }
+   ]
   },
   {
    "code": "mu_night",
    "day": 6,
    "hero": "mu",
    "title_ru": "Ночной пульт",
-   "frame": "mu_night",
    "lines": [
     {
      "who": "mu",
@@ -1872,14 +1896,39 @@
      "reply_ru": "Пока не знаю. Ищу."
     }
    ],
-   "reviewed": false
+   "reviewed": false,
+   "panels": [
+    {
+     "code": "mu_night_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "ТИК-ТАК"
+    },
+    {
+     "code": "mu_night_2",
+     "lines": [
+      2,
+      3
+     ],
+     "size": "half"
+    },
+    {
+     "code": "mu_night_3",
+     "lines": [
+      4
+     ],
+     "size": "half"
+    }
+   ]
   },
   {
    "code": "asya_rain",
    "day": 8,
    "hero": "asya",
    "title_ru": "Дождь",
-   "frame": "asya_rain",
    "lines": [
     {
      "who": "asya",
@@ -1916,14 +1965,39 @@
      "reply_ru": "Я подумаю. Может, пора."
     }
    ],
-   "reviewed": false
+   "reviewed": false,
+   "panels": [
+    {
+     "code": "asya_rain_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "КАП-КАП"
+    },
+    {
+     "code": "asya_rain_2",
+     "lines": [
+      2,
+      3
+     ],
+     "size": "half"
+    },
+    {
+     "code": "asya_rain_3",
+     "lines": [
+      4
+     ],
+     "size": "half"
+    }
+   ]
   },
   {
    "code": "architect_copies",
    "day": 10,
    "hero": "architect",
    "title_ru": "Три копии",
-   "frame": "architect_copies",
    "lines": [
     {
      "who": "architect",
@@ -1960,14 +2034,39 @@
      "reply_ru": "Спасибо. Мне пока нужно это."
     }
    ],
-   "reviewed": false
+   "reviewed": false,
+   "panels": [
+    {
+     "code": "architect_copies_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "ДЗЫНЬ"
+    },
+    {
+     "code": "architect_copies_2",
+     "lines": [
+      2,
+      3
+     ],
+     "size": "half"
+    },
+    {
+     "code": "architect_copies_3",
+     "lines": [
+      4
+     ],
+     "size": "half"
+    }
+   ]
   },
   {
    "code": "zero_memory",
    "day": 13,
    "hero": "zero",
    "title_ru": "Что я помню",
-   "frame": "zero_memory",
    "lines": [
     {
      "who": "zero",
@@ -2000,14 +2099,32 @@
      "reply_ru": "Дальше выбирать вам. И мне."
     }
    ],
-   "reviewed": false
+   "reviewed": false,
+   "panels": [
+    {
+     "code": "zero_memory_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "ЗЗЗТ"
+    },
+    {
+     "code": "zero_memory_2",
+     "lines": [
+      2,
+      3
+     ],
+     "size": "wide"
+    }
+   ]
   },
   {
    "code": "quarrel",
    "day": 15,
    "hero": "mu",
    "title_ru": "Спор",
-   "frame": "quarrel",
    "lines": [
     {
      "who": "mu",
@@ -2050,14 +2167,46 @@
      "reply_ru": "Мы попробуем."
     }
    ],
-   "reviewed": false
+   "reviewed": false,
+   "panels": [
+    {
+     "code": "quarrel_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide"
+    },
+    {
+     "code": "quarrel_2",
+     "lines": [
+      2,
+      3
+     ],
+     "size": "half"
+    },
+    {
+     "code": "quarrel_3",
+     "lines": [
+      4,
+      5
+     ],
+     "size": "half"
+    },
+    {
+     "code": "quarrel_4",
+     "lines": [
+      6
+     ],
+     "size": "wide"
+    }
+   ]
   },
   {
    "code": "tianhao_archive",
    "day": 15,
    "hero": "tianhao",
    "title_ru": "Архив",
-   "frame": "tianhao_archive",
    "lines": [
     {
      "who": "tianhao",
@@ -2096,14 +2245,39 @@
      "reply_ru": "Пока не знаю. Хочу понять, чего хочет смена."
     }
    ],
-   "reviewed": false
+   "reviewed": false,
+   "panels": [
+    {
+     "code": "tianhao_archive_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "ШУРШ"
+    },
+    {
+     "code": "tianhao_archive_2",
+     "lines": [
+      2,
+      3
+     ],
+     "size": "half"
+    },
+    {
+     "code": "tianhao_archive_3",
+     "lines": [
+      4
+     ],
+     "size": "half"
+    }
+   ]
   },
   {
    "code": "garden",
    "day": 16,
    "hero": "asya",
    "title_ru": "Сад",
-   "frame": "garden",
    "lines": [
     {
      "who": "asya",
@@ -2144,7 +2318,461 @@
      "reply_ru": "Хорошо. Мы подумаем."
     }
    ],
-   "reviewed": false
+   "reviewed": false,
+   "panels": [
+    {
+     "code": "garden_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide"
+    },
+    {
+     "code": "garden_2",
+     "lines": [
+      2,
+      3
+     ],
+     "size": "half"
+    },
+    {
+     "code": "garden_3",
+     "lines": [
+      4,
+      5
+     ],
+     "size": "half"
+    }
+   ]
+  },
+  {
+   "code": "blackout_zero",
+   "day": 12,
+   "hero": "zero",
+   "title_ru": "BLACKOUT: ZERO",
+   "lines": [
+    {
+     "who": "system",
+     "ru": "19:00. Свет в приложении мигнул и погас."
+    },
+    {
+     "who": "zero",
+     "ru": "Простите. Я хотел увидеть, что там, за дверью."
+    },
+    {
+     "who": "xiaozhi",
+     "ru": "Не бойся, я рядом. Сейчас всё вернётся."
+    }
+   ],
+   "reactions": [
+    {
+     "code": "ok",
+     "label_ru": "Мы справимся",
+     "reply_ru": "Спасибо. Это важно слышать."
+    },
+    {
+     "code": "scared",
+     "label_ru": "Мне было не по себе",
+     "reply_ru": "Это нормально. Мы рядом."
+    }
+   ],
+   "reviewed": false,
+   "when": {
+    "_cause": "c1_zero"
+   },
+   "panels": [
+    {
+     "code": "blackout_zero_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "ЗЗЗТ"
+    },
+    {
+     "code": "blackout_zero_2",
+     "lines": [
+      2
+     ],
+     "size": "wide"
+    }
+   ]
+  },
+  {
+   "code": "blackout_purge",
+   "day": 12,
+   "hero": "mu",
+   "title_ru": "BLACKOUT: очистка",
+   "lines": [
+    {
+     "who": "system",
+     "ru": "19:00. Из старых сообщений исчезли строки."
+    },
+    {
+     "who": "mu",
+     "ru": "Служебная очистка. Так безопаснее."
+    },
+    {
+     "who": "xiaozhi",
+     "ru": "Не бойся, я рядом. Сейчас всё вернётся."
+    }
+   ],
+   "reactions": [
+    {
+     "code": "ok",
+     "label_ru": "Мы справимся",
+     "reply_ru": "Спасибо. Это важно слышать."
+    },
+    {
+     "code": "scared",
+     "label_ru": "Мне было не по себе",
+     "reply_ru": "Это нормально. Мы рядом."
+    }
+   ],
+   "reviewed": false,
+   "when": {
+    "_cause": "c2_purge"
+   },
+   "panels": [
+    {
+     "code": "blackout_purge_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "ВЖИК"
+    },
+    {
+     "code": "blackout_purge_2",
+     "lines": [
+      2
+     ],
+     "size": "wide"
+    }
+   ]
+  },
+  {
+   "code": "blackout_protect",
+   "day": 12,
+   "hero": "tianhao",
+   "title_ru": "BLACKOUT: защита",
+   "lines": [
+    {
+     "who": "system",
+     "ru": "19:00. Над приложением вспыхнул белый купол."
+    },
+    {
+     "who": "tianhao",
+     "ru": "Тихо. Я прикрыл вас. Ничего плохого не случится."
+    },
+    {
+     "who": "xiaozhi",
+     "ru": "Не бойся, я рядом. Сейчас всё вернётся."
+    }
+   ],
+   "reactions": [
+    {
+     "code": "ok",
+     "label_ru": "Мы справимся",
+     "reply_ru": "Спасибо. Это важно слышать."
+    },
+    {
+     "code": "scared",
+     "label_ru": "Мне было не по себе",
+     "reply_ru": "Это нормально. Мы рядом."
+    }
+   ],
+   "reviewed": false,
+   "when": {
+    "_cause": "c3_protect"
+   },
+   "panels": [
+    {
+     "code": "blackout_protect_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "ВУМ"
+    },
+    {
+     "code": "blackout_protect_2",
+     "lines": [
+      2
+     ],
+     "size": "wide"
+    }
+   ]
+  },
+  {
+   "code": "blackout_plan",
+   "day": 12,
+   "hero": "architect",
+   "title_ru": "BLACKOUT: восстановление",
+   "lines": [
+    {
+     "who": "system",
+     "ru": "19:00. Экран стал синим: «Идёт восстановление»."
+    },
+    {
+     "who": "architect",
+     "ru": "Плановое восстановление. Всё будет на месте."
+    },
+    {
+     "who": "xiaozhi",
+     "ru": "Не бойся, я рядом. Сейчас всё вернётся."
+    }
+   ],
+   "reactions": [
+    {
+     "code": "ok",
+     "label_ru": "Мы справимся",
+     "reply_ru": "Спасибо. Это важно слышать."
+    },
+    {
+     "code": "scared",
+     "label_ru": "Мне было не по себе",
+     "reply_ru": "Это нормально. Мы рядом."
+    }
+   ],
+   "reviewed": false,
+   "when": {
+    "_cause": "c4_plan"
+   },
+   "panels": [
+    {
+     "code": "blackout_plan_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide",
+     "sfx": "БИП"
+    },
+    {
+     "code": "blackout_plan_2",
+     "lines": [
+      2
+     ],
+     "size": "wide"
+    }
+   ]
+  },
+  {
+   "code": "asya_restored",
+   "day": 14,
+   "hero": "asya",
+   "title_ru": "Ася вернула память",
+   "lines": [
+    {
+     "who": "system",
+     "ru": "Ася вернула ZERO его воспоминания."
+    },
+    {
+     "who": "asya",
+     "ru": "Пусть он помнит. Даже если это больно."
+    },
+    {
+     "who": "zero",
+     "ru": "Я помню… дождь."
+    }
+   ],
+   "reactions": [
+    {
+     "code": "brave",
+     "label_ru": "Это смело",
+     "reply_ru": "Спасибо. Мне было страшно."
+    },
+    {
+     "code": "worry",
+     "label_ru": "А вдруг ему будет плохо?",
+     "reply_ru": "Я рядом. Мы справимся вместе."
+    }
+   ],
+   "reviewed": false,
+   "when": {
+    "asya_anchor": "restore"
+   },
+   "panels": [
+    {
+     "code": "asya_restored_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide"
+    },
+    {
+     "code": "asya_restored_2",
+     "lines": [
+      2
+     ],
+     "size": "wide"
+    }
+   ]
+  },
+  {
+   "code": "asya_hid",
+   "day": 14,
+   "hero": "asya",
+   "title_ru": "Ася спрятала якорь",
+   "lines": [
+    {
+     "who": "system",
+     "ru": "Ася спрятала якорь ZERO."
+    },
+    {
+     "who": "asya",
+     "ru": "Прости, ZERO. Так ты останешься в безопасности."
+    },
+    {
+     "who": "zero",
+     "ru": "Я её не вижу. Но чувствую, что она рядом."
+    }
+   ],
+   "reactions": [
+    {
+     "code": "safe",
+     "label_ru": "Так безопаснее",
+     "reply_ru": "Надеюсь, что так."
+    },
+    {
+     "code": "sad",
+     "label_ru": "Ему будет одиноко",
+     "reply_ru": "Знаю. Я буду рядом."
+    }
+   ],
+   "reviewed": false,
+   "when": {
+    "asya_anchor": "hide"
+   },
+   "panels": [
+    {
+     "code": "asya_hid_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide"
+    },
+    {
+     "code": "asya_hid_2",
+     "lines": [
+      2
+     ],
+     "size": "wide"
+    }
+   ]
+  },
+  {
+   "code": "tianhao_published",
+   "day": 16,
+   "hero": "tianhao",
+   "title_ru": "Архив стал общим",
+   "lines": [
+    {
+     "who": "system",
+     "ru": "Архив ONE открыт для всех."
+    },
+    {
+     "who": "tianhao",
+     "ru": "Теперь правду знают все. Это страшно и честно."
+    },
+    {
+     "who": "architect",
+     "ru": "Спасибо, что не стал молчать."
+    }
+   ],
+   "reactions": [
+    {
+     "code": "honest",
+     "label_ru": "Честно",
+     "reply_ru": "Да. Я тоже так думаю."
+    },
+    {
+     "code": "scary",
+     "label_ru": "Страшно",
+     "reply_ru": "Мне тоже. Но не одному."
+    }
+   ],
+   "reviewed": false,
+   "when": {
+    "tianhao_archive": "publish"
+   },
+   "panels": [
+    {
+     "code": "tianhao_published_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide"
+    },
+    {
+     "code": "tianhao_published_2",
+     "lines": [
+      2
+     ],
+     "size": "wide"
+    }
+   ]
+  },
+  {
+   "code": "tianhao_kept",
+   "day": 16,
+   "hero": "tianhao",
+   "title_ru": "Архив остался в тишине",
+   "lines": [
+    {
+     "who": "system",
+     "ru": "Архив ONE остался закрытым."
+    },
+    {
+     "who": "tianhao",
+     "ru": "Я сохранил его. Пока рано."
+    },
+    {
+     "who": "asya",
+     "ru": "Хорошо. Мы вернёмся к нему вместе."
+    }
+   ],
+   "reactions": [
+    {
+     "code": "wait",
+     "label_ru": "Подождём",
+     "reply_ru": "Спасибо. Время ещё есть."
+    },
+    {
+     "code": "tell",
+     "label_ru": "Лучше рассказать",
+     "reply_ru": "Может быть. Я подумаю."
+    }
+   ],
+   "reviewed": false,
+   "when": {
+    "tianhao_archive": "keep"
+   },
+   "panels": [
+    {
+     "code": "tianhao_kept_1",
+     "lines": [
+      0,
+      1
+     ],
+     "size": "wide"
+    },
+    {
+     "code": "tianhao_kept_2",
+     "lines": [
+      2
+     ],
+     "size": "wide"
+    }
+   ]
   }
  ]
 }

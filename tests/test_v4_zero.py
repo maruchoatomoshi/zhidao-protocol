@@ -459,8 +459,9 @@ class ZeroCampaignTests(ZeroCoreTests):
 
     def test_memories_open_by_day_and_change_nothing(self):
         memories = zero.scenario()["memories"]
-        self.assertEqual(len(memories), 8)
-        self.assertEqual(len({m["code"] for m in memories}), 8)
+        self.assertEqual(len(memories), 16)
+        self.assertEqual(len({m["code"] for m in memories}), 16)
+        self.assertEqual(sum(len(m["panels"]) for m in memories), 40)
         self.now = JAN(6)           # день 3
         self.assertEqual([m["code"] for m in self.get("kid1").json()["memories"]], ["xiaozhi_quiet"])
         self.assertEqual(self.post("kid1", "/memory", {"code": "mu_night", "reaction": "care"}).status_code, 409)
@@ -480,7 +481,17 @@ class ZeroCampaignTests(ZeroCoreTests):
         finally:
             conn.close()
         self.now = JAN(16)
-        self.assertEqual(len(self.get("kid1").json()["memories"]), 8)
+        cond = ("blackout_", "asya_re", "asya_hid", "tianhao_pub", "tianhao_kept")
+        codes = [m["code"] for m in self.get("kid1").json()["memories"]]
+        self.assertEqual(len([c for c in codes if not c.startswith(cond)]), 8)     # 8 общих сцен
+        self.assertEqual(len([c for c in codes if c.startswith("blackout_")]), 1)  # из четырёх сцен BLACKOUT только одна
+        conn = connect_database(self.db_path)
+        try:
+            cause = zero._results(conn, 1)["_cause"]
+        finally:
+            conn.close()
+        mine = [m["code"] for m in memories if m.get("when", {}).get("_cause") == cause]
+        self.assertEqual([c for c in codes if c.startswith("blackout_")], mine)      # показана сцена именно своей причины
 
     def test_faction_switch_happens_once(self):
         self.set_faction("kid1", "agent")

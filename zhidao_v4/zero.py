@@ -43,7 +43,8 @@ def scenario() -> dict:
         raise ValueError("zero_scenario.json: допуски должны быть ровно пять")
     for memory in data.get("memories", []):
         if memory["hero"] not in data["senders"] or not memory["lines"] or len(memory["reactions"]) != 2 \
-                or any(line["who"] not in data["senders"] for line in memory["lines"]):
+                or any(line["who"] not in data["senders"] for line in memory["lines"]) \
+                or sorted(i for p in memory["panels"] for i in p["lines"]) != list(range(len(memory["lines"]))):
             raise ValueError(f"zero_scenario.json: воспоминание {memory['code']} описано неверно")
     if not 3 <= data["labels"] <= 20:
         raise ValueError("zero_scenario.json: меток от 3 до 20")
@@ -296,7 +297,7 @@ def memory_react(conn, account_id: int, season_id: int, code: str, reaction: str
     item = next((m for m in scenario()["memories"] if m["code"] == code), None)
     if item is None:
         raise CaseError("Такого воспоминания нет.", 404)
-    if item["day"] > campaign_day(conn, season, now):
+    if not _memory_open(item, campaign_day(conn, season, now), _results(conn, season_id)):
         raise CaseError("Это воспоминание ещё не открылось.", 409)
     chosen = next((r for r in item["reactions"] if r["code"] == reaction), None)
     if chosen is None:
@@ -312,15 +313,21 @@ def memory_react(conn, account_id: int, season_id: int, code: str, reaction: str
             "reply_ru": next(r["reply_ru"] for r in item["reactions"] if r["code"] == mine)}
 
 
+def _memory_open(memory: dict, day: int, results: dict[str, str]) -> bool:
+    """Сцена открыта с своего дня; у сцен «по итогу» (when) ещё и итог должен совпасть: причина BLACKOUT, решения героев."""
+    return memory["day"] <= day and all(results.get(k) == v for k, v in memory.get("when", {}).items())
+
+
 def memories_view(conn, season_id: int, account_id: int, day: int) -> list[dict]:
     mine = {r["event_code"][len(MEMORY_PREFIX):]: r["option_code"] for r in conn.execute(
         "SELECT event_code, option_code FROM v4_zero_answers WHERE season_id=? AND account_id=? AND event_code LIKE ?",
         (season_id, account_id, MEMORY_PREFIX + "%"))}
     out = []
+    results = _results(conn, season_id)
     for m in scenario()["memories"]:
-        if m["day"] > day:
+        if not _memory_open(m, day, results):
             continue
-        item = {k: m[k] for k in ("code", "day", "hero", "title_ru", "frame", "lines")}
+        item = {k: m[k] for k in ("code", "day", "hero", "title_ru", "lines", "panels")}
         item["reactions"] = [{"code": r["code"], "label_ru": r["label_ru"]} for r in m["reactions"]]
         reaction = mine.get(m["code"])
         if reaction:
