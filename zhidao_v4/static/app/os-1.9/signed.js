@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id), q=s=>document.querySelector(s)
-const apps={}, catalog={"walk": {"code": "walk", "kind": "coupon", "slot": null, "price": 120, "name_ru": "+30 минут свободы", "note_ru": "Гасит вожатый, когда вы отпрашиваетесь."}, "wp_bubbles": {"code": "wp_bubbles", "kind": "cosmetic", "slot": "wallpaper", "price": 30, "name_ru": "Пузыри Хайнаня", "note_ru": "Обои: стеклянные пузыри над бирюзовой водой."}, "wp_grid": {"code": "wp_grid", "kind": "cosmetic", "slot": "wallpaper", "price": 30, "name_ru": "Сетка Протокола", "note_ru": "Обои: светящаяся сетка на глубоком синем."}, "wp_luna": {"code": "wp_luna", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Луна-полосы", "note_ru": "Обои: полосы в духе старого рабочего стола."}, "wp_bamboo": {"code": "wp_bamboo", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Бамбуковый шум", "note_ru": "Обои: зелёные стебли и мягкий свет."}, "wp_pixel_sea": {"code": "wp_pixel_sea", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Пиксельное море", "note_ru": "Обои: закат над морем крупными пикселями."}, "wp_night_market": {"code": "wp_night_market", "kind": "cosmetic", "slot": "wallpaper", "price": 60, "name_ru": "Ночной рынок", "note_ru": "Обои: фонарики 夜市 на тёмном небе."}, "fr_chrome": {"code": "fr_chrome", "kind": "cosmetic", "slot": "frame", "price": 20, "name_ru": "Хромированная рамка", "note_ru": "Рамка профиля: холодный металл."}, "fr_aqua": {"code": "fr_aqua", "kind": "cosmetic", "slot": "frame", "price": 30, "name_ru": "Аква-стекло", "note_ru": "Рамка профиля: голубое стекло с бликом."}, "fr_pixel": {"code": "fr_pixel", "kind": "cosmetic", "slot": "frame", "price": 30, "name_ru": "Пиксельная рамка", "note_ru": "Рамка профиля: ступенчатый край."}, "fr_neon": {"code": "fr_neon", "kind": "cosmetic", "slot": "frame", "price": 40, "name_ru": "Неон NetWatch", "note_ru": "Рамка профиля: пурпурное свечение."}, "fr_jade": {"code": "fr_jade", "kind": "cosmetic", "slot": "frame", "price": 50, "name_ru": "Нефрит", "note_ru": "Рамка профиля: зелёный камень 玉."}, "fr_gold": {"code": "fr_gold", "kind": "cosmetic", "slot": "frame", "price": 60, "name_ru": "Золото Цайшэня", "note_ru": "Рамка профиля: золото с красным шнуром."}, "fr_cup": {"code": "fr_cup", "kind": "award", "slot": "frame", "name_ru": "Кубок фракции", "note_ru": "Рамка победителей войны фракций в Захвате кампуса. Не продаётся."}, "fr_agent": {"code": "fr_agent", "kind": "award", "slot": "frame", "name_ru": "Тайный агент", "note_ru": "Рамка лучшего агента смены в «Тайном агенте». Не продаётся."}, "fr_architect": {"code": "fr_architect", "kind": "award", "slot": "frame", "name_ru": "Послание Архитектора", "note_ru": "Рамка всех участников сезона, когда собрано сообщение Архитектора в скрытых файлах. Не продаётся."}, "snd_modem": {"code": "snd_modem", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Модем»", "note_ru": "Писк и трель соединения на события приложения."}, "snd_arcade": {"code": "snd_arcade", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Аркада»", "note_ru": "Восьмибитные сигналы на события приложения."}, "snd_crystal": {"code": "snd_crystal", "kind": "cosmetic", "slot": "sounds", "price": 50, "name_ru": "Звуки «Кристалл»", "note_ru": "Стеклянные колокольчики на события приложения."}}
+const apps={}, catalog={"walk": {"code": "walk", "kind": "coupon", "slot": null, "price": 120, "name_ru": "+30 минут свободы", "note_ru": "Гасит вожатый, когда вы отпрашиваетесь."}, "fr_chrome": {"code": "fr_chrome", "kind": "cosmetic", "slot": "frame", "price": 20, "name_ru": "Хромированная рамка", "note_ru": "Рамка профиля: холодный металл."}, "fr_aqua": {"code": "fr_aqua", "kind": "cosmetic", "slot": "frame", "price": 30, "name_ru": "Аква-стекло", "note_ru": "Рамка профиля: голубое стекло с бликом."}, "fr_pixel": {"code": "fr_pixel", "kind": "cosmetic", "slot": "frame", "price": 30, "name_ru": "Пиксельная рамка", "note_ru": "Рамка профиля: ступенчатый край."}, "fr_neon": {"code": "fr_neon", "kind": "cosmetic", "slot": "frame", "price": 40, "name_ru": "Неон NetWatch", "note_ru": "Рамка профиля: пурпурное свечение."}, "fr_jade": {"code": "fr_jade", "kind": "cosmetic", "slot": "frame", "price": 50, "name_ru": "Нефрит", "note_ru": "Рамка профиля: зелёный камень 玉."}, "fr_gold": {"code": "fr_gold", "kind": "cosmetic", "slot": "frame", "price": 60, "name_ru": "Золото Цайшэня", "note_ru": "Рамка профиля: золото с красным шнуром."}, "fr_cup": {"code": "fr_cup", "kind": "award", "slot": "frame", "name_ru": "Кубок фракции", "note_ru": "Рамка победителей войны фракций в Захвате кампуса. Не продаётся."}, "fr_agent": {"code": "fr_agent", "kind": "award", "slot": "frame", "name_ru": "Тайный агент", "note_ru": "Рамка лучшего агента смены в «Тайном агенте». Не продаётся."}, "fr_architect": {"code": "fr_architect", "kind": "award", "slot": "frame", "name_ru": "Послание Архитектора", "note_ru": "Рамка всех участников сезона, когда собрано сообщение Архитектора в скрытых файлах. Не продаётся."}, "snd_modem": {"code": "snd_modem", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Модем»", "note_ru": "Писк и трель соединения на события приложения."}, "snd_arcade": {"code": "snd_arcade", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Аркада»", "note_ru": "Восьмибитные сигналы на события приложения."}, "snd_crystal": {"code": "snd_crystal", "kind": "cosmetic", "slot": "sounds", "price": 50, "name_ru": "Звуки «Кристалл»", "note_ru": "Стеклянные колокольчики на события приложения."}, "wp_live_market": {"code": "wp_live_market", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Ночной квартал", "note_ru": "Обои: чайные, фонари и прохожие. Меняются вместе со временем суток."}, "wp_live_karst": {"code": "wp_live_karst", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Река Лицзян", "note_ru": "Обои: горы, мост и лодочник с бакланами. Ночью летят светлячки."}, "wp_live_city": {"code": "wp_live_city", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Огни залива", "note_ru": "Обои: небоскрёбы, поезд и колесо обозрения. Ночью салют."}, "wp_live_reef": {"code": "wp_live_reef", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Дворец дракона", "note_ru": "Обои: риф с черепахой и затонувшими воротами. Ночью всплывают медузы."}}
 const icons={
  day:['Сегодня','nav-schedule.png'],events:['Ивенты','desktop-spy.svg'],cases:['Кейсы','nav-cases.png'],mart:['Магазин','nav-shop.png'],rating:['Рейтинг','nav-rating.png'],files:['Мои вещи','desktop-collection.svg'],
  profile:['Пропуск','desktop-person.svg'],inbox:['Входящие','desktop-bell.svg'],prefs:['Система','desktop-weather.svg'],windows:['Окна','desktop-archive.svg'],menu:['Программы','zhidao-dragon-logo-256.png'],info:['О системе','desktop-info.svg'],
@@ -19,10 +19,11 @@ fetch('mart-src.txt').then(r=>r.ok?r.text():'').then(x=>{if(x)apps.mart=x.trim()
 fetch('cases-src.txt').then(r=>r.ok?r.text():'').then(x=>{if(x)apps.cases=x.trim()}).catch(()=>{})
 const SLOTS19=['wallpaper','frame','sounds']
 const ART19={ // цвет банки, иероглиф, подпись — для вещей, которых нет в демо-автомате
- wp_sunrise:['#ffd27a','#ff7a59','日','旭日','rì · солнце'],fr_shell:['#ffd6e8','#d067a6','贝','贝壳','bèi · ракушка'],wp_terrace:['#9be26b','#1b7a4a','田','梯田','tián · поле'],
- fr_fern:['#b0f779','#0c845c','蕨','蕨叶','jué · папоротник'],wp_reef:['#22e2db','#92266f','礁','珊瑚礁','jiāo · риф'],fr_sunset:['#ffac44','#eb41ef','霞','晚霞','xiá · закат'],
- wp_orbit:['#88deff','#3847bb','轨','轨道','guǐ · орбита'],fr_saturn:['#ccfaff','#416bff','环','土星环','huán · кольцо'],wp_lantern:['#ffdd5e','#e01439','灯','灯笼','dēng · фонарь'],
- fr_lantern:['#ffcf52','#e01439','红','红灯','hóng · красный'],wp_fireworks:['#fff6ab','#891744','花','烟花','huā · салют'],fr_sun:['#ffed88','#ff9116','阳','太阳','yáng · солнце'],
+ wp_live_market:['#ff6a3a','#5a0f2a','街','夜街','yè jiē · вечерняя улица'],wp_live_karst:['#8fe0a0','#0e4a52','江','漓江','Lí jiāng · река Ли'],wp_live_city:['#8ab8ff','#2a1a6a','湾','海湾','hǎiwān · залив'],wp_live_reef:['#22e2db','#123a7a','龙','龙宫','lóng gōng · дворец дракона'],
+ fr_shell:['#ffd6e8','#d067a6','贝','贝壳','bèi · ракушка'],
+ fr_fern:['#b0f779','#0c845c','蕨','蕨叶','jué · папоротник'],fr_sunset:['#ffac44','#eb41ef','霞','晚霞','xiá · закат'],
+ fr_saturn:['#ccfaff','#416bff','环','土星环','huán · кольцо'],
+ fr_lantern:['#ffcf52','#e01439','红','红灯','hóng · красный'],fr_sun:['#ffed88','#ff9116','阳','太阳','yáng · солнце'],
  snd_flute:['#bdf5c0','#1d7a5b','笛','竹笛','dí · флейта'],snd_xiaozhi:['#8ff5e6','#2b4f9a','智','小智','zhì · Сяочжи'],snd_chime:['#ffe27a','#d4531c','铃','风铃','líng · колокольчик'],snd_finale:['#ffe27a','#9b2d8e','终','终章','zhōng · финал']}
 // Рисунки новых вещей: обои — на любом холсте (рабочий стол, примерка в автомате), рамки — поверх кольца, звуки — ноты.
 const SND19={
@@ -30,71 +31,13 @@ const SND19={
  snd_flute:{open:[[587,.1,'sine'],[784,.18,'sine']],rare:[[659,.08,'sine'],[784,.08,'sine'],[988,.08,'sine'],[1319,.24,'triangle']],buy:[[880,.07,'sine'],[1175,.12,'sine']],win:[[784,.1,'triangle'],[988,.1,'triangle'],[1319,.24,'sine']],join:[[659,.06,'sine'],[880,.1,'sine']],tick:[[1175,.03,'sine']]},
  snd_chime:{open:[[1568,.1,'sine'],[2093,.1,'sine'],[2637,.2,'sine']],rare:[[1568,.06,'sine'],[2093,.06,'sine'],[2637,.06,'sine'],[3136,.06,'sine'],[3951,.3,'sine']],buy:[[3136,.05,'sine'],[2349,.14,'sine']],win:[[1568,.1,'sine'],[2349,.1,'sine'],[3136,.3,'sine']],join:[[2093,.06,'sine'],[2637,.1,'sine']],tick:[[3136,.03,'sine']]},
  snd_finale:{open:[[523,.08,'triangle'],[659,.08,'triangle'],[784,.08,'triangle'],[1047,.2,'triangle']],rare:[[523,.06,'square'],[659,.06,'square'],[784,.06,'square'],[1047,.06,'square'],[1319,.06,'square'],[1568,.3,'triangle']],buy:[[784,.06,'triangle'],[1047,.06,'triangle'],[1568,.14,'triangle']],win:[[523,.1,'triangle'],[784,.1,'triangle'],[1047,.1,'triangle'],[1568,.4,'triangle']],join:[[659,.06,'triangle'],[988,.1,'triangle']],tick:[[1319,.03,'triangle']]}}
-const WP19=new Set(['wp_sunrise','wp_terrace','wp_reef','wp_orbit','wp_lantern','wp_fireworks'])
-function paintWp19(c,code,w,h,u=0){
-  const box=(x,y,a,b,f)=>{c.fillStyle=f;c.fillRect(~~x,~~y,Math.ceil(a),Math.ceil(b))}
-  const disc=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
-  const grad=(y0,y1,...s)=>{const g=c.createLinearGradient(0,y0,0,y1);s.forEach((v,i)=>g.addColorStop(i/(s.length-1),v));return g}
-  const k=Math.max(1,w/140)
-  if(code==='wp_sunrise'){
-    const y=h*.58
-    box(0,0,w,y,grad(0,y,'#2b88c9','#7fd3d8','#ffd9a2','#ffb27a'))
-    for(let i=0;i<14;i++)box((i*53)%w,(i*29)%(y*.45),k,k,'#fff8')
-    const sx=w*.62,sr=w*.11
-    disc(sx,y,sr*1.9,'#ffe7a822');disc(sx,y,sr*1.35,'#ffe7a844')
-    c.save();c.beginPath();c.rect(0,0,w,y);c.clip();disc(sx,y-sr*.35,sr,'#fff3b0');c.restore()
-    box(0,y,w,h-y,grad(y,h,'#ffc9a0','#43b9c7','#0a5a8a'))
-    for(let i=0;i<46;i++){const v=(i*37%100)/100,yy=y+3+v*(h-y-3),half=sr*(1.1-v*.6)*(1+Math.sin(i+u*2)*.25)
-      box(sx-half,yy,half*2,Math.max(1,k*.6),'#fff3b0'+(v<.5?'cc':'66'))}
-    const fx=((u*6+w*.1)%(w*1.3))-w*.15
-    box(fx,y-k*5,k*18,k*3,'#17304f');box(fx+k*3,y-k*8,k*8,k*3,'#17304f');box(fx+k*11,y-k*10,k,k*2,'#17304f')
-    box(fx-k*2,y-k*2,k*22,k*2,'#0d1f36')
-  }else if(code==='wp_terrace'){
-    box(0,0,w,h,grad(0,h*.4,'#cfe9d3','#e8f3d0'))
-    for(let i=0;i<9;i++){const y=h*.28+i*h*.085,col=['#2e7d3a','#43963f','#69b34a','#8bc85a'][i%4]
-      c.fillStyle=col;c.beginPath();c.moveTo(0,y+h*.1)
-      for(let x=0;x<=w;x+=3)c.lineTo(x,y+Math.sin(x*.045+i*1.7)*h*.028)
-      c.lineTo(w,h);c.lineTo(0,h);c.fill()
-      c.fillStyle='#bfe7f288';c.beginPath()
-      for(let x=0;x<=w;x+=3)c.lineTo(x,y+Math.sin(x*.045+i*1.7)*h*.028+k*1.2)
-      for(let x=w;x>=0;x-=3)c.lineTo(x,y+Math.sin(x*.045+i*1.7)*h*.028+k*2.4)
-      c.fill()}
-    for(let i=0;i<5;i++){const mx=((u*3+i*w*.27)%(w*1.4))-w*.2;box(mx,h*(.2+i*.07),w*.3,k*2,'#ffffff44')}
-  }else if(code==='wp_reef'){
-    box(0,0,w,h,grad(0,h,'#32e8dd','#1783c9','#0a2e78'))
-    for(let i=0;i<5;i++){const x=w*(.1+i*.2)+Math.sin(u+i)*k*3;c.fillStyle='#ffffff1c';c.beginPath();c.moveTo(x,0);c.lineTo(x+w*.1,0);c.lineTo(x+w*.03,h);c.lineTo(x-w*.12,h);c.fill()}
-    for(let i=0;i<22;i++){const x=(i*31)%w,hh=h*(.1+((i*17)%9)/40);box(x,h-hh,k*3,hh,i%3?'#e9508a':i%2?'#b64bc7':'#ff8c5a');box(x-k*2,h-hh*.7,k*7,k*2,i%3?'#e9508a':'#b64bc7')}
-    box(0,h-k*3,w,k*3,'#f5c98f')
-    for(let i=0;i<6;i++){const x=((u*(5+i)*2+i*w*.2)%(w*1.2))-w*.1,y=h*(.2+i*.1)+Math.sin(u+i)*k*2;box(x,y,k*5,k*2,i%2?'#ffd24d':'#ff7a8a');box(x-k*2,y,k*2,k*2,i%2?'#ffd24d':'#ff7a8a')}
-    for(let i=0;i<14;i++)disc((i*43)%w,h-((i*61+u*14)%h),k*1.2,'#ffffff77')
-  }else if(code==='wp_orbit'){
-    box(0,0,w,h,grad(0,h,'#050a2e','#1b2060','#3a2a72'))
-    for(let i=0;i<50;i++){const tw=(Math.sin(u*2+i)+1)/2;box((i*97)%w,(i*53)%h,k,k,'#fff'+(tw>.5?'f':'8')+'a')}
-    const px=w*.62,py=h*.5,pr=w*.18
-    const g=c.createRadialGradient(px-pr*.3,py-pr*.3,pr*.1,px,py,pr);g.addColorStop(0,'#aaf0ff');g.addColorStop(.55,'#3f7fe0');g.addColorStop(1,'#10205f')
-    c.fillStyle=g;c.beginPath();c.arc(px,py,pr,0,7);c.fill()
-    c.strokeStyle='#ffffff99';c.lineWidth=k*.8;c.beginPath();c.ellipse(px,py,pr*1.55,pr*.38,-.35,0,7);c.stroke()
-    const a=u*.6,sx=px+Math.cos(a)*pr*1.55,sy=py+Math.sin(a)*pr*.38
-    disc(sx,sy,k*2,'#fff6b0');box(sx-k*4,sy-k*.5,k*8,k,'#9fe8ff')
-    disc(w*.14,h*.22,w*.045,'#d9d1ff');disc(w*.13,h*.21,w*.04,'#8f86d8')
-  }else if(code==='wp_lantern'){
-    box(0,0,w,h,grad(0,h,'#2a0c3d','#8a1d4a','#e1553a'))
-    for(let i=0;i<30;i++)box((i*89)%w,(i*47)%(h*.5),k,k,'#ffe9b0aa')
-    for(let r=0;r<3;r++){const y0=h*(.12+r*.2);c.strokeStyle='#4a1020';c.lineWidth=k*.6;c.beginPath()
-      for(let x=0;x<=w;x+=4)c.lineTo(x,y0+Math.sin(x*.05+r)*k*3);c.stroke()
-      for(let i=0;i<7;i++){const x=w*(i+.5)/7+Math.sin(u*1.4+i+r)*k*1.5,y=y0+Math.sin(x*.05+r)*k*3+k*3
-        disc(x,y+k*5,k*5.2,'#ff2d3a55');disc(x,y+k*5,k*4,'#e31c2c');box(x-k*2,y+k*1,k*4,k,'#ffd24d');box(x-k*2,y+k*9,k*4,k,'#ffd24d');box(x,y+k*10,k*.8,k*4,'#ffd24d')}}
-    box(0,h*.9,w,h*.1,'#1b0720')
-  }else if(code==='wp_fireworks'){
-    box(0,0,w,h,grad(0,h,'#080a2a','#2a1450','#5a1f58'))
-    for(let i=0;i<24;i++)box((i*71)%w,(i*37)%(h*.6),k,k,'#fff9')
-    const cols=['#ffd66b','#ff6b9a','#6be7ff','#a7ff8a']
-    for(let b=0;b<4;b++){const ph=((u*.5+b*.27)%1),cx=w*(.2+b*.2+((b*37)%10)/80),cy=h*(.25+((b*53)%7)/30),R=ph*w*.2
-      for(let i=0;i<18;i++){const a=i/18*6.283,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R+ph*ph*h*.08
-        box(x,y,k*1.5,k*1.5,cols[b]+(ph<.8?'ff':'88'));box(cx+Math.cos(a)*R*.7,cy+Math.sin(a)*R*.7+ph*ph*h*.05,k,k,cols[b]+'aa')}
-      if(ph<.1)disc(cx,cy,k*4*(1-ph*10),'#fff')}
-    for(let i=0;i<w;i+=k*4){const hh=h*(.08+((i*13)%7)/60);box(i,h-hh,k*4,hh,'#0a0a1e');if(i%3===0)box(i+k,h-hh+k*2,k,k,'#ffd66b')}
-  }
+// Живые обои (../live-walls.js): час и погода те же, что у «Живой бухты».
+const wallDraws=new WeakMap()
+const isLive=code=>Boolean(window.LiveWalls?.has(code))
+function liveWall(canvas,code,t){
+  let draw=wallDraws.get(canvas)
+  if(!draw)wallDraws.set(canvas,draw=LiveWalls.make(canvas))
+  draw(code.slice(8),minute17()/60,draft17?.weather??weather,t)
 }
 // Украшения рамок: контекст уже в центре кольца, s — радиус.
 function paintFrame19(c,code,s){
@@ -157,7 +100,8 @@ const shopLive=(()=>{
   function build(){
     for(const it of cat.items)catalog[it.code]??={...it}
     for(const v of state.vitrine)if(catalog[v.code])catalog[v.code].price=v.price
-    order=cat.sets.map(g=>[...g.codes].filter(known).sort(rank).concat('walk'))
+    const walls=(cat.standing||[]).filter(c=>known(c)&&catalog[c].slot==='wallpaper')
+    order=cat.sets.map((g,i)=>[...g.codes].filter(known).sort(rank).concat(walls.length?[walls[2*i%walls.length],walls[(2*i+1)%walls.length]]:[],'walk'))
     const n=state.collection?state.collection.number-1:0
     const bag={}
     for(const it of state.cosmetics)if(it.kind==='cosmetic')bag[it.code]=1
@@ -202,7 +146,7 @@ const shopLive=(()=>{
       next.focus()
       box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}})
     },
-    paint(c,code){if(!WP19.has(code))return false;paintWp19(c,code,512,300,0);return true},
+    paint(c,code){if(!isLive(code))return false;liveWall(c.canvas,code,6);return true},
     frame(c,code,s){paintFrame19(c,code,s)},
     ui(doc){
       ui19=doc
@@ -251,8 +195,8 @@ const shopLive=(()=>{
         const it=catalog[code],v=state.vitrine.find(x=>x.code===code)
         if(!it||!v)continue
         const row=mk19(doc,'div','row19 solo19')
-        row.append(mk19(doc,'span','n19','♪'),mk19(doc,'span','nm19',it.name_ru),mk19(doc,'span','dt19','Всегда в продаже'))
-        const worn=state.equipped.sounds===code,have=Boolean(v.owned)
+        row.append(mk19(doc,'span','n19',it.slot==='sounds'?'♪':'▣'),mk19(doc,'span','nm19',it.name_ru),mk19(doc,'span','dt19','Всегда в продаже'))
+        const worn=state.equipped[it.slot]===code,have=Boolean(v.owned)
         const b=mk19(doc,'button',null,worn?'Надето ✓':have?'Надеть':v.remaining>0?'Купить · '+v.price+'★':'Завтра')
         b.type='button';b.disabled=worn||!have&&v.remaining<=0
         b.onclick=()=>{b.disabled=true;this.solo(code,have,v.price)}
@@ -264,8 +208,8 @@ const shopLive=(()=>{
       try{
         await chain
         if(!have)account19.shop.setStars((await account19.shop.buy(code,state.shop_day,price)).stars)
-        await account19.shop.equip('sounds',code)
-        await this.sync();this.paintUi();tone(false,code)
+        await account19.shop.equip(catalog[code].slot,code)
+        await this.sync();this.paintUi();if(catalog[code].slot==='sounds')tone(false,code);else update()
         if(game==='mart')launchNow('mart')
       }catch(e){
         toast(e.status===409?(e.message||'Не получилось купить'):'Не получилось: нет связи с сервером')
@@ -897,7 +841,7 @@ function plannerClick(e){
 }
 
 // Hainan personal drive. Keep the two local game ledgers independent.
-const firstStock=['wp_pixel_sea','fr_jade','snd_arcade','wp_bubbles','fr_gold','walk']
+const firstStock=['wp_live_market','fr_jade','snd_arcade','wp_live_karst','fr_gold','walk']
 const capKey='os-account19-capsule'
 let capsule
 try{capsule=JSON.parse(localStorage.getItem(capKey))}catch{}
@@ -948,7 +892,7 @@ function state15(a){return equipped15(a)?'Применено':a.k==='discs'?(a.g
 function art15(a){
  let k=a.k,id=a.id
  if(k==='wallpaper'){
-  const base=a.base??(id==='wp_night_market'?1:2)
+  const base=a.base??2
   return `<span class="wall15" data-os-paint="background-image:url(${landscapes[base]})"><canvas data-wall="${id}" data-base="${base}" width="140" height="240"></canvas></span>`
  }
  if(k==='discs')return slip(a.g)
@@ -2469,9 +2413,9 @@ function render(k){
 function update(){stereo18.sync(); $('now').hidden=fold;$('windows').classList.toggle('saved',fold||minimized.length>0);$('ring').classList.toggle('unread',!read);$('stars').textContent=account19.stars
  let eq=equip();$('pilot').style.setProperty('--rim',({fr_shell:'#ffb6d9',fr_fern:'#7be08a',fr_sunset:'#ff8f5a',fr_saturn:'#8fb4ff',fr_lantern:'#ff5964',fr_sun:'#ffd23f',fr_jade:'#54ffb1',fr_gold:'#ffc02c',fr_neon:'#fb5bdd',fr_chrome:'#e5eef9',fr_pixel:'#a9ff48',fr_aqua:'#09edff'})[eq.frame]||'#a1e3ff')
  $('device').dataset.frame=eq.frame||'';playerArt()
- const wp=eq.wallpaper||'';scene=wp;syncClimate17()
- $('scape').style.backgroundImage='url('+landscapes[wp==='wp_bubbles'?2:wp==='wp_night_market'?1:cfg.base]+')'
- $('scape').style.backgroundPosition=wp==='wp_bubbles'||(!wp&&cfg.base===2)?'63% center':'53% top'
+ const wp=eq.wallpaper||'';scene=wp;syncClimate17();$('device').classList.toggle('liveWall19',isLive(wp))
+ $('scape').style.backgroundImage='url('+landscapes[cfg.base]+')'
+ $('scape').style.backgroundPosition=!wp&&cfg.base===2?'63% center':'53% top'
  paint()
 }
 function hide(){if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
@@ -2602,35 +2546,24 @@ function paint(t=0,tile=null){
  }else if(tile.base===3){
    makeBay17(canvas,true)(canvas.width/canvas.height,minute17()/60,weather,0);return
  }
+ if(isLive(scene)){
+   if(!tile){
+     const d=$('device'),W=460,H=Math.round(W*d.clientHeight/Math.max(1,d.clientWidth))
+     if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+   }
+   liveWall(canvas,scene,!tile&&cfg.move&&!reduced.matches?(t||performance.now())*.001:6)
+   return
+ }
+ if(!tile&&canvas.width!==140){canvas.width=140;canvas.height=Math.round(140*$('device').clientHeight/$('device').clientWidth)}
  const motion=!tile&&cfg.move&&!reduced.matches
  let w=canvas.width,h=canvas.height,u=motion?t*.001:0
  const box=(x,y,a,b,color)=>{c.fillStyle=color;c.fillRect(~~x,~~y,Math.ceil(a),Math.ceil(b))}
  const disc=(x,y,r,fill)=>{c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
  const grad=(a,b)=>{let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
  c.clearRect(0,0,w,h)
- if(scene==='wp_pixel_sea'){
- let y=h*.54,x=w*.64,R=w*.104
- box(0,0,w,h,grad('#282387','#ff99b1'));box(0,0,w,y,grad('#39269c','#fa73a7'));box(0,y*.5,w,y*.5,(()=>{let g=c.createLinearGradient(0,y*.5,0,y);g.addColorStop(0,'#ec71a900');g.addColorStop(1,'#ffb56a');return g})())
- for(let i=0;i<24;i++)box((i*113)%w,(i*43)%(h*.29),1,1,'#ffe8e9')
- for(let i=-R;i<=R;i++){let a=Math.sqrt(R*R-i*i);box(x-a,y-R+i,a*2,1,'#fff9ae')}
- for(let i=0;i<w;i+=2){let m=(Math.cos(i*.094)+Math.sin(i*.29)*.37+1.55)*Math.pow(Math.abs(i-x)/w,1.6)*w*.17;box(i,y-m,2,m+2,'#493081')}
- let g=c.createLinearGradient(0,y,0,h);g.addColorStop(0,'#fa73a7');g.addColorStop(.24,'#6339b1');g.addColorStop(1,'#05174e');box(0,y,w,h-y,g)
- for(let i=0;i<200;i++){let v=i*73.7%(h-y);box((i*111.3+4*Math.sin(i+u))%w,y+v,3+i%9,1,'#ffcedb50')}
- for(let i=0;i<33;i++){let a=R*(1+Math.sin(i*1.5+u*1.75)*.59);box(x-a+Math.cos(i)*5,y+i*2,2*a,1,'#fff7a5b8')}
- for(let i=0;i<w;i+=2){let m=Math.sin(i*.07)*4+Math.sin(i*.19)*2+Math.cos(i*.4)*2;box(i,h*.71+m,2,h*.36,'#191b54')}
- }else if(scene==='wp_bamboo'){
- box(0,0,w,h,grad('#1e9f90','#002c38'));for(let i=0;i<18;i++){c.save();c.translate(i*w/16,0);c.rotate(Math.sin(i*9)*.16);for(let j=0;j<h+40;j+=25){box(0,j,5,24,'#0b53497f');box(1,j,1,24,'#d6ff8c60');if((j+i)%4===0){c.beginPath();c.ellipse(8,j,9,1.5,-.63+Math.sin(u+i)*.11,0,7);c.fillStyle='#bffda352';c.fill()}}c.restore()}
- }else if(scene==='wp_luna'||scene==='wp_grid'){
- box(0,0,w,h,grad('#1463b2','#020e37'));if(scene==='wp_luna'){for(let i=0;i<h;i+=3)box(0,i,w,1,'#57deff44');disc(w*.68,h*.23,w*.16,'#fff9c9');disc(w*.625,h*.21,w*.156,'#105ba3')}
- else {for(let i=0;i<w;i+=9)box(i,0,1,h,'#00c5ee77');for(let i=0;i<h;i+=9)box(0,i, w,1,'#1bc8f044');box(0,u*16%h,w,2,'#8bf7ff80')}
- }else if(WP19.has(scene)){
- paintWp19(c,scene,w,h,u)
-}else if(scene==='wp_bubbles'){
- for(let i=0;i<23;i++){let x=i*37%w,y=h-(i*87+u*5)%(h+20),r=2+i%8;disc(x,y,r,'#bdf8ff50');c.strokeStyle='#f6ffffba';c.lineWidth=.55;c.stroke();disc(x-r*.4,y-r*.45,1,'white')}
- }else{
- let coast=base!==2||scene==='wp_night_market',y=coast?.616:.625
+ {
+ let coast=base!==2,y=coast?.616:.625
  if(w/h<1.1)for(let i=0;i<34;i++){let a=Math.sin(u*1.55+i*4);box(i*33%w+3*a,(y+.043*(i%9)/9)*h,1+(a+1)*2,1,'rgba(200,250,255,'+(.22+.17*a)+')')}
- if(scene==='wp_night_market'){for(let i=0;i<10;i++){let x=w*(i+.5)/10,y=h*.28+Math.sin(i)*6;box(x,0,1,y,'#160e2e');disc(x,y,4,'#ff451a');box(x-2,y-3,1,6,'#ffbe58');box(x,y+4,1,5,'#ffa152')}}
  }
 }
 function resize(){canvas.width=140;canvas.height=Math.round(canvas.width*$('device').clientHeight/$('device').clientWidth);canvas.style.imageRendering='pixelated';paint()}

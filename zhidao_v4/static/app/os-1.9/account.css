@@ -60,3 +60,6 @@ body.live19 #ribbon span:last-child{visibility:hidden}
 .prizes16 button{min-height:165px!important}
 .prizes16 .group19{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:8px 4px 0;font:600 17px cond,cn,sans-serif;color:#ffe27a}
 .prizes16 .group19 small{font:13px cn,pt;color:#98d9ff;margin:0}
+
+/* Живые обои из магазина: дымка рабочего стола слабее, чтобы не прятать мелкие детали. */
+#device.liveWall19 #mist{opacity:.45}

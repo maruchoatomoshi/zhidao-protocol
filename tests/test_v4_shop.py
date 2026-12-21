@@ -220,6 +220,18 @@ class ShopTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_living_wallpapers_are_sold_every_day_and_drawn_by_the_app(self):
+        walls = [c for c in shop.catalogue()["standing"] if c.startswith("wp_live_")]
+        self.assertEqual(len(walls), 4)
+        items = shop.items_by_code()
+        self.assertEqual({i["code"] for i in items.values() if i["slot"] == "wallpaper"}, set(walls))
+        app = Path(shop.__file__).parent / "static/app"
+        drawer = (app / "live-walls.js").read_text(encoding="utf-8")
+        for code in walls:
+            self.assertIn(f"    {code[8:]}: {{", drawer, code)
+            self.assertIn(code, (app / "os-1.9/mart-1.js").read_text(encoding="utf-8"))
+        self.assertIn('src="../live-walls.js?v=', (app / "os-1.9/index.html").read_text(encoding="utf-8"))
+
     def test_schedule_hides_future_names_and_marks_a_complete_collection(self):
         self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-18' WHERE id=1")
         conn = connect_database(self.path)
@@ -231,7 +243,7 @@ class ShopTests(unittest.TestCase):
             rows = shop.schedule(groups, current, None, owned)
             self.assertEqual([r["status"] for r in rows], ["past", "now", "next", "next", "next", "next"])
             self.assertTrue(rows[0]["complete"])
-            self.assertEqual((rows[1]["owned"], rows[1]["total"], rows[1]["complete"]), (1, 5, False))
+            self.assertEqual((rows[1]["owned"], rows[1]["total"], rows[1]["complete"]), (1, 3, False))
             self.assertEqual([r["name"] for r in rows[2:]], [None] * 4)
             self.assertEqual([r["owned"] for r in rows[2:]], [None] * 4)
             note = {"number": 3, "name": groups[2]["name"], "cn": groups[2]["cn"], "starts_at": "x"}

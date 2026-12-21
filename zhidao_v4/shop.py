@@ -73,14 +73,14 @@ def catalogue() -> dict:
     if not 1 <= data["stock_min"] <= data["stock_max"]:
         raise ValueError("shop.json: неверный запас")
     slots = {i["code"]: i["slot"] for i in data["items"] if i["kind"] == "cosmetic"}
-    # «Всегда в продаже»: вне коллекций, на витрине каждый день (голос Сяочжи).
+    # «Всегда в продаже»: вне коллекций, на витрине каждый день (живые обои и голос Сяочжи).
     for code in data.setdefault("standing", []):
         if slots.pop(code, None) is None:
             raise ValueError(f"shop.json: постоянный товар {code} не найден среди косметики")
     if len(data["sets"]) != 6 or sorted(c for group in data["sets"] for c in group["codes"]) != sorted(slots):
         raise ValueError("Каждый товар должен входить ровно в одну из шести коллекций")
     for group in data["sets"]:
-        if sorted(slots[c] for c in group["codes"]) != ["frame", "frame", "sounds", "wallpaper", "wallpaper"]:
+        if sorted(slots[c] for c in group["codes"]) != ["frame", "frame", "sounds"]:
             raise ValueError("Неполная коллекция")
     data["catalogue_version"] = hashlib.sha256(encoded(data).encode()).hexdigest()[:16]
     return data
