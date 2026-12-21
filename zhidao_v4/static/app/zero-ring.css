@@ -17,3 +17,13 @@
   object-fit: contain;
 }
 .zr-stage > [hidden] { display: none; }
+.zr-stage.zr-emblem > img {
+  width: min(78%, var(--zr-size, 100%));
+  height: min(78%, var(--zr-size, 100%));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zr-emblem.zr-active > img {
+    transform: translateZ(var(--zr-lift, 0px)) rotateY(var(--zr-angle, 0deg));
+    filter: drop-shadow(0 2px 0 #145168) drop-shadow(0 var(--zr-shadow, 3px) 3px #00142cab);
+  }
+}

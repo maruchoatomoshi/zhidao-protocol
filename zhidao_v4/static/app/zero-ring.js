@@ -210,6 +210,34 @@
     const poster = new Image();
     poster.alt = "";
     let asset = "ring/ring-static.svg";
+    const emblem = mode === "stamp" || mode === "badge";
+    if (mode === "stamp") {
+      const codes = ["signal00","discrepancy","first_contact","key_done","own_path","voice_counted"];
+      asset = "stamps/" + (codes.includes(options.code) ? options.code : "signal00") + ".svg";
+    }
+    if (mode === "badge") {
+      const codes = ["agent","engineer","liaison","netrunner","observer"];
+      asset = "factions/" + (codes.includes(options.code) ? options.code : "agent") + ".svg";
+    }
+    if (emblem) {
+      stage.classList.add("zr-emblem");
+      if (Number.isFinite(options.size)) stage.style.setProperty("--zr-size", Math.max(1,options.size)+"px");
+    }
+    function emboss() {
+      const stamp = mode === "stamp";
+      const u = state.elapsed;
+      const angle = stamp ? 0 : 20*sin(state.t);
+      const depth = stamp && state.action === "hit" ?
+        1-ease(u/.30)-.09*Math.sin(PI*clamp((u-.3)/.15)) : 0;
+      stage.style.setProperty("--zr-angle",angle+"deg");
+      stage.style.setProperty("--zr-lift",depth*85+"px");
+      stage.style.setProperty("--zr-shadow",3+Math.max(0,depth)*10+"px");
+      if (stamp && (state.action !== "hit" || u>.55)) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        last = null;
+      }
+    }
     poster.src = new URL(asset, root).href;
     stage.appendChild(poster);
     host.appendChild(stage);
@@ -253,11 +281,13 @@
       state.elapsed += dt;
       state.x += (tx-state.x)*.14;
       state.y += (ty-state.y)*.14;
-      if (canvas.width && canvas.height) paint(ctx,canvas.width,canvas.height,state);
+      if (emblem) emboss();
+      else if (canvas.width && canvas.height) paint(ctx,canvas.width,canvas.height,state);
     }
     function sync() {
       const animate = !!ctx && !media.matches;
-      poster.hidden = animate;
+      poster.hidden = animate && !emblem;
+      stage.classList.toggle("zr-active",animate);
       canvas.hidden = !animate;
       if (!animate || !visible || document.hidden || dead) {
         cancelAnimationFrame(frame);
@@ -283,17 +313,17 @@
     instances.set(host,api);
     update(options);
     if (ctx) {
-      stage.appendChild(canvas);
-      resize();
+      if (!emblem) stage.appendChild(canvas);
+      if (!emblem) resize();
       io = new IntersectionObserver(entries => {
         visible = entries[entries.length-1].isIntersecting;
         sync();
       });
       io.observe(stage);
-      if (window.ResizeObserver) {
+      if (!emblem && window.ResizeObserver) {
         ro = new ResizeObserver(resize);
         ro.observe(stage);
-      } else window.addEventListener("resize",resize);
+      } else if (!emblem) window.addEventListener("resize",resize);
       document.addEventListener("visibilitychange",sync);
       media.addListener(sync);
       if (mode === "hub") {
