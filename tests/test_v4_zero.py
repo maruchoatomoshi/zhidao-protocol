@@ -126,6 +126,7 @@ class ZeroCoreTests(unittest.TestCase):
         self.assertIn(first["faction"]["code"], zero.FACTIONS)
         self.assertEqual(len(self.sql("SELECT 1 FROM v4_zero_players")), 1)
 
+    @mock.patch.object(zero, "SMALL_SEASON", 0)          # обычная смена: десять меток
     def test_distribution_is_even_and_any_two_holders_cover_the_key(self):
         conn = connect_database(self.db_path)
         try:
@@ -676,6 +677,39 @@ class ZeroCampaignTests(ZeroCoreTests):
         finally:
             conn.close()
 
+    def test_small_season_makes_one_label_per_trio_and_every_part_is_present(self):
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                for name in ("kid1", "kid2", "kid3"):
+                    zero.assign(conn, 1, self.kids[name], JAN(6))
+            rows = [dict(r) for r in conn.execute("SELECT label, holder FROM v4_zero_players")]
+            self.assertEqual({r["label"] for r in rows}, {1})          # 4 участника: одна метка
+            self.assertEqual(sorted(r["holder"] for r in rows), [0, 1, 2])
+            self.assertEqual(zero.small_size(conn, 1), len(self.kids))
+        finally:
+            conn.close()
+
+    def test_small_season_votes_by_answer_and_polls_need_fewer_voices(self):
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                for name in ("kid1", "kid2", "kid3"):
+                    zero.assign(conn, 1, self.kids[name], JAN(6))
+                    conn.execute("UPDATE v4_zero_players SET faction='agent' WHERE account_id=?", (self.kids[name],))
+                    conn.execute("INSERT INTO v4_zero_answers VALUES (1, ?, 'd7_friend', 'listens', ?)",
+                                 (self.kids[name], JAN(9).isoformat()))
+                conn.execute("INSERT INTO v4_zero_answers VALUES (1, ?, 'd8_copy', 'keep', ?)",
+                             (self.kids["kid1"], JAN(10).isoformat()))
+                conn.execute("INSERT INTO v4_zero_answers VALUES (1, ?, 'd8_copy', 'keep', ?)",
+                             (self.kids["kid2"], JAN(10).isoformat()))
+            self.assertEqual(zero.compute(conn, 1, "d7_friend")[1], "listens")      # 3 одинаковых ответа при пороге 2
+            outcome, result = zero.compute(conn, 1, "d8_copy")
+            self.assertFalse(outcome["neutral"])                                      # два ответа одного допуска = два голоса
+            self.assertEqual(result, "saved")
+        finally:
+            conn.close()
+
     def test_genesis_needs_most_labels_not_every_one(self):
         conn = connect_database(self.db_path)
         try:
@@ -694,6 +728,7 @@ class ZeroCampaignTests(ZeroCoreTests):
         finally:
             conn.close()
 
+    @mock.patch.object(zero, "SMALL_SEASON", 0)
     def test_genesis_needs_every_label(self):
         conn = connect_database(self.db_path)
         try:

@@ -131,6 +131,18 @@ def is_past(conn, season, day: int, now: datetime | None = None, hour: int | Non
 
 # --- назначение допуска и метки ---------------------------------------------------------------
 
+SMALL_SEASON = 20       # меньше участников: «малая смена» (тестовый сезон, репетиция), правила масштабируются
+
+
+def small_size(conn, season_id: int) -> int | None:
+    """Число участников сезона без вожатых, если смена малая (< SMALL_SEASON); для обычной смены None.
+    Считается по членствам, а не по тем, кто уже открыл игру: размер не прыгает в течение кампании."""
+    n = sum(1 for r in conn.execute(
+        "SELECT account_id FROM v4_season_memberships WHERE season_id=? AND status IN ('active','completed')",
+        (season_id,)) if not can_manage(conn, r["account_id"], season_id))
+    return n if 0 < n < SMALL_SEASON else None
+
+
 def assign(conn, season_id: int, account_id: int, now: datetime | None = None):
     """Допуск и метка назначаются один раз: допуск — самый малочисленный, метка — самая пустая без такого допуска."""
     row = conn.execute("SELECT * FROM v4_zero_players WHERE season_id=? AND account_id=?",
@@ -142,7 +154,9 @@ def assign(conn, season_id: int, account_id: int, now: datetime | None = None):
         "SELECT faction FROM v4_zero_players WHERE season_id=?", (season_id,)))
     low = min(counts.get(f, 0) for f in FACTIONS)
     faction = rng.choice([f for f in FACTIONS if counts.get(f, 0) == low])
-    labels = range(1, scenario()["labels"] + 1)
+    small = small_size(conn, season_id)
+    # В малой смене метка — это тройка: меток ровно столько, сколько троек, иначе ключ и история встречей не решаются.
+    labels = range(1, (max(1, small // 3) if small else scenario()["labels"]) + 1)
     per_label = Counter()
     factions_on_label = defaultdict(set)
     holders_on_label = defaultdict(set)
@@ -286,7 +300,9 @@ def compute(conn, season_id: int, code: str) -> tuple[dict, str]:
         order = [o["code"] for o in event_options(event, "all")]
         best = max(counts.values(), default=0)
         leader = next((c for c in order if counts.get(c) == best), None)
-        result = leader if best >= config["min_public_count"] else event.get("neutral_result", "none")
+        small = small_size(conn, season_id)
+        need = max(2, -(-small // 3)) if small else config["min_public_count"]
+        result = leader if best >= need else event.get("neutral_result", "none")
         return {"counts": dict(counts)}, result
     votes: dict[str, list[str]] = defaultdict(list)
     flags: set[str] = set()
@@ -297,8 +313,15 @@ def compute(conn, season_id: int, code: str) -> tuple[dict, str]:
         flags.update(option_flags(option))
         if option.get("axis"):
             votes[faction].append(option["axis"])
-    outcome = tally(votes, _sizes(conn, season_id), min_voters=config["min_voters"],
-                    full_share_pct=config["full_share_pct"], min_factions=config["min_factions"])
+    small = small_size(conn, season_id)
+    if small:
+        # Малая смена: допусков по 1–2 человека, «один допуск — один голос» ничего не набирает. Каждый ответ — отдельный голос.
+        flat = {f"{faction}#{i}": [axis] for faction, axes in votes.items() for i, axis in enumerate(axes)}
+        outcome = tally(flat, {key: 1 for key in flat}, min_voters=1, full_share_pct=config["full_share_pct"],
+                        min_factions=max(2, -(-small * 3 // 10)))
+    else:
+        outcome = tally(votes, _sizes(conn, season_id), min_voters=config["min_voters"],
+                        full_share_pct=config["full_share_pct"], min_factions=config["min_factions"])
     return outcome, decide(event, outcome, flags, _results(conn, season_id))
 
 
