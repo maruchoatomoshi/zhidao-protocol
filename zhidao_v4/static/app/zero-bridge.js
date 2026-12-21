@@ -204,6 +204,8 @@
 
   function hideGhost() { clearTimeout(ghostTimer); if (ghostEl) ghostEl.hidden = true; }
 
+  const GHOST_ART = { today: "today", rep: "profile", cases: "cases", more: "mart", games: "games" };     // вкладка сервера → иллюстрация окна
+
   function maybeGhost(tab) {
     const g = data && data.ghosts;
     if (!g || !g.active || !g.pending.includes(tab) || !visible() || blackoutOn || (win && !win.hidden)) return;
@@ -214,6 +216,8 @@
     ghostEl.className = "zb-ghost";
     ghostEl.replaceChildren(h("i", "zb-ghost-bar"), h("span", "zb-ghost-ring"), h("small", "", "…"));
     ghostEl.dataset.spot = String(Math.floor(Math.random() * 3));
+    const place = GHOST_ART[tab];
+    if (place) ghostEl.dataset.place = place; else delete ghostEl.dataset.place;
     ghostEl.hidden = false;
     ghostEl.onclick = async () => {
       ghostEl.onclick = null;

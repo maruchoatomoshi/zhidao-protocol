@@ -19,14 +19,54 @@
 .zb-notice b { font: normal 500 19px cond, Oswald, sans-serif; }
 @keyframes zb-drop { from { opacity: 0; transform: translateY(16px); } }
 
-.zb-blackout { --tone: #38f3e1; position: absolute; z-index: 60; inset: 0 0 var(--zb-foot, 56px) 0; display: grid; align-content: center; gap: 12px; padding: 20px 18px; overflow-y: auto; color: #eaffff; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--tone) 18%, #010a1a), #000 72%); animation: zb-flicker 0.7s steps(2) 1; }
-.zb-blackout[hidden] { display: none; }
-.zb-blackout.tone-gold { --tone: #ffd12e; }
-.zb-blackout.tone-white { --tone: #ffffff; }
-.zb-blackout.tone-blue { --tone: #5aa8ff; }
-.zb-blackout.tone-teal { --tone: #38f3e1; }
+/* BLACKOUT. Иллюстрация занимает свободное место над текстом либо слева от него. */
+.zb-blackout {
+  position: absolute; z-index: 60; inset: 0 0 var(--zb-foot, 56px);
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(132px, 1fr);
+  gap: 10px; padding: 0 20px 18px; overflow: hidden auto; overscroll-behavior: contain;
+  background: #020c1c; color: #eaffff;
+}
+.zb-blackout[hidden] { display: none; opacity: 0; pointer-events: none; }
+/* Центральная кнопка выступает над нижним краем, оставляем её доступной. */
+#device:has(> .zb-blackout:not([hidden])) > footer { z-index: 61; }
+.zb-blackout.tone-teal { --tone: #38f3e1; --scene: url(./assets/zero/blackout/c1_zero.webp); }
+.zb-blackout.tone-gold { --tone: #ffd12e; --scene: url(./assets/zero/blackout/c2_purge.webp); }
+.zb-blackout.tone-white { --tone: #fff; --scene: url(./assets/zero/blackout/c3_protect.webp); }
+.zb-blackout.tone-blue { --tone: #83c5ff; --scene: url(./assets/zero/blackout/c4_plan.webp); }
+.zb-blackout::before {
+  content: ""; margin: 0 -20px -12px; pointer-events: none;
+  background: linear-gradient(transparent 66%, #020c1c), var(--scene) center 5% / cover;
+}
+.zb-blackout .zb-tag { display: flex; align-items: center; gap: 12px; }
+.zb-blackout .zb-tag::after {
+  content: ""; flex: 1; height: 1px; background: linear-gradient(currentColor, currentColor) left / 20% 100% no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 6px); opacity: .55;
+}
+@media (min-width: 760px) and (min-aspect-ratio: 6/5) {
+  .zb-blackout { grid-template-rows: none; align-content: safe center; padding: 26px 4% 26px 53%; gap: 16px; }
+  .zb-blackout::before {
+    position: absolute; inset: 0 48% 0 0; margin: 0;
+    background: linear-gradient(90deg, transparent 72%, #020c1c), linear-gradient(transparent 75%, #020c1c),
+      var(--scene) center / cover;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zb-blackout { animation: zb-tear .44s steps(1); }
+  .zb-blackout::before { animation: zb-tide 10s ease-in-out 6; }
+  /* В старых WebView скрытие остаётся мгновенным. */
+  @supports (transition-behavior: allow-discrete) {
+    .zb-blackout[hidden] { transition: opacity .28s ease-out, display .28s allow-discrete; }
+  }
+}
+@keyframes zb-tear {
+  0% { clip-path: inset(47% 0 46%); }
+  24% { clip-path: polygon(0 14%,100% 14%,100% 43%,0 43%,0 49%,100% 49%,100% 80%,0 80%); }
+  50% { clip-path: polygon(0 4%,100% 4%,100% 71%,0 71%,0 73%,100% 73%,100% 96%,0 96%); }
+  74% { clip-path: inset(0); }
+}
+@keyframes zb-tide { 50% { opacity: .82; transform: scale(1.025); } }
 .zb-tag { margin: 0; font: normal 500 15px cond, Oswald, sans-serif; letter-spacing: 0.3em; color: var(--tone); }
-.zb-blackout h2 { margin: 0; overflow-wrap: anywhere; font: normal 700 clamp(26px, 9vw, 34px)/1.05 cond, Oswald, sans-serif; letter-spacing: 0.06em; color: var(--tone); text-shadow: 0 0 18px var(--tone); }
+.zb-blackout h2 { margin: 0; overflow-wrap: anywhere; font: normal 700 clamp(26px, 9vw, 34px)/1.05 cond, Oswald, sans-serif; letter-spacing: 0.06em; color: var(--tone); text-shadow: 0 0 14px color-mix(in srgb, var(--tone) 36%, transparent); }
 .zb-lines { display: grid; gap: 8px; }
 .zb-lines p { margin: 0; font: bold 16px/1.45 pt, "PT Sans", Arial, sans-serif; }
 .zb-lines b { display: block; font: normal 500 14px cond, Oswald, sans-serif; letter-spacing: 0.1em; color: var(--tone); }
@@ -37,7 +77,6 @@
 .zb-go { justify-self: start; min-height: 46px; padding: 6px 22px; border: 1px solid #fff0a2; border-radius: 12px 6px 17px 6px; font: normal 500 18px cond, Oswald, sans-serif; color: #502000; background: linear-gradient(#fffed6, #fff28d 12%, #ffda53 44%, #ffb700 48%, #fa8704 90%, #ffd12e); box-shadow: inset 0 -2px 0 #a64a04; }
 .zb-go:disabled { opacity: 0.4; }
 @keyframes zb-run { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@keyframes zb-flicker { 0% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0.2; } 100% { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   .zb-icon.has-new img, .zb-win.is-in, .zb-notice, .zb-blackout { animation: none; }
@@ -55,6 +94,15 @@
 .zb-ghost.is-word { opacity: 1; width: auto; min-width: 120px; padding: 14px 22px; background: #02163499; animation: zb-ghost-word 0.5s ease-out both; }
 .zb-ghost.is-word b { font: normal 700 40px cond, Oswald, sans-serif; letter-spacing: 0.06em; text-shadow: 2px 0 #ff4d8d, -2px 0 #38f3e1; }
 @keyframes zb-ghost-in { from { opacity: 0; } }
-@keyframes zb-ghost-wob { 0%, 88%, 100% { transform: none; } 90% { transform: translateX(4px); } 94% { transform: translateX(-3px); } }
+@keyframes zb-ghost-wob { 0%, 88%, 100% { transform: none; } 90% { transform: translateX(4px); opacity: .85; } 94% { transform: translateX(-3px); } }
 @keyframes zb-ghost-word { from { transform: scale(0.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .zb-ghost, .zb-ghost.is-word { animation: none; } }
+
+/* data-place задаётся по месту в OS, не по коду сервера. */
+.zb-ghost[data-place="today"] { --pane: url(./assets/zero/ghosts/today.svg); }
+.zb-ghost[data-place="profile"] { --pane: url(./assets/zero/ghosts/profile.svg); }
+.zb-ghost[data-place="cases"] { --pane: url(./assets/zero/ghosts/cases.svg); }
+.zb-ghost[data-place="mart"] { --pane: url(./assets/zero/ghosts/mart.svg); }
+.zb-ghost[data-place="games"] { --pane: url(./assets/zero/ghosts/games.svg); }
+.zb-ghost[data-place]:not(.is-word) { padding: 0; border: 0; background: var(--pane) center / contain no-repeat; opacity: .76; }
+.zb-ghost[data-place]:not(.is-word) > * { display: none; }

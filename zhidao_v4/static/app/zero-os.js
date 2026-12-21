@@ -764,13 +764,20 @@
     return wrap;
   }
 
+  const ART_STAMPS = new Set(["signal00", "first_contact", "key_done", "voice_counted", "discrepancy", "own_path"]);
+
   function stampsPanel() {
     const wrap = h("div", "zx-pad");
     if (!data.stamps.length) { wrap.append(h("p", "zx-empty", "Сигналов пока нет.")); return wrap; }
     const grid = h("div", "zx-stamps");
     data.stamps.forEach((s, i) => {
       const st = h("div", "zx-stamp");
-      st.append(icon(STAMP_ICON[s.code] || "check"), h("span", "", s.name_ru));
+      if (ART_STAMPS.has(s.code)) {
+        const art = h("img");
+        art.src = `./assets/zero/stamps/${s.code}.svg`;
+        art.alt = s.name_ru;
+        st.append(art);
+      } else st.append(icon(STAMP_ICON[s.code] || "check"), h("span", "", s.name_ru));
       st.style.setProperty("--i", String(i));
       grid.append(st);
     });

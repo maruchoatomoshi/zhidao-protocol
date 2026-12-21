@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="92" viewBox="0 0 132 92">
+<defs>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#65fff4" stop-opacity=".52"/><stop offset=".23" stop-color="#02334b" stop-opacity=".82"/><stop offset="1" stop-color="#007080" stop-opacity=".62"/></linearGradient>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0H4" stroke="#bbffff" stroke-opacity=".25"/></pattern>
+</defs>
+<rect x="4" y="4" width="125" height="85" rx="8" fill="url(#glass)" stroke="#61fff4" stroke-width="1.5"/>
+<path d="M4 20h125v59q0 10-10 10H13q-9 0-9-9Z" fill="url(#scan)" stroke="#7ffff9"/>
+<path d="M12 12h16m4 0h3m69 0h4m5-3 6 6m0-6-6 6M1 38h6m114 29h10" stroke="#daffff" stroke-width="2" stroke-linecap="round"/>
+<g fill="none" stroke="#c0fff9" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M34 61a32 10 0 1 0 64 0 32 10 0 1 0-64 0M47 60a19 5 0 1 0 38 0 19 5 0 1 0-38 0M66 25l11 13-11 14-11-14zM47 37h-8m54 0h-8"/></g>
+<path d="M10 76h19M19 80h16M100 28h21M4 52h16m88 4h19" stroke="#47fff4" stroke-dasharray="9 3 2 1"/>
+</svg>
