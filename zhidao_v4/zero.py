@@ -137,9 +137,11 @@ SMALL_SEASON = 20       # меньше участников: «малая сме
 def small_size(conn, season_id: int) -> int | None:
     """Число участников сезона без вожатых, если смена малая (< SMALL_SEASON); для обычной смены None.
     Считается по членствам, а не по тем, кто уже открыл игру: размер не прыгает в течение кампании."""
-    n = sum(1 for r in conn.execute(
-        "SELECT account_id FROM v4_season_memberships WHERE season_id=? AND status IN ('active','completed')",
-        (season_id,)) if not can_manage(conn, r["account_id"], season_id))
+    n = conn.execute(
+        """SELECT COUNT(*) FROM v4_season_memberships m WHERE m.season_id=? AND m.status IN ('active','completed')
+           AND NOT EXISTS (SELECT 1 FROM v4_role_assignments r WHERE r.account_id=m.account_id
+               AND r.role_code IN ('operator','architect','system_admin') AND r.revoked_at IS NULL
+               AND (r.season_id IS NULL OR r.season_id=m.season_id))""", (season_id,)).fetchone()[0]
     return n if 0 < n < SMALL_SEASON else None
 
 
