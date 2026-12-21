@@ -459,8 +459,9 @@ window.account19 = (() => {
     try{
       const {badge}=await api('zero/passport')
       if(key!==revision||current?.id!==sid||!badge)return
-      box.firstElementChild.textContent=badge.title_ru
-      box.lastElementChild.textContent=badge.text_ru
+      box.querySelector('img').src='../assets/zero/factions/'+badge.faction+'.svg'
+      box.querySelector('b').textContent=badge.title_ru
+      box.querySelector('small').textContent=badge.text_ru
       box.hidden=false
     }catch(e){}
   }

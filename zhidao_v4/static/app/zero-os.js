@@ -527,6 +527,7 @@
 
   function finaleCard(f) {
     const box = h("article", "zx-card");
+    box.dataset.ending = f.ending;
     const t = f.texts;
     box.append(h("p", "zx-sub", "ПОСЛЕДНИЙ ПРОТОКОЛ"), h("h2", "zx-finale-title", t.title));
     const end = h("div", "zx-msg");
@@ -537,7 +538,10 @@
     for (const m of f.modifiers) {
       const mod = t.modifiers[m];
       const row = h("p", "zx-note");
-      row.append(h("b", "", mod.title), document.createTextNode(` · ${mod.ru}`));
+      const art = h("img");
+      art.src = `./assets/zero/finale/mod-${m}.svg`;
+      art.alt = "";
+      row.append(art, h("b", "", mod.title), document.createTextNode(` · ${mod.ru}`));
       box.append(row);
     }
     const ep = f.epilogue;
@@ -719,7 +723,10 @@
     const t = h("h3");
     t.append(h("span", "zx-day", "ДОПУСК"));
     const head = h("div", "zx-role");
-    head.append(icon(data.faction.icon), h("b", "", data.faction.name_ru));
+    const badge = h("img");
+    badge.src = `./assets/zero/factions/${data.faction.code}.svg`;
+    badge.alt = "";
+    head.append(badge, h("b", "", data.faction.name_ru));
     role.append(t, head);
     wrap.append(role);
     const time = h("article", "zx-card");
@@ -749,7 +756,7 @@
     time.append(list);
     wrap.append(time);
     if (data.experiment04) {
-      const doc = h("article", "zx-card zx-secret");
+      const doc = h("article", "zx-card zx-secret has-paper");
       doc.append(h("p", "zx-sub", "ZHIDAO CORPORATION · EXPERIMENT № 04"),
         h("p", "zx-ru", "Объект исследования: как ZERO учится принимать решения, глядя на людей. Вы — его жюри и учителя. Статус: эксперимент продолжается."),
         h("p", "zx-hint", "Это вымышленный документ. В реальности никакого исследования нет."));
