@@ -303,7 +303,7 @@ def compute(conn, season_id: int, code: str) -> tuple[dict, str]:
         best = max(counts.values(), default=0)
         leader = next((c for c in order if counts.get(c) == best), None)
         small = small_size(conn, season_id)
-        need = max(2, -(-small // 3)) if small else config["min_public_count"]
+        need = max(2, -(-small // 3)) if small else event.get("min_count", config["min_public_count"])
         result = leader if best >= need else event.get("neutral_result", "none")
         return {"counts": dict(counts)}, result
     votes: dict[str, list[str]] = defaultdict(list)
@@ -322,7 +322,7 @@ def compute(conn, season_id: int, code: str) -> tuple[dict, str]:
         outcome = tally(flat, {key: 1 for key in flat}, min_voters=1, full_share_pct=config["full_share_pct"],
                         min_factions=max(2, -(-small * 3 // 10)))
     else:
-        outcome = tally(votes, _sizes(conn, season_id), min_voters=config["min_voters"],
+        outcome = tally(votes, _sizes(conn, season_id), min_voters=event.get("min_voters", config["min_voters"]),
                         full_share_pct=config["full_share_pct"], min_factions=config["min_factions"])
     return outcome, decide(event, outcome, flags, _results(conn, season_id))
 

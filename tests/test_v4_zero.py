@@ -407,7 +407,7 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.set_faction("kid1", "agent")
         self.set_faction("kid2", "agent")
         self.set_faction("kid3", "engineer")
-        codes = list(zero.scenario()["events"])[:6]
+        codes = list(zero.scenario()["events"])[:10]
         conn = connect_database(self.db_path)
         try:
             with immediate_transaction(conn):
@@ -430,6 +430,16 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertNotIn("reviewed", found)
         self.assertIsNone(badge("kid2"))                       # агент, но почти не играл
         self.assertIsNone(badge("kid3"))                       # другой допуск: значка пока нет
+
+    def test_late_votes_count_with_one_voter_per_faction(self):
+        events = zero.scenario()["events"]
+        for code in ("d11_key", "d14_advice", "d15_stand", "d16_advice"):
+            self.assertEqual(events[code]["min_voters"], 1)
+        self.assertEqual(events["d7_friend"]["min_count"], 3)
+        votes = {"agent": ["zero"], "engineer": ["zero"], "netrunner": ["mu"], "liaison": ["zero"]}
+        sizes = {"agent": 6, "engineer": 6, "netrunner": 6, "liaison": 6, "observer": 6}
+        self.assertTrue(zero.tally(votes, sizes, **{**RULES, "min_voters": 2})["neutral"])
+        self.assertFalse(zero.tally(votes, sizes, **{**RULES, "min_voters": 1})["neutral"])
 
     def test_faction_switch_happens_once(self):
         self.set_faction("kid1", "agent")
