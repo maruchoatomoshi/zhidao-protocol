@@ -87,9 +87,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zx-ava[data-who="mu"] { --tone: #ffc94a; background-image: url(./assets/zero/portraits/mu-happy.webp); }
 .zx-ava[data-who="architect"] { --tone: #9fc8ff; background-image: url(./assets/zero/portraits/architect-explain.webp); }
 .zx-ava[data-who="tianhao"] { --tone: #8ff0b8; background-image: url(./assets/zero/portraits/tianhao-think.webp); }
-.zx-ava[data-who="asya"] { --tone: #ff9ad5; background-image: url(./assets/zero/asya.svg); background-size: 150%; background-position: 50% 40%; }
-.zx-ava[data-who="xiaozhi"] { --tone: #bfe8ff; }
-.zx-ava[data-who="system"] { --tone: #9fb4c8; }
+.zx-ava[data-who="asya"] { --tone: #ff9ad5; background-image: url(./assets/zero/portraits/asya-calm.webp); }
+.zx-ava[data-who="zero"], .zx-ava[data-who="xiaozhi"], .zx-ava[data-who="system"] { border: 0; background-color: transparent; background-size: 100%; background-position: center; box-shadow: none; }
+.zx-ava[data-who="zero"] { background-image: url(./assets/zero/contacts/zero.svg); }
+.zx-ava[data-who="xiaozhi"] { --tone: #bfe8ff; background-image: url(./assets/zero/contacts/xiaozhi.svg); }
+.zx-ava[data-who="system"] { --tone: #9fb4c8; background-image: url(./assets/zero/contacts/system.svg); }
 .zx-ava.is-lg { width: 40px; height: 40px; }
 
 /* --- переписка (ZERO, Сяочжи, Система) ------------------------------------------------------------------------ */
@@ -145,17 +147,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* --- сцена визуальной новеллы (вожатые-персонажи) ------------------------------------------------------------- */
 
 .zx-vn { --tone: #ffc94a; position: relative; height: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; }
-.zx-vn[data-who="mu"] { --tone: #ffc94a; --wash: #2a1800; }
-.zx-vn[data-who="architect"] { --tone: #9fc8ff; --wash: #04204a; }
-.zx-vn[data-who="asya"] { --tone: #ff9ad5; --wash: #3a0a3a; }
-.zx-vn[data-who="tianhao"] { --tone: #8ff0b8; --wash: #02301f; }
-.zx-vn-bg { position: absolute; inset: 0; background: linear-gradient(#000a1acc, color-mix(in srgb, var(--wash) 70%, transparent) 55%, #000a1ae6), url(./os-1.9/bg.jpg) center / cover; animation: zx-bg 24s ease-in-out infinite alternate; }
+.zx-vn[data-who="mu"] { --tone: #ffc94a; --wash: #2a1800; --scene: url(./assets/zero/scenes/mu.webp); }
+.zx-vn[data-who="architect"] { --tone: #9fc8ff; --wash: #04204a; --scene: url(./assets/zero/scenes/architect.webp); }
+.zx-vn[data-who="asya"] { --tone: #ff9ad5; --wash: #3a0a3a; --scene: url(./assets/zero/scenes/asya.webp); }
+.zx-vn[data-who="tianhao"] { --tone: #8ff0b8; --wash: #02301f; --scene: url(./assets/zero/scenes/tianhao.webp); }
+.zx-vn-bg { position: absolute; inset: 0; background: linear-gradient(#000a1a99, color-mix(in srgb, var(--wash) 45%, transparent) 55%, #000a1acc), var(--scene, url(./os-1.9/bg.jpg)) center / cover; animation: zx-bg 24s ease-in-out infinite alternate; }
 @keyframes zx-bg { to { transform: scale(1.06) translateX(-1.5%); } }
 .zx-vn-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--tone) 24%, transparent), transparent 60%); }
 .zx-vn-stage { position: absolute; inset: 0 0 28% 0; display: grid; place-items: end center; pointer-events: none; }
 .zx-portrait { height: 98%; width: auto; max-width: 92%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--tone) 55%, transparent)); animation: zx-enter 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
 .zx-vn.is-talking .zx-portrait { animation: zx-enter 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both, zx-bob 0.9s ease-in-out infinite 0.7s; }
 .zx-portrait.is-svg { height: 88%; opacity: 0.95; }
+.zx-stage-layer, .zx-wings, .zx-vn-stage .zx-portrait { grid-area: 1 / 1; }
+.zx-wings { height: 98%; width: auto; max-width: 92%; object-fit: contain; object-position: bottom; mix-blend-mode: screen; opacity: 0.85; filter: drop-shadow(0 0 22px #e08cff99); animation: zx-wings 3.6s ease-in-out infinite alternate; }
+@keyframes zx-wings { from { opacity: 0.55; transform: scale(1); } to { opacity: 0.95; transform: scale(1.03); } }
 @keyframes zx-enter { from { opacity: 0; transform: translateX(-26px) scale(0.97); } }
 @keyframes zx-bob { 50% { transform: translateY(-4px); } }
 .zx-vn-top { position: absolute; z-index: 3; inset: 8px 8px auto; display: flex; align-items: center; gap: 8px; }
@@ -223,6 +228,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zx-summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .zx-wings { animation: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 

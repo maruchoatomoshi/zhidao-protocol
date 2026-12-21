@@ -18,8 +18,12 @@
   const REFRESH_MS = 60000;
   const CHAT = ["zero", "xiaozhi", "system"];
   const NOVEL = ["mu", "architect", "asya", "tianhao"];
-  const POSES = { mu: ["mu-happy", "mu-code"], tianhao: ["tianhao-think", "tianhao-explain", "tianhao-idea"],
-                  architect: ["architect-explain", "architect-happy", "architect-surprised"] };
+  const POSES = {
+    mu: ["mu-happy", "mu-code", "mu-calm", "mu-angry"],
+    tianhao: ["tianhao-think", "tianhao-explain", "tianhao-idea", "tianhao-smile", "tianhao-serious"],
+    architect: ["architect-explain", "architect-happy", "architect-surprised", "architect-serious", "architect-worry"],
+    asya: ["asya-calm", "asya-smile", "asya-worry"],
+  };
   const SENDER_ICON = { zero: "ring", xiaozhi: "robot", system: "system" };
 
   let data = null;
@@ -166,8 +170,7 @@
   function avatar(code, large) {
     const a = h("span", `zx-ava${large ? " is-lg" : ""}`);
     a.dataset.who = code;
-    if (CHAT.includes(code)) a.append(icon(SENDER_ICON[code]));
-    return a;
+    return a;                   // у контактов чата и героев картинка приходит из CSS (assets/zero/contacts, portraits)
   }
 
   function lines(el, m) {
@@ -413,6 +416,12 @@
       if (who === "me" || who === "system") return;
       stage.replaceChildren();
       const poses = POSES[who];
+      if (who === "asya") {                 // голографические крылья: отдельный слой позади, мерцает
+        const wings = h("img", "zx-wings");
+        wings.alt = "";
+        wings.src = "./assets/zero/portraits/asya-wings.webp";
+        stage.append(wings);
+      }
       const img = h("img", `zx-portrait${poses ? "" : " is-svg"}`);
       img.alt = "";
       img.src = poses ? `./assets/zero/portraits/${poses[pose % poses.length]}.webp` : "./assets/zero/asya.svg";
