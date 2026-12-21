@@ -47,3 +47,45 @@ body.live19 #ribbon span:last-child{visibility:hidden}
 #badge19 span{display:grid;gap:2px}
 .badge19-art{flex:none;width:52px;height:52px;display:block}
 .badge19-art>img{width:100%;height:100%}
+
+/* Пропуск OS. Идентификатор и роль остаются текстом, включая длинные имена. */
+#passport19 {
+  width:min(94vw,396px); max-width:94vw; padding:12px; border-radius:26px;
+  border:1px solid #8ac4e9; color:#f3fcff; background:linear-gradient(145deg,#154476,#081f42 48%,#071933);
+  box-shadow:inset 0 1px 2px #fff7,0 18px 60px #00133485; box-sizing:border-box;
+}
+#passport19 .pass-face19 {
+  position:relative; isolation:isolate; overflow:hidden; text-align:left;
+  padding:15px 16px 0; border:1px solid transparent; border-radius:17px;
+  background:linear-gradient(180deg,#001932b8,transparent 37%,#001437df 68%,#011532 98%) padding-box,
+    url(coast1.jpg) center 47% / cover padding-box,
+    linear-gradient(125deg,#dffaff,#68ccff,#e2b0ff,#ffdf8c,#68fbea) border-box;
+}
+.pass-face19::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(112deg,transparent 34%,#adfaff26 45%,#fff4 48%,#e494fc25 51%,transparent 61%);
+  transform:translateX(-110%);
+}
+@media(prefers-reduced-motion:no-preference){
+  #passport19[open] .pass-face19::before {animation:foil19 1.7s ease-out both}
+}
+@keyframes foil19 {to{transform:translateX(110%)}}
+#passport19 .tag19{font:700 12px pt,cn,sans-serif;letter-spacing:1.25px;color:white}
+#passport19 .tag19 span{color:#ffe9a3;margin-right:8px}
+#passport19 #close19{z-index:2;top:13px;right:13px;border-radius:15px;background:#071c3988}
+#passport19 .seal19{width:80px;height:auto;margin:16px 0 5px;filter:drop-shadow(0 3px 7px #021b49)}
+#passport19 #holder19{margin:0 0 6px;font-size:clamp(24px,7vw,30px);line-height:1.13}
+#role19{display:block;font:600 15px pt,cn,sans-serif;color:#9afff1;overflow-wrap:anywhere}
+.serial-band19{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed #badfff70;margin-top:13px;padding:11px 0}
+#passport19 #serial19{font:13px monospace;letter-spacing:1px;margin:0;color:#fff}
+.serial-band19 i{width:68px;height:14px;flex:none;transform:skewX(-21deg);background:repeating-linear-gradient(90deg,#81d9ff 0 2px,transparent 2px 5px);opacity:.7}
+#passport19 #wallet19{gap:6px;padding:0;background:none}
+#wallet19 span{display:grid;gap:4px;padding:10px 2px;overflow-wrap:anywhere;border-radius:12px;border:1px solid #91dfff44;background:linear-gradient(155deg,#2f6591aa,#123156)}
+#wallet19 span:first-child b{color:#ffde84}
+#wallet19 span:last-child b{color:#81fbe8}
+#passport19 #season19{background:#143760;color:white;border-color:#87caff66}
+#passport19 #state19{font-size:13px;color:#bad7ef}
+#passport19 #refresh19,#passport19 #logout19{display:inline-grid;font-size:14px}
+#passport19 #refresh19{width:61%}
+#passport19 #logout19{width:36%}
+@media(max-height:620px){#passport19 .seal19{width:48px;margin:9px 0 2px}}

@@ -54,3 +54,10 @@
 @keyframes pop19{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes flash19{0%{opacity:.9}100%{opacity:0}}
 @keyframes tw19{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1.3);opacity:1}}
+#season19 .live-walls19{margin:12px 0;padding:10px;border:1px solid #7cceff88;border-radius:14px;background:#031931;color:white;font:14px Arial,sans-serif}
+#season19 .hours19{display:flex;margin:10px 0;gap:4px}
+#season19 .hours19 button{flex:1;min-width:0;padding:0 2px;min-height:40px;background:#164377;color:#fff;border-radius:9px;font:600 12px Arial,sans-serif;border:1px solid #6acbff55}
+#season19 .hours19 button[aria-pressed=true]{background:#99ffed;color:#042750}
+#season19 figure{margin:8px 0 0;position:relative;overflow:hidden;border-radius:10px}
+#season19 figure canvas{display:block;width:100%;height:auto;position:static}
+#season19 figcaption{position:absolute;inset:auto 0 0;padding:22px 9px 9px;background:linear-gradient(transparent,#031330eb);text-align:left;font-weight:bold}

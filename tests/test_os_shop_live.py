@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -9,6 +10,17 @@ class OsShopLiveTests(unittest.TestCase):
 
     def read(self, name):
         return (OS / name).read_text(encoding="utf-8")
+
+    def test_season_wallpapers_have_live_art_and_cost_40(self):
+        items = []
+        for name in ("assets/shop/shop.json", "drops.json"):
+            items.extend(json.loads((OS.parent / name).read_text(encoding="utf-8"))["items"])
+        walls = [i for i in items if i.get("slot") == "wallpaper"]
+        self.assertEqual(len(walls), 12)
+        self.assertEqual({i["price"] for i in walls}, {40})
+        signed = self.read("signed.js")
+        for item in walls:
+            self.assertIn("code===" + repr(item["code"]), signed)
 
     def test_mart_patches_are_guarded_so_the_demo_keeps_working(self):
         mart = self.read("mart-1.js")

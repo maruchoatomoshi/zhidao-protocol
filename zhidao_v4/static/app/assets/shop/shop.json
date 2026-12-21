@@ -10,12 +10,12 @@
   "items": [
     {"code": "walk", "kind": "coupon", "slot": null, "price": 120, "name_ru": "+30 минут свободы", "note_ru": "Гасит вожатый, когда вы отпрашиваетесь."},
 
-    {"code": "wp_bubbles", "kind": "cosmetic", "slot": "wallpaper", "price": 30, "name_ru": "Пузыри Хайнаня", "note_ru": "Обои: стеклянные пузыри над бирюзовой водой."},
-    {"code": "wp_grid", "kind": "cosmetic", "slot": "wallpaper", "price": 30, "name_ru": "Сетка Протокола", "note_ru": "Обои: светящаяся сетка на глубоком синем."},
-    {"code": "wp_luna", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Луна-полосы", "note_ru": "Обои: полосы в духе старого рабочего стола."},
-    {"code": "wp_bamboo", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Бамбуковый шум", "note_ru": "Обои: зелёные стебли и мягкий свет."},
-    {"code": "wp_pixel_sea", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Пиксельное море", "note_ru": "Обои: закат над морем крупными пикселями."},
-    {"code": "wp_night_market", "kind": "cosmetic", "slot": "wallpaper", "price": 60, "name_ru": "Ночной рынок", "note_ru": "Обои: фонарики 夜市 на тёмном небе."},
+    {"code": "wp_bubbles", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Жемчужный прилив", "note_ru": "Перламутровые сферы над морем. Смена времени суток."},
+    {"code": "wp_grid", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Сигнал ZERO", "note_ru": "Бирюзовое кольцо над водой. Смена времени суток."},
+    {"code": "wp_luna", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Шёлковое небо", "note_ru": "Полярные ленты над Хайнанем. Смена времени суток."},
+    {"code": "wp_bamboo", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Роща светлячков", "note_ru": "Бамбук качается на ветру. Смена времени суток."},
+    {"code": "wp_pixel_sea", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Небесная регата", "note_ru": "Воздушные шары над островом. Смена времени суток."},
+    {"code": "wp_night_market", "kind": "cosmetic", "slot": "wallpaper", "price": 40, "name_ru": "Красная набережная", "note_ru": "Гирлянды фонарей у воды. Смена времени суток."},
 
     {"code": "fr_chrome", "kind": "cosmetic", "slot": "frame", "price": 20, "name_ru": "Хромированная рамка", "note_ru": "Рамка профиля: холодный металл."},
     {"code": "fr_aqua", "kind": "cosmetic", "slot": "frame", "price": 30, "name_ru": "Аква-стекло", "note_ru": "Рамка профиля: голубое стекло с бликом."},
