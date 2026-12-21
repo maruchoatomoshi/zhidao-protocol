@@ -33,6 +33,7 @@
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
     // Scene transitions
+    const progress = state.elapsed;
     if (state.mode === "blackout") {
       color = ({c1_zero:teal,c2_purge:"#ffc956",c3_protect:"#f4fdff",c4_plan:"#529fff"})[state.cause] || teal;
       const action = state.action;
@@ -60,7 +61,6 @@
     }
     const finale = state.mode === "finale";
     const ending = state.ending;
-    const progress = state.elapsed;
     let change = 0;
     if (finale) {
       const assembled = state.action === "become" ? 1 : ease(progress/1.65);
