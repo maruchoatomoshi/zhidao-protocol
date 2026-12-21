@@ -9,8 +9,23 @@
 
 .zb-win { position: absolute; z-index: 40; inset: 0 0 var(--zb-foot, 56px) 0; background: #010a1a; }
 .zb-win[hidden] { display: none; }
-.zb-win.is-in { animation: zb-open 0.4s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
-@keyframes zb-open { from { opacity: 0; transform: translateY(26px) scale(0.98); clip-path: inset(18% 0 0 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .zb-win.is-in { animation: zb-open .38s ease-out; }
+  .zb-win.is-in::after {
+    content: ""; position: absolute; inset: 50% 0 auto; height: 2px; opacity: 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent, #49ffe3, white, #49ffe3, transparent);
+    box-shadow: 0 0 12px #38f3e1; animation: zb-link .38s ease-out;
+  }
+}
+@keyframes zb-open {
+  from { opacity: 0; transform: scale(.97); }
+  45% { opacity: .64; }
+}
+@keyframes zb-link {
+  from { opacity: 1; transform: scaleX(.04); }
+  48% { opacity: 1; transform: scaleX(1); }
+  to { opacity: 0; transform: translateY(-12vh); }
+}
 .zb-frame { display: block; width: 100%; height: 100%; border: 0; }
 
 .zb-notice { position: absolute; z-index: 45; bottom: calc(var(--zb-foot, 56px) + 12px); left: 10px; right: 10px; display: grid; gap: 1px; padding: 8px 14px; text-align: left; color: #eaffff; border: 1px solid #38f3e1; border-radius: 12px 6px 17px 6px; background: linear-gradient(#0d3a64f2, #031a3bf5); box-shadow: 0 0 18px #38f3e155, 0 4px 14px #000a; animation: zb-drop 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
