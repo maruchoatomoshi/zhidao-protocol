@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-130 -105 260 210">
+<defs>
+ <radialGradient id="halo"><stop stop-color="#bcffff"/><stop offset=".09" stop-color="#50ffe8"/><stop offset=".2" stop-color="#06efd6" stop-opacity=".36"/><stop offset="1" stop-color="#08bedd" stop-opacity="0"/></radialGradient>
+ <linearGradient id="ice" x2=".35" y2="1"><stop stop-color="white"/><stop offset=".32" stop-color="#03bcdf"/><stop offset=".56" stop-color="#90fffc"/><stop offset="1" stop-color="#0de7c6"/></linearGradient>
+</defs>
+<circle r="103" fill="url(#halo)"/>
+<g transform="rotate(-23) scale(1 .81)" fill="none" stroke="#72fffb">
+<circle r="105" stroke-dasharray="1 5"/>
+<circle r="94" stroke-dasharray="70 14 200 9" opacity=".65"/>
+<circle cy="8" r="79" stroke="#076788" stroke-width="17" stroke-dasharray="85 4 30 5"/>
+<circle r="79" stroke="url(#ice)" stroke-width="15" stroke-dasharray="85 4 30 5"/>
+<circle r="79" stroke="#035b89" stroke-width="4" stroke-dasharray="85 4 30 5"/>
+<circle r="62" stroke-dasharray="56 9"/>
+<circle r="47" stroke-dasharray="2 7" opacity=".6"/>
+<path d="M-79 -24l9 -10m-17 5 9 -10" stroke="#ff526d" stroke-width="4"/>
+</g></svg>
