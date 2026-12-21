@@ -8,6 +8,46 @@
   const MOODS = ["calm", "happy", "wow", "think", "sad"];
   const still = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   let libPromise = null;
+  let audio = null;
+  // Голос: короткое «чириканье». Каждый слог — [частота в начале, в конце, длительность].
+  const VOICE = {
+    calm: [[660, 780, .07], [740, 700, .06], [700, 880, .09]],
+    happy: [[660, 990, .07], [880, 1320, .07], [1175, 1568, .12]],
+    wow: [[520, 1400, .16], [1400, 1760, .08]],
+    think: [[520, 500, .1], [0, 0, .08], [560, 700, .14]],
+    sad: [[620, 520, .14], [520, 370, .24]],
+  };
+  // Тембр следует купленному набору звуков: с «Аркадой» он говорит по-восьмибитному.
+  const TIMBRE = { snd_arcade: "square", snd_modem: "sawtooth", snd_finale: "triangle", snd_flute: "sine", snd_chime: "sine", snd_crystal: "sine" };
+  const stored = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+  function voice(mood) {
+    const prefs = stored("os-account19-prefs");
+    if (prefs && prefs.sound === false) return;                        // звук выключен в «Системе»
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;   // до первого касания браузер молчит
+    const shop = stored("os-account19-shop");
+    const wave = TIMBRE[shop && shop.equipped && shop.equipped.sounds] || "triangle";
+    const loud = wave === "square" || wave === "sawtooth" ? .035 : .09;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      let at = audio.currentTime + .01;
+      for (const [from, to, len] of VOICE[mood] || VOICE.calm) {
+        if (from) {
+          const osc = audio.createOscillator(), gain = audio.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(from, at);
+          osc.frequency.exponentialRampToValueAtTime(to, at + len);
+          gain.gain.setValueAtTime(.0001, at);
+          gain.gain.exponentialRampToValueAtTime(loud, at + .012);
+          gain.gain.exponentialRampToValueAtTime(.0001, at + len);
+          osc.connect(gain).connect(audio.destination);
+          osc.start(at);
+          osc.stop(at + len + .02);
+        }
+        at += len + .015;
+      }
+    } catch (e) { /* без звука */ }
+  }
 
   function lib() {
     if (window.THREE) return Promise.resolve(window.THREE);
@@ -44,9 +84,9 @@
         mood = name;
         host.dataset.mood = name;
         if (!engine) showFlat();
-        if (changed && !quiet) { hopAt = now(); talkUntil = now() + 1.4; }
+        if (changed && !quiet) { hopAt = now(); talkUntil = now() + 1.4; voice(mood); }
       },
-      talk(ms) { talkUntil = now() + (ms || 1400) / 1000; hopAt = now(); },
+      talk(ms) { talkUntil = now() + (ms || 1400) / 1000; hopAt = now(); voice(mood); },
       destroy() {
         dead = true;
         if (engine) engine.dispose();

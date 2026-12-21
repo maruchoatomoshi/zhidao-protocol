@@ -323,7 +323,7 @@
       const box = message(code, m, key, code);
       if (figure && (!m.sender || m.sender === code)) {
         lastSaid = m;
-        box.addEventListener("click", () => { xz.bot.mood(moodOf(m), true); xz.bot.talk(1200); });
+        box.addEventListener("click", () => { xz.bot.mood(moodOf(m), true); xz.bot.talk(1200); });   // talk и озвучивает
       }
       return box;
     };

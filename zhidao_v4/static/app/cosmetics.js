@@ -12,10 +12,18 @@
 
 (function () {
   const MUTE_KEY = "zhidao.v4.sounds.muted";
-  const NAMES = { snd_flute: "Бамбуковая флейта", snd_chime: "Музыка ветра", snd_finale: "Фанфары", snd_modem: "Модем", snd_arcade: "Аркада", snd_crystal: "Кристалл" };
+  const NAMES = { snd_xiaozhi: "Голос Сяочжи", snd_flute: "Бамбуковая флейта", snd_chime: "Музыка ветра", snd_finale: "Фанфары", snd_modem: "Модем", snd_arcade: "Аркада", snd_crystal: "Кристалл" };
 
   // Каждое событие — короткая мелодия: [частота, длительность, форма волны].
   const PACKS = {
+    snd_xiaozhi: {
+      open:[[660,.06,"triangle"],[990,.06,"triangle"],[1320,.12,"triangle"]],
+      rare:[[520,.06,"triangle"],[780,.06,"triangle"],[1040,.06,"triangle"],[1560,.06,"triangle"],[2080,.22,"sine"]],
+      buy:[[990,.05,"triangle"],[1480,.12,"sine"]],
+      win:[[880,.08,"triangle"],[1175,.08,"triangle"],[880,.06,"triangle"],[1760,.26,"sine"]],
+      join:[[780,.06,"triangle"],[1175,.1,"sine"]],
+      tick:[[1320,.03,"triangle"]],
+    },
     snd_flute: {
       open: [[392, 0.09, "sine"], [440, 0.09, "sine"], [523, 0.18, "sine"]],
       rare: [[392, 0.09, "sine"], [523, 0.09, "sine"], [587, 0.09, "sine"], [784, 0.18, "sine"]],

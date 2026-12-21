@@ -7,6 +7,7 @@
   "stock_max": 5,
   "cosmetic_price_min": 20,
   "cosmetic_price_max": 60,
+  "standing": ["snd_xiaozhi"],
   "items": [
     {"code": "walk", "kind": "coupon", "slot": null, "price": 120, "name_ru": "+30 минут свободы", "note_ru": "Гасит вожатый, когда вы отпрашиваетесь."},
 
@@ -32,6 +33,7 @@
 
     {"code": "snd_modem", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Модем»", "note_ru": "Писк и трель соединения на события приложения."},
     {"code": "snd_arcade", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Аркада»", "note_ru": "Восьмибитные сигналы на события приложения."},
+    {"code": "snd_xiaozhi", "kind": "cosmetic", "slot": "sounds", "price": 50, "name_ru": "Голос Сяочжи", "note_ru": "Приложение чирикает голосом Сяочжи."},
     {"code": "snd_crystal", "kind": "cosmetic", "slot": "sounds", "price": 50, "name_ru": "Звуки «Кристалл»", "note_ru": "Стеклянные колокольчики на события приложения."}
   ]
 }

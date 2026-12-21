@@ -23,9 +23,10 @@ const ART19={ // цвет банки, иероглиф, подпись — дл�
  fr_fern:['#b0f779','#0c845c','蕨','蕨叶','jué · папоротник'],wp_reef:['#22e2db','#92266f','礁','珊瑚礁','jiāo · риф'],fr_sunset:['#ffac44','#eb41ef','霞','晚霞','xiá · закат'],
  wp_orbit:['#88deff','#3847bb','轨','轨道','guǐ · орбита'],fr_saturn:['#ccfaff','#416bff','环','土星环','huán · кольцо'],wp_lantern:['#ffdd5e','#e01439','灯','灯笼','dēng · фонарь'],
  fr_lantern:['#ffcf52','#e01439','红','红灯','hóng · красный'],wp_fireworks:['#fff6ab','#891744','花','烟花','huā · салют'],fr_sun:['#ffed88','#ff9116','阳','太阳','yáng · солнце'],
- snd_flute:['#bdf5c0','#1d7a5b','笛','竹笛','dí · флейта'],snd_chime:['#ffe27a','#d4531c','铃','风铃','líng · колокольчик'],snd_finale:['#ffe27a','#9b2d8e','终','终章','zhōng · финал']}
+ snd_flute:['#bdf5c0','#1d7a5b','笛','竹笛','dí · флейта'],snd_xiaozhi:['#8ff5e6','#2b4f9a','智','小智','zhì · Сяочжи'],snd_chime:['#ffe27a','#d4531c','铃','风铃','líng · колокольчик'],snd_finale:['#ffe27a','#9b2d8e','终','终章','zhōng · финал']}
 // Рисунки новых вещей: обои — на любом холсте (рабочий стол, примерка в автомате), рамки — поверх кольца, звуки — ноты.
 const SND19={
+ snd_xiaozhi:{open:[[660,.06,'triangle'],[990,.06,'triangle'],[1320,.12,'triangle']],rare:[[520,.06,'triangle'],[780,.06,'triangle'],[1040,.06,'triangle'],[1560,.06,'triangle'],[2080,.22,'sine']],buy:[[990,.05,'triangle'],[1480,.12,'sine']],win:[[880,.08,'triangle'],[1175,.08,'triangle'],[880,.06,'triangle'],[1760,.26,'sine']],join:[[780,.06,'triangle'],[1175,.1,'sine']],tick:[[1320,.03,'triangle']]},
  snd_flute:{open:[[587,.1,'sine'],[784,.18,'sine']],rare:[[659,.08,'sine'],[784,.08,'sine'],[988,.08,'sine'],[1319,.24,'triangle']],buy:[[880,.07,'sine'],[1175,.12,'sine']],win:[[784,.1,'triangle'],[988,.1,'triangle'],[1319,.24,'sine']],join:[[659,.06,'sine'],[880,.1,'sine']],tick:[[1175,.03,'sine']]},
  snd_chime:{open:[[1568,.1,'sine'],[2093,.1,'sine'],[2637,.2,'sine']],rare:[[1568,.06,'sine'],[2093,.06,'sine'],[2637,.06,'sine'],[3136,.06,'sine'],[3951,.3,'sine']],buy:[[3136,.05,'sine'],[2349,.14,'sine']],win:[[1568,.1,'sine'],[2349,.1,'sine'],[3136,.3,'sine']],join:[[2093,.06,'sine'],[2637,.1,'sine']],tick:[[3136,.03,'sine']]},
  snd_finale:{open:[[523,.08,'triangle'],[659,.08,'triangle'],[784,.08,'triangle'],[1047,.2,'triangle']],rare:[[523,.06,'square'],[659,.06,'square'],[784,.06,'square'],[1047,.06,'square'],[1319,.06,'square'],[1568,.3,'triangle']],buy:[[784,.06,'triangle'],[1047,.06,'triangle'],[1568,.14,'triangle']],win:[[523,.1,'triangle'],[784,.1,'triangle'],[1047,.1,'triangle'],[1568,.4,'triangle']],join:[[659,.06,'triangle'],[988,.1,'triangle']],tick:[[1319,.03,'triangle']]}}
@@ -246,6 +247,30 @@ const shopLive=(()=>{
         row.append(mk19(doc,'span','dt19',hh19(r.starts_on)+' – '+hh19(r.ends_on)+(r.name||r.status==='past'?'':' · название позже')),st)
         d.append(row)
       }
+      for(const code of cat?.standing||[]){              // вне коллекций: в автомате шесть банок, это продаётся здесь
+        const it=catalog[code],v=state.vitrine.find(x=>x.code===code)
+        if(!it||!v)continue
+        const row=mk19(doc,'div','row19 solo19')
+        row.append(mk19(doc,'span','n19','♪'),mk19(doc,'span','nm19',it.name_ru),mk19(doc,'span','dt19','Всегда в продаже'))
+        const worn=state.equipped.sounds===code,have=Boolean(v.owned)
+        const b=mk19(doc,'button',null,worn?'Надето ✓':have?'Надеть':v.remaining>0?'Купить · '+v.price+'★':'Завтра')
+        b.type='button';b.disabled=worn||!have&&v.remaining<=0
+        b.onclick=()=>{b.disabled=true;this.solo(code,have,v.price)}
+        const st=mk19(doc,'span','st19');st.append(b);row.append(st)
+        d.append(row)
+      }
+    },
+    async solo(code,have,price){
+      try{
+        await chain
+        if(!have)account19.shop.setStars((await account19.shop.buy(code,state.shop_day,price)).stars)
+        await account19.shop.equip('sounds',code)
+        await this.sync();this.paintUi();tone(false,code)
+        if(game==='mart')launchNow('mart')
+      }catch(e){
+        toast(e.status===409?(e.message||'Не получилось купить'):'Не получилось: нет связи с сервером')
+        try{await this.sync();this.paintUi()}catch{}
+      }
     },
     announce:()=>state?.announce||null,
     collection:()=>state?.collection||null,
@@ -319,9 +344,9 @@ function tone(boot=false,sample=''){
  if(!cfg.sound)return
  try{context??=new AudioContext();context.resume()
  let type=sample||equip().sounds||'snd_crystal',now=context.currentTime
- let seq=boot?[392,587.33,659.25,880,1174.66]:type==='snd_modem'?[1100,760]:type==='snd_arcade'?[523,784]:type==='snd_flute'?[587,880]:type==='snd_chime'?[1568,2093]:type==='snd_finale'?[523,1047]:[740,1108]
+ let seq=boot?[392,587.33,659.25,880,1174.66]:type==='snd_modem'?[1100,760]:type==='snd_arcade'?[523,784]:type==='snd_flute'?[587,880]:type==='snd_chime'?[1568,2093]:type==='snd_finale'?[523,1047]:type==='snd_xiaozhi'?[880,1320,1760]:[740,1108]
  seq.forEach((n,i)=>{let a=context.createOscillator(),v=context.createGain(),t=now+i*(boot?.113:.053)
- a.frequency.value=n;a.type=type==='snd_modem'?'square':type==='snd_arcade'||type==='snd_finale'?'triangle':'sine'
+ a.frequency.value=n;a.type=type==='snd_modem'?'square':type==='snd_arcade'||type==='snd_finale'||type==='snd_xiaozhi'?'triangle':'sine'
  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(type==='snd_modem'?.012:.045,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+(boot?.78:.19));a.connect(v);v.connect(context.destination);a.start(t);a.stop(t+1)})
  }catch{}
 }

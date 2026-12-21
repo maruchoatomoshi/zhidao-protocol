@@ -107,7 +107,8 @@ class ShopTests(unittest.TestCase):
         self.assertEqual(first["shop_day"], "2026-09-11")
         codes = [item["code"] for item in first["vitrine"]]
         self.assertEqual(codes[0], "walk")
-        self.assertEqual(len(codes), 1 + shop.catalogue()["cosmetics_per_day"])
+        self.assertEqual(len(codes), 1 + shop.catalogue()["cosmetics_per_day"] + len(shop.catalogue()["standing"]))
+        self.assertIn("snd_xiaozhi", codes)    # голос Сяочжи продаётся каждый день, вне коллекций
         self.assertTrue(all(3 <= item["stock"] <= 5 for item in first["vitrine"]))
         self.assertEqual([i["code"] for i in self.state("boris")["vitrine"]], codes)
         restarted = TestClient(create_app(self.path, cookie_secure=False))

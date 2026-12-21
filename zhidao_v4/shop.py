@@ -73,6 +73,10 @@ def catalogue() -> dict:
     if not 1 <= data["stock_min"] <= data["stock_max"]:
         raise ValueError("shop.json: неверный запас")
     slots = {i["code"]: i["slot"] for i in data["items"] if i["kind"] == "cosmetic"}
+    # «Всегда в продаже»: вне коллекций, на витрине каждый день (голос Сяочжи).
+    for code in data.setdefault("standing", []):
+        if slots.pop(code, None) is None:
+            raise ValueError(f"shop.json: постоянный товар {code} не найден среди косметики")
     if len(data["sets"]) != 6 or sorted(c for group in data["sets"] for c in group["codes"]) != sorted(slots):
         raise ValueError("Каждый товар должен входить ровно в одну из шести коллекций")
     for group in data["sets"]:
@@ -172,7 +176,7 @@ def _ensure_stock(conn, season, day, group):
     available = offers(season)
     sales = active(season, "sale")
     chosen = {}
-    for code in [WALK_CODE, *group["codes"]]:
+    for code in [WALK_CODE, *catalogue()["standing"], *group["codes"]]:
         item = available[code]
         if not item["enabled"]:
             continue
