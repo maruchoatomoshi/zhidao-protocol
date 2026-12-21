@@ -1073,7 +1073,8 @@
      {
       "code": "architect",
       "label_ru": "Поддержать Архитектора: изолировать ZERO",
-      "axis": "architect"
+      "axis": "architect",
+      "flag": "own_path"
      },
      {
       "code": "zero",
@@ -1112,7 +1113,8 @@
      {
       "code": "mu",
       "label_ru": "Поддержать МЮ: отключить ZERO",
-      "axis": "mu"
+      "axis": "mu",
+      "flag": "own_path"
      },
      {
       "code": "architect",
