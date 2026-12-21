@@ -639,7 +639,12 @@
     const box = h("article", "zx-card");
     box.dataset.ending = f.ending;
     const t = f.texts;
-    box.append(h("p", "zx-sub", "ПОСЛЕДНИЙ ПРОТОКОЛ"), h("h2", "zx-finale-title", t.title));
+    if (!finaleRing || finaleRing.ending !== f.ending) {
+      if (finaleRing && finaleRing.api) finaleRing.api.destroy();
+      finaleRing = { ...ring("zx-ring is-finale", { mode: "finale", ending: f.ending }), ending: f.ending };
+      if (finaleRing.api) finaleRing.api.play("assemble");
+    }
+    box.append(h("p", "zx-sub", "ПОСЛЕДНИЙ ПРОТОКОЛ"), finaleRing.host, h("h2", "zx-finale-title", t.title));
     const end = h("div", "zx-msg");
     const body = h("div", "zx-msg-body");
     lines(body, t.ending);
@@ -695,8 +700,29 @@
     return box;
   }
 
+  // Кольца ZeroRing: хаб и финал держат один экземпляр (не сбрасывается при обновлении), печати и значки создаются заново.
+  let hubRing = null, finaleRing = null;
+  let smallRings = [];
+  function ring(cls, options) {
+    const host = h("div", cls);
+    const api = window.ZeroRing ? window.ZeroRing.mount(host, options) : null;
+    return { host, api };
+  }
+  function smallRing(cls, options, action) {
+    const r = ring(cls, options);
+    if (r.api) { smallRings.push(r.api); if (action) r.api.play(action); }
+    return r.host;
+  }
+  function hubRingNode() {
+    const state = { day: data.day, glitch: glitchLevel() };
+    if (!hubRing) hubRing = ring("zx-ring", { mode: "hub", ...state });
+    else if (hubRing.api) hubRing.api.update(state);
+    return hubRing.host;
+  }
+
   function hubView() {
     const wrap = h("div", "zx-pad");
+    if (!data.finale) wrap.append(hubRingNode());
     if (data.finale) wrap.append(finaleCard(data.finale));
     const missed = missedCard();
     if (missed) wrap.append(missed);
@@ -851,9 +877,9 @@
     const t = h("h3");
     t.append(h("span", "zx-day", "ДОПУСК"));
     const head = h("div", "zx-role");
-    const badge = h("img");
-    badge.src = `./assets/zero/factions/${data.faction.code}.svg`;
-    badge.alt = "";
+    let badge;
+    if (window.ZeroRing) badge = smallRing("zx-role-art", { mode: "badge", code: data.faction.code });
+    else { badge = h("img"); badge.src = `./assets/zero/factions/${data.faction.code}.svg`; badge.alt = ""; }
     head.append(badge, h("b", "", data.faction.name_ru));
     role.append(t, head);
     wrap.append(role);
@@ -907,7 +933,15 @@
     const grid = h("div", "zx-stamps");
     data.stamps.forEach((s, i) => {
       const st = h("div", "zx-stamp");
-      if (ART_STAMPS.has(s.code)) {
+      if (ART_STAMPS.has(s.code) && window.ZeroRing) {
+        const first = !seen.has(`stamp:${s.code}`);
+        seen.add(`stamp:${s.code}`);
+        const slot = smallRing("zx-stamp-art", { mode: "stamp", code: s.code }, first ? "hit" : "");
+        slot.setAttribute("role", "img");
+        slot.setAttribute("aria-label", s.name_ru);
+        st.classList.add("is-art");
+        st.append(slot);
+      } else if (ART_STAMPS.has(s.code)) {
         const art = h("img");
         art.src = `./assets/zero/stamps/${s.code}.svg`;
         art.alt = s.name_ru;
@@ -964,6 +998,8 @@
     root.classList.toggle("is-vn", Boolean(inScene && view.kind === "novel"));
     paintTop();
     paintNav();
+    smallRings.forEach((r) => r.destroy());
+    smallRings = [];
     let content;
     if (!data) content = h("p", "zx-empty", "Сигнала пока нет. Войди в приложение, чтобы принять его.");
     else if (tab === "files") content = filesPanel();

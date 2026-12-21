@@ -181,7 +181,18 @@
     const skip = h("button", "zb-go", "Продолжить");
     skip.type = "button";
     skip.disabled = true;
-    const close = () => { clearTimeout(done); clearTimeout(unlock); box.hidden = true; blackoutOn = false; };
+    // Объёмный разрыв кольца позади текста: break -> calm -> return. Без ZeroRing остаётся картинка из CSS.
+    let ringApi = null;
+    const timers = [];
+    if (window.ZeroRing) {
+      const slot = h("div", "zb-ring");
+      box.prepend(slot);
+      ringApi = window.ZeroRing.mount(slot, { mode: "blackout", cause: data.blackout.cause });
+      ringApi.play("break");
+      timers.push(setTimeout(() => ringApi.play("calm"), 1300),
+        setTimeout(() => ringApi.play("return"), Math.max(2000, t.seconds * 1000 - 1700)));
+    }
+    const close = () => { clearTimeout(done); clearTimeout(unlock); timers.forEach(clearTimeout); if (ringApi) ringApi.destroy(); box.hidden = true; blackoutOn = false; };
     skip.addEventListener("click", close);
     const unlock = setTimeout(() => { skip.disabled = false; }, motionOn() ? 8000 : 0);
     const done = setTimeout(close, t.seconds * 1000);

@@ -3689,3 +3689,10 @@ WHITE TIGER, NEW ORDER, GENESIS (в каждой метке с игроками 
 - Стенд отдельного ZeroRing, Chromium 131, CPU ×4 через CDP, DPR 1. За 3 с после 0,5 с прогрева по счётчику clearRect каждый из режимов hub (glitch 3), finale (control), blackout (calm) дал 30,0 кадра/с и при 390×844, и при 1280×800. Это частота отрисовки модуля на стенде, не замер на телефонах или в полной OS.
 - Вне экрана и при симуляции document.hidden + visibilitychange за 500 мс прирост по 0 кадров. При reduce и при подмене getContext на null загрузился статичный SVG. 12 тестов test_zero_ui и test_app_asset_versions прошли.
 - Скрипт подключать внешним файлом. Путь SVG строится от document.currentScript.src (включая паспорт в os-1.9). У stamp и badge необязательный code из имени SVG без расширения. По умолчанию signal00 и agent. Перед удалением слота вызвать destroy().
+
+## 2026-12-21 — ZeroRing (3D от Codex, PR #43–46) принят и подключён
+
+- Ветка `zero-os-art-3d-passport` линейно содержит все четыре части; влита одним merge. `zero-ring.js/.css` (Canvas 2D + CSS 3D, без библиотек) + статичный SVG.
+- Подключено: кольцо в хабе «Сигнал 00» (один экземпляр, `update` по дню/помехам; на финале его заменяет кольцо финала), в карточке финала (`assemble`), в BLACKOUT (`break` → `calm` → `return`, `zero-bridge.js`), печати (`stamp`, удар один раз за сеанс страницы), значок допуска в «Досье» и в паспорте OS (`badge`). Старые картинки остаются запасным вариантом без `ZeroRing`.
+- `tools/stamp_assets.py`: добавил `zero-ring.*` в список версионируемых из `os-1.9/index.html` и `zero-os.html`.
+- Проверено в Chromium (SwiftShader): хаб, финал BALANCE, BLACKOUT, печать и значок. На физических телефонах не проверялось.

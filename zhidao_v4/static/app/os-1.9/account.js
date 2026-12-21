@@ -453,13 +453,23 @@ window.account19 = (() => {
     deskSet(enabled)
     el('admin19').hidden=!grants.some(r=>r.season_id===null && ['architect','system_admin'].includes(r.code))
   }
+  let badgeRing=null
   async function zeroBadge(key,sid){        // значок допуска ZERO: виден после финала, ошибка его просто не показывает
     const box=el('badge19')
     box.hidden=true
     try{
       const {badge}=await api('zero/passport')
       if(key!==revision||current?.id!==sid||!badge)return
-      box.querySelector('img').src='../assets/zero/factions/'+badge.faction+'.svg'
+      const art=box.querySelector('.badge19-art')
+      if(window.ZeroRing){
+        if(badgeRing)badgeRing.destroy()
+        badgeRing=window.ZeroRing.mount(art,{mode:'badge',code:badge.faction})
+      }else{
+        const img=document.createElement('img')
+        img.src='../assets/zero/factions/'+badge.faction+'.svg'
+        img.alt=''
+        art.replaceChildren(img)
+      }
       box.querySelector('b').textContent=badge.title_ru
       box.querySelector('small').textContent=badge.text_ru
       box.hidden=false

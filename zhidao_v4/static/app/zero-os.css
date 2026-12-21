@@ -386,3 +386,10 @@ body { background: linear-gradient(#010a1ad9, #02163cf2 60%, #010a1af5), url(./o
   .zx-bubble { max-width: 88%; }
 }
 .zx-comic .zx-vn-top { background: #06214af2; border-radius: 12px; padding: 4px 6px; }
+
+/* Кольца ZeroRing (модуль Codex): хаб, финал, печати, значок допуска. */
+.zx-ring { height: 180px; }
+.zx-ring.is-finale { height: 220px; }
+.zx-stamp-art { width: 130px; height: 130px; }
+.zx-role-art { width: 62px; height: 62px; flex: none; }
+.zx-stamp.is-art { aspect-ratio: auto; padding: 0; border: 0; background: none; }

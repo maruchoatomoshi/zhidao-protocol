@@ -121,3 +121,7 @@
 .zb-ghost[data-place="games"] { --pane: url(./assets/zero/ghosts/games.svg); }
 .zb-ghost[data-place]:not(.is-word) { padding: 0; border: 0; background: var(--pane) center / contain no-repeat; opacity: .76; }
 .zb-ghost[data-place]:not(.is-word) > * { display: none; }
+
+/* Кольцо BLACKOUT лежит за текстом и кнопками. */
+.zb-blackout > .zb-ring { position: absolute; inset: 0 0 35% 0; z-index: 0; pointer-events: none; opacity: .8; }
+.zb-blackout > :not(.zb-ring) { position: relative; z-index: 1; }
