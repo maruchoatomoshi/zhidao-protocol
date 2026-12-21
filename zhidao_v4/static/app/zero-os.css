@@ -395,3 +395,7 @@ body { background: linear-gradient(#010a1ad9, #02163cf2 60%, #010a1af5), url(./o
 .zx-stamp-art { width: 130px; height: 130px; }
 .zx-role-art { width: 62px; height: 62px; flex: none; }
 .zx-stamp.is-art { aspect-ratio: auto; padding: 0; border: 0; background: none; }
+
+/* Сяочжи в шапке переписки */
+.zx-xz-slot, .zx-xz { width: 76px; height: 64px; flex: none; }
+.zx-xz { cursor: pointer; }

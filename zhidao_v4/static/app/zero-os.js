@@ -283,6 +283,21 @@
     return { reply: (f && f.reply) || e.reply, ru: (f && f.reply_ru) || e.reply_ru };
   }
 
+  // Сяочжи в шапке своей переписки: одна фигурка на всё время, чтобы перерисовка не пересоздавала 3D
+  let xz = null;
+  function xzHead(m) {
+    if (!window.Xiaozhi) return null;
+    if (!xz) {
+      const node = h("div", "zx-xz");
+      xz = { node, bot: window.Xiaozhi.mount(node, { mini: true, mood: moodOf(m) }), said: null };
+    }
+    const said = m ? m.ru || m.zh || "" : "";
+    if (said !== xz.said) { xz.bot.mood(moodOf(m), true); if (xz.said !== null) xz.bot.talk(1600); xz.said = said; }
+    return xz.node;
+  }
+  const moodOf = (m) => (m && m.mood) || "calm";
+  function xzDrop() { if (xz) { xz.bot.destroy(); xz = null; } }
+
   function chatView(code) {
     const items = entriesOf(code);
     const wrap = h("section", "zx-chat");
@@ -298,30 +313,48 @@
     bars.append(h("i"), h("i"), h("i"));
     st.append(bars, document.createTextNode(code === "zero" ? "сигнал нестабилен" : "на связи"));
     who.append(st);
-    head.append(back, avatar(code, true), who);
+    const figure = code === "xiaozhi" && window.Xiaozhi ? h("div", "zx-xz-slot") : null;
+    head.append(back, figure || avatar(code, true), who);
 
     const stream = h("div", "zx-stream");
     let lastDay = 0;
+    let lastSaid = null;                                    // последняя реплика Сяочжи задаёт лицо
+    const say = (m, key) => {
+      const box = message(code, m, key, code);
+      if (figure && (!m.sender || m.sender === code)) {
+        lastSaid = m;
+        box.addEventListener("click", () => { xz.bot.mood(moodOf(m), true); xz.bot.talk(1200); });
+      }
+      return box;
+    };
     const live = [];
     items.forEach((e) => {
       if (e.day !== lastDay) { stream.append(h("div", "zx-divider", `ДЕНЬ ${pad2(e.day)}`)); lastDay = e.day; }
       if (e.title_ru && !e.pseudo) stream.append(h("div", "zx-divider", e.title_ru));
-      if (e.prelude) stream.append(message(e.prelude.sender, e.prelude, `p:${e.code}`, code));
-      if (e.intro) stream.append(message(code, e.intro, `i:${e.code}`));
+      if (e.prelude) {
+        stream.append(message(e.prelude.sender, e.prelude, `p:${e.code}`, code));
+        if (e.prelude.sender === code) lastSaid = e.prelude;
+      }
+      if (e.intro) stream.append(say(e.intro, `i:${e.code}`));
       if (e.code === "d1_track" && !e.closed) stream.append(voiceBubble(e));
       if (e.note_ru && !e.closed) stream.append(h("p", "zx-note", e.note_ru));
       const o = e.options.find((x) => x.code === e.my_option);
       if (o) {
         stream.append(mine(o.label_ru, o.pinyin || o.gloss_ru));
         const r = replyOf(e);
-        if (r.reply) stream.append(message(code, r.reply, `r:${e.code}`));
-        else if (r.ru) stream.append(message(code, { ru: r.ru }, `r:${e.code}`));
+        if (r.reply) stream.append(say(r.reply, `r:${e.code}`));
+        else if (r.ru) stream.append(say({ ru: r.ru, mood: o.mood }, `r:${e.code}`));
       }
       if (e.summary && Object.keys(e.summary).length) stream.append(summaryList(e));
       if (e.result) stream.append(resultLine(e));
-      if (e.result_card) stream.append(message(e.result_card.sender, e.result_card, `c:${e.code}`, code));
+      if (e.result_card) {
+        stream.append(message(e.result_card.sender, e.result_card, `c:${e.code}`, code));
+        if (e.result_card.sender === code) lastSaid = e.result_card;
+      }
       if (!e.closed && e.options.length) live.push(e);
     });
+
+    if (figure) figure.append(xzHead(lastSaid));
 
     const composer = h("div", "zx-composer");
     live.forEach((e) => {
@@ -1002,6 +1035,7 @@
     paintNav();
     smallRings.forEach((r) => r.destroy());
     smallRings = [];
+    if (!(tab === "link" && view.kind === "chat" && view.code === "xiaozhi")) xzDrop();
     let content;
     if (!data) content = h("p", "zx-empty", "Сигнала пока нет. Войди в приложение, чтобы принять его.");
     else if (tab === "files") content = filesPanel();

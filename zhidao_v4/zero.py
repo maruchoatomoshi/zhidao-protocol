@@ -751,7 +751,7 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
         options = event_options(event, faction_code)
         closed = code in results if event["kind"] != "personal" else _personal_closed(conn, season, event, now)
         item = {"code": code, "day": event["day"], "kind": event["kind"], "title_ru": event["title_ru"],
-                "options": [{k: o[k] for k in ("code", "label_ru", "pinyin", "gloss_ru") if k in o} for o in options],
+                "options": [{k: o[k] for k in ("code", "label_ru", "pinyin", "gloss_ru", "mood") if k in o} for o in options],
                 "my_option": mine.get(code), "closed": closed}
         intro = event.get("intro")
         if intro:

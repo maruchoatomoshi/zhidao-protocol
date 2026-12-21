@@ -284,7 +284,15 @@
     load().then(sync);
     setInterval(() => { if (!document.hidden) load().then(sync); }, REFRESH_MS);
     // Рабочий стол открывается после входа и заставки, а закрытие игры возвращает на него: без сети проверяем, не пора ли показать.
-    setInterval(() => { if (data && !document.hidden) sync(); }, 2000);
+    // Страница открывается раньше входа: как только стол показан, спрашиваем сервер сразу, а не через минуту.
+    let shownBefore = false;
+    setInterval(() => {
+      if (document.hidden) return;
+      const shown = visible();
+      if (shown && !shownBefore && !data) load().then(sync);
+      else if (data) sync();
+      shownBefore = shown;
+    }, 2000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
