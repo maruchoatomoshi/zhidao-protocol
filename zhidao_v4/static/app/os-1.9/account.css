@@ -47,3 +47,16 @@ body.live19 #ribbon span:last-child{visibility:hidden}
 #badge19 span{display:grid;gap:2px}
 .badge19-art{flex:none;width:52px;height:52px;display:block}
 .badge19-art>img{width:100%;height:100%}
+#cup19{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:6px 12px;border:1px solid #9fdcff;border-radius:14px 6px 18px 6px;background:#0a2a63aa;color:#fff}
+#cup19 img{width:52px;height:52px}
+#cup19 b{font:600 17px cond,cn,sans-serif}
+.says19{display:grid;gap:5px;margin:0 0 8px;max-height:32vh;overflow:auto}
+.more16 .says19 button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:5px 10px;text-align:left}
+.says19 b{font:700 16px cn,pt}
+.says19 small{font-size:12px;opacity:.85}
+.says19 button.read19{border-color:#ffd24d}
+.says19+button,.more16 .says19{width:100%}
+.prizes16{grid-auto-rows:auto!important;align-content:start}
+.prizes16 button{min-height:165px!important}
+.prizes16 .group19{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:8px 4px 0;font:600 17px cond,cn,sans-serif;color:#ffe27a}
+.prizes16 .group19 small{font:13px cn,pt;color:#98d9ff;margin:0}

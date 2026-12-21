@@ -47,7 +47,7 @@
     const frame = document.createElement("iframe");
     frame.className = "royale-train-frame";
     frame.title = "Тренировка";
-    frame.src = "./royale-training.html?v=6ed1f2c16c";
+    frame.src = "./royale-training.html?v=2c6bed4910";
     const close = document.createElement("button");
     close.type = "button";
     close.className = "royale-train-close";

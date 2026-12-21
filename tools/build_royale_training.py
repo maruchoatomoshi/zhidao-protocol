@@ -28,7 +28,12 @@ APP = ROOT / "zhidao_v4/static/app"
 PATCHES = [
     ("const bank=[", "let bank=["),
     # Победа в демо сообщала окну OS; здесь окна нет.
-    ("if(ok&&index===6)parent.winSix();", ""),
+    # Здесь окна OS нет: шесть верных подряд отмечаются на сервере (кубок «Чистая серия», без звёзд).
+    ("if(ok&&index===6)parent.winSix();",
+     "if(ok&&index===6){let t=document.cookie.split('; ').find(x=>x.startsWith('zhidao_v4_csrf='));"
+     "if(t)fetch('/api/v4/cups/claim',{method:'POST',credentials:'same-origin',"
+     "headers:{'Content-Type':'application/json','X-CSRF-Token':decodeURIComponent(t.split('=')[1])},"
+     "body:JSON.stringify({code:'series'})}).catch(()=>{})}"),
     # Слова — из списка живой игры, если он загрузился; иначе остаются слова демо.
     ("$('again').onclick=start;start()",
      "$('again').onclick=start;"

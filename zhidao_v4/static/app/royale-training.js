@@ -16,7 +16,7 @@ function check(item){
  for(let b of $('answers').children){b.disabled=true;b.className=b.dataset.answer===right[0]?'ok':b.dataset.answer===item[0]?'bad':'dim'}
  if(ok){index++;lamps(index)}
  $('hint').textContent=right.join(' · ')
- if(!ok||index===6){$('mark').textContent=(ok?'Победа! ':'Раунд завершён. ')+index+' из 6';$('again').hidden=false;return}
+ if(ok&&index===6){let t=document.cookie.split('; ').find(x=>x.startsWith('zhidao_v4_csrf='));if(t)fetch('/api/v4/cups/claim',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':decodeURIComponent(t.split('=')[1])},body:JSON.stringify({code:'series'})}).catch(()=>{})}if(!ok||index===6){$('mark').textContent=(ok?'Победа! ':'Раунд завершён. ')+index+' из 6';$('again').hidden=false;return}
  $('mark').textContent='Верно!';setTimeout(show,820)
 }
 function start(){index=0;round=mix(bank).slice(0,6);$('again').hidden=true;show()}

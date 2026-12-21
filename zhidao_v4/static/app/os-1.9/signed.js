@@ -1170,7 +1170,7 @@ function trophyMesh(id){
    quad(D,pt(i,.035),pt(i+1,.035),pt(i+1,-.035),pt(i,-.035))
   }
  }
- const metal=[G,S,G,S,G,G][id],accent=[J,B,R,V,B,R][id]
+ const metal=[G,S,G,S,G,G,S,G,G,S,G,S,S,G,G,S,G,G,G,S][id],accent=[J,B,R,V,B,R,J,J,R,V,R,B,J,V,R,J,B,R,B,V][id]
  revolve(N,[[-1.14,0],[-1.14,.63],[-1.09,.68],[-1.04,.68],[-1,.61],[-.84,.55],[-.79,.53],[-.79,0]],12,PI/12)
  revolve(metal,[[-1.1,.686],[-1.07,.7],[-1.03,.7],[-1.01,.64]],12,PI/12)
  revolve(accent,[[-1,.617],[-.963,.607]],12,PI/12)
@@ -1222,6 +1222,90 @@ function trophyMesh(id){
    let x=d*(1.03-.11*i),y=.61-i*.24
    let a=[0,-.58,.04],b=[x,y,0],c=[x*.87,y-.29,0],mid=[x*.5,(y-.8)*.5,.145]
    tri(i===0?G:S,a,b,mid);tri(S,b,c,mid);tri(i===0?G:S,c,a,mid);tri(G,a,c,b)
+  }
+ }else if(id===6){
+  // Разорванное кольцо ZERO
+  revolve(S,[[-.65,.34],[-.5,.14],[-.36,.1],[-.3,.2]])
+  for(const [from,to,r,w,c,z] of [[.3,2.5,.82,.085,J,0],[2.8,4.6,.82,.085,J,0],[4.95,6.3,.82,.085,J,0],[0,1.9,.6,.04,S,.03],[2.4,5.7,.6,.04,S,.03]]){
+   tube(c,t=>[r*sin(from+(to-from)*t),.45+r*cos(from+(to-from)*t),z],w)
+   orb(c,r*sin(from),.45+r*cos(from),z,w*1.15);orb(c,r*sin(to),.45+r*cos(to),z,w*1.15)
+  }
+  orb(N,0,.45,0,.3);orb(J,0,.45,.24,.14)
+ }else if(id===7){
+  // Сяочжи на подставке: память друзей
+  revolve(S,[[-.65,.34],[-.5,.14],[-.34,.1],[-.28,.3]])
+  const squash=(c,x,y,z,r,sx,sy,sz)=>{let p=data.length;orb(c,0,0,0,r);for(let j=p;j<data.length;j+=9){data[j]=data[j]*sx+x;data[j+1]=data[j+1]*sy+y;data[j+2]=data[j+2]*sz+z}}
+  squash(S,0,.24,0,.6,1.22,.9,.9);squash(N,0,.23,.3,.46,1.2,.82,.62)
+  for(let d of [-1,1]){squash(J,d*.76,.22,0,.19,.55,1.2,1.1);tube(J,t=>[d*.22+.1*cos(PI*(1-t)),.27+.085*sin(PI*t),.6],.033,16)}
+  tube(J,t=>[.13*cos(PI*(1+t)),.1+.08*sin(PI*(1+t)),.6],.028,16)
+  tube(S,t=>[0,.74+t*.27,0],.035,4);orb(G,0,1.05,0,.115)
+  loop(G,-.33,.55,0,.028,0,1.57)
+ }else if(id===8){
+  // Флаг на острове
+  revolve(J,[[-.66,.5],[-.55,.46],[-.45,.3],[-.4,0]])
+  tube(S,t=>[-.46,-.55+t*1.6,0],.045,8);orb(G,-.46,1.08,0,.09)
+  const at=(u,v)=>[-.43+u*1.22,.96-v*.72+.07*sin(u*PI*2),.14*sin(u*PI*1.7)]
+  for(let i=0;i<14;i++)for(let j=0;j<4;j++){
+   let a=at(i/14,j/4),b=at((i+1)/14,j/4),c=at((i+1)/14,(j+1)/4),d=at(i/14,(j+1)/4)
+   quad(B,a,b,c,d);quad(B,a,d,c,b)
+  }
+  star(G,.14,.62,.2,.21)
+  for(let d of [-1,1])orb(G,d*.34,-.45,.24,.07)
+ }else if(id===9){
+  // Два сцепленных кольца: своя компания
+  revolve(S,[[-.65,.34],[-.5,.14],[-.3,.1],[-.22,.22]])
+  loop(G,.36,.5,0,.085,0,.42);let p=data.length;loop(S,.36,.5,0,.085,0,-.42);for(let j=p;j<data.length;j+=9)data[j]+=.34
+  for(let j=0;j<p;j+=9)if(data[j+6]===G[0]&&data[j+7]===G[1]&&data[j+1]>-.2)data[j]-=.34
+  star(G,0,.98,0,.22);orb(V,-.34,.36,0,.13);orb(J,.34,.36,0,.13)
+ }else if(id>=10){
+  // Общая ножка и свой знак сверху
+  revolve(S,[[-.65,.34],[-.5,.14],[-.36,.1],[-.3,.22]])
+  const box=(c,x,y,z,w,h,d,turn=0)=>{
+   const p=(i,j,k)=>{let px=i*w/2,py=j*h/2;return [x+px*cos(turn)-py*sin(turn),y+px*sin(turn)+py*cos(turn),z+k*d/2]}
+   const f=(a,b,cc,dd)=>quad(c,p(...a),p(...b),p(...cc),p(...dd))
+   f([-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]);f([1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1])
+   f([1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]);f([-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1])
+   f([-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]);f([-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1])
+  }
+  const gem=(c,x,y,r)=>revolve(c,[[y-r*1.25,0],[y,r],[y+r*.55,r*.55],[y+r*.62,0]],8,0,0),at=(fn,x)=>{let p=data.length;fn();for(let j=p;j<data.length;j+=9)data[j]+=x}
+  if(id===10){        // корона знатока слов
+   revolve(G,[[-.3,.5],[-.12,.55],[-.08,.5]],48)
+   for(let i=0;i<5;i++){let x=(i-2)*.3,h=i===2?.98:i%2?.6:.76;tube(G,t=>[x*(1+.25*t),-.1+h*t,.2-.04*i*(i-2)*0],.085,6);orb(i%2?R:J,x*1.25,-.1+h+.07,.2,.105)}
+   orb(R,0,-.2,.53,.085)
+  }else if(id===11){  // шестерня и ключ
+   loop(S,.38,.5,0,.14)
+   for(let i=0;i<8;i++){let a=i*tau/8;box(S,.66*sin(a),.38+.66*cos(a),0,.2,.26,.22,-a)}
+   orb(B,0,.38,0,.17);tube(G,t=>[-.62+1.24*t,-.18+1.12*t,.2],.075,8);loop(G,1.0,.17,.2,.065);
+  }else if(id===12){  // лупа агента
+   loop(G,.52,.56,0,.1);loop(N,.52,.44,0,.05);orb(B,0,.52,-.05,.2)
+   tube(S,t=>[.4+.45*t,.12-.62*t,0],.1,6);tube(J,t=>[-.24+.2*t,.72+.14*sin(PI*t),.1],.035,8)
+  }else if(id===13){  // игральный кубик
+   box(S,0,.36,0,.92,.92,.92,.42)
+   for(const [u,v,c] of [[0,0,R],[-.25,.25,N],[.25,-.25,N],[.25,.25,N],[-.25,-.25,N]])orb(c,u*cos(.42)-v*sin(.42),.36+u*sin(.42)+v*cos(.42),.47,.075)
+   orb(G,-.7,-.18,0,.11);orb(J,.7,.92,0,.11)
+  }else if(id===14){  // медаль призёра с венком
+   loop(G,.42,.5,0,.085);orb(G,0,.42,-.1,.36);star(S,0,.42,.3,.36)
+   for(const d of [-1,1]){for(let i=0;i<6;i++){let a=.45+i*.38;orb(J,d*.76*sin(a),.42-.76*cos(a),0,.1-i*.007)}
+    box(R,d*.22,-.2,.05,.2,.5,.08,d*.35)}
+  }else if(id===15){  // раскрытая книга
+   for(const d of [-1,1]){box(B,d*.42,.2,-.06,.86,1.0,.08,d*.12);box(S,d*.4,.23,.04,.76,.9,.1,d*.12)
+    for(let i=0;i<4;i++)box(N,d*.4,.46-i*.17,.1,.54,.035,.02,d*.12)}
+   tube(G,t=>[0,-.28+1.02*t,.08],.035,6);star(G,0,.98,0,.22)
+  }else if(id===16){  // три звезды
+   star(G,0,.72,0,.45);star(G,-.62,.14,0,.34);star(G,.62,.14,0,.34)
+   tube(S,t=>[0,-.34+.72*t,0],.045,4);for(const d of [-1,1])tube(S,t=>[d*.58*t,-.3+.34*t,0],.035,8)
+  }else if(id===17){  // перо летописца
+   box(S,0,.18,-.08,1.0,1.1,.1);for(let i=0;i<4;i++)box(N,-.08,.48-i*.2,0,.6,.035,.04)
+   tube(G,t=>[-.38+.98*t,-.3+1.32*t,.16],.04,10)
+   for(let i=0;i<7;i++){let t=.42+i*.085,x=-.38+.98*t,y=-.3+1.32*t,l=.3*sin(PI*(i+1)/8)
+    tri(J,[x,y,.16],[x-l,y+.05,.16],[x+.06,y+.11,.16]);tri(J,[x,y,.16],[x+l*.8,y-.12,.16],[x+.06,y+.11,.16])
+    tri(J,[x,y,.15],[x+.06,y+.11,.15],[x-l,y+.05,.15]);tri(J,[x,y,.15],[x+.06,y+.11,.15],[x+l*.8,y-.12,.15])}
+  }else if(id===18){  // свиток приказа с галочкой
+   box(S,0,.3,0,.92,1.02,.08);for(const y of [.86,-.26]){tube(G,t=>[-.6+1.2*t,y,0],.11,6);orb(G,-.62,y,0,.13);orb(G,.62,y,0,.13)}
+   tube(J,t=>[-.3+.22*t,.34-.24*t,.12],.075,4);tube(J,t=>[-.08+.42*t,.1+.5*t,.12],.075,6);orb(J,-.08,.1,.12,.078);orb(R,.26,-.04,.1,.09)
+  }else{              // три камня коллекции
+   gem(V,0,.66,.42);at(()=>gem(R,0,.12,.33),-.52);at(()=>gem(J,0,.12,.33),.52)
+   loop(G,-.18,.62,0,.04,0,1.45);star(G,0,1.16,0,.14)
   }
  }else{
   // Twin handled championship chalice
@@ -1295,9 +1379,24 @@ const cups16=[
  ['Шесть фраз','六句话','Переверни пропуск и посмотри все шесть фраз разговорника.','К разговорнику'],
  ['Орбита','星轨','Открой первую капсулу. Подойдёт любой результат сканирования.','Открыть кейсы'],
  ['Чистая серия','全对','Дай шесть верных ответов подряд в тренировке «Протокол 60».','Начать тренировку'],
- ['Кубок Хайнаня','海南杯','Займи первое место по REP в финале сезона. В демо кубок у игрока 11.','Церемония']
+ ['Кубок Хайнаня','海南杯','Займи первое место по REP в финале сезона.','Церемония'],
+ ['Сигнал принят','信号','Пройди «Сигнал 00» до финала и получи значок допуска.','К витрине'],
+ ['Память друзей','回忆','Открой три воспоминания героев в «Сигнале 00» и ответь на них.','К витрине'],
+ ['Флаг острова','海岛旗','Сыграй в «Захват кампуса».','К витрине'],
+ ['Своя компания','朋友圈','Обменяйся кодом-рукопожатием с тремя разными участниками.','К витрине'],
+ ['Знаток слов','词王','Сыграй в «Протокол 60» вместе со сменой.','К витрине'],
+ ['Мастер саботажа','破坏王','Сыграй в «Саботаж».','К витрине'],
+ ['Под прикрытием','特工','Выполни хотя бы одно задание в «Тайном агенте».','К витрине'],
+ ['Мастер игр','全能','Сыграй в пять разных игр.','К витрине'],
+ ['Призёр','获奖者','Получи приз за игру: «Протокол 60», «Саботаж» или «Контрабанда».','К витрине'],
+ ['Первая оценка','第一分','Получи оценку за дневник.','К витрине'],
+ ['Три звезды','三星','Получи три звезды за день дневника.','К витрине'],
+ ['Летописец','记录者','Получи оценки за десять дней дневника.','К витрине'],
+ ['Приказ выполнен','任务完成','Выполни все три приказа штаба за один день.','К витрине'],
+ ['Коллекционер','收藏家','Собери целиком одну коллекцию магазина.','К витрине']
 ]
-const cupPictures=['award0.webp','award1.webp','award2.webp','award3.webp','award4.webp','award5.webp']
+const SHELF19=[['Особые',[0,1,2,3,4,5,6,7]],['Игры',[8,10,11,12,13,14]],['Оценки',[15,16,17]],['События и достижения',[9,18,19]]]
+const cupPictures=Array.from({length:20},(_,i)=>'award'+i+'.webp')
 const podiumTrack=new Audio('podium.mp3')
 podiumTrack.volume=.67
 const GAMES19=[
@@ -1364,7 +1463,47 @@ const repLive=(()=>{
 let arenaMode='table',awardReturn=false,cupId=0,rot16=-.14,pitch16=.12,storeY=0,onlyMine=false,animateCup=0,prizeCanvas,render16,arenaTime=0
 const collection16=load('collection16',{won:[],read:[],pin:null})
 const owns16=i=>collection16.won.includes(i)
+// В сезоне кубки выдаёт сервер (cups.py); на телефоне только копия для показа. Без сезона — локальное демо.
+const CUPS19=['compass','style','phrases','orbit','series','hainan','signal','memory','flag','friends',
+  'royale','sabotage','agent','allgames','prize','grade','excellent','chronicle','orders','collector']
+const cupsLive=(()=>{
+  let on=false,pending=new Set()
+  const sid=()=>window.account19?.shop?.sid?.()||null
+  function apply(st){
+    if(collection16.who!==st.account_id){collection16.who=st.account_id;collection16.read=[];collection16.pin=null}
+    const won=st.earned.map(c=>CUPS19.indexOf(c)).filter(i=>i>=0)
+    const fresh=on?won.filter(i=>!collection16.won.includes(i)):[]
+    collection16.won=won;on=true
+    if(collection16.pin!=null&&!won.includes(collection16.pin))collection16.pin=null
+    save('collection16',collection16)
+    if(fresh.length)toast('Новая награда · '+cups16[fresh[0]][0])
+  }
+  return {
+    active:()=>Boolean(sid()),
+    async sync(){
+      if(!sid()){on=false;return}
+      try{apply(await account19.shop.cups())}catch{}
+    },
+    async claim(i){
+      if(!sid()||owns16(i)||pending.has(i))return
+      pending.add(i)
+      try{apply(await account19.shop.claimCup(CUPS19[i]))
+        if(owns16(i)){toast('Новая награда · '+cups16[i][0]);if(page==='rating')goto16(arenaMode)}
+      }catch{}
+      pending.delete(i)
+    }
+  }
+})()
+function paintCup19(){                                   // кубок «на пропуске» в карточке профиля
+  const anchor=$('badge19');if(!anchor)return
+  let row=$('cup19')
+  const i=collection16.pin
+  if(i==null||!owns16(i)){row?.remove();return}
+  if(!row){row=document.createElement('div');row.id='cup19';row.append(document.createElement('img'),document.createElement('b'));anchor.after(row)}
+  row.firstChild.src=cupPictures[i];row.firstChild.alt='';row.lastChild.textContent=cups16[i][0]
+}
 function grant16(i,show=true){
+ if(cupsLive.active()){if(i===0||i===2||i===4)cupsLive.claim(i);return}
  if(owns16(i)||i>=5)return
  collection16.won.push(i);save('collection16',collection16)
  if(show)toast('Новая награда · '+cups16[i][0])
@@ -1387,10 +1526,9 @@ function pinned16(){
 const rep16=n=>n.toString().replace(/(\d)(\d{3})$/,'$1 $2')
 const crest16=i=>badge(i===self16?symbol:players16[i][2])
 const player16=i=>'Игрок '+pad(players16[i][0])
-const cupAwarded=()=>collection16.won.length
+const cupAwarded=()=>collection16.won.filter(i=>i<cups16.length).length
 function arenaTabs(){
- if(repLive.active())return ''
- return `<div class="aTabs16">${btn16('table','Рейтинг',arenaMode==='table'?'chosen16':'')}${btn16('shelf','Награды　'+cupAwarded()+'/6',arenaMode!=='table'?'chosen16':'')}</div>`
+ return `<div class="aTabs16">${btn16('table','Рейтинг',arenaMode==='table'?'chosen16':'')}${btn16('shelf','Награды　'+cupAwarded()+'/'+cups16.length,arenaMode!=='table'?'chosen16':'')}</div>`
 }
 const keys16=[0,1,2].map(i=>{
  let petals=''
@@ -1440,8 +1578,10 @@ function standings16(){
 }
 function shelf16(){
  return `<div class="glassCab16"><div class="headShelf16"><span>Витрина　奖杯</span>${btn16('toggle',onlyMine?'Показать все':'Только мои')}</div><div class="prizes16">
- ${cups16.map(([name,han],i)=>onlyMine&&!owns16(i)?'':btn16('cup'+i,`<span class="tray16">${medalImage(i)}<i>${owns16(i)?fileIcons.check:fileIcons.lock}</i></span><b>${name}</b><small>${collection16.pin===i?'На пропуске':han}</small>`,owns16(i)?'own16':'')).join('')}
- </div></div>`
+ ${SHELF19.map(([title,ids])=>{
+  const list=ids.filter(i=>!onlyMine||owns16(i))
+  return list.length?`<h3 class="group19">${title}<small>${ids.filter(owns16).length} из ${ids.length}</small></h3>`+list.map(i=>{const [name,han]=cups16[i];return btn16('cup'+i,`<span class="tray16">${medalImage(i)}<i>${owns16(i)?fileIcons.check:fileIcons.lock}</i></span><b>${name}</b><small>${collection16.pin===i?'На пропуске':han}</small>`,owns16(i)?'own16':'')}).join(''):''
+ }).join('')}</div></div>`
 }
 function prizeView16(){
  let [name,han,desc,action]=cups16[cupId],ok=owns16(cupId),why=ok?'Получено':cupId===2?'Просмотрено '+collection16.read.length+' / 6':cupId===5?'Приз за 1-е место':'Ещё не получено'
@@ -1449,9 +1589,11 @@ function prizeView16(){
  <div class="dais16"></div><div id="cup16">${medalImage(cupId)}</div>
  ${onlyMine&&cupAwarded()===1?'':btn16('prev',ico.left,'turnLeft16','Предыдущая награда')+btn16('next',ico.right,'turnRight16','Следующая награда')}
  <small class="hint16">Проведи пальцем по награде</small></div>
- <div class="more16"><small>${ok?fileIcons.check:fileIcons.lock}${why}　·　${han}</small><h2>${name}</h2><div>${desc}</div>
- ${btn16(ok?'attach':'earn',ok?(collection16.pin===cupId?'Снять с пропуска':'На пропуск'):action,'gold')}</div></div>`
+ <div class="more16"><small>${ok?fileIcons.check:fileIcons.lock}${why}　·　${han}</small><h2>${name}</h2><div>${cupId===2?'Нажми на каждую фразу и прочитай её вслух.':desc}</div>
+ ${cupId===2?phrases19():''}
+ ${cupId===2&&!ok?'':btn16(ok?'attach':'earn',ok?(collection16.pin===cupId?'Снять с пропуска':'На пропуск'):cupId===5&&repLive.active()?'К рейтингу':action,'gold')}</div></div>`
 }
+const phrases19=()=>`<div class="says19">${expressions.map((x,i)=>btn16('say'+i,`<b lang="zh">${x[1]}</b><small>${collection16.read.includes(i)?x[2]+' · '+x[3]:x[0]}</small>`,collection16.read.includes(i)?'read19':'')).join('')}</div>`
 function show16(){
  return `<section class="ceremony16 ${reduced.matches?'fast16':''}"><div class="broadcast16"><i></i> НАГРАЖДЕНИЕ　·　颁奖典礼</div>
  <div class="callouts16" aria-hidden="true">${[2,1,0].map((i,j)=>`<div class="call16 step16-${i}" data-os-paint="--start:${1.6*j}s"><div class="coin16"><b>${i+1}</b></div><strong>${player16(i)}</strong><small>${['ЗОЛОТО','СЕРЕБРО','БРОНЗА'][i]}　·　${rep16(players16[i][1])} REP</small></div>`).join('')}</div>
@@ -1536,13 +1678,17 @@ function arenaClick(e){
  }else if(k==='toggle'){onlyMine=!onlyMine;goto16('shelf')}
  else if(k.startsWith('cup')){cupId=+k.slice(3);goto16('prize')}
  else if(k==='next'||k==='prev'){
-  do{cupId=(cupId+(k==='next'?1:5))%6}while(onlyMine&&!owns16(cupId))
+  do{cupId=(cupId+(k==='next'?1:cups16.length-1))%cups16.length}while(onlyMine&&!owns16(cupId))
   goto16('prize')
  }else if(k==='attach'&&owns16(cupId)){
   collection16.pin=collection16.pin===cupId?null:cupId;save('collection16',collection16)
   flipped=false;openPanel('profile')
+ }else if(k.startsWith('say')){
+  readPhrase16(+k.slice(3));goto16('prize')
  }else if(k==='earn'){
-  if(cupId===5)goto16('show')
+  if(cupId===5)goto16(repLive.active()?'table':'show')
+  else if(cupId>5)goto16('shelf')
+  else if(cupId===2&&cupsLive.active()){collection16.read=[0,1,2,3,4,5];save('collection16',collection16);cupsLive.claim(2)}
   else if(cupId===1||cupId===2){
    flipped=false;word=0;openPanel('profile')
    if(cupId===2)flip()
@@ -2330,7 +2476,7 @@ function update(){stereo18.sync(); $('now').hidden=fold;$('windows').classList.t
 }
 function hide(){if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
 function openPanel(k){
- if(k==='profile'){account19.show();return}
+ if(k==='profile'){paintCup19();account19.show();return}
  if((k==='day'||k==='inbox')&&window.account19?.shop?.sid?.()&&!todayLive.fresh()){
   todayLive.sync().then(()=>openPanel(k),()=>toast('Сегодня не открылось: нет связи'))
   return
@@ -2344,7 +2490,7 @@ function openPanel(k){
   return
  }
  if(k==='rating'&&window.account19?.shop?.sid?.()&&!repLive.fresh()){
-  repLive.sync().then(()=>openPanel(k),()=>toast('Рейтинг не открылся: нет связи'))
+  Promise.all([repLive.sync(),cupsLive.sync()]).then(()=>openPanel(k),()=>toast('Рейтинг не открылся: нет связи'))
   return
  }
  if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files','events'].includes(k)&&!/^base[0-3]$/.test(k))return

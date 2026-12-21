@@ -19,7 +19,9 @@ class RoyaleTrainingTests(unittest.TestCase):
         js = (APP / "royale-training.js").read_text(encoding="utf-8")
         self.assertIn("assets/games/cipher.json", js)
         self.assertNotIn("parent.", js)  # демо сообщало победу окну OS; здесь окна нет
-        self.assertNotIn("/api/", js)  # ни звёзд, ни REP, ни сервера
+        # ни звёзд, ни REP: единственный запрос отмечает кубок «Чистая серия»
+        self.assertEqual(js.count("/api/"), 1)
+        self.assertIn("/api/v4/cups/claim", js)
         words = json.loads((APP / "assets/games/cipher.json").read_text(encoding="utf-8"))["words"]
         self.assertGreaterEqual(len([w for w in words if len(w["zh"]) <= 4]), 12)
         html = (APP / "royale-training.html").read_text(encoding="utf-8")
