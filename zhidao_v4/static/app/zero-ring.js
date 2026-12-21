@@ -33,6 +33,31 @@
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
     // Scene transitions
+    if (state.mode === "blackout") {
+      color = ({c1_zero:teal,c2_purge:"#ffc956",c3_protect:"#f4fdff",c4_plan:"#529fff"})[state.cause] || teal;
+      const action = state.action;
+      split = action === "return" ? 1-ease(progress/1.65) :
+        action === "calm" ? 1 : ease(progress/1.25);
+      radius *= .95-.18*split;
+      // Perspective tunnel leaves the middle free for the OS text layer.
+      c.save();
+      c.translate(w/2,h/2);
+      c.strokeStyle = color+"38";
+      c.lineWidth = 1;
+      c.beginPath();
+      for (let i=0;i<20;i++) {
+        const a = tau*i/20;
+        c.moveTo(cos(a)*w*.14,sin(a)*h*.14);
+        c.lineTo(cos(a)*w,sin(a)*h);
+      }
+      for (let i=0;i<10;i++) {
+        const d = .12 + .78*Math.pow(1-((i+t*.48+split*2)%10)/10,2);
+        c.rect(-w*d,-h*d,2*w*d,2*h*d);
+      }
+      c.stroke();
+      c.restore();
+      split *= 1.38;
+    }
     const finale = state.mode === "finale";
     const ending = state.ending;
     const progress = state.elapsed;
@@ -192,7 +217,7 @@
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const live = supported && !fixed;
     const ctx = live ? canvas.getContext("2d") : null;
-    const state = { mode, ending:options.ending, t:0, x:0, y:0, level:0, elapsed:0, action:"" };
+    const state = { mode, cause:options.cause, ending:options.ending, t:0, x:0, y:0, level:0, elapsed:0, action:"" };
     let visible = false, dead = false, frame = 0, last = null;
     let tx = 0, ty = 0, io, ro;
     function update(p = {}) {
