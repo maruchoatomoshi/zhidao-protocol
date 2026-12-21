@@ -370,6 +370,26 @@ def _personal_closed(conn, season, event: dict, now: datetime | None) -> bool:
     return is_past(conn, season, event.get("closes_day", event["day"]), now)
 
 
+def _check_switch(conn, season, season_id: int, account_id: int, event: dict, target: str, now: datetime | None) -> None:
+    """Смена допуска необратима и меняет вес детей в голосованиях, поэтому у неё три замка.
+    1) Календарь настоящий, а не режиссёрский: после даты задания допуск не меняется, даже если режиссёр вернул день назад.
+    2) Нельзя менять, если ребёнок уже отвечал на задания более поздних дат: его следы пересчитались бы под новый допуск.
+    3) В новый допуск пускают, пока он не вырос выше ceil(N/5)+2: иначе смена всех в один допуск ломает голосования."""
+    date_key = next((d for d, days in sorted(scenario()["calendar"].items()) if event["day"] in days), None)
+    if date_key and shop.shop_day(season, now or utcnow()) > date_key:
+        raise CaseError("Допуск уже нельзя сменить: дата выбора прошла.", 409)
+    events = scenario()["events"]
+    later = [r["event_code"] for r in conn.execute(
+        "SELECT event_code FROM v4_zero_answers WHERE season_id=? AND account_id=?", (season_id, account_id))
+        if r["event_code"] in events and events[r["event_code"]]["day"] > event["day"]]
+    if later:
+        raise CaseError("Допуск уже нельзя сменить: ты ответил на задания следующих дней.", 409)
+    sizes = _sizes(conn, season_id)
+    cap = -(-sum(sizes.values()) // len(FACTIONS)) + 2
+    if sizes.get(target, 0) + 1 > cap:
+        raise CaseError("В этот допуск пока нет места. Выбери другой.", 409)
+
+
 def answer(conn, account_id: int, season_id: int, code: str, option: str, now: datetime | None = None) -> dict:
     season = authorize(conn, account_id, season_id, write=True)
     events = scenario()["events"]
@@ -397,6 +417,8 @@ def answer(conn, account_id: int, season_id: int, code: str, option: str, now: d
                               (season_id, account_id, code)).fetchone()
         if before and before["option_code"] in FACTIONS:
             return {"event": code, "closed": True}          # допуск меняется один раз
+        if option in FACTIONS and option != player["faction"]:
+            _check_switch(conn, season, season_id, account_id, event, option, now)
         if option == player["faction"]:
             option = "stay"
         elif option in FACTIONS:
@@ -543,7 +565,11 @@ def epilogue_for(ending: str, traces: set[str]) -> dict:
 
 
 def genesis_reached(conn, season_id: int, results: dict[str, str]) -> bool:
-    """GENESIS: в каждой метке, где есть игроки, кто-то собрал ключ D3 и кто-то — историю D9; фраза о друге выбрана ≥5."""
+    """GENESIS: ключ D3 и история D9 собраны минимум в `genesis_share_pct` % меток, где есть игроки, и фраза о друге
+    выбрана ≥5 раз. Одна молчащая метка больше не закрывает секрет для всех. Когда финал открыт, итог записан
+    (`_genesis`) и не пересчитывается: ключ без срока не должен менять уже показанный финал."""
+    if "_genesis" in results:
+        return results["_genesis"] == "yes"
     if results.get("d7_friend") in (None, scenario()["events"]["d7_friend"].get("neutral_result", "none")):
         return False
     players = _players(conn, season_id)
@@ -555,7 +581,18 @@ def genesis_reached(conn, season_id: int, results: dict[str, str]) -> bool:
         if r["account_id"] in players}
     story = {players[a]["label"] for a in _story_solved(conn, season_id, scenario()["puzzles"]["d9_story"])
              if a in players}
-    return labels <= key and labels <= story
+    need = -(-len(labels) * scenario()["genesis_share_pct"] // 100)
+    return len(labels & key) >= need and len(labels & story) >= need
+
+
+def freeze_genesis(conn, season_id: int, now: datetime | None = None) -> None:
+    """Один раз, когда финал открыт: записать, достигнут ли GENESIS."""
+    results = _results(conn, season_id)
+    if "_genesis" in results:
+        return
+    value = "yes" if genesis_reached(conn, season_id, results) else "no"
+    conn.execute("INSERT OR IGNORE INTO v4_zero_results(season_id, event_code, result, detail_json, resolved_at) VALUES (?,?,?,?,?)",
+                 (season_id, "_genesis", value, "{}", iso(now or utcnow())))
 
 
 def public_counts(conn, season_id: int, names: dict[str, str]) -> dict[str, int]:
@@ -720,6 +757,7 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
         body["experiment04"] = any(results.get(k) == v for k, v in rule["public_if"].items()) or bool(
             traces.intersection(rule["private_if"]))
     if day >= data["finale"]["day"] and _finale_open(conn, season, now):
+        freeze_genesis(conn, season_id, now)
         body["finale"] = finale(conn, season_id, account_id)
     return body
 

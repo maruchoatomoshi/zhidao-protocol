@@ -73,6 +73,7 @@
  "min_voters": 2,
  "full_share_pct": 40,
  "min_factions": 3,
+ "genesis_share_pct": 70,
  "min_public_count": 5,
  "puzzles": {
   "d3_key": {

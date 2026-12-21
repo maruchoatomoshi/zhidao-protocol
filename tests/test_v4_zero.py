@@ -626,6 +626,66 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.now = JAN(18, 3)                # день вылета: финал остаётся
         self.assertIn("finale", self.get("kid1").json())
 
+    def test_switch_is_closed_after_its_date_even_if_the_director_rewinds_the_day(self):
+        self.set_faction("kid1", "agent")
+        self.now = JAN(11)
+        self.post("architect", "/director/day", {"day": 5})
+        body = self.post("kid1", "/answer", {"event": "d6_switch", "option": "liaison"})
+        self.assertEqual(body.status_code, 409)
+        self.assertEqual(self.get("kid1").json()["faction"]["code"], "agent")
+
+    def test_switch_is_closed_once_the_kid_answered_later_days(self):
+        self.set_faction("kid1", "agent")
+        self.now = JAN(8)
+        self.post("architect", "/director/day", {"day": 8})
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d8_copy", "option": "keep"}).status_code, 200)
+        self.post("architect", "/director/day", {"day": 5})
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "liaison"}).status_code, 409)
+
+    def test_switch_refuses_a_faction_that_is_already_full(self):
+        self.set_faction("kid1", "agent")
+        for i in range(8):
+            self.run_sql("INSERT INTO v4_zero_players VALUES (1, ?, 'observer', 1, 0, ?)", (9000 + i, JAN(6).isoformat()))
+        self.now = JAN(8)
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "observer"}).status_code, 409)
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "liaison"}).status_code, 200)
+
+    def test_genesis_is_frozen_when_the_finale_opens(self):
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                for name in ("kid1", "kid2", "kid3"):
+                    zero.assign(conn, 1, self.kids[name], JAN(6))
+                    conn.execute("INSERT INTO v4_zero_solved VALUES (1, ?, 'd3_key', ?)", (self.kids[name], JAN(6).isoformat()))
+                    conn.execute("INSERT INTO v4_zero_answers VALUES (1, ?, 'd9_conclusion', 'zero', ?)",
+                                 (self.kids[name], JAN(11).isoformat()))
+                conn.execute("INSERT INTO v4_zero_results VALUES (1, 'd7_friend', 'listens', '{}', ?)", (JAN(11).isoformat(),))
+                zero.freeze_genesis(conn, 1, JAN(17))
+                conn.execute("DELETE FROM v4_zero_solved")
+            results = zero._results(conn, 1)
+            self.assertEqual(results["_genesis"], "yes")
+            self.assertTrue(zero.genesis_reached(conn, 1, results))
+        finally:
+            conn.close()
+
+    def test_genesis_needs_most_labels_not_every_one(self):
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                for label in range(1, 11):
+                    conn.execute("INSERT INTO v4_zero_players VALUES (1, ?, 'agent', ?, 0, ?)",
+                                 (9100 + label, label, JAN(6).isoformat()))
+                for label in range(1, 8):
+                    conn.execute("INSERT INTO v4_zero_solved VALUES (1, ?, 'd3_key', ?)", (9100 + label, JAN(6).isoformat()))
+                    conn.execute("INSERT INTO v4_zero_answers VALUES (1, ?, 'd9_conclusion', 'zero', ?)",
+                                 (9100 + label, JAN(11).isoformat()))
+            self.assertTrue(zero.genesis_reached(conn, 1, {"d7_friend": "listens"}))      # 7 из 10 меток
+            with immediate_transaction(conn):
+                conn.execute("DELETE FROM v4_zero_solved WHERE account_id=9107")
+            self.assertFalse(zero.genesis_reached(conn, 1, {"d7_friend": "listens"}))     # 6 из 10
+        finally:
+            conn.close()
+
     def test_genesis_needs_every_label(self):
         conn = connect_database(self.db_path)
         try:
@@ -639,7 +699,7 @@ class ZeroCampaignTests(ZeroCoreTests):
             self.assertTrue(zero.genesis_reached(conn, 1, {"d7_friend": "listens"}))
             with immediate_transaction(conn):
                 conn.execute("DELETE FROM v4_zero_answers WHERE account_id=?", (self.kids["kid2"],))
-            self.assertFalse(zero.genesis_reached(conn, 1, {"d7_friend": "listens"}))
+            self.assertFalse(zero.genesis_reached(conn, 1, {"d7_friend": "listens"}))      # 2 из 3 меток: ниже 70 %
         finally:
             conn.close()
 
