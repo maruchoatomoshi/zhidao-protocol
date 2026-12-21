@@ -555,6 +555,7 @@
     const panels = m.panels.map((pn, k) => {
       const box = h("div", "zx-panel");
       box.dataset.size = pn.size;
+      const frame = h("div", "zx-frame");                        // рисунок отдельно, реплики под ним: лица не перекрываются
       const art = h("img", "zx-panel-art");
       art.alt = "";
       art.src = `./assets/zero/memories/${pn.code}.webp`;
@@ -562,10 +563,11 @@
         art.remove();
         box.classList.add("is-missing");
         const who = pn.lines.map((i) => m.lines[i].who).find((w) => POSES[w]);
-        if (who) { const face = h("img", "zx-panel-face"); face.alt = ""; face.src = `./assets/zero/portraits/${POSES[who][k % POSES[who].length]}.webp`; box.prepend(face); }
+        if (who) { const face = h("img", "zx-panel-face"); face.alt = ""; face.src = `./assets/zero/portraits/${POSES[who][k % POSES[who].length]}.webp`; frame.prepend(face); }
       });
-      box.append(art);
-      if (pn.sfx) box.append(h("span", "zx-sfx", pn.sfx));
+      frame.append(art);
+      if (pn.sfx) frame.append(h("span", "zx-sfx", pn.sfx));
+      box.append(frame);
       const talk = h("div", "zx-talk");
       pn.lines.forEach((li, n) => {
         const line = m.lines[li];
