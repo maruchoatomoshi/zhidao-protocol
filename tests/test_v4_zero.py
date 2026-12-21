@@ -258,7 +258,8 @@ class ZeroCoreTests(unittest.TestCase):
     def test_scenario_is_consistent(self):
         data = zero.scenario()
         only_some = {"d9_second_key": {"netrunner"}, "d10_share": {"liaison"},
-                     "d8_dat_stamps": {"netrunner"}, "d8_order": {"observer"}}
+                     "d8_dat_stamps": {"netrunner"}, "d8_order": {"observer"},
+                     "d9_agent_log": {"agent"}, "d10_power": {"engineer"}}
         for code, event in data["events"].items():
             for faction in zero.FACTIONS:
                 expected = faction in only_some.get(code, set(zero.FACTIONS))
@@ -440,6 +441,21 @@ class ZeroCampaignTests(ZeroCoreTests):
         sizes = {"agent": 6, "engineer": 6, "netrunner": 6, "liaison": 6, "observer": 6}
         self.assertTrue(zero.tally(votes, sizes, **{**RULES, "min_voters": 2})["neutral"])
         self.assertFalse(zero.tally(votes, sizes, **{**RULES, "min_voters": 1})["neutral"])
+
+    def test_agent_and_engineer_have_their_own_tasks(self):
+        self.set_faction("kid1", "agent")
+        self.set_faction("kid2", "engineer")
+        self.now = JAN(11)          # 11 января по Хайнаню: дни 9 и 10
+        self.assertEqual(self.post("kid1", "/answer", {"event": "d9_agent_log", "option": "out"}).status_code, 200)
+        self.assertNotIn("agent_sharp", self.traces("kid1"))
+        self.post("kid1", "/answer", {"event": "d9_agent_log", "option": "door"})
+        self.assertIn("agent_sharp", self.traces("kid1"))
+        self.assertEqual(self.post("kid2", "/answer", {"event": "d9_agent_log", "option": "door"}).status_code, 404)
+        self.post("kid2", "/answer", {"event": "d10_power", "option": "extra"})
+        self.assertIn("engineer_found", self.traces("kid2"))
+        self.now = JAN(16)
+        self.assertIn("Ты нашёл лишний источник питания", self.get("kid2").json()["echoes"][0]["text_ru"])
+        self.assertIn("Ты заметил запись", self.get("kid1").json()["echoes"][0]["text_ru"])
 
     def test_faction_switch_happens_once(self):
         self.set_faction("kid1", "agent")
