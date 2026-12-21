@@ -17,6 +17,12 @@ from .seasons import SeasonValidationError
 ATTEMPTS_PER_MINUTE = 12
 
 
+class MemoryPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: str = Field(min_length=1, max_length=40)
+    reaction: str = Field(min_length=1, max_length=40)
+
+
 class AnswerPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     event: str = Field(min_length=1, max_length=40)
@@ -124,6 +130,14 @@ def register_zero(app, current_principal, csrf_principal):
             if body.get("closed"):
                 raise HTTPException(409, "Этот выбор уже закрыт.")
             return body
+
+    @app.post("/api/v4/zero/memory")
+    def zero_memory(payload: MemoryPayload, principal=Depends(csrf_principal)):
+        throttle(principal.account_id)
+        with database() as conn:
+            season_id = player_season(conn, principal.account_id)
+            with immediate_transaction(conn):
+                return zero.memory_react(conn, principal.account_id, season_id, payload.code, payload.reaction)
 
     @app.post("/api/v4/zero/ghosts")
     def zero_ghost(payload: GhostPayload, principal=Depends(csrf_principal)):

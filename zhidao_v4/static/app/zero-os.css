@@ -353,3 +353,6 @@ body { background: linear-gradient(#010a1ad9, #02163cf2 60%, #010a1af5), url(./o
 .zx-secret.has-paper .zx-sub { margin-inline: 17% 9%; }
 .zx-secret.has-paper .zx-hint { margin-right: 23%; }
 .zx-role img { width: 56px; height: 56px; }
+
+/* Воспоминание: кадр поверх фона героя; если картинки нет, остаётся обычная подкраска. Тёплое стекло: приглушённые тона. */
+.zx-vn-bg.is-memory { background: linear-gradient(#000a1a80, #000a1ab3), var(--frame, none) center / cover, var(--scene, url(./os-1.9/bg.jpg)) center / cover; filter: saturate(.82); }

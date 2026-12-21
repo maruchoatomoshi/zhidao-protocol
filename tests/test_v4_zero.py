@@ -457,6 +457,31 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertIn("Ты нашёл лишний источник питания", self.get("kid2").json()["echoes"][0]["text_ru"])
         self.assertIn("Ты заметил запись", self.get("kid1").json()["echoes"][0]["text_ru"])
 
+    def test_memories_open_by_day_and_change_nothing(self):
+        memories = zero.scenario()["memories"]
+        self.assertEqual(len(memories), 8)
+        self.assertEqual(len({m["code"] for m in memories}), 8)
+        self.now = JAN(6)           # день 3
+        self.assertEqual([m["code"] for m in self.get("kid1").json()["memories"]], ["xiaozhi_quiet"])
+        self.assertEqual(self.post("kid1", "/memory", {"code": "mu_night", "reaction": "care"}).status_code, 409)
+        self.assertEqual(self.post("kid1", "/memory", {"code": "NOPE", "reaction": "x"}).status_code, 404)
+        self.assertEqual(self.post("kid1", "/memory", {"code": "xiaozhi_quiet", "reaction": "x"}).status_code, 400)
+        body = self.post("kid1", "/memory", {"code": "xiaozhi_quiet", "reaction": "need"}).json()
+        self.assertIn("Спасибо", body["reply_ru"])
+        again = self.post("kid1", "/memory", {"code": "xiaozhi_quiet", "reaction": "more"}).json()
+        self.assertEqual(again["reaction"], "need")           # первая реакция остаётся
+        shown = self.get("kid1").json()["memories"][0]
+        self.assertEqual((shown["my_reaction"], shown["reply_ru"] is not None), ("need", True))
+        self.assertNotIn("reply_ru", shown["reactions"][0])
+        conn = connect_database(self.db_path)
+        try:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM v4_zero_answers WHERE event_code NOT LIKE 'memory:%'").fetchone()[0], 0)
+            self.assertFalse({s for s in zero.traces_of(conn, 1, self.kids["kid1"])} - {"voted_d3"})
+        finally:
+            conn.close()
+        self.now = JAN(16)
+        self.assertEqual(len(self.get("kid1").json()["memories"]), 8)
+
     def test_faction_switch_happens_once(self):
         self.set_faction("kid1", "agent")
         self.now = JAN(8)

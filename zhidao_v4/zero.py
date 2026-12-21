@@ -41,6 +41,10 @@ def scenario() -> dict:
     data = json.loads(SCENARIO_PATH.read_text(encoding="utf-8"))
     if set(data["factions"]) != set(FACTIONS):
         raise ValueError("zero_scenario.json: допуски должны быть ровно пять")
+    for memory in data.get("memories", []):
+        if memory["hero"] not in data["senders"] or not memory["lines"] or len(memory["reactions"]) != 2 \
+                or any(line["who"] not in data["senders"] for line in memory["lines"]):
+            raise ValueError(f"zero_scenario.json: воспоминание {memory['code']} описано неверно")
     if not 3 <= data["labels"] <= 20:
         raise ValueError("zero_scenario.json: меток от 3 до 20")
     for key in ("min_voters", "full_share_pct", "min_factions", "min_public_count"):
@@ -279,6 +283,51 @@ def all_traces(conn, season_id: int) -> dict[int, set[str]]:
         if row["account_id"] in traces:
             traces[row["account_id"]].add("solved:" + row["puzzle_code"])
     return traces
+
+
+MEMORY_PREFIX = "memory:"
+
+
+def memory_react(conn, account_id: int, season_id: int, code: str, reaction: str,
+                 now: datetime | None = None) -> dict:
+    """Сцена-воспоминание героя: ребёнок выбрал реакцию. Первая реакция остаётся, повтор безвреден. Голоса,
+    итоги и печати это не трогает: запись лежит под ключом memory:<код>, которого нет среди событий сценария."""
+    season = authorize(conn, account_id, season_id, write=True)
+    item = next((m for m in scenario()["memories"] if m["code"] == code), None)
+    if item is None:
+        raise CaseError("Такого воспоминания нет.", 404)
+    if item["day"] > campaign_day(conn, season, now):
+        raise CaseError("Это воспоминание ещё не открылось.", 409)
+    chosen = next((r for r in item["reactions"] if r["code"] == reaction), None)
+    if chosen is None:
+        raise CaseError("Такой реакции нет.", 400)
+    assign(conn, season_id, account_id, now)
+    conn.execute(
+        """INSERT INTO v4_zero_answers(season_id, account_id, event_code, option_code, answered_at) VALUES (?,?,?,?,?)
+           ON CONFLICT(season_id, account_id, event_code) DO NOTHING""",
+        (season_id, account_id, MEMORY_PREFIX + code, reaction, iso(now or utcnow())))
+    mine = conn.execute("SELECT option_code FROM v4_zero_answers WHERE season_id=? AND account_id=? AND event_code=?",
+                        (season_id, account_id, MEMORY_PREFIX + code)).fetchone()["option_code"]
+    return {"code": code, "reaction": mine,
+            "reply_ru": next(r["reply_ru"] for r in item["reactions"] if r["code"] == mine)}
+
+
+def memories_view(conn, season_id: int, account_id: int, day: int) -> list[dict]:
+    mine = {r["event_code"][len(MEMORY_PREFIX):]: r["option_code"] for r in conn.execute(
+        "SELECT event_code, option_code FROM v4_zero_answers WHERE season_id=? AND account_id=? AND event_code LIKE ?",
+        (season_id, account_id, MEMORY_PREFIX + "%"))}
+    out = []
+    for m in scenario()["memories"]:
+        if m["day"] > day:
+            continue
+        item = {k: m[k] for k in ("code", "day", "hero", "title_ru", "frame", "lines")}
+        item["reactions"] = [{"code": r["code"], "label_ru": r["label_ru"]} for r in m["reactions"]]
+        reaction = mine.get(m["code"])
+        if reaction:
+            item["my_reaction"] = reaction
+            item["reply_ru"] = next((r["reply_ru"] for r in m["reactions"] if r["code"] == reaction), None)
+        out.append(item)
+    return out
 
 
 def traces_of(conn, season_id: int, account_id: int) -> set[str]:
@@ -737,6 +786,7 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
     body = {"season_id": season_id, "day": day,
             "faction": {"code": faction_code, "name_ru": faction["name_ru"], "icon": faction["icon"]},
             "events": events, "puzzles": puzzles}
+    body["memories"] = memories_view(conn, season_id, account_id, day)
     if day >= data["letters_day"]:
         body["letter"] = dict(data["letters"][faction_code])
     body["senders"] = data["senders"]

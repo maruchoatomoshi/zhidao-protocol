@@ -523,6 +523,116 @@
     return wrap;
   }
 
+  // Сцена-воспоминание героя: короткая новелла с кадром, в конце две реакции. Ничего не решает в игре.
+  async function reactMemory(code, reaction) {
+    if (busy) return;
+    busy = true;
+    try {
+      await api("/api/v4/zero/memory", { method: "POST", body: { code, reaction } });
+      await refresh();
+    } catch (error) {
+      flash[`memory:${code}`] = error.message;
+    } finally {
+      busy = false;
+      paint(false);
+    }
+  }
+
+  function memoryView(code) {
+    clearInterval(novelTimer);
+    const m = (data.memories || []).find((x) => x.code === code);
+    if (!m) { view = { kind: "hub" }; return hubView(); }
+    const wrap = h("section", "zx-vn");
+    wrap.dataset.who = m.hero;
+    const bg = h("div", "zx-vn-bg is-memory");
+    bg.style.setProperty("--frame", `url(./assets/zero/memories/${m.frame}.webp)`);
+    const stage = h("div", "zx-vn-stage");
+    const topbar = h("div", "zx-vn-top");
+    const back = h("button", "zx-back", "‹");
+    back.type = "button";
+    back.setAttribute("aria-label", "Назад к контактам");
+    back.addEventListener("click", () => { clearInterval(novelTimer); view = { kind: "hub" }; paint(true); });
+    topbar.append(back, h("span", "zx-vn-title", `ДЕНЬ ${pad2(m.day)} · ${m.title_ru}`));
+    const dialog = h("div", "zx-dialog");
+    const name = h("div", "zx-name");
+    const line = h("div", "zx-line");
+    const next = h("span", "zx-next", "▼");
+    next.setAttribute("aria-hidden", "true");
+    dialog.append(name, line, next);
+    wrap.append(bg, stage, topbar, dialog);
+    let i = m.my_reaction ? m.lines.length - 1 : -1;
+    let typing = false;
+    let pose = 0;
+    const portrait = (who) => {
+      stage.replaceChildren();
+      if (!POSES[who] && who !== "asya") return;      // у Сяочжи и ZERO портрета нет: говорит кадр
+      if (who === "asya") { const wings = h("img", "zx-wings"); wings.alt = ""; wings.src = "./assets/zero/portraits/asya-wings.webp"; stage.append(wings); }
+      const img = h("img", `zx-portrait${POSES[who] ? "" : " is-svg"}`);
+      img.alt = "";
+      img.src = POSES[who] ? `./assets/zero/portraits/${POSES[who][pose % POSES[who].length]}.webp` : "./assets/zero/asya.svg";
+      stage.append(img);
+    };
+    const finish = () => { typing = false; clearInterval(novelTimer); wrap.classList.remove("is-talking"); next.hidden = false; };
+    const say = (b) => {
+      line.replaceChildren();
+      name.textContent = nameOf(b.who);
+      line.setAttribute("aria-label", [b.zh, b.pinyin, b.ru].filter(Boolean).join(" "));
+      if (b.zh) line.append(h("span", "zx-zh", b.zh));
+      if (b.pinyin) line.append(h("span", "zx-pin", b.pinyin));
+      const ru = h("span", "zx-ru");
+      const shown = h("span"), rest = h("span", "zx-rest");
+      ru.append(shown, rest);
+      line.append(ru);
+      const text = b.ru || "";
+      if (!motionOn() || !text) { shown.textContent = text; return finish(); }
+      typing = true; next.hidden = true; wrap.classList.add("is-talking");
+      let n = 0;
+      rest.textContent = text;
+      novelTimer = setInterval(() => {
+        n += 2;
+        shown.textContent = text.slice(0, n);
+        rest.textContent = text.slice(n);
+        if (n >= text.length) finish();
+      }, 26);
+    };
+    const finale = () => {
+      dialog.hidden = true;
+      const box = h("div", m.my_reaction ? "zx-vn-end" : "zx-choices");
+      if (m.my_reaction) {
+        box.append(h("p", "", m.reply_ru || "Сцена окончена"));
+        const leave = h("button", "zx-gold", "К контактам");
+        leave.type = "button";
+        leave.addEventListener("click", () => { view = { kind: "hub" }; paint(true); });
+        box.append(leave);
+      } else {
+        m.reactions.forEach((r) => {
+          const c = h("button", "zx-chip", r.label_ru);
+          c.type = "button";
+          c.addEventListener("click", () => reactMemory(m.code, r.code));
+          box.append(c);
+        });
+      }
+      const err = flash[`memory:${m.code}`];
+      if (err) { const e = h("p", "zx-error", err); e.setAttribute("role", "alert"); box.append(e); }
+      wrap.append(box);
+    };
+    const advance = () => {
+      if (typing) { finish(); return; }
+      if (wrap.querySelector(".zx-choices, .zx-vn-end")) return;
+      i += 1;
+      if (i >= m.lines.length) { finale(); return; }
+      if (i > 0 && m.lines[i].who === m.lines[i - 1].who) pose += 1;
+      portrait(m.lines[i].who);
+      say(m.lines[i]);
+    };
+    dialog.addEventListener("click", advance);
+    dialog.tabIndex = 0;
+    dialog.setAttribute("role", "button");
+    dialog.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); advance(); } });
+    advance();
+    return wrap;
+  }
+
   // --- панели ------------------------------------------------------------------------------------------
 
   function finaleCard(f) {
@@ -609,6 +719,24 @@
     });
     wrap.append(list);
     if (!list.children.length) wrap.append(h("p", "zx-empty", "Новых сообщений нет. Загляни позже."));
+    const mems = data.memories || [];
+    if (mems.length) {
+      wrap.append(h("p", "zx-sub", "ВОСПОМИНАНИЯ"));
+      const box = h("div", "zx-contacts");
+      mems.slice().sort((a, b) => b.day - a.day).forEach((m) => {
+        const row = h("button", "zx-row");
+        row.type = "button";
+        const mid = h("div");
+        mid.append(h("b", "", m.title_ru), h("small", "", nameOf(m.hero)));
+        const meta = h("div", "zx-meta");
+        meta.append(h("span", "zx-kind", "ВОСПОМИНАНИЕ"), h("span", "", `ДЕНЬ ${pad2(m.day)}`));
+        if (!m.my_reaction) meta.append(h("span", "zx-badge", "!"));
+        row.append(avatar(m.hero), mid, meta);
+        row.addEventListener("click", () => { view = { kind: "memory", code: m.code }; paint(true); });
+        box.append(row);
+      });
+      wrap.append(box);
+    }
     return wrap;
   }
 
@@ -833,7 +961,7 @@
   function paint(animate) {
     root.dataset.glitch = String(glitchLevel());
     const inScene = tab === "link" && data && view.kind !== "hub";
-    root.classList.toggle("is-vn", Boolean(inScene && view.kind === "novel"));
+    root.classList.toggle("is-vn", Boolean(inScene && (view.kind === "novel" || view.kind === "memory")));
     paintTop();
     paintNav();
     let content;
@@ -843,6 +971,7 @@
     else if (tab === "stamps") content = stampsPanel();
     else if (view.kind === "chat") content = chatView(view.code);
     else if (view.kind === "novel") content = novelView(view.code);
+    else if (view.kind === "memory") content = memoryView(view.code);
     else content = hubView();
     const st = viewBox.scrollTop;
     if (animate && motionOn()) { content.classList.add("zx-view-in"); }
