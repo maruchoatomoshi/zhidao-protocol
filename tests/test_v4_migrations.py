@@ -84,6 +84,16 @@ class V4MigrationTests(unittest.TestCase):
                 "0025_smuggle_market.sql",
                 "0026_drop_disabled_at_scope_rooms.sql",
                 "0027_beacons.sql",
+                "0028_campaign.sql",
+                "0029_finale.sql",
+                "0030_capture_stats.sql",
+                "0031_notices.sql",
+                "0032_game_participation.sql",
+                "0033_campaigns.sql",
+                "0034_daily_chinese.sql",
+                "0035_map_places.sql",
+                "0036_royale_score_mode.sql",
+                "0037_zero_core.sql",
             ],
         )
         self.assertEqual(second, [])
@@ -209,6 +219,16 @@ print(json.dumps({
                 "0025_smuggle_market.sql",
                 "0026_drop_disabled_at_scope_rooms.sql",
                 "0027_beacons.sql",
+                "0028_campaign.sql",
+                "0029_finale.sql",
+                "0030_capture_stats.sql",
+                "0031_notices.sql",
+                "0032_game_participation.sql",
+                "0033_campaigns.sql",
+                "0034_daily_chinese.sql",
+                "0035_map_places.sql",
+                "0036_royale_score_mode.sql",
+                "0037_zero_core.sql",
             ],
         )
         self.assertEqual(payload["health"]["status"], "ok")

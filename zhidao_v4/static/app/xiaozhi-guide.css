@@ -13,3 +13,5 @@
 .xg-row .xg-next { background: #ffd45a; border-color: #ffd45a; color: #2a1c00; font-weight: 700; }
 .xg-count { margin-left: auto; color: #cfe0ff; font-size: 12px; }
 @media (max-height: 620px) { .xg-bot { width: 130px; height: 112px; } }
+.xg-count { white-space: nowrap; }
+@media (max-width: 360px) { .xg-row { gap: 6px; } .xg-row button { padding: 0 11px; } }
