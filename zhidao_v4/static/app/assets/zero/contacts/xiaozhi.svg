@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54">
+<defs>
+<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fbffff"/><stop offset=".52" stop-color="#4b8fbb"/><stop offset="1" stop-color="#b0eaff"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="white"/><stop offset=".4" stop-color="#80fff6"/><stop offset="1" stop-color="#00d9d2"/></linearGradient>
+<radialGradient id="sea" cx=".5" cy=".96" r=".92"><stop stop-color="#1364ba"/><stop offset=".62" stop-color="#041932"/><stop offset="1" stop-color="#124572"/></radialGradient>
+<linearGradient id="light" x2="0" y2="1"><stop stop-color="white" stop-opacity=".56"/><stop offset="1" stop-color="#97e6ff" stop-opacity=".04"/></linearGradient>
+
+</defs>
+<circle cx="27" cy="27" r="26" fill="url(#sea)" stroke="url(#rim)" stroke-width="1.6"/>
+<path d="M27 17v-6" stroke="white" stroke-width="2"/><circle cx="27" cy="10" r="3" fill="#ffcf60"/>
+<rect x="6" y="23" width="42" height="11" rx="4" fill="url(#ice)"/>
+<rect x="10" y="15" width="34" height="26" rx="11" fill="url(#ice)" stroke="#002351" stroke-width="1.5"/>
+<rect x="14" y="19" width="26" height="17" rx="8" fill="#061936"/>
+<path d="M21 25v4m12-4v4m-8 1q2 3 4 0" fill="none" stroke="#7bfffa" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M5 22C10 -3 44 -3 49 22Q27 17 5 22Z" fill="url(#light)"/>
+<path d="M13 45Q27 55 41 45" fill="none" stroke="#adffff" stroke-opacity=".55"/>
+</svg>
