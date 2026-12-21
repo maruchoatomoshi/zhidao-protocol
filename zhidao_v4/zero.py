@@ -655,6 +655,13 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
         "SELECT event_code, option_code FROM v4_zero_answers WHERE season_id=? AND account_id=?", (season_id, account_id))}
     faction_code = player["faction"]
     faction = data["factions"][faction_code]
+    neutral_codes = set()
+    for r in conn.execute("SELECT event_code, detail_json FROM v4_zero_results WHERE season_id=?", (season_id,)):
+        try:
+            if json.loads(r["detail_json"]).get("neutral"):
+                neutral_codes.add(r["event_code"])
+        except ValueError:
+            continue
     events = []
     for code, event in data["events"].items():
         if event["day"] > day or not _event_open(conn, season, event, day, now) \
@@ -687,6 +694,11 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
             item["reply"] = dict(chosen["reply"])
         if code in results:
             item["result"] = results[code]
+            if event["kind"] in ("vote", "poll") and (code in neutral_codes or (
+                    event["kind"] == "poll" and results[code] == event.get("neutral_result"))):
+                item["neutral"] = True              # итог набрался «по умолчанию», а не голосами
+                if event.get("neutral_ru"):
+                    item["neutral_ru"] = event["neutral_ru"]
         if event.get("public_summary"):
             item["summary"] = _summary(conn, season_id, code)
         events.append(item)

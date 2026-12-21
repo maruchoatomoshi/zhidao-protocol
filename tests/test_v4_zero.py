@@ -387,6 +387,14 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.now = JAN(14)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d4_file", "option": "deleted"}).status_code, 409)
 
+    def test_a_neutral_result_is_told_as_neutral_not_as_a_winner(self):
+        self.now = JAN(13)                      # голосов нет вовсе: d11_key уходит в нейтральный итог «architect»
+        events = self.events("kid1")
+        self.assertEqual(events["d11_key"]["result"], "architect")
+        self.assertTrue(events["d11_key"]["neutral"])
+        self.assertIn("Архитектор", events["d11_key"]["neutral_ru"])
+        self.assertTrue(events["d3_choice"]["neutral"])
+
     def test_reply_to_the_file_depends_on_the_faction(self):
         self.set_faction("kid1", "agent")
         self.now = JAN(7)

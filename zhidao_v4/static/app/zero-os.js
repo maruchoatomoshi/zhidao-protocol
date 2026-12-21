@@ -229,9 +229,13 @@
     saved: "Копия сохранена", destroyed: "Копия уничтожена", architect: "Передано Архитектору",
     none: "Общей фразы пока нет", mu: "Сторона МЮ", zero: "Сторона ZERO", control: "CONTROL",
   };
-  function resultLine(e) {
+  function resultText(e, fallback) {
+    if (e.neutral && e.neutral_ru) return e.neutral_ru;
     const o = e.options.find((x) => x.code === e.result);
-    return h("p", "zx-result", `Итог смены: ${o ? o.label_ru : (RESULT_RU[e.result] || "подведён")}`);
+    return `Итог смены: ${o ? o.label_ru : (RESULT_RU[e.result] || fallback)}`;
+  }
+  function resultLine(e) {
+    return h("p", "zx-result", resultText(e, "подведён"));
   }
 
   function summaryList(e) {
@@ -363,7 +367,7 @@
       else if (r.ru) sentences(r.ru).forEach((p) => out.push({ who: code, ru: p }));
     }
     if (e.result_card) out.push({ who: e.result_card.sender, ru: e.result_card.ru });
-    if (e.result) out.push({ who: "system", ru: `Итог смены: ${(e.options.find((x) => x.code === e.result) || {}).label_ru || RESULT_RU[e.result] || "подведён"}` });
+    if (e.result) out.push({ who: "system", ru: resultText(e, "подведён") });
     return out;
   }
 
@@ -558,8 +562,7 @@
     box.append(h("p", "zx-hint", "Ничего страшного: смена справилась без тебя. Вот что произошло."));
     const list = h("ul", "zx-summary");
     missed.slice(0, 6).forEach((e) => {
-      const o = e.options.find((x) => x.code === e.result);
-      const outcome = e.result ? (o ? o.label_ru : (RESULT_RU[e.result] || "итог подведён")) : "этот выбор закрыт";
+      const outcome = e.result ? resultText(e, "итог подведён").replace(/^Итог смены: /, "") : "этот выбор закрыт";
       const li = h("li");
       li.append(h("b", "", `ДЕНЬ ${pad2(e.day)} · ${e.title_ru}`), document.createTextNode(` — ${outcome}`));
       list.append(li);
