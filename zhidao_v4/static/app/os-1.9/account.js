@@ -453,6 +453,17 @@ window.account19 = (() => {
     deskSet(enabled)
     el('admin19').hidden=!grants.some(r=>r.season_id===null && ['architect','system_admin'].includes(r.code))
   }
+  async function zeroBadge(key,sid){        // значок допуска ZERO: виден после финала, ошибка его просто не показывает
+    const box=el('badge19')
+    box.hidden=true
+    try{
+      const {badge}=await api('zero/passport')
+      if(key!==revision||current?.id!==sid||!badge)return
+      box.firstElementChild.textContent=badge.title_ru
+      box.lastElementChild.textContent=badge.text_ru
+      box.hidden=false
+    }catch(e){}
+  }
   async function wallet(){
     const key=++revision
     const previous=current
@@ -490,6 +501,7 @@ window.account19 = (() => {
       el('rep19').textContent=money.rep
       el('scans19').textContent=money.scans
       el('wallet19').hidden=false
+      zeroBadge(key,current.id)
       message('state19',({active:'Сезон открыт',draft:'Черновик сезона',closed:'Сезон завершён',archived:'Архив'})[current.status]||'Данные сезона')
     }catch(e){
       if(key!==revision)return

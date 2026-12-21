@@ -806,6 +806,23 @@ def _evening_open(conn, season, rule: dict, now: datetime | None) -> bool:
     return is_past(conn, season, rule["day"], now, rule["open_hour"])
 
 
+def passport_badge(conn, account_id: int, season_id: int, now: datetime | None = None) -> dict | None:
+    """Значок допуска для паспорта: только после финала и только тому, кто сам играл сюжет. Ничего не пишет."""
+    season = authorize(conn, account_id, season_id)
+    config = scenario()["passport"]
+    player = conn.execute("SELECT faction FROM v4_zero_players WHERE season_id=? AND account_id=?",
+                          (season_id, account_id)).fetchone()
+    badge = config["badges"].get(player["faction"]) if player else None
+    if badge is None or not _finale_open(conn, season, now):
+        return None
+    events = scenario()["events"]
+    answered = sum(1 for r in conn.execute("SELECT event_code FROM v4_zero_answers WHERE season_id=? AND account_id=?",
+                                           (season_id, account_id)) if r["event_code"] in events)
+    if answered < config["min_answers"]:
+        return None
+    return {"faction": player["faction"], **{k: v for k, v in badge.items() if k != "reviewed"}}
+
+
 def _finale_open(conn, season, now: datetime | None) -> bool:
     return _evening_open(conn, season, scenario()["finale"], now)
 

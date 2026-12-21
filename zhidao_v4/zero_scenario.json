@@ -1690,5 +1690,18 @@
    "pinyin": "wǒ zài kàn. nǐ yě zài kàn ma?"
   }
  },
- "letters_day": 2
+ "letters_day": 2,
+ "passport": {
+  "min_answers": 6,
+  "note": "Значок в паспорте за прохождение сюжета: финал открыт, ребёнок ответил минимум на min_answers событий. Пока только допуск «Агент». Китайский не проверен носителем.",
+  "badges": {
+   "agent": {
+    "title_ru": "ZERO · Агент",
+    "text_ru": "Прошёл(ла) сюжет ZERO в допуске «Агент»",
+    "zh": "特工",
+    "pinyin": "tègōng",
+    "reviewed": false
+   }
+  }
+ }
 }

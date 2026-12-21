@@ -103,6 +103,17 @@ def register_zero(app, current_principal, csrf_principal):
             with immediate_transaction(conn):
                 return zero.view(conn, principal.account_id, season_id)
 
+    @app.get("/api/v4/zero/passport")
+    def zero_passport(principal=Depends(current_principal)):
+        with database() as conn:
+            season_id = campus.active_season_id(conn, principal.account_id)
+            if season_id is None or can_manage(conn, principal.account_id, season_id):
+                return {"badge": None}
+            try:
+                return {"badge": zero.passport_badge(conn, principal.account_id, season_id)}
+            except CaseError:
+                return {"badge": None}
+
     @app.post("/api/v4/zero/answer")
     def zero_answer(payload: AnswerPayload, principal=Depends(csrf_principal)):
         throttle(principal.account_id)

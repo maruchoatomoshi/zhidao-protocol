@@ -403,6 +403,34 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(body["reply_ru"], "Если найдёшь ещё записи, сохрани их.")
         self.assertEqual(self.events("kid1")["d4_file"]["reply_ru"], body["reply_ru"])
 
+    def test_passport_badge_for_agents_who_played_to_the_finale(self):
+        self.set_faction("kid1", "agent")
+        self.set_faction("kid2", "agent")
+        self.set_faction("kid3", "engineer")
+        codes = list(zero.scenario()["events"])[:6]
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                for code in codes:
+                    for who in ("kid1", "kid3"):
+                        conn.execute("INSERT INTO v4_zero_answers(season_id, account_id, event_code, option_code, answered_at)"
+                                     " VALUES (1,?,?,?,?)", (self.kids[who], code, "x", "2027-01-10T00:00:00Z"))
+                conn.execute("INSERT INTO v4_zero_answers(season_id, account_id, event_code, option_code, answered_at)"
+                             " VALUES (1,?,?,?,?)", (self.kids["kid2"], codes[0], "x", "2027-01-10T00:00:00Z"))
+        finally:
+            conn.close()
+
+        def badge(who):
+            return self.get(who, "/api/v4/zero/passport").json()["badge"]
+        self.now = JAN(16, 12)
+        self.assertIsNone(badge("kid1"))                       # финал ещё не открыт
+        self.now = JAN(17, 12)
+        found = badge("kid1")
+        self.assertEqual((found["faction"], found["title_ru"]), ("agent", "ZERO · Агент"))
+        self.assertNotIn("reviewed", found)
+        self.assertIsNone(badge("kid2"))                       # агент, но почти не играл
+        self.assertIsNone(badge("kid3"))                       # другой допуск: значка пока нет
+
     def test_faction_switch_happens_once(self):
         self.set_faction("kid1", "agent")
         self.now = JAN(8)
