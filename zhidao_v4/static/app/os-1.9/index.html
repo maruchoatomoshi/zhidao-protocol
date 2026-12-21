@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=contain"><meta name="theme-color" content="#052445"><title>ZHIDAO OS 1.9 · 海南</title><link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="intro.css"><script src="motion-kit.js"></script><script src="intro-schedule.js"></script><script src="intro-sound.js"></script><script src="intro.js"></script><link rel="stylesheet" href="account.css">
 <link rel="stylesheet" href="../xiaozhi.css?v=6a394bffe6">
-<link rel="stylesheet" href="../xiaozhi-guide.css?v=e2ce9ba114"><link rel="stylesheet" href="../zero-bridge.css?v=95f91a5cbf"><link rel="stylesheet" href="../zero-ring.css?v=8b8ab3e6d3"><script defer src="../zero-ring.js?v=6dee046b45"></script><script defer src="max-web-app.js"></script><script defer src="../live-walls.js?v=d8249e0368"></script><script defer src="account.js"></script><script defer src="../zero-bridge.js?v=dbd8ca5708"></script>
+<link rel="stylesheet" href="../xiaozhi-guide.css?v=e2ce9ba114"><link rel="stylesheet" href="../zero-bridge.css?v=95f91a5cbf"><link rel="stylesheet" href="../zero-ring.css?v=8b8ab3e6d3"><script defer src="../zero-ring.js?v=6dee046b45"></script><script defer src="max-web-app.js"></script><script defer src="../live-walls.js?v=0e93674e0a"></script><script defer src="../pass-card.js?v=30ef30b651"></script><script defer src="account.js"></script><script defer src="../zero-bridge.js?v=dbd8ca5708"></script>
 <script defer src="../xiaozhi-3d.js?v=123d62b804"></script>
-<script defer src="../xiaozhi-guide.js?v=0391146cdf"></script></head>
+<script defer src="../xiaozhi-guide.js?v=0391146cdf"></script><link rel="stylesheet" href="../pass-card.css?v=2a42b548f8"></head>
 <body><div id="appIntro" class="app-intro" aria-hidden="true"></div><section id="login19" class="veil19" aria-labelledby="title19">
  <div class="card19">
   <img class="seal19" src="zhidao-dragon-logo-256.png" alt="">
@@ -27,13 +27,24 @@
 </section>
 <dialog id="passport19" class="card19" aria-labelledby="holder19">
  <button id="close19" aria-label="Закрыть профиль">×</button>
- <div class="tag19">通行证　/　ЛИЧНЫЙ ПРОПУСК</div>
- <img class="seal19" src="zhidao-dragon-logo-256.png" alt="">
- <h2 id="holder19"></h2>
- <strong id="role19"></strong><small id="serial19"></small>
+ <div class="pc19">
+  <div class="pc19-card" id="pcard19" role="button" tabindex="0" aria-label="Карточка участника, нажми, чтобы перевернуть">
+   <div class="pc19-side"><canvas width="320" height="500"></canvas><div class="pc19-in">
+    <div class="pc19-brand">ZHIDAO PROTOCOL<small>海南 · ХАЙНАНЬ</small></div>
+    <div class="pc19-medal"><img src="zhidao-dragon-logo-256.png" alt=""></div><img class="pc19-cup" alt="" hidden>
+    <h2 id="holder19"></h2><strong id="role19"></strong>
+    <div class="pc19-stats"><span>REP<b id="rep19">—</b></span><span>Звёзды<b id="points19">—</b></span><span>Кубки<b id="pcups19">—</b></span></div>
+    <div class="pc19-foot"><small id="serial19"></small><i>知<br>道</i></div></div></div>
+   <div class="pc19-side back"><canvas width="320" height="500"></canvas><div class="pc19-in">
+    <div class="pc19-brand">ФРАЗА ДНЯ<small>旅行汉语</small></div>
+    <div class="pc19-say"><b></b><small></small><small></small></div>
+    <div class="pc19-foot"><small>Нажми, чтобы перевернуть</small><i>加<br>油</i></div></div></div>
+  </div>
+  <div class="pc19-skins" id="pskins19" role="group" aria-label="Вид карточки"></div>
+ </div>
  <select id="season19" aria-label="Сезон" hidden></select>
  <p id="state19" role="status"></p>
- <div id="wallet19" hidden><span>Звёзды<b id="points19"></b></span><span>REP<b id="rep19"></b></span><span>Сканы<b id="scans19"></b></span></div>
+ <div id="wallet19" hidden><span>Сканы<b id="scans19"></b></span></div>
  <div id="badge19" hidden><i class="badge19-art"></i><span><b></b><small></small></span></div>
  <a href="/app/" class="gold">Открыть сезон</a>
  <a href="/architect/" id="admin19" hidden>Панель Архитектора</a>

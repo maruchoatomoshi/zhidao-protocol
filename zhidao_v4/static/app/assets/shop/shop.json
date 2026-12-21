@@ -7,10 +7,13 @@
   "stock_max": 5,
   "cosmetic_price_min": 20,
   "cosmetic_price_max": 60,
-  "standing": ["wp_live_market", "wp_live_karst", "wp_live_city", "wp_live_reef", "snd_xiaozhi"],
+  "standing": ["card_lantern", "card_orbit", "card_wave", "wp_live_market", "wp_live_karst", "wp_live_city", "wp_live_reef", "snd_xiaozhi"],
   "items": [
     {"code": "walk", "kind": "coupon", "slot": null, "price": 120, "name_ru": "+30 минут свободы", "note_ru": "Гасит вожатый, когда вы отпрашиваетесь."},
 
+    {"code": "card_lantern", "kind": "cosmetic", "slot": "card", "price": 40, "name_ru": "Карточка «Праздник фонарей»", "note_ru": "Красный шёлк, фонари и цветущая слива."},
+    {"code": "card_orbit", "kind": "cosmetic", "slot": "card", "price": 40, "name_ru": "Карточка «Орбита»", "note_ru": "Туманности, орбиты и планета с кольцом."},
+    {"code": "card_wave", "kind": "cosmetic", "slot": "card", "price": 40, "name_ru": "Карточка «Южное море»", "note_ru": "Солнце над волнами старинного узора."},
     {"code": "wp_live_market", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Ночной квартал", "note_ru": "Обои: чайные, фонари и прохожие. Меняются вместе со временем суток."},
     {"code": "wp_live_karst", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Река Лицзян", "note_ru": "Обои: горы, мост и лодочник с бакланами. Ночью летят светлячки."},
     {"code": "wp_live_city", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Огни залива", "note_ru": "Обои: небоскрёбы, поезд и колесо обозрения. Ночью салют."},

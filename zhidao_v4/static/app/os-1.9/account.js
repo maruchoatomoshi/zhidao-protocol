@@ -500,6 +500,7 @@ window.account19 = (() => {
       el('stars').textContent=stars
       el('wallet19').hidden=true
     }
+    window.PassCard?.reset()
     if(!current){message('state19','Нет доступных сезонов');return}
     if(!current.is_member){message('state19',current.can_manage?'Управление сезоном · личный баланс не открыт':'Нет участия в этом сезоне');return}
     message('state19','Обновляем данные…')
@@ -513,6 +514,7 @@ window.account19 = (() => {
       el('scans19').textContent=money.scans
       el('wallet19').hidden=false
       zeroBadge(key,current.id)
+      window.PassCard?.sync()
       message('state19',({active:'Сезон открыт',draft:'Черновик сезона',closed:'Сезон завершён',archived:'Архив'})[current.status]||'Данные сезона')
     }catch(e){
       if(key!==revision)return
@@ -529,7 +531,7 @@ window.account19 = (() => {
       if(session.account.id!==user.account.id)return reset('Аккаунт изменился.')
       user=session
       el('name19').textContent=el('holder19').textContent=user.account.display_name
-      el('serial19').textContent=user.account.public_id
+      el('serial19').textContent='HN-'+String(user.account.public_id).slice(-6).toUpperCase()
       role()
       const ctx=await api('cases/context')
       if(key!==revision)return
@@ -550,12 +552,12 @@ window.account19 = (() => {
     local.reset()
     pair.reset()
     el('name19').textContent=el('holder19').textContent=user.account.display_name
-    el('serial19').textContent=user.account.public_id
+    el('serial19').textContent='HN-'+String(user.account.public_id).slice(-6).toUpperCase()
     role()
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=dfe3787d'
+      script.src='signed.js?v=3ad96168'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)

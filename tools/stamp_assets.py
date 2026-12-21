@@ -49,7 +49,7 @@ IN_CODE = {
     ),
     # Мост PROJECT ZERO в сборке OS 1.9 и страница «Сигнал 00»: ссылки «../» из os-1.9/ считаются от APP_DIR.
     APP_DIR / "os-1.9" / "index.html": (
-        re.compile(r'(?P<prefix>(?:src|href)="\.\./)(?P<path>(?:zero-(?:bridge|ring)|xiaozhi(?:-3d|-guide)?|live-walls)\.(?:js|css))\?v=(?P<version>[^"]*)"'),
+        re.compile(r'(?P<prefix>(?:src|href)="\.\./)(?P<path>(?:zero-(?:bridge|ring)|xiaozhi(?:-3d|-guide)?|live-walls|pass-card)\.(?:js|css))\?v=(?P<version>[^"]*)"'),
         None,
     ),
     APP_DIR / "zero-os.html": (

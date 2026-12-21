@@ -29,7 +29,7 @@ from .diary import full_wallet
 
 CATALOGUE_PATH = Path(__file__).parent / "static/app/assets/shop/shop.json"
 BUY_OPERATION = "shop.buy"
-SLOTS = ("wallpaper", "frame", "sounds")
+SLOTS = ("wallpaper", "frame", "sounds", "card")
 WALK_CODE = "walk"
 
 
@@ -207,6 +207,9 @@ def _equipped(conn, account_id: int, season_id: int) -> dict:
         (season_id, account_id),
     ):
         result[row["slot"]] = row["item_code"]
+    worn = conn.execute("SELECT item_code FROM v4_card_worn WHERE season_id=? AND account_id=?",
+                        (season_id, account_id)).fetchone()
+    result["card"] = worn["item_code"] if worn else None
     return result
 
 
@@ -339,6 +342,8 @@ def equip(conn, actor: int, season_id: int, slot: str, item_code: str | None) ->
     if slot not in SLOTS:
         raise CaseError("Такого места для косметики нет.")
     if item_code is None:
+        if slot == "card":
+            conn.execute("DELETE FROM v4_card_worn WHERE season_id=? AND account_id=?", (season_id, actor))
         conn.execute("DELETE FROM v4_cosmetics_equipped WHERE season_id=? AND account_id=? AND slot=?",
                      (season_id, actor, slot))
     else:
@@ -347,6 +352,12 @@ def equip(conn, actor: int, season_id: int, slot: str, item_code: str | None) ->
             raise CaseError("Этот предмет сюда не надевается.")
         if not _owned(conn, actor, season_id).get(item_code):
             raise CaseError("Сначала купите этот предмет.", 409)
+        if slot == "card":
+            conn.execute(
+                """INSERT INTO v4_card_worn(season_id, account_id, item_code) VALUES (?,?,?)
+                   ON CONFLICT(season_id, account_id) DO UPDATE SET item_code=excluded.item_code""",
+                (season_id, actor, item_code))
+            return {"season_id": season_id, "equipped": _equipped(conn, actor, season_id)}
         conn.execute(
             """INSERT INTO v4_cosmetics_equipped(season_id, account_id, slot, item_code) VALUES (?,?,?,?)
                ON CONFLICT(season_id, account_id, slot) DO UPDATE SET item_code=excluded.item_code""",

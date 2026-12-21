@@ -220,6 +220,15 @@ class ShopTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_pass_card_is_bought_once_and_worn_in_its_own_slot(self):
+        state = self.state()
+        self.assertIsNone(state["equipped"]["card"])
+        self.assertEqual(self.equip("card", "card_orbit").status_code, 409)     # не куплена
+        self.assertEqual(self.buy("card_orbit").status_code, 200)
+        self.assertEqual(self.equip("card", "card_orbit").json()["equipped"]["card"], "card_orbit")
+        self.assertEqual(self.equip("frame", "card_orbit").status_code, 400)    # не в чужой слот
+        self.assertIsNone(self.equip("card", None).json()["equipped"]["card"])   # вернулся «Нефритовый»
+
     def test_living_wallpapers_are_sold_every_day_and_drawn_by_the_app(self):
         walls = [c for c in shop.catalogue()["standing"] if c.startswith("wp_live_")]
         self.assertEqual(len(walls), 4)
@@ -228,7 +237,7 @@ class ShopTests(unittest.TestCase):
         app = Path(shop.__file__).parent / "static/app"
         drawer = (app / "live-walls.js").read_text(encoding="utf-8")
         for code in walls:
-            self.assertIn(f"    {code[8:]}: {{", drawer, code)
+            self.assertIn(f'["{code[8:]}", ', drawer, code)
             self.assertIn(code, (app / "os-1.9/mart-1.js").read_text(encoding="utf-8"))
         self.assertIn('src="../live-walls.js?v=', (app / "os-1.9/index.html").read_text(encoding="utf-8"))
 

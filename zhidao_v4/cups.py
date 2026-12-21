@@ -29,7 +29,9 @@ def _derived(conn, account_id: int, season_id: int) -> set[str]:
     has = lambda sql, *extra: conn.execute(sql, who + extra).fetchone() is not None
     earned = set()
     operation = "SELECT 1 FROM v4_economy_operations WHERE season_id=? AND account_id=? AND operation=?"
-    if has(operation, "shop.buy") and has("SELECT 1 FROM v4_cosmetics_equipped WHERE season_id=? AND account_id=?"):
+    if has(operation, "shop.buy") and (
+            has("SELECT 1 FROM v4_cosmetics_equipped WHERE season_id=? AND account_id=?")
+            or has("SELECT 1 FROM v4_card_worn WHERE season_id=? AND account_id=?")):
         earned.add("style")
     if has(operation, "case.open"):
         earned.add("orbit")

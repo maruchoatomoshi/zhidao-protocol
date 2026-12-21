@@ -33,7 +33,7 @@ class BuyPayload(BaseModel):
 
 class EquipPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    slot: Literal["wallpaper", "frame", "sounds"]
+    slot: Literal["wallpaper", "frame", "sounds", "card"]
     item_code: str | None = Field(default=None, max_length=40)
 
 

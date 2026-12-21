@@ -86,7 +86,7 @@ const casesLive=(()=>{
 })()
 const shopLive=(()=>{
   let cat=null, state=null, order=[], chain=Promise.resolve(), live=false, ui19=null, chip19=null, dlg19=null
-  const known=c=>catalog[c]&&catalog[c].kind!=='award'
+  const known=c=>catalog[c]&&catalog[c].kind!=='award'&&catalog[c].slot!=='card'
   const sid=()=>window.account19?.shop?.sid?.()||null
   const rank=(a,b)=>(catalog[a].price-catalog[b].price)||a.localeCompare(b)
   function view(x){ // то, что видит автомат: без наград
@@ -104,7 +104,7 @@ const shopLive=(()=>{
     order=cat.sets.map((g,i)=>[...g.codes].filter(known).sort(rank).concat(walls.length?[walls[2*i%walls.length],walls[(2*i+1)%walls.length]]:[],'walk'))
     const n=state.collection?state.collection.number-1:0
     const bag={}
-    for(const it of state.cosmetics)if(it.kind==='cosmetic')bag[it.code]=1
+    for(const it of state.cosmetics)if(it.kind==='cosmetic'&&it.slot!=='card')bag[it.code]=1
     if(state.walk_coupons)bag.walk=state.walk_coupons
     const equipped={}
     for(const sl of SLOTS19)if(state.equipped[sl])equipped[sl]=state.equipped[sl]
@@ -191,7 +191,7 @@ const shopLive=(()=>{
         row.append(mk19(doc,'span','dt19',hh19(r.starts_on)+' – '+hh19(r.ends_on)+(r.name||r.status==='past'?'':' · название позже')),st)
         d.append(row)
       }
-      for(const code of cat?.standing||[]){              // вне коллекций: в автомате шесть банок, это продаётся здесь
+      for(const code of (cat?.standing||[]).filter(known)){              // вне коллекций: в автомате шесть банок, это продаётся здесь
         const it=catalog[code],v=state.vitrine.find(x=>x.code===code)
         if(!it||!v)continue
         const row=mk19(doc,'div','row19 solo19')
@@ -233,7 +233,7 @@ const shopLive=(()=>{
     // Автомат зовёт один раз при загрузке: новые вещи, шесть наборов, цены с сервера.
     extend({Wr,ni,Qc,Jx,ih,cv}){
       for(const it of cat.items){
-        if(it.kind==='award')continue
+        if(it.kind==='award'||it.slot==='card')continue
         if(!ni[it.code]){
           Wr.items.push(it)
           Qc[it.code]??=ART19[it.code]||['#9cd8ff','#2b5fa8','新','新品']
@@ -1442,6 +1442,8 @@ function paintCup19(){                                   // кубок «на п
   const anchor=$('badge19');if(!anchor)return
   let row=$('cup19')
   const i=collection16.pin
+  const mini=document.querySelector('#pcard19 .pc19-cup')   // он же на карточке участника
+  if(mini){mini.hidden=i==null||!owns16(i);if(!mini.hidden)mini.src=cupPictures[i]}
   if(i==null||!owns16(i)){row?.remove();return}
   if(!row){row=document.createElement('div');row.id='cup19';row.append(document.createElement('img'),document.createElement('b'));anchor.after(row)}
   row.firstChild.src=cupPictures[i];row.firstChild.alt='';row.lastChild.textContent=cups16[i][0]
@@ -2548,7 +2550,7 @@ function paint(t=0,tile=null){
  }
  if(isLive(scene)){
    if(!tile){
-     const d=$('device'),W=460,H=Math.round(W*d.clientHeight/Math.max(1,d.clientWidth))
+     const d=$('device'),W=360,H=Math.round(W*d.clientHeight/Math.max(1,d.clientWidth))
      if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
    }
    liveWall(canvas,scene,!tile&&cfg.move&&!reduced.matches?(t||performance.now())*.001:6)
