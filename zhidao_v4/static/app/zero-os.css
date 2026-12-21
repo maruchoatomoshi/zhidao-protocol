@@ -302,9 +302,3 @@ body { background: linear-gradient(#010a1ad9, #02163cf2 60%, #010a1af5), url(./o
   #zx { box-shadow: 0 0 0 1px #38f3e133, 0 0 40px #38f3e122; }
 }
 .zx-stream > * { flex: none; }
-
-.zx-extra .zx-soft.is-on { background: linear-gradient(#1f5f8e, #0b3560); border-color: #c0f8ffa0; }
-.zx-dos { display: grid; gap: 6px; margin-top: 12px; padding: 12px; border: 1px solid #c0f8ff2e; border-radius: 12px 6px 17px 6px; background: #00163766; }
-.zx-dos.is-done { opacity: 0.8; border-color: #8cf0b86e; }
-.zx-dos small { font: 600 12px cond, sans-serif; letter-spacing: 0.08em; color: #9de9f2; }
-.zx-dos-row { display: flex; flex-wrap: wrap; gap: 8px; }

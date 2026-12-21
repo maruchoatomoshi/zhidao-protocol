@@ -76,7 +76,7 @@
     "M12 49A38 38 0 0 1 88 49ZM27 49Q25 73 17 80M45 49V85M62 49Q75 72 62 85M79 49L88 76",
   ];
   const STAMP_ICON = { signal00: "disc", first_contact: "robot", key_done: "ring", voice_counted: "check",
-                       discrepancy: "code", own_path: "butterfly", dossier_1: "code", dossier_2: "code", dossier_3: "code" };
+                       discrepancy: "code", own_path: "butterfly" };
 
   function icon(key, cls) {
     const svg = document.createElementNS(SVG, "svg");
@@ -542,7 +542,6 @@
     }
     const ep = f.epilogue;
     box.append(h("p", "zx-sub", "ТВОЙ ЭПИЛОГ"), h("p", "zx-label", ep.speaker_ru), h("p", "zx-ru", ep.text_ru));
-    if (f.reading) box.append(h("p", "zx-label", f.reading.speaker_ru), h("p", "zx-ru", f.reading.text_ru));
     const counts = Object.entries(f.counts);
     if (counts.length) {
       const list = h("ul", "zx-counts");
@@ -558,7 +557,6 @@
     if (part.sign) scene.append(h("p", "zx-sign", part.sign));
     if (ac.version === "A" && ac.teaser) { const b3 = h("div", "zx-msg-body"); lines(b3, part.teaser); scene.append(b3); }
     if (ac.genesis) scene.append(h("p", "zx-sign", `${t.after_credits.genesis.sign} ${t.after_credits.genesis.ru}`));
-    if (f.extra_credits) { const x = h("div", "zx-msg-body"); lines(x, f.extra_credits); scene.append(x, h("p", "zx-sign", f.extra_credits.sign)); }
     box.append(scene);
     return box;
   }
@@ -715,76 +713,6 @@
     return wrap;
   }
 
-  // Второй слой: необязательные досье. Открыть может любой, ничего не влияет на голоса; награды только печати и строки.
-  const dossierUi = { open: false, pin: new Set(), ru: new Set() };
-
-  async function openDossier(code, option) {
-    if (busy) return;
-    busy = true;
-    try {
-      await api("/api/v4/zero/dossier", { method: "POST", body: option ? { code, option } : { code } });
-      await refresh();
-    } catch (error) {
-      flash["dossier:" + code] = error.message;
-    } finally {
-      busy = false;
-      paint(false);
-    }
-  }
-
-  function toggleButton(label, set, code) {
-    const b = h("button", `zx-soft${set.has(code) ? " is-on" : ""}`, label);
-    b.type = "button";
-    b.setAttribute("aria-pressed", set.has(code) ? "true" : "false");
-    b.addEventListener("click", () => { if (set.has(code)) set.delete(code); else set.add(code); paint(false); });
-    return b;
-  }
-
-  function extraDossiers() {
-    const d = data.dossier;
-    const box = h("article", "zx-card zx-extra");
-    const t = h("h3");
-    t.append(h("span", "zx-day", "ЕЩЁ ДОСЬЕ"), document.createTextNode(`${d.count} из ${d.total}`));
-    box.append(t, h("p", "zx-hint", "Необязательно. Здесь китайские строки и маленькие загадки для тех, кому интересно. На игру и общий итог они не влияют."));
-    const toggle = h("button", "zx-soft", dossierUi.open ? "Закрыть досье" : "Открыть досье");
-    toggle.type = "button";
-    toggle.setAttribute("aria-expanded", dossierUi.open ? "true" : "false");
-    toggle.addEventListener("click", () => { dossierUi.open = !dossierUi.open; paint(false); });
-    box.append(toggle);
-    if (!dossierUi.open) return box;
-    d.items.forEach((item) => {
-      const card = h("div", `zx-dos${item.done ? " is-done" : ""}`);
-      card.append(h("small", "", `ДЕНЬ ${pad2(item.day)}${item.done ? " · прочитано" : ""}`), h("b", "", item.title_ru), h("span", "zx-zh", item.zh));
-      if (item.pinyin && dossierUi.pin.has(item.code)) card.append(h("span", "zx-pin", item.pinyin));
-      if (dossierUi.ru.has(item.code)) card.append(h("span", "zx-ru", item.ru));
-      card.append(h("p", "zx-hint", item.task_ru));
-      const row = h("div", "zx-dos-row");
-      if (item.pinyin) row.append(toggleButton("Пиньинь", dossierUi.pin, item.code));
-      row.append(toggleButton("Перевод", dossierUi.ru, item.code));
-      if (item.options && !item.done) {
-        item.options.forEach((o) => {
-          const c = h("button", "zx-chip", o.label_ru);
-          c.type = "button";
-          c.addEventListener("click", () => openDossier(item.code, o.code));
-          row.append(c);
-        });
-      } else if (!item.done) {
-        const ok = h("button", "zx-soft", "Прочитал(а)");
-        ok.type = "button";
-        ok.addEventListener("click", () => openDossier(item.code));
-        row.append(ok);
-      }
-      card.append(row);
-      if (item.done && item.answer_ru) card.append(h("p", "zx-note", item.correct === false ? `${item.answer_ru} (ты выбрал другое, это нормально)` : item.answer_ru));
-      if (flash["dossier:" + item.code]) card.append(h("p", "zx-note", flash["dossier:" + item.code]));
-      box.append(card);
-    });
-    const seals = h("p", "zx-hint", d.seals.map((x) => `${x.name_ru}: ${x.got ? "есть" : `за ${x.need} досье`}`).join(" · "));
-    box.append(seals);
-    if (d.tianhao) { const q = h("div", "zx-dos"); q.append(h("small", "", "ТЯНЬХАО"), h("span", "zx-zh", d.tianhao.zh)); if (dossierUi.pin.has("th")) q.append(h("span", "zx-pin", d.tianhao.pinyin)); if (dossierUi.ru.has("th")) q.append(h("span", "zx-ru", d.tianhao.ru)); const r = h("div", "zx-dos-row"); r.append(toggleButton("Пиньинь", dossierUi.pin, "th"), toggleButton("Перевод", dossierUi.ru, "th")); q.append(r); box.append(q); }
-    return box;
-  }
-
   function dossierPanel() {
     const wrap = h("div", "zx-pad");
     const role = h("article", "zx-card");
@@ -820,7 +748,6 @@
     if (!items.length) list.append(h("li", "zx-hint", "Хронология появится после первых ответов."));
     time.append(list);
     wrap.append(time);
-    if (data.dossier && data.dossier.items.length) wrap.append(extraDossiers());
     if (data.experiment04) {
       const doc = h("article", "zx-card zx-secret");
       doc.append(h("p", "zx-sub", "ZHIDAO CORPORATION · EXPERIMENT № 04"),
