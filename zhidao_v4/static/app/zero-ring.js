@@ -33,6 +33,27 @@
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
     // Scene transitions
+    const finale = state.mode === "finale";
+    const ending = state.ending;
+    const progress = state.elapsed;
+    let change = 0;
+    if (finale) {
+      const assembled = state.action === "become" ? 1 : ease(progress/1.65);
+      change = ease((state.action === "become" ? progress : progress-1.65)/1.55);
+      split = (1-assembled)*1.65;
+      radius *= .73 + .27*assembled;
+      if (ending === "control" && change>.08) color = "#ffd171";
+      if (ending === "freedom") {
+        open = change*.89;
+        lift = change*.62;
+        radius *= 1-change*.32;
+      }
+      if (ending === "reboot") {
+        alpha = 1-.96*sin(change*PI);
+        radius *= .72+.28*alpha;
+        if (change>.56) color = "#aeedff";
+      }
+    }
     const cx = w / 2 + x * radius * .09, cy = h / 2 - (.16 + lift) * radius;
     c.translate(cx, cy);
     c.scale(radius, radius);
@@ -116,6 +137,41 @@
       }
     }
     // Ending ornament
+    if (change && ending === "control") {
+      c.globalAlpha = change;
+      c.strokeStyle = color;
+      c.lineWidth = .012;
+      c.beginPath();
+      for (let i=-4; i<=4; i++) {
+        const k = i*.3, v = 1.12-Math.abs(k)*.17;
+        c.moveTo(k,-v); c.lineTo(k,v);
+        c.moveTo(-v,k*.8); c.lineTo(v,k*.8);
+      }
+      c.stroke();
+      c.strokeRect(-1.21,-.98,2.42,1.96);
+    }
+    if (change && ending === "balance") {
+      c.globalAlpha = change;
+      for (let i=0; i<12; i++) {
+        const a = i*tau/12+t*.08;
+        const px = 1.54*cos(a), py = 1.09*sin(a)+.05*sin(i+t*2);
+        glow(px,py,.21,"#ffcd72");
+        c.fillStyle = "#ffedac";
+        c.fillRect(px-.016,py+.035,.032,.078);
+      }
+    }
+    if (change && ending === "freedom") {
+      for (let i=0; i<12; i++) {
+        const f = (t*.42+i*.17)%1;
+        glow(sin(11*i)*(.3+f),1.9-f*2.5,.07,"#adfaff");
+      }
+    }
+    if (change && ending === "reboot") {
+      c.globalAlpha = 1;
+      c.fillStyle = "#dfffff";
+      c.fillRect(-.045,-.13,.09,.26);
+      arc(0,tau,.47+change,.15,"#baffff88",.018,80);
+    }
     c.globalAlpha = 1;
   }
 
@@ -136,7 +192,7 @@
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const live = supported && !fixed;
     const ctx = live ? canvas.getContext("2d") : null;
-    const state = { mode, t:0, x:0, y:0, level:0, elapsed:0, action:"" };
+    const state = { mode, ending:options.ending, t:0, x:0, y:0, level:0, elapsed:0, action:"" };
     let visible = false, dead = false, frame = 0, last = null;
     let tx = 0, ty = 0, io, ro;
     function update(p = {}) {
