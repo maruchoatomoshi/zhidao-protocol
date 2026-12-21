@@ -17,6 +17,12 @@ from .seasons import SeasonValidationError
 ATTEMPTS_PER_MINUTE = 12
 
 
+class DossierPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: str = Field(min_length=1, max_length=10)
+    option: str | None = Field(default=None, max_length=40)
+
+
 class AnswerPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     event: str = Field(min_length=1, max_length=40)
@@ -113,6 +119,14 @@ def register_zero(app, current_principal, csrf_principal):
             if body.get("closed"):
                 raise HTTPException(409, "Этот выбор уже закрыт.")
             return body
+
+    @app.post("/api/v4/zero/dossier")
+    def zero_dossier(payload: DossierPayload, principal=Depends(csrf_principal)):
+        throttle(principal.account_id)
+        with database() as conn:
+            season_id = player_season(conn, principal.account_id)
+            with immediate_transaction(conn):
+                return zero.dossier_open(conn, principal.account_id, season_id, payload.code, payload.option)
 
     @app.post("/api/v4/zero/ghosts")
     def zero_ghost(payload: GhostPayload, principal=Depends(csrf_principal)):

@@ -403,6 +403,49 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(body["reply_ru"], "Если найдёшь ещё записи, сохрани их.")
         self.assertEqual(self.events("kid1")["d4_file"]["reply_ru"], body["reply_ru"])
 
+    def test_dossier_is_optional_cosmetic_and_not_a_vote(self):
+        self.now = JAN(4)
+        self.assertEqual([i["code"] for i in self.get("kid1").json()["dossier"]["items"]], ["D1"])
+        self.assertEqual(self.post("kid1", "/dossier", {"code": "D2"}).status_code, 409)     # день ещё не наступил
+        self.assertEqual(self.post("kid1", "/dossier", {"code": "NOPE"}).status_code, 404)
+        self.assertEqual(self.post("kid1", "/dossier", {"code": "D1"}).json()["count"], 1)
+        self.assertEqual(self.post("kid1", "/dossier", {"code": "D1"}).json()["count"], 1)    # повтор не считается дважды
+        self.now = JAN(8)       # день 5: у D5 варианты, нужен один из них
+        self.assertEqual(self.post("kid1", "/dossier", {"code": "D5"}).status_code, 400)
+        self.assertEqual(self.post("kid1", "/dossier", {"code": "D5", "option": "a3"}).status_code, 200)
+        body = self.get("kid1").json()
+        d5 = next(i for i in body["dossier"]["items"] if i["code"] == "D5")
+        self.assertEqual((d5["done"], d5["correct"]), (True, False))
+        self.assertNotIn("correct", d5["options"][0])
+        self.assertNotIn("dossier_1", self.traces("kid1"))                                     # 2 досье < 3
+        self.assertEqual(self.post("kid1", "/dossier", {"code": "D3"}).json()["count"], 3)
+        self.assertIn("dossier_1", self.traces("kid1"))
+        self.assertIn("Досье I", [s["name_ru"] for s in self.get("kid1").json()["stamps"]])
+        conn = connect_database(self.db_path)
+        try:
+            total = conn.execute("SELECT COUNT(*) FROM v4_zero_answers WHERE event_code NOT LIKE 'dossier:%'").fetchone()[0]
+            self.assertEqual(total, 0)                                                         # голосов досье не создаёт
+        finally:
+            conn.close()
+
+    def test_dossier_rewards_reach_the_finale(self):
+        self.now = JAN(10)
+        self.get("kid1")        # игрок появляется при первом заходе
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                for code in [f"D{i}" for i in range(1, 10)]:
+                    conn.execute("INSERT INTO v4_zero_answers(season_id, account_id, event_code, option_code, answered_at)"
+                                 " VALUES (1,?,?,?,?)", (self.kids["kid1"], "dossier:" + code, "read", "2027-01-17T00:00:00Z"))
+            finale = zero.finale(conn, 1, self.kids["kid1"])
+            self.assertEqual(finale["reading"]["text_ru"], "Ты читал(а) между строк. Я заметил.")
+            self.assertEqual(finale["extra_credits"]["sign"], "零")
+            self.assertNotIn("reading", zero.finale(conn, 1, self.kids["kid2"]))
+            self.assertEqual({"dossier_1", "dossier_2", "dossier_3"} & zero.traces_of(conn, 1, self.kids["kid1"]),
+                             {"dossier_1", "dossier_2", "dossier_3"})
+        finally:
+            conn.close()
+
     def test_faction_switch_happens_once(self):
         self.set_faction("kid1", "agent")
         self.now = JAN(8)

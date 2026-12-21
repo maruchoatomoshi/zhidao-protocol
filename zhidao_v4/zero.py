@@ -278,7 +278,74 @@ def all_traces(conn, season_id: int) -> dict[int, set[str]]:
     for row in conn.execute("SELECT account_id, puzzle_code FROM v4_zero_solved WHERE season_id=?", (season_id,)):
         if row["account_id"] in traces:
             traces[row["account_id"]].add("solved:" + row["puzzle_code"])
+    opened = Counter(r["account_id"] for r in conn.execute(
+        "SELECT account_id FROM v4_zero_answers WHERE season_id=? AND event_code LIKE ?", (season_id, DOSSIER_PREFIX + "%")))
+    for account_id, count in opened.items():
+        if account_id in traces:
+            traces[account_id].update(f"dossier_{i}" for i, seal in enumerate(scenario()["dossier"]["seals"], 1)
+                                      if count >= seal["need"])
     return traces
+
+
+DOSSIER_PREFIX = "dossier:"
+
+
+def dossier_open(conn, account_id: int, season_id: int, code: str, option: str | None = None,
+                 now: datetime | None = None) -> dict:
+    """Второй слой: ребёнок открыл необязательное досье дня. Ни голоса, ни общий исход это не трогает;
+    запись лежит под ключом dossier:<код>, который сценарий событий не знает. Повтор ничего не ломает."""
+    season = authorize(conn, account_id, season_id, write=True)
+    item = next((i for i in scenario()["dossier"]["items"] if i["code"] == code), None)
+    if item is None:
+        raise CaseError("Такого досье нет.", 404)
+    if item["day"] > campaign_day(conn, season, now):
+        raise CaseError("Это досье ещё не открылось.", 409)
+    assign(conn, season_id, account_id, now)
+    choices = {o["code"]: o for o in item.get("options", [])}
+    if choices and option not in choices:
+        raise CaseError("Выбери один из вариантов.", 400)
+    if not choices:
+        option = "read"
+    conn.execute(
+        """INSERT INTO v4_zero_answers(season_id, account_id, event_code, option_code, answered_at) VALUES (?,?,?,?,?)
+           ON CONFLICT(season_id, account_id, event_code) DO NOTHING""",
+        (season_id, account_id, DOSSIER_PREFIX + code, option, iso(now or utcnow())))
+    return {"code": code, "count": _dossier_count(conn, season_id, account_id)}
+
+
+def _dossier_count(conn, season_id: int, account_id: int) -> int:
+    return conn.execute("SELECT COUNT(*) FROM v4_zero_answers WHERE season_id=? AND account_id=? AND event_code LIKE ?",
+                        (season_id, account_id, DOSSIER_PREFIX + "%")).fetchone()[0]
+
+
+def dossier_view(conn, season_id: int, account_id: int, day: int) -> dict:
+    config = scenario()["dossier"]
+    mine = {r["event_code"][len(DOSSIER_PREFIX):]: r["option_code"] for r in conn.execute(
+        "SELECT event_code, option_code FROM v4_zero_answers WHERE season_id=? AND account_id=? AND event_code LIKE ?",
+        (season_id, account_id, DOSSIER_PREFIX + "%"))}
+    items = []
+    for item in config["items"]:
+        if item["day"] > day:
+            continue
+        shown = {k: v for k, v in item.items() if k not in ("answer_ru", "reviewed")}
+        if shown.get("options"):
+            shown["options"] = [{k: v for k, v in o.items() if k != "correct"} for o in item["options"]]
+        done = item["code"] in mine
+        entry = {**shown, "done": done}
+        if done and item.get("options"):
+            entry["my_option"] = mine[item["code"]]
+            entry["answer_ru"] = item.get("answer_ru")
+            right = [o["code"] for o in item["options"] if o.get("correct")]
+            entry["correct"] = (mine[item["code"]] in right) if right else None
+        items.append(entry)
+    count = len(mine)
+    body = {"items": items, "count": count, "total": len(config["items"]),
+            "seals": [{"code": s["code"], "name_ru": s["name_ru"], "need": s["need"], "got": count >= s["need"]}
+                      for s in config["seals"]]}
+    question = config["tianhao_question"]
+    if count >= question["need"]:
+        body["tianhao"] = {k: question[k] for k in ("speaker_ru", "zh", "pinyin", "ru")}
+    return body
 
 
 def traces_of(conn, season_id: int, account_id: int) -> set[str]:
@@ -644,10 +711,16 @@ def public_counts(conn, season_id: int, names: dict[str, str]) -> dict[str, int]
 
 def finale(conn, season_id: int, account_id: int) -> dict:
     results = _results(conn, season_id)
+    count = _dossier_count(conn, season_id, account_id)
+    extra = scenario()["dossier"]
     ending = ending_for(results)
     modifiers = modifiers_for(ending, results, genesis_reached(conn, season_id, results))
     config = scenario()["finale"]
+    reading = extra["epilogue"] if count >= extra["epilogue"]["need"] else None
+    credits = extra["extra_credits"] if count >= extra["extra_credits"]["need"] else None
     return {"ending": ending, "modifiers": modifiers, "after_credits": after_credits(ending, modifiers),
+            **({"reading": {k: reading[k] for k in ("speaker_ru", "text_ru")}} if reading else {}),
+            **({"extra_credits": {k: credits[k] for k in ("sign", "zh", "pinyin", "ru")}} if credits else {}),
             "texts": {"ending": config["endings"][ending],
                       "title": config["new_order"]["title"] if "new_order" in modifiers else config["endings"][ending]["title"],
                       "modifiers": {m: config["modifier_names"][m] for m in modifiers},
@@ -737,6 +810,7 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
     body = {"season_id": season_id, "day": day,
             "faction": {"code": faction_code, "name_ru": faction["name_ru"], "icon": faction["icon"]},
             "events": events, "puzzles": puzzles}
+    body["dossier"] = dossier_view(conn, season_id, account_id, day)
     if day >= data["letters_day"]:
         body["letter"] = dict(data["letters"][faction_code])
     body["senders"] = data["senders"]
