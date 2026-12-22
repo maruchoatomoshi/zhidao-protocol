@@ -132,8 +132,8 @@ class OsShopLiveTests(unittest.TestCase):
 
     def test_events_window_opens_real_games(self):
         signed = self.read("signed.js")
-        for needle in ("const eventsLive=", "const GAMES19=", "function openLiveGame(k)",
-                       "if(eventsLive.active()){openLiveGame(eventsLive.open(g.key));return}", "'rating','files','events',"):
+        for needle in ("const eventsLive=", "const GAMES19=", "function openLiveGame(k,disc)",
+                       "if(eventsLive.active()){openLiveGame(eventsLive.open(g.key),g.key);return}", "'rating','files','events',"):
             self.assertIn(needle, signed)
         self.assertIn("data-open=\"events\"", self.read("account.js"))
         self.assertTrue((OS / "game-frame.css").exists())
@@ -144,7 +144,7 @@ class OsShopLiveTests(unittest.TestCase):
         page = self.read("index.html")
         self.assertLess(page.index("code-panel19.js"), page.index("together19.js"))
         self.assertLess(page.index("together19.js"), page.index("account.js"))
-        for asset in ("together19.js", "together19.css", "code-panel19.js", "account.js", "signed.js"):
+        for asset in ("table19.js", "together19.js", "together19.css", "code-panel19.js", "account.js", "signed.js"):
             digest = hashlib.sha256((OS / asset).read_bytes()).hexdigest()[:8]
             source = self.read("account.js") if asset == "signed.js" else page
             self.assertIn(f"{asset}?v={digest}", source)
@@ -158,6 +158,24 @@ class OsShopLiveTests(unittest.TestCase):
         for path in ("trade/offer", "trade/join", "workshop/craft", "virus/test/answer",
                      "diary/mine", "diary/leaderboard", "story/"):
             self.assertIn(path, app)
+
+    def test_table_uses_shared_panel_and_scoped_room_styles(self):
+        page = self.read("index.html")
+        self.assertLess(page.index("code-panel19.js"), page.index("table19.js"))
+        bridge = self.read("table19.js")
+        self.assertIn("window.openCode19", bridge)
+        self.assertIn("length:4", bridge)
+        self.assertIn("['Создать','Ввести код']", bridge)
+        self.assertNotIn("createElement('input')", bridge)
+        self.assertNotIn("#gameRoomPhase", bridge)
+        self.assertIn("!intro.hidden||!room.hidden", bridge)
+        css = self.read("game-frame.css")
+        self.assertIn("#gameRoom[data-catalog=table]", css)
+        for game in ("spy", "cipher", "outage", "smuggle"):
+            self.assertIn(f"#gameRoom[data-game={game}]", css)
+            self.assertTrue((OS.parent / "assets" / "games" / f"cover-{game}.webp").exists())
+        digest = hashlib.sha256((OS / "game-frame.css").read_bytes()).hexdigest()[:8]
+        self.assertIn("game-frame.css?v=" + digest, self.read("signed.js"))
 
     def test_meet_uses_the_shared_code_panel(self):
         page = self.read("index.html")

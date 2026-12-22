@@ -4,6 +4,7 @@
 //   offer()      -> {code, expires_in}
 //   poll(code)   -> {done: результат} | {expired: true} | null (ждём дальше)
 //   accept(code) -> результат
+// create() is an explicit alternative to timed offers, e.g. a table room.
 // done(результат) вызывается после закрытия панели. Возвращает функцию закрытия.
 window.openCode19 = function (host, o) {
   const length = o.length || 6, tabs = o.tabs || ['Мой код', 'Ввести код']
@@ -99,7 +100,7 @@ window.openCode19 = function (host, o) {
     }
   }
   function show(name) {
-    if (name === tab) return
+    if (name === tab || (busy && o.create)) return
     quiet()
     tab = name
     typed = ''
@@ -107,18 +108,25 @@ window.openCode19 = function (host, o) {
     dialog.dataset.tab = name
     dialog.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === name))
     $('.cpHint').textContent = name === 'offer' ? o.offerHint : 'Наберите ' + length + ' цифр с телефона друга'
+    const create = name === 'offer' && !!o.create
+    cells.hidden = create
     $('.cpKeys').hidden = name === 'offer'
     $('.cpRing').hidden = $('.cpWait').hidden = again.hidden = true
     fail('')
     draw()
-    if (name === 'offer') offer()
+    if (create) {
+      again.textContent = o.createLabel || 'Создать комнату'
+      again.hidden = false
+      again.onclick = () => send(o.create)
+    } else if (name === 'offer') offer()
   }
-  async function send() {
+  async function send(create) {
+    if (busy) return
     const mine = turn
     busy = true
     dialog.classList.add('cpBusy')
     try {
-      const result = await o.accept(typed)
+      const result = await (create ? create() : o.accept(typed))
       if (mine === turn && dialog.isConnected) finish(result)
     } catch (e) {
       if (mine !== turn) return

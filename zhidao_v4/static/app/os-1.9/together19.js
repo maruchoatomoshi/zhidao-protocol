@@ -447,9 +447,11 @@ window.mountTogether19 = (() => {
       wallet(s)
       infection(s)
       if(!s.infected)test=null
-      const badge=image('../assets/icons/desktop-shield.svg')
-      badge.className='shield19'
+      const badge=s.infected?node('span','','!'):image('../assets/icons/desktop-shield.svg')
+      badge.className=s.infected?'infection19':'shield19'
+      badge.setAttribute('aria-hidden','true')
       const status=card(badge,title(s.infected?'Система заражена':'Система чиста'))
+      header.querySelector('img, .infection19').replaceWith(badge.cloneNode(true))
       status.classList.add('scan19')
       status.classList.toggle('sick',s.infected)
       const details=card(line(title('Защита'),label(s.stars+' ★')))

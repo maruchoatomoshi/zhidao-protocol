@@ -2,3 +2,192 @@
 .app-shell{padding-top:8px!important;padding-bottom:12px!important}
 
 [data-open-screen="more"]{visibility:hidden}
+
+/* OS 1.9: only the shared entry and the four table games. */
+@font-face{font-family:deskCond;src:url(oswald-cyrillic.woff2);font-weight:200 700;unicode-range:U+0400-04ff}
+@font-face{font-family:deskCond;src:url(oswald-latin.woff2);font-weight:200 700}
+@font-face{font-family:deskPT;src:url(pt-sans-700-cyrillic.woff2);font-weight:bold;unicode-range:U+0400-04ff}
+@font-face{font-family:deskPT;src:url(pt-sans-700-latin.woff2);font-weight:bold}
+html.table19[data-game-full=table] {
+  --blue19:linear-gradient(#418fcb,#1c5791 47%,#092c5d 51%,#154e86);
+  --gold19:linear-gradient(#fffed6,#fff28d 12%,#ffda53 44%,#ffb700 48%,#fa8704 90%,#ffd12e);
+  --pane19:linear-gradient(155deg,#1d7dbeee,#053566f5 35%,#021b42f5 78%,#08416df5);
+}
+html.table19[data-game-full=table] :is(#gameIntro,#gameRoom[data-catalog=table]){
+  background:linear-gradient(#05254799,#001c3ad9 70%,#001636),url(coast0.jpg) center/cover!important;
+  color:#fff;font:bold 15px deskPT,Arial,sans-serif;text-shadow:0 1px 2px #002142;
+  padding:0;letter-spacing:normal;
+}
+html.table19[data-game-full=table] #gamesBack {left:auto;top:6px;right:10px}
+html.table19[data-game-full=table] #gamesBack [data-catalog-back],
+html.table19 #gameIntro :is(.door-how,.case-statusbar,.case-titlebar,.door-pitch,#gameJoinForm),
+html.table19 #gameIntro .game-card[hidden] {display:none!important}
+html.table19[data-game-full=table] #gamesBack .game-sound-toggle {width:44px;min-height:44px;background:var(--blue19);border:1px solid #99daff;border-radius:50%}
+html.table19[data-game-full=table] :is(#gameRoom[data-catalog=table],#gameIntro)>.spy-body{
+  padding:10px 12px;gap:12px;background:none;display:flex;flex-direction:column;align-items:stretch
+}
+html.table19 #gameIntro .spy-body>* {margin:0}
+#gameIntro[data-os19] .tableTabs19{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-right:50px;background:#011c3e;border-radius:16px;padding:3px}
+html.table19 #gameIntro .tableTabs19{margin-right:50px}
+#gameIntro[data-os19] .tableTabs19 button {font:bold 14px deskPT,Arial;color:#c1ecff;border:0;border-radius:12px;padding:0;min-width:0;min-height:44px;background:transparent}
+#gameIntro[data-os19] .tableTabs19 button[aria-pressed=true]{color:#4a2204;background:var(--gold19);box-shadow:inset 0 1px 2px white}
+html.table19 #gameIntro .game-card,html.table19 #gameRoom[data-catalog=table] .spy-settings,
+html.table19 #gameRoom[data-catalog=table] .spy-player,html.table19 #gameRoom[data-catalog=table] .spy-code-plate{
+  background:var(--pane19);border-radius:18px;border:1px solid #abe1ff;padding:12px;
+  box-shadow:inset 0 2px 2px #fff7,inset 0 -2px 3px #49b3ff66,0 4px 10px #00143666
+}
+html.table19 #gameIntro .game-card{order:3;display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:hidden}
+html.table19 #gameIntro .game-card>*{margin:0;grid-column:1/-1}
+html.table19 #gameIntro .game-card .game-cover{display:block;margin:-12px -12px 0;width:auto;height:clamp(90px,18dvh,160px);border-radius:0;overflow:hidden}
+html.table19 #gameIntro .game-cover img{width:100%;height:100%;object-fit:cover}
+html.table19 #gameIntro .game-card h3,html.table19 #gameRoom[data-catalog=table] #gameRoomTitle{
+  font:600 23px/1.2 deskCond,Arial;color:#fff;text-transform:none;letter-spacing:normal
+}
+html.table19 #gameIntro .game-card h3 span{font-size:16px;color:#97f5ff}
+html.table19 #gameIntro .game-card p,html.table19 #gameRoom[data-catalog=table] :is(.spy-lead,.spy-hint,.spy-progress,.spy-minutes,.spy-player-name,.spy-score,.zd-chatline){
+  font:bold 15px/1.3 deskPT,Arial;color:#e8f7ff;letter-spacing:normal
+}
+html.table19 #gameIntro .spy-facts {display:flex;flex-wrap:wrap;gap:5px;padding:0}
+html.table19 #gameIntro .spy-facts li {padding:4px 8px;font:bold 13px deskPT,Arial;border:0;background:#001a3a;color:#aff5ff;border-radius:12px}
+html.table19 #gameIntro :is(.tableEnter19,.game-card button),html.table19 #gameRoom[data-catalog=table] :is(.btn,select) {
+  background:var(--blue19);border-radius:13px;border:1px solid #a4e3ff;
+  box-shadow:inset 0 1px 2px #fffa,0 2px 3px #00142c9c;color:white;
+  min-height:46px;padding:6px 10px;font:bold 16px/1.15 deskPT,Arial;letter-spacing:normal;text-transform:none;
+  text-shadow:0 1px 2px #00223c
+}
+html.table19 #gameIntro .game-card .tutor-start,html.table19 #gameIntro .game-card .guide-btn{grid-column:auto;font-size:14px}
+html.table19 #gameIntro .game-card [data-create-game],html.table19 #gameRoom[data-catalog=table] .btn-primary,
+html.table19 #gameRoom[data-catalog=table] .spy-segmented button[aria-pressed=true]{
+  background:var(--gold19);color:#492300;border-color:#fff797;text-shadow:0 1px #fff8;box-shadow:inset 0 -2px #a74d00;font-size:18px
+}
+html.table19 #gameIntro .door-state {order:4;background:#031d3ccc;border:1px solid #86dcff80;color:#fff;border-radius:13px;padding:9px}
+html.table19 #gameIntro .door-state-text :is(b,small){font:bold 14px deskPT,Arial;color:white}
+html.table19 #gameIntro #gameIntroStatus:empty,html.table19 #gameRoom[data-catalog=table] #gameNote:empty{display:none}
+html.table19 #gameIntro #gameIntroStatus,html.table19 #gameRoom[data-catalog=table] #gameNote{padding:9px;color:#ffe598;background:#001637;font-size:15px}
+html.table19 #gameRoom[data-catalog=table]>.case-titlebar{position:sticky;background:linear-gradient(#0b5088,#062852);min-height:56px;padding:6px 64px 0 15px;border:none;box-shadow:none}
+html.table19 #gameRoom[data-catalog=table] #gameRoomTitle{font-size:19px}
+html.table19 #gameRoom[data-catalog=table] #gameLeave{width:44px;height:44px;flex:none;font-size:22px;background:var(--blue19);border:1px solid #99daff;border-radius:50%;color:white}
+html.table19 #gameRoom[data-catalog=table] .spy-actions:not(.game-actionbar) {display:flex;flex-direction:column;gap:10px;margin:0;padding:0}
+html.table19 #gameRoom[data-catalog=table] .spy-code-plate {
+  background:linear-gradient(90deg,#001e44f2 0%,#01294ab8 48%,#041b390c),var(--cover19) center/cover;
+  display:flex;align-items:flex-start;flex-direction:column;text-align:left;gap:0;padding:12px 16px
+}
+html.table19 #gameRoom[data-catalog=table] .spy-label{font:bold 15px deskPT,Arial;color:#baf1ff;text-transform:none;letter-spacing:normal}
+html.table19 #gameRoom[data-catalog=table] .spy-code{font:600 44px/1.25 deskCond,Arial;color:#ffed8b;letter-spacing:6px}
+html.table19 #gameRoom[data-catalog=table] .spy-settings{display:grid;gap:9px}
+html.table19 #gameRoom[data-catalog=table] .spy-segmented{padding:0;gap:6px;background:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+html.table19 #gameRoom[data-catalog=table] .spy-segmented .btn{font-size:15px;padding:5px 2px}
+html.table19 #gameRoom[data-catalog=table] .spy-minutes{display:flex;justify-content:space-between;align-items:center}
+html.table19 #gameRoom[data-catalog=table] select{width:48%;color-scheme:dark}
+html.table19 #gameRoom[data-catalog=table] .spy-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+html.table19 #gameRoom[data-catalog=table] .spy-player{display:flex;align-items:center;gap:6px;min-width:0;padding:9px 6px;border-radius:12px}
+html.table19 #gameRoom[data-catalog=table] .spy-avatar{width:32px;height:32px;flex:none}
+html.table19 #gameRoom[data-catalog=table] .spy-player-name{flex:1;overflow-wrap:anywhere;white-space:normal;min-width:0;font-size:14px}
+html.table19 #gameRoom[data-catalog=table] .spy-player-name small{display:block;color:#a4efef;font:bold 12px deskPT,Arial}
+html.table19 #gameRoom[data-catalog=table] .spy-score{color:#ffe788}
+html.table19 #gameRoom[data-catalog=table] .game-actionbar{background:none;padding:0;box-shadow:none;border:none}
+html.table19 #gameRoom[data-catalog=table] .spy-progress{color:#ffecac}
+html.table19 #gameRoom[data-catalog=table] .zd-chatlog{padding:8px;background:#031937aa;border-radius:12px}
+html.table19 #gameRoom[data-catalog=table] .zd-chatline{font-size:13px}
+html.table19 #gameRoom[data-catalog=table] #gameRoomBody::before{display:none}
+html.table19 #gameRoom[data-catalog=table] #gameRoomTitle{white-space:normal;font-size:clamp(16px,5vw,20px)}
+html.table19 #gameRoom[data-catalog=table] .game-actionbar>.btn:only-child{width:100%}
+html.table19 #gameIntro .game-card h3{background:none;padding:0;border:none;box-shadow:none}
+
+/* The shell owns scrolling. Keep stage canvases, their controls and iframes native. */
+html.table19 #gameRoom[data-game=spy]{--cover19:url(../assets/games/cover-spy.webp)}
+html.table19 #gameRoom[data-game=cipher]{--cover19:url(../assets/games/cover-cipher.webp)}
+html.table19 #gameRoom[data-game=outage]{--cover19:url(../assets/games/cover-outage.webp)}
+html.table19 #gameRoom[data-game=smuggle]{--cover19:url(../assets/games/cover-smuggle.webp)}
+html.table19 #gameRoom>.case-statusbar{
+  background:var(--blue19);border:0;color:#d7f6ff;min-height:28px;padding:5px 14px;
+  font:bold 13px deskPT,Arial;letter-spacing:1px;z-index:4
+}
+html.table19 #gameRoom #gameRoomBody{background:none;min-width:0}
+html.table19 #gameRoom #gameRoomBody>*{flex-shrink:0;min-width:0}
+html.table19 #gameRoom #gameRoomBody>.game-actionbar{
+  display:flex;flex-flow:row wrap;gap:6px;bottom:28px;margin:auto -12px -10px;padding:9px 12px;
+  background:linear-gradient(#093c6bfa,#001937);border-top:1px solid #64b4e0;box-shadow:0 -5px 14px #01163777
+}
+html.table19 #gameRoom #gameRoomBody .btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+html.table19 #gameRoom #gameRoomBody .btn:disabled{opacity:.65;filter:saturate(.25);cursor:default}
+html.table19 #gameRoom #gameRoomBody :is(.btn,.spy-player,.cs-count-btn):enabled:active{filter:brightness(.84)}
+html.table19 #gameRoom #gameRoomBody :focus-visible{outline:3px solid #fff295;outline-offset:2px}
+html.table19 #gameRoom #gameRoomBody :is(.spy-player,.spy-place,.btn).is-armed{
+  border-color:#fff39b;background:linear-gradient(#c95b26,#802b09);box-shadow:0 0 8px #ff9c36
+}
+html.table19 #gameRoom #gameRoomBody .spy-vote-buttons{display:flex;flex-wrap:wrap;gap:8px}
+html.table19 #gameRoom #gameRoomBody .spy-vote-buttons>.btn{flex:1 1 110px}
+html.table19 #gameRoom #gameRoomBody :is(.spy-banner,.spy-places,.spy-reveal,.cs-poster,.out-fin,.smuggle-event,.cipher-team,.smuggle-seat){
+  background:var(--pane19);border:1px solid #97d6ff;border-radius:16px;color:white;
+  box-shadow:inset 0 2px 2px #fff6,0 3px 8px #00142c80;padding:12px;overflow-wrap:anywhere
+}
+html.table19 #gameRoom #gameRoomBody :is(.spy-banner,.spy-lead,.spy-hint,.spy-progress,.cs-poster-line,.cs-poster-sub,.smuggle-event span,.spy-label){
+  font:bold 15px/1.28 deskPT,Arial;letter-spacing:normal;text-transform:none;text-shadow:0 1px 2px #002043;color:#e4f6ff;margin:0
+}
+html.table19 #gameRoom #gameRoomBody :is(.spy-banner,.spy-progress,.spy-label){color:#ffed9f}
+html.table19 #gameRoom #gameRoomBody .spy-banner{padding:9px 12px;border-color:#ffd55e}
+html.table19 #gameRoom #gameRoomBody :is(.spy-reveal,.cs-poster,.out-fin) h3{
+  font:600 22px/1.2 deskCond,Arial;color:#fff5b9;text-transform:none;letter-spacing:normal;
+  background:none;border:0;padding:0;margin:5px 0 8px;text-shadow:0 2px 2px #00183b
+}
+html.table19 #gameRoom #gameRoomBody :is(.spy-points,.cs-points,.out-pts){display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+html.table19 #gameRoom #gameRoomBody :is(.spy-points,.cs-points,.out-pts) li{
+  font:bold 14px deskPT,Arial;color:#ffef9d;background:#021d44;border:1px solid #4f99cc;border-radius:12px;padding:4px 9px
+}
+html.table19 #gameRoom #gameRoomBody .spy-places summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#c2f4ff}
+html.table19 #gameRoom #gameRoomBody .spy-places summary::before{content:"＋";margin-right:8px}
+html.table19 #gameRoom #gameRoomBody .spy-places[open] summary::before{content:"−"}
+html.table19 #gameRoom #gameRoomBody .spy-place:not(.is-armed){background:var(--blue19);color:white;border:1px solid #87cfff;border-radius:10px;min-height:46px}
+html.table19 #gameRoom #gameRoomBody .spy-roles li{border-color:#7ccfff55;color:#b8eeff;font:bold 14px deskPT,Arial}
+html.table19 #gameRoom #gameRoomBody .spy-reveal.is-spy{--pane19:linear-gradient(145deg,#863765,#181942 70%)}
+
+/* Teams, clues and final score. */
+html.table19 #gameRoom #gameRoomBody .cipher-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.table19 #gameRoom #gameRoomBody :is(.cipher-team,.cs-poster).is-red{--pane19:linear-gradient(155deg,#bd415b,#5b1739 70%);border-color:#ffacb4}
+html.table19 #gameRoom #gameRoomBody .cipher-team{display:flex;flex-direction:column;gap:6px;padding:9px}
+html.table19 #gameRoom #gameRoomBody .cipher-team-head{font:bold 16px deskPT,Arial;color:white}
+html.table19 #gameRoom #gameRoomBody .cipher-team-list{font:bold 15px deskPT,Arial;color:white;padding:0;list-style:none}
+html.table19 #gameRoom #gameRoomBody .cipher-team-list small{display:block;color:#ffed9f;font-size:13px}
+html.table19 #gameRoom #gameRoomBody .cipher-team .btn{margin-top:auto;padding:5px;font-size:15px}
+html.table19 #gameRoom #gameRoomBody .cs-count{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+html.table19 #gameRoom #gameRoomBody .cs-count-btn{
+  min-height:44px;border:1px solid #abe0ff;background:var(--blue19);font:600 21px deskCond,Arial;color:white;border-radius:11px
+}
+html.table19 #gameRoom #gameRoomBody .cs-count-btn[aria-pressed=true]{background:var(--gold19);color:#522800}
+html.table19 #gameRoom #gameRoomBody .cs-clue-label{color:#fff4ba;font:bold 15px deskPT,Arial}
+html.table19 #gameRoom #gameRoomBody .out-fin.is-win{--pane19:linear-gradient(145deg,#008c89,#032957 70%)}
+html.table19 #gameRoom #gameRoomBody .out-fin.is-lose{--pane19:linear-gradient(145deg,#114dbe,#061779 70%);border-color:#ffae77}
+
+/* Customs controls sit outside the inspection scene. */
+html.table19 #gameRoom[data-game=smuggle] #gameRoomBody :is(.spy-label,.spy-banner,.smuggle-event)::before{display:none}
+html.table19 #gameRoom[data-game=smuggle] #gameRoomBody .smuggle-event b{color:#ffe79b;font:bold 17px deskPT,Arial}
+html.table19 #gameRoom[data-game=smuggle] #gameRoomBody .smuggle-scores li{border-radius:12px;padding:9px;background:#001a39ab;color:white}
+html.table19 #gameRoom[data-game=smuggle] #gameRoomBody .smuggle-scores small{font:bold 14px deskPT,Arial;color:#ceecff}
+html.table19 #gameRoom[data-game=smuggle] #gameRoomBody .smuggle-scores li.is-winner{border:1px solid #ffda59;color:#ffe580}
+
+html.table19 #gameRoom #gameRoomBody .spy-segmented .btn{font-size:clamp(14px,4.2vw,16px)}
+html.table19 #gameRoom #gameRoomBody .sp-dos-cover{
+  background:linear-gradient(145deg,#165e9f,#061e48 70%);border:1px solid #a5dfff;
+  box-shadow:inset 0 2px 2px #fff6,0 5px 12px #00133288;color:#d6f1ff;font:bold 15px/1.3 deskPT,Arial
+}
+html.table19 #gameRoom #gameRoomBody .sp-dos-cover b{font:600 19px deskCond,Arial;color:#ffe381}
+html.table19 #gameRoom #gameRoomBody .out-hud{border-radius:16px;background:var(--pane19);border-color:#97d6ff}
+html.table19 #gameRoom #gameRoomBody :is(.out-clock,.out-ghost){font-size:clamp(29px,9.4vw,44px);white-space:nowrap}
+html.table19 #gameRoom #gameRoomBody .out-lamps{gap:6px}
+html.table19 #gameRoom #gameRoomBody .out-lamp{width:clamp(30px,10vw,38px);height:clamp(30px,10vw,38px)}
+html.table19 #gameRoom #gameRoomBody :is(.smuggle-weights,.sm-chip,.sm-qbag){
+  border:1px solid #93ceff;border-radius:13px;background:var(--blue19);color:#fff;font:bold 15px deskPT,Arial
+}
+html.table19 #gameRoom #gameRoomBody .smuggle-weights{padding:0 12px}
+html.table19 #gameRoom #gameRoomBody .smuggle-weights summary{
+  font:bold 16px/44px deskPT,Arial;color:white;text-transform:none;letter-spacing:normal
+}
+html.table19 #gameRoom #gameRoomBody .sm-chip.is-on{background:var(--gold19);color:#502605;border-color:#fff78c}
+html.table19 #gameRoom #gameRoomBody .sm-qbag.is-sel{background:var(--pane19);border-color:#ffe476;box-shadow:inset 0 0 0 2px #ffbb24}
+html.table19 #gameRoom #gameRoomBody .sm-qbag small{color:#d6efff}
+html.table19 #gameRoom #gameRoomBody .sm-xray{background:var(--pane19);border:1px solid #92d7ff;border-radius:16px}
+html.table19 #gameRoom #gameRoomBody .sm-xray::before{display:none}
+html.table19 #gameRoom #gameRoomBody .smuggle-manifest{background:#001839a8;border:1px solid #65a0cc;border-radius:12px}
+html.table19 #gameRoom #gameRoomBody .out-leds{flex-wrap:wrap}
+html.table19 #gameRoom #gameRoomBody .out-led{flex:1 0 80px;padding:0 5px;gap:4px;letter-spacing:0;font:bold 13px deskPT,Arial;text-transform:none}

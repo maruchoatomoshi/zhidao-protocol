@@ -530,7 +530,7 @@ function eject(){
  clearTimeout(spinTimer);spinTimer=0
  if(joining){joining=false;openPanel('lounge');return}
  const g=shelf[picked];prevScreen=true
- if(eventsLive.active()){openLiveGame(eventsLive.open(g.key));return}
+ if(eventsLive.active()){openLiveGame(eventsLive.open(g.key),g.key);return}
  launch(g.key)
 }
 function startDisc(){
@@ -1395,13 +1395,14 @@ function openTogether(k){
   button.click();return true
  },'‹ Вместе')
 }
-function openLiveGame(k){
+function openLiveGame(k,disc){
  const g=GAMES19.find(x=>x[0]===k);if(!g)return
  openLiveFrame(g[1],d=>{
   const nav=d.querySelector('[data-target="games"]')
   if(nav&&!nav.dataset.opened19){nav.dataset.opened19=1;nav.click()}
   const tile=d.querySelector('.catalog-tile[data-key="'+k+'"]')
   if(!tile)return false
+  if(k==='table')window.mountTable19(d,disc)
   tile.click();return true
  },'‹ Ивенты')
 }
@@ -1410,7 +1411,7 @@ function openLiveFrame(title,go,homeLabel){
  const f=document.createElement('iframe');f.title=title;f.allow='fullscreen; geolocation';f.allowFullscreen=true
  f.onload=()=>{
   const w=f.contentWindow,d=f.contentDocument
-  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css';d.head.append(css);d.documentElement.dataset.theme='dark'
+  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=0d2c41b6';d.head.append(css);d.documentElement.dataset.theme='dark'
   let tries=0
   const step=()=>{if(!go(d)&&++tries<40)setTimeout(step,250)}
   step()
