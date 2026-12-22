@@ -23,3 +23,5 @@ node_modules/
 
 tools/promo_video/out/
 tools/promo_video/captures/
+tools/promo_video/trailer/out/
+tools/promo_video/trailer/captures/
