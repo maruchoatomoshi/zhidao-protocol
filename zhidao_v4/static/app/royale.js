@@ -364,13 +364,13 @@
   const DOOR = {
     pitch: "Вся смена отвечает на китайские слова. Три уровня — задания по силам, очки общие.",
     facts: ["вся смена вместе", "три уровня сложности", "очки без вылета"],
-    steps: ["Перед стартом выберите уровень: ★ первый шаг, ★★ средний, ★★★ эксперт", "Верный ответ — 10 очков и до 5 за скорость; «Рискнуть» удваивает или отнимает 5", "В рейтинге очки умножаются на коэффициент уровня: ×1, ×1,2, ×1,5. Тройка лучших получает призы"],
+    steps: ["Перед стартом выберите уровень: ★ первый шаг, ★★ средний, ★★★ эксперт", "Верный ответ — 10 очков и до 5 за скорость; «Рискнуть» удваивает или отнимает 5", "В рейтинге очки умножаются на коэффициент уровня: ×1, ×1,2, ×1,5. Призы — трём лучшим из ребят"],
   };
 
   function door(state, title, sub) {
     const prizes = state === "closed" ? (data.prizes || []) : [];
     const note = prizes.length
-      ? `В играх от ${data.prize_min_players} человек, один приз в день.`
+      ? `В играх от ${data.prize_min_players} человек, один приз в день. Вожатый играет без призов.`
       : "";
     return window.ZhidaoGameDoor.build({ state, title, sub, pitch: DOOR.pitch, facts: DOOR.facts, steps: DOOR.steps, prizes, note });
   }
@@ -827,7 +827,7 @@
         const row = (game.results || []).find((r) => r.place === place);
         const prize = row && row.prize ? `+${row.prize.stars}★ · +${row.prize.rep} REP` : "";
         window.ZhidaoRetro?.finale(place <= 3
-          ? { kind: "win", title: place === 1 ? "ПОБЕДА!" : `${place} МЕСТО`, sub: prize || "Тройка лучших смены" }
+          ? { kind: "win", title: place === 1 ? "ПОБЕДА!" : `${place} МЕСТО`, sub: prize || "Тройка лучших" }
           : { kind: "lose", title: "ИГРА ОКОНЧЕНА", sub: `Ваше место: ${place}` });
         window.ZhidaoGameShell?.cue(place <= 3 ? "win" : "lose", "royale");
       }

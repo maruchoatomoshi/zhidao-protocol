@@ -118,7 +118,7 @@
   function maybeNotify() {
     const dev = device();
     const sheet = document.getElementById("sheet");           // открытое окно OS не заслоняем уведомлением
-    if (!dev || !visible() || gameOpen() || (sheet && !sheet.hidden) || blackoutOn || (win && !win.hidden)) return;
+    if (!data || !dev || !visible() || gameOpen() || (sheet && !sheet.hidden) || blackoutOn || (win && !win.hidden)) return;
     if (notice && !notice.hidden) return;            // не сменять одно уведомление другим, пока оно висит
     const seen = readSet(SEEN_KEY);
     let fresh = openEvents().find((e) => !seen.has(e.code));
