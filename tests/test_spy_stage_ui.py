@@ -1,12 +1,6 @@
-"""Стол «Шпиона» (spy-stage.js, spy-wardrobe.js, game-spy.css): проверки по тексту
-и по данным: каждая роль из spy.json должна найти наряд."""
-import json
+"""Стол «Шпиона» (spy-stage.js, game-spy.css): проверки по тексту."""
 import re
-import shutil
-import subprocess
 from pathlib import Path
-
-import pytest
 
 APP = Path(__file__).resolve().parents[1] / "zhidao_v4" / "static" / "app"
 
@@ -18,11 +12,11 @@ def read(name: str) -> str:
 def test_wiring_order() -> None:
     html = read("index.html")
     assert html.index("games-polish.css") < html.index("game-spy.css")
-    assert html.index("spy-wardrobe.js") < html.index("spy-stage.js") < html.index("game-spy.js")
+    assert html.index("spy-stage.js") < html.index("game-spy.js")
 
 
 def test_stage_has_no_network_and_no_inline_style_markup() -> None:
-    for name in ("spy-stage.js", "spy-wardrobe.js"):
+    for name in ("spy-stage.js",):
         js = read(name)
         assert "fetch(" not in js and "innerHTML" not in js, name
         assert 'setAttribute("style"' not in js, name
@@ -63,27 +57,6 @@ def test_reveal_is_instant_without_motion() -> None:
     assert 'dataset.motion === "full"' in js and "finalReveal(s, result)" in js
 
 
-def _node_rules() -> dict:
-    script = (
-        "global.window={};require(process.argv[1]);const W=window.ZhidaoSpyWardrobe;"
-        "const places=JSON.parse(require('fs').readFileSync(process.argv[2],'utf8')).locations;"
-        "const miss=[];const used=new Set();"
-        "for(const p of places)for(const r of p.roles){const k=W.ruleFor(p.id,r);if(!k||!W.OUTFITS[k])miss.push([p.id,r]);else used.add(k);}"
-        "console.log(JSON.stringify({miss,outfits:W.OUTFITS,used:[...used]}));"
-    )
-    out = subprocess.run(
-        ["node", "-e", script, str(APP / "spy-wardrobe.js"), str(APP / "assets" / "games" / "spy.json")],
-        capture_output=True, text=True, check=True,
-    ).stdout
-    return json.loads(out)
-
-
-@pytest.mark.skipif(shutil.which("node") is None, reason="нужен node")
-def test_every_role_has_an_outfit_and_every_part_has_css() -> None:
-    data = _node_rules()
-    assert data["miss"] == [], data["miss"]
-    css = read("game-spy.css")
-    for name, o in data["outfits"].items():
-        for prefix, key in (("h", "h"), ("f", "f"), ("c", "c"), ("k", "k")):
-            if o[key] != "-":
-                assert f".sp-{prefix}-{o[key]} " in css, (name, prefix, o[key])
+def test_reveal_shows_every_role_as_text() -> None:
+    js = read("spy-stage.js")
+    assert "round.result.roles[id]" in js and "ШПИОН" in js
