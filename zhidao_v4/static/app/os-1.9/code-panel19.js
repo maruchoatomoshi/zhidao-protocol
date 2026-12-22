@@ -141,15 +141,16 @@ window.openCode19 = function (host, o) {
     if (typed.length === length) send()
   }
   let closed = false
-  function close() {
+  function close(completed = false) {
     if (closed) return
     closed = true
     quiet()
     if (dialog.open) dialog.close()
     dialog.remove()
+    if (completed !== true) o.dismiss?.()
   }
   function finish(result) {
-    close()
+    close(true)
     o.done(result)
   }
 
