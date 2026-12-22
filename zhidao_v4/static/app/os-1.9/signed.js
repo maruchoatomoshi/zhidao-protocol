@@ -1363,25 +1363,30 @@ const eventsLive=(()=>{
     open(k){return LIVEKEY[k]||k}
   }
 })()
-// «Вместе»: «Встречи» работают внутри OS. Остальные экраны пока открываются во фрейме.
+// «Вместе»: Во фрейме остаётся только карта.
 const TOGETHER19=[
  ['meet','Встречи','相遇','desktop-group.svg','Пазл из знакомств'],
  ['trade','Обмен','交换','nav-cases.png','Дубли из рук в руки'],
  ['antivirus','Антивирус','杀毒','desktop-shield.svg','Лечение и защита'],
  ['workshop','Мастерская','工坊','desktop-forge.svg','4 одинаковых → новый'],
  ['campus-map','Карта','地图','desktop-map.svg','Туман и метки'],
- ['story','Архив','档案','desktop-archive.svg','Скрытые файлы']]
-function togetherView(){return cn('一起　 /　 ВМЕСТЕ')+'<div class="together19">'+TOGETHER19.map(x=>'<button type="button" data-together="'+x[0]+'"><img alt="" src="../assets/icons/'+x[3]+'"><b>'+x[1]+'</b><small><span lang="zh">'+x[2]+'</span> · '+x[4]+'</small></button>').join('')+'</div>'}
-let leaveMeet19
+ ['story','Архив','档案','desktop-archive.svg','Скрытые файлы'],
+ ['diary','Дневник','','nav-tasks.png','Оценки и рейтинг']]
+function togetherView(){return cn('一起　 /　 ВМЕСТЕ')+'<div class="together19">'+TOGETHER19.map(x=>'<button type="button" data-together="'+x[0]+'"><img alt="" src="../assets/icons/'+x[3]+'"><b>'+x[1]+'</b><small>'+(x[2]?'<span lang="zh">'+x[2]+'</span> · ':'')+x[4]+'</small></button>').join('')+'</div>'}
+window.addEventListener('social19:cure',()=>{if(!game&&!page)openTogether('antivirus')})
+let leaveTogether19
 function openTogether(k){
- if(k==='meet'){
+ const x=TOGETHER19.find(y=>y[0]===k);if(!x)return
+ if(k!=='campus-map'){
   $('home').textContent='‹ Вместе'
-  prevScreen=true;fromRoom=false;game='meet';hide()
-  $('app').hidden=false;$('ribbon').classList.add('game19');$('title').textContent='Встречи'
-  leaveMeet19=window.mountMeet19($('inner'),window.account19.meet,tone)
+  prevScreen=true;fromRoom=false;game=k;hide()
+  $('app').hidden=false;$('ribbon').classList.add('game19');$('title').textContent=x[1]
+  leaveTogether19=k==='meet'?window.mountMeet19($('inner'),window.account19.meet,tone):
+   window.mountTogether19($('inner'),x,window.account19,tone,()=>{
+    leaveTogether19?.();leaveTogether19=null;openTogether('campus-map')
+   })
   return
  }
- const x=TOGETHER19.find(y=>y[0]===k);if(!x)return
  if(!window.account19?.shop?.sid?.()){toast('Сначала войдите и дождитесь сезона');return}
  openLiveFrame(x[1],d=>{
   const shell=d.querySelector('.app-shell'),button=d.querySelector('[data-open-screen="'+k+'"]:not([data-map-mode])')
@@ -2443,7 +2448,7 @@ function render(k){
  case 'windows':return windowList()
  }
 }
-function update(){stereo18.sync(); $('now').hidden=fold;$('windows').classList.toggle('saved',fold||minimized.length>0);$('ring').classList.toggle('unread',!read);$('stars').textContent=account19.stars
+function update(){$('device').classList.toggle('still19',!cfg.move);stereo18.sync(); $('now').hidden=fold;$('windows').classList.toggle('saved',fold||minimized.length>0);$('ring').classList.toggle('unread',!read);$('stars').textContent=account19.stars
  let eq=equip();$('pilot').style.setProperty('--rim',({fr_shell:'#ffb6d9',fr_fern:'#7be08a',fr_sunset:'#ff8f5a',fr_saturn:'#8fb4ff',fr_lantern:'#ff5964',fr_sun:'#ffd23f',fr_jade:'#54ffb1',fr_gold:'#ffc02c',fr_neon:'#fb5bdd',fr_chrome:'#e5eef9',fr_pixel:'#a9ff48',fr_aqua:'#09edff'})[eq.frame]||'#a1e3ff')
  $('device').dataset.frame=eq.frame||'';playerArt()
  const wp=eq.wallpaper||'';scene=wp;syncClimate17();$('device').classList.toggle('liveWall19',isLive(wp))
@@ -2489,6 +2494,7 @@ function openPanel(k){
  if(page==='day'){sheetDay=0;detail=-1}
  minimized=minimized.filter(id=>id!==k);page=k
  $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
+ if(k==='together')window.togetherHints19($('content').querySelector('.together19'))
 }
 $('min').onclick=minimize
 $('close').onclick=()=>{if(page==='profile'){flipped=false;word=0}hide()}
@@ -2530,7 +2536,7 @@ function launchNow(k){
  }catch{if(f.isConnected)toast('Для этой сцены нужен WebGL 2')}}
  f.srcdoc=html;$('inner').replaceChildren(f)
 }
-function home(){leaveMeet19?.();leaveMeet19=null;$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
+function home(){leaveTogether19?.();leaveTogether19=null;$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
 $('home').onclick=home
 document.addEventListener('click',e=>{
  const lg=e.target.closest('[data-live-game]');if(lg){openLiveGame(lg.dataset.liveGame);return}
@@ -2542,7 +2548,7 @@ document.addEventListener('click',e=>{
  if(el){openPanel(el.dataset.open);return}
  if(page&&!e.composedPath().some(v=>['sheet','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#meetHelp19[open],#codePanel19[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
 function finish(){
   document.getElementById('appIntro')?.dispatchEvent(new Event('pointerdown'))
 }

@@ -480,6 +480,7 @@ window.account19 = (() => {
     const key=++revision
     const previous=current
     current=seasons.find(s=>String(s.id)===picker.value)
+    if(current?.id!==previous?.id)window.dispatchEvent(new Event('zhidao:virus-check'))
     if(current?.id!==previous?.id)stereo18.seasonAlbum(null,{tracks:[]})
     if(current){
       const sid=current.id
@@ -558,7 +559,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=8e2d12e6'
+      script.src='signed.js?v=1d301a11'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -654,9 +655,10 @@ window.account19 = (() => {
     shop:shopApi,
     meet:{
       get season(){return current},
-      async request(sid,path,data){
-        if(!current?.is_member||current.id!==sid)throw Error('Сезон изменился. Откройте встречи заново.')
-        try{return await api('seasons/'+sid+'/'+path,data,data?csrfHeaders():{})}
+      async request(sid,path,data,key){
+        if(!current?.is_member||current.id!==sid)throw Error('Сезон изменился. Откройте раздел заново.')
+        const route=path==='diary/rules'||path==='story'||path.startsWith('story/')?path:'seasons/'+sid+'/'+path
+        try{return await api(route,data,data?csrfHeaders(key?{'X-Idempotency-Key':key}:{}):{})}
         catch(e){
           if(e.status===401)reset('Сессия завершилась.')
           throw Object.assign(new Error(typeof e.detail==='string'?e.detail:

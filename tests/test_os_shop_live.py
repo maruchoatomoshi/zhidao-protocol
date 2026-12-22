@@ -1,3 +1,4 @@
+import hashlib
 import unittest
 from pathlib import Path
 
@@ -138,6 +139,25 @@ class OsShopLiveTests(unittest.TestCase):
         self.assertTrue((OS / "game-frame.css").exists())
         # игры открываются в ночной теме приложения, не трогая сохранённый выбор темы
         self.assertIn("d.documentElement.dataset.theme='dark'", signed)
+
+    def test_together_scripts_and_cache_keys(self):
+        page = self.read("index.html")
+        self.assertLess(page.index("code-panel19.js"), page.index("together19.js"))
+        self.assertLess(page.index("together19.js"), page.index("account.js"))
+        for asset in ("together19.js", "together19.css", "code-panel19.js", "account.js", "signed.js"):
+            digest = hashlib.sha256((OS / asset).read_bytes()).hexdigest()[:8]
+            source = self.read("account.js") if asset == "signed.js" else page
+            self.assertIn(f"{asset}?v={digest}", source)
+
+    def test_together_has_no_private_keypad_or_rating_writes(self):
+        app = self.read("together19.js")
+        self.assertIn("window.openCode19", app)
+        self.assertNotIn("inputmode", app.lower())
+        self.assertNotIn("iframe", app.lower())
+        self.assertNotIn("diary/ratings", app)
+        for path in ("trade/offer", "trade/join", "workshop/craft", "virus/test/answer",
+                     "diary/mine", "diary/leaderboard", "story/"):
+            self.assertIn(path, app)
 
     def test_meet_uses_the_shared_code_panel(self):
         page = self.read("index.html")
