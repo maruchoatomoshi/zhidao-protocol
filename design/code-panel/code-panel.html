@@ -1,0 +1,40 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Макет: панель кода</title>
+<style>
+@font-face{font-family:cond;src:url(../../zhidao_v4/static/app/os-1.9/oswald-latin.woff2);font-weight:200 700}
+@font-face{font-family:cond;src:url(../../zhidao_v4/static/app/os-1.9/oswald-cyrillic.woff2);font-weight:200 700;unicode-range:U+0400-04FF}
+@font-face{font-family:pt;src:url(../../zhidao_v4/static/app/os-1.9/pt-sans-700-latin.woff2);font-weight:bold}
+@font-face{font-family:pt;src:url(../../zhidao_v4/static/app/os-1.9/pt-sans-700-cyrillic.woff2);font-weight:bold;unicode-range:U+0400-04FF}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#000b1c;font:bold 15px pt,sans-serif;color:#fff;display:flex;flex-wrap:wrap;gap:16px}
+.phone{width:360px;height:700px;border-radius:26px;overflow:hidden;position:relative;background:linear-gradient(#03568824,#00254b69 45%,#001431 99%),url(../../zhidao_v4/static/app/os-1.9/coast0.jpg) center/cover}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 18px;border-radius:24px 24px 0 0;border-top:1px solid #abe9ff;background:linear-gradient(165deg,#2b8ecc,#0a4579 14%,#032550 55%,#021533);box-shadow:inset 0 2px 2px #fff6,0 -8px 24px #000a}
+h2{margin:0;font:600 23px cond;display:flex;justify-content:space-between;align-items:center}
+h2 i{font-style:normal;font-size:22px;width:44px;height:44px;border-radius:13px;border:1px solid #a7ddfe;display:grid;place-items:center}
+.tabs{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 12px;background:#011a38;border-radius:15px;padding:4px;box-shadow:inset 0 2px 6px #000a}
+.tabs span{text-align:center;padding:11px;border-radius:12px;color:#9fd2f5}
+.tabs .on{color:#502000;background:linear-gradient(#fff6b0,#ffc72e 48%,#ff9d0a 52%,#ffd34f);box-shadow:inset 0 1px 1px #fff}
+p{margin:0 0 10px;text-align:center;color:#c4f3ff;line-height:1.3}
+.cells{display:flex;gap:7px;justify-content:center;margin:6px 0 12px}
+.cells b{width:46px;height:62px;border-radius:12px;display:grid;place-items:center;font:600 36px cond;background:#031b36;border:1px solid #81cbfc;box-shadow:inset 0 3px 8px #000c}
+.cells b:nth-child(4){margin-left:8px}.four b{width:60px}.four b:nth-child(4){margin-left:0}
+.cells .cur{border:2px solid #ffe371;box-shadow:0 0 12px #ffd23f88}
+.show b{color:#fff2a5;background:linear-gradient(#0d5a94,#03254b)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.keys span{height:54px;border-radius:14px;display:grid;place-items:center;font:600 26px cond;border:1px solid #8fcbf5;background:linear-gradient(#3f8fd0,#1c5690 48%,#093560 52%,#0a4678);box-shadow:inset 0 1px 2px #fff8,0 3px 0 #001630}
+.keys .z{visibility:hidden}
+.ring{width:118px;height:118px;margin:4px auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffd23f 0 72%,#0a3058 0)}
+.ring div{width:96px;height:96px;border-radius:50%;background:#032550;display:grid;place-content:center;text-align:center;font:600 36px/1 cond;color:#fff2a5}
+.ring small{font:bold 12px pt;color:#9fd2f5}
+.err{background:#5b1428;border:1px solid #ff8c9e;border-radius:12px;padding:9px;text-align:center;margin-bottom:10px}
+.ghost{width:100%;height:46px;border-radius:14px;border:1px solid #a7ddfe;display:grid;place-items:center;margin-top:12px}
+</style>
+<body>
+<div class="phone"><div class="sheet"><h2>Встреча<i>×</i></h2><div class="tabs"><span class="on">Мой код</span><span>Ввести код</span></div>
+<p>Покажите этот код другу</p><div class="cells show"><b>9</b><b>7</b><b>0</b><b>2</b><b>8</b><b>5</b></div>
+<div class="ring"><div>43<small>секунды</small></div></div><p>Как только друг введёт код,<br>вы оба получите кусочек пазла</p><div class="ghost">Скрыть код</div></div></div>
+<div class="phone"><div class="sheet"><h2>Обмен<i>×</i></h2><div class="tabs"><span>Мой код</span><span class="on">Ввести код</span></div>
+<p>Наберите 6 цифр с телефона друга</p><div class="cells"><b>4</b><b>1</b><b>8</b><b class="cur"></b><b></b><b></b></div>
+<div class="keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="z"></span><span>0</span><span>⌫</span></div></div></div>
+<div class="phone"><div class="sheet"><h2>Комната игры<i>×</i></h2><div class="tabs"><span>Создать</span><span class="on">Ввести код</span></div>
+<p>Наберите 4 цифры комнаты</p><div class="cells four"><b>5</b><b>5</b><b>0</b><b>1</b></div><div class="err">Такой комнаты нет. Проверьте код и наберите ещё раз.</div>
+<div class="keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="z"></span><span>0</span><span>⌫</span></div></div></div>
+</body></html>
