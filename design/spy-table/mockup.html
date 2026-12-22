@@ -1,0 +1,117 @@
+<!doctype html><meta charset="utf-8"><title>Шпион: макет стола</title>
+<style>
+@font-face{font-family:cond;src:url(../../zhidao_v4/static/app/os-1.9/oswald-cyrillic.woff2);unicode-range:U+0400-04ff}
+@font-face{font-family:cond;src:url(../../zhidao_v4/static/app/os-1.9/oswald-latin.woff2)}
+@font-face{font-family:pt;src:url(../../zhidao_v4/static/app/os-1.9/pt-sans-700-cyrillic.woff2);unicode-range:U+0400-04ff}
+@font-face{font-family:pt;src:url(../../zhidao_v4/static/app/os-1.9/pt-sans-700-latin.woff2)}
+body{margin:0;background:#04070f;color:#fff;font:14px pt,sans-serif;width:390px;height:780px;overflow:hidden;position:relative}
+canvas{display:block}
+.hud{position:absolute;left:0;right:0;text-align:center;text-shadow:0 2px 8px #000}
+.top{top:16px}.top b{display:block;font:600 52px/1 cond;letter-spacing:2px;color:#ffe2a8}.top span{font-size:12px;letter-spacing:3px;color:#9fc4e8}
+.say{top:100px;font-size:15px;color:#ffd9d0;display:none}
+.bottom{bottom:14px;left:14px;right:14px;display:grid;gap:10px}
+.card{min-height:46px;border:1px solid #c9a46a66;border-radius:14px;background:linear-gradient(160deg,#2a1c14f2,#140d0af2);padding:14px;box-shadow:0 10px 30px #000a,inset 0 0 0 4px #00000040;display:flex;gap:12px;align-items:center;text-align:left}
+.seal{width:46px;height:46px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#d8503f,#7c1712 70%);box-shadow:0 3px 8px #000a,inset 0 0 0 4px #9c2a20;display:grid;place-items:center;font-size:20px;color:#ffd9b8}
+.card small{display:block;color:#c9a46a;letter-spacing:3px;font-size:11px}.card i{font-style:normal;color:#e9dccb}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns div{border-radius:12px;padding:14px 0;border:1px solid #ffffff30;background:#101c30e6;font:600 17px cond;letter-spacing:.5px}
+.btns div+div{background:linear-gradient(#ffdc7a,#e8951c);color:#2c1600;border-color:#ffe9b0}
+</style>
+<body>
+<div class="hud top"><b>05:42</b><span>ДО КОНЦА РАУНДА</span></div>
+<div class="hud say">Соня обвиняет: <b>Ян</b> — шпион?</div>
+<div class="hud bottom">
+ <div class="card"><div class="seal">密</div><div><small>ВАШЕ ДОСЬЕ</small><i>Удерживайте, чтобы вскрыть</i></div></div>
+ <div class="btns"><div>Обвинить игрока</div><div>Я знаю место</div></div>
+</div>
+<script src="../../zhidao_v4/static/app/vendor/three.min.js"></script>
+<script>
+(async () => {
+const q = new URLSearchParams(location.search), accuse = q.get('s') === 'accuse'
+await Promise.all([document.fonts.load('600 40px cond', 'ЖA9'), document.fonts.load('20px pt', 'ЖA')])
+if (accuse) document.querySelector('.say').style.display = 'block'
+const T = THREE, W = 390, H = 780
+const R = new T.WebGLRenderer({ antialias: true }); R.setSize(W, H); R.setPixelRatio(2); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap
+R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .82; if (T.SRGBColorSpace) R.outputColorSpace = T.SRGBColorSpace; else R.outputEncoding = T.sRGBEncoding
+document.body.prepend(R.domElement)
+const S = new T.Scene(), cam = new T.PerspectiveCamera(34, W / H, 0.1, 100); cam.position.set(0, 17.6, 13.2); cam.lookAt(0, 0, 0.35)
+const srgb = (t) => { if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace; else t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t }
+const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return srgb(new T.CanvasTexture(c)) }
+let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+// фон: обложка игры, размытая и приглушённая
+const img = new Image(); img.src = '../../zhidao_v4/static/app/assets/games/cover-spy.webp'; await img.decode()
+S.background = tex(780, 1560, (g, w, h) => { g.fillStyle = '#03060d'; g.fillRect(0, 0, w, h); g.filter = 'blur(5px) brightness(.55)'; g.drawImage(img, 250, 0, 700, 450, -20, -20, 820, 595); g.filter = 'none'
+  const f = g.createLinearGradient(0, 250, 0, 620); f.addColorStop(0, '#03060d00'); f.addColorStop(1, '#03060d'); g.fillStyle = f; g.fillRect(0, 250, w, h) })
+// окружение для бликов
+const env = new T.Scene(); env.background = new T.Color('#0a1424')
+for (const [x, y, z, c, s] of [[0, 8, 0, '#fff0d0', 3], [-8, 3, -4, '#3f7fd0', 4], [8, 2, -5, '#2a9fc0', 3], [4, 2, 8, '#402814', 4]]) { const m = new T.Mesh(new T.SphereGeometry(s, 16, 8), new T.MeshBasicMaterial({ color: c })); m.position.set(x, y, z); env.add(m) }
+S.environment = new T.PMREMGenerator(R).fromScene(env, 0.06).texture
+const wood = tex(1024, 1024, (g, w) => { g.fillStyle = '#4a2a17'; g.fillRect(0, 0, w, w)
+  for (let p = 0; p < 6; p++) { const x = p * w / 6; g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '150,90,50'},${.08 + rnd() * .14})`; g.fillRect(x, 0, w / 6, w); g.fillStyle = '#160a0488'; g.fillRect(x, 0, 3, w) }
+  for (let i = 0; i < 1500; i++) { const x = rnd() * w, y = rnd() * w; g.strokeStyle = rnd() < .6 ? `rgba(20,8,2,${rnd() * .35})` : `rgba(190,120,70,${rnd() * .16})`; g.lineWidth = .5 + rnd() * 2; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + rnd() * 14 - 7, y + 60, x + rnd() * 20 - 10, y + 130, x + rnd() * 10 - 5, y + 90 + rnd() * 200); g.stroke() } })
+const std = (o) => new T.MeshStandardMaterial(o)
+const brass = std({ color: '#c79a52', metalness: .95, roughness: .28 }), china = std({ color: '#e9eef2', roughness: .12, metalness: .05 }), blue = std({ color: '#1d4d8c', roughness: .18 }), leather = std({ color: '#3a1d14', roughness: .55 })
+const add = (geo, mat, x = 0, y = 0, z = 0, p = S) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m }
+const lathe = (pts) => new T.LatheGeometry(pts.map((p) => new T.Vector2(p[0], p[1])), 64)
+// стол
+const table = new T.Group(); table.scale.set(.76, 1, .94); S.add(table)
+add(new T.CylinderGeometry(4.55, 4.4, .45, 96), [std({ color: '#2a150a', roughness: .35 }), std({ map: wood, color: '#b9a898', roughness: .34, metalness: .08, envMapIntensity: .5 }), leather], 0, -.23, 0, table)
+const rim = add(new T.TorusGeometry(4.55, .08, 16, 128), brass, 0, 0, 0, table); rim.rotation.x = Math.PI / 2
+const ring = add(new T.TorusGeometry(1.6, .018, 8, 96), brass, 0, .01, 0); ring.rotation.x = Math.PI / 2
+const compass = tex(512, 512, (g) => { g.translate(256, 256); g.strokeStyle = '#d9b374'; g.fillStyle = '#d9b374'; g.globalAlpha = .55
+  g.lineWidth = 2; for (const r of [230, 210, 120]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke() }
+  for (let i = 0; i < 72; i++) { g.save(); g.rotate(i * Math.PI / 36); g.fillRect(-1, -230, 2, i % 9 ? 8 : 18); g.restore() }
+  for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * Math.PI / 4); g.beginPath(); g.moveTo(0, i % 2 ? -130 : -200); g.lineTo(14, -28); g.lineTo(0, 0); g.lineTo(-14, -28); g.closePath(); i % 2 ? g.stroke() : g.fill(); g.restore() }
+  g.globalAlpha = .9; g.font = '64px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('间谍', 0, 165) })
+const cm = add(new T.PlaneGeometry(3.3, 3.3), std({ map: compass, transparent: true, roughness: .3, metalness: .6 }), 0, .012, 0); cm.rotation.x = -Math.PI / 2; cm.castShadow = false
+// шляпа шпиона и лупа в центре
+const hat = new T.Group(); hat.position.set(-.35, .02, -.1); hat.rotation.y = .5; S.add(hat); hat.scale.set(.82, .95, .82)
+const felt = std({ color: '#0d1422', roughness: .92, envMapIntensity: .25 })
+const crown = lathe([[0, 0], [1.05, 0], [1.16, .12], [1.1, .14], [.9, .07], [.68, .08], [.64, .5], [.56, .9], [.4, 1.0], [0, .96]])
+{ const v = crown.attributes.position; for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), r = Math.hypot(x, z)
+  if (r < .66 && y > .5) { v.setY(i, y - .2 * Math.exp(-x * x * 18) * ((y - .5) / .5)); v.setX(i, x * (1 - .22 * Math.max(0, z) * ((y - .5) / .5))) }
+  if (r > .8) v.setY(i, y + .16 * (x / r) ** 2 - .05 * (z / r)) }
+  crown.computeVertexNormals() }
+add(crown, felt, 0, 0, 0, hat)
+add(new T.CylinderGeometry(.67, .69, .17, 64, 1, true), std({ color: '#38e0ff', emissive: '#1596c8', emissiveIntensity: 1.1, roughness: .4 }), 0, .17, 0, hat)
+const lens = new T.Group(); lens.position.set(1.0, .09, .65); lens.rotation.y = -.7; S.add(lens)
+const lr = add(new T.TorusGeometry(.42, .07, 16, 64), brass, 0, 0, 0, lens); lr.rotation.x = Math.PI / 2
+add(new T.CylinderGeometry(.41, .41, .05, 48), std({ color: '#9fdcff', transparent: true, opacity: .28, roughness: .03, metalness: .5 }), 0, 0, 0, lens).castShadow = false
+const h = add(new T.CylinderGeometry(.08, .1, .85, 20), leather, .9, 0, 0, lens); h.rotation.z = Math.PI / 2
+// чайник
+const pot = new T.Group(); pot.position.set(.75, 0, -1.05); pot.scale.setScalar(.8); S.add(pot)
+add(lathe([[0, 0], [.42, 0], [.66, .22], [.68, .46], [.5, .72], [.2, .82], [.18, .88], [0, .9]]), blue, 0, 0, 0, pot)
+add(new T.SphereGeometry(.1, 20, 12), brass, 0, .95, 0, pot)
+add(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(.55, .25, 0), new T.Vector3(.98, .35, 0), new T.Vector3(1.08, .78, 0)), 24, .075, 12), blue, 0, 0, 0, pot)
+add(new T.TorusGeometry(.3, .06, 12, 32, Math.PI * 1.25), blue, -.66, .44, 0, pot).rotation.z = Math.PI * .38
+// места
+const names = ['Саша', 'Соня', 'Ян', 'Лена', 'Марк', 'Юля'], cols = ['#c9832b', '#2f8f7a', '#a93a32', '#3a67b0', '#7a52a8', '#5c8a34'], ang = [90, 150, 210, 270, 330, 30]
+names.forEach((n, i) => {
+  const a = ang[i] * Math.PI / 180, x = Math.cos(a), z = Math.sin(a), bad = accuse && i === 2
+  const face = tex(512, 256, (g, w, h) => { const f = g.createLinearGradient(0, 0, 0, h); f.addColorStop(0, bad ? '#ffd9cf' : '#f4ead6'); f.addColorStop(1, bad ? '#e8a293' : '#d8c7a4'); g.fillStyle = f; g.fillRect(0, 0, w, h)
+    for (let k = 0; k < 2600; k++) { g.fillStyle = `rgba(90,60,20,${rnd() * .07})`; g.fillRect(rnd() * w, rnd() * h, 2, 2) }
+    g.strokeStyle = bad ? '#8d1d14' : '#8a6a38'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 2; g.strokeRect(26, 26, w - 52, h - 52)
+    g.fillStyle = cols[i]; g.fillRect(14, 14, w - 28, 22)
+    g.fillStyle = '#24160c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 112px cond'; g.fillText(n, w / 2, h / 2 + 6)
+    g.font = '34px pt'; g.fillStyle = '#7a5a30'; g.fillText(i === 0 ? '— это вы —' : i === 1 && accuse ? 'обвиняет' : 'агент 0' + (i + 1), w / 2, h - 54) })
+  const g = new T.Group(); g.position.set(x * 3.45, 0, z * 3.45); S.add(g)
+  g.position.set(x * 2.7, 0, z * 3.55)
+  const card = add(new T.BoxGeometry(1.55, .82, .07), [leather, leather, leather, leather, std({ map: face, roughness: .7, emissive: '#ffffff', emissiveMap: face, emissiveIntensity: accuse ? (i === 2 ? .45 : i === 1 ? .2 : .03) : .14 }), leather], 0, .42, 0, g); card.rotation.x = -.62
+  const cup = new T.Group(); cup.position.set(-x * .82 + z * .42, 0, -z * .9 - x * .42); g.add(cup)
+  add(lathe([[0, 0], [.3, 0], [.42, .06], [.4, .075], [0, .03]]), china, 0, 0, 0, cup)
+  add(lathe([[0, .05], [.16, .05], [.25, .34], [.23, .34], [.15, .09], [0, .09]]), china, 0, 0, 0, cup)
+  add(new T.TorusGeometry(.245, .014, 8, 48), blue, 0, .335, 0, cup).rotation.x = Math.PI / 2
+  add(new T.CircleGeometry(.2, 40), std({ color: '#7a3d0e', roughness: .05, metalness: .3 }), 0, .26, 0, cup).rotation.x = -Math.PI / 2
+  const dos = add(new T.BoxGeometry(.56, .04, .78), std({ color: '#5a2c1a', roughness: .42 }), -x * .95 - z * .34, .02, -z * 1.02 + x * .34, g); dos.rotation.y = -a + Math.PI / 2 + .2
+  add(new T.CylinderGeometry(.1, .1, .03, 24), std({ color: '#a4231a', roughness: .35 }), 0, .03, 0, dos)
+})
+// свет
+S.add(new T.HemisphereLight('#5d86c9', '#120a06', accuse ? .1 : .3))
+const lamp = new T.SpotLight('#ffd9a0', 1, 0, accuse ? .2 : .52, accuse ? .5 : .75, 0); lamp.position.set(accuse ? -1 : 0, 11, accuse ? -1 : 1.5); lamp.intensity = accuse ? 4.2 : 2.5
+const a2 = 210 * Math.PI / 180; lamp.target.position.set(accuse ? Math.cos(a2) * 2.7 : 0, 0, accuse ? Math.sin(a2) * 3.4 : 0); S.add(lamp.target)
+lamp.castShadow = true; lamp.shadow.mapSize.set(2048, 2048); lamp.shadow.radius = 5; lamp.shadow.bias = -.0004; S.add(lamp)
+if (accuse) { const soft = new T.SpotLight('#ffcf94', .7, 0, .55, .8, 0); soft.position.set(0, 11, 2); S.add(soft) }
+const moon = new T.DirectionalLight('#5aa8ff', accuse ? .35 : .8); moon.position.set(-7, 5, -8); S.add(moon)
+R.render(S, cam); window.done = true
+})()
+</script>
