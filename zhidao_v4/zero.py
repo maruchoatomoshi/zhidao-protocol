@@ -337,6 +337,57 @@ def memories_view(conn, season_id: int, account_id: int, day: int) -> list[dict]
     return out
 
 
+def _memory_answers(conn, season_id: int, account_id: int) -> list[tuple[dict, dict, str]]:
+    """Ответы ребёнка в сценах: (сцена, выбранная реакция, когда), в порядке ответов."""
+    found = {m["code"]: m for m in scenario()["memories"]}
+    out = []
+    for row in conn.execute(
+            "SELECT event_code, option_code, answered_at FROM v4_zero_answers WHERE season_id=? AND account_id=?"
+            " AND event_code LIKE ? ORDER BY answered_at, event_code", (season_id, account_id, MEMORY_PREFIX + "%")):
+        memory = found.get(row["event_code"][len(MEMORY_PREFIX):])
+        chosen = next((r for r in memory["reactions"] if r["code"] == row["option_code"]), None) if memory else None
+        if chosen:
+            out.append((memory, chosen, row["answered_at"]))
+    return out
+
+
+def followups_view(conn, season, account_id: int, day: int) -> list[dict]:
+    """Строка героя в ответ на реакцию: приходит на следующий день сюжета после ответа."""
+    row = conn.execute("SELECT forced_day FROM v4_zero_season WHERE season_id=?", (season["id"],)).fetchone()
+    forced = bool(row and row["forced_day"] is not None)
+    out = []
+    for memory, chosen, answered_at in _memory_answers(conn, season["id"], account_id):
+        # режиссёр выставил день вручную: «день ответа» неизвестен, считаем от дня сцены
+        said = memory["day"] if forced else campaign_day(conn, season, datetime.fromisoformat(answered_at))
+        if day > said:
+            out.append({"code": memory["code"], "hero": memory["hero"], "day": said + 1, "ru": chosen["next_ru"]})
+    return out
+
+
+def farewell(conn, season_id: int, account_id: int, ending: str) -> dict:
+    """Прощальное письмо: пишет герой, которому отвечали чаще всего (при равенстве — последнему)."""
+    data = scenario()
+    answers = _memory_answers(conn, season_id, account_id)
+    hero, chosen = data["farewell"]["default"], None
+    if answers:
+        count: dict[str, int] = {}
+        last: dict[str, int] = {}
+        for index, (memory, _, _) in enumerate(answers):
+            count[memory["hero"]] = count.get(memory["hero"], 0) + 1
+            last[memory["hero"]] = index
+        hero = max(count, key=lambda name: (count[name], last[name]))
+        chosen = answers[last[hero]][1]
+    letter = data["farewell"]["heroes"][hero]
+    body = {"hero": hero, "speaker_ru": data["senders"][hero]}
+    if chosen is None:
+        return {**body, "parts": [letter["silent"]["ru"]], **{k: letter["silent"][k] for k in ("zh", "pinyin", "tail")}}
+    if ending == "reboot" and "reboot" in letter:
+        parts = [letter["reboot"]]
+    else:
+        parts = [letter["start"], letter["quotes"][chosen["code"]], letter["end"]]
+    return {**body, "parts": [p for p in parts if p], **{k: letter[k] for k in ("zh", "pinyin", "tail")}}
+
+
 def traces_of(conn, season_id: int, account_id: int) -> set[str]:
     return all_traces(conn, season_id).get(account_id, set())
 
@@ -794,6 +845,7 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
             "faction": {"code": faction_code, "name_ru": faction["name_ru"], "icon": faction["icon"]},
             "events": events, "puzzles": puzzles}
     body["memories"] = memories_view(conn, season_id, account_id, day)
+    body["followups"] = followups_view(conn, season, account_id, day)
     if day >= data["letters_day"]:
         body["letter"] = dict(data["letters"][faction_code])
     body["senders"] = data["senders"]
@@ -853,6 +905,7 @@ def view(conn, account_id: int, season_id: int, now: datetime | None = None) -> 
     if day >= data["finale"]["day"] and _finale_open(conn, season, now):
         freeze_genesis(conn, season_id, now)
         body["finale"] = finale(conn, season_id, account_id)
+        body["finale"]["farewell"] = farewell(conn, season_id, account_id, body["finale"]["ending"])
     return body
 
 

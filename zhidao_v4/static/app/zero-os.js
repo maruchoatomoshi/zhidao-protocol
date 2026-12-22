@@ -150,6 +150,9 @@
       const who = Object.keys(data.senders).find((k) => data.senders[k] === m.speaker_ru) || "system";
       if (who === code) out.push({ code: `echo${i}`, day: 16, title_ru: "Отголосок", intro: { sender: code, ru: m.text_ru }, options: [], closed: true, pseudo: true });
     });
+    (data.followups || []).forEach((m) => {
+      if (m.hero === code) out.push({ code: `echo:${m.code}`, day: m.day, title_ru: "Отклик", intro: { sender: code, ru: m.ru }, options: [], closed: true, pseudo: true });
+    });
     return out.sort((a, b) => a.day - b.day || (a.pseudo ? 1 : 0) - (b.pseudo ? 1 : 0));
   }
 
@@ -229,8 +232,8 @@
 
   const RESULT_RU = {
     neutral: "Итог не набрался: нейтрально", mixed: "Мнения разошлись", quarantine: "Копия в карантине",
-    saved: "Копия сохранена", destroyed: "Копия уничтожена", architect: "Передано Архитектору",
-    none: "Общей фразы пока нет", mu: "Сторона МЮ", zero: "Сторона ZERO", control: "CONTROL",
+    saved: "Копия сохранена", destroyed: "Копия уничтожена", architect: "Передано Марку Альбертовичу",
+    none: "Общей фразы пока нет", mu: "Сторона Михаила Юрьевича", zero: "Сторона ZERO", control: "CONTROL",
   };
   function resultText(e, fallback) {
     if (e.neutral && e.neutral_ru) return e.neutral_ru;
@@ -701,6 +704,16 @@
       const list = h("ul", "zx-counts");
       counts.forEach(([k, n]) => { const li = h("li"); li.append(h("b", "", String(n)), document.createTextNode(` ${f.count_names_ru[k]}`)); list.append(li); });
       box.append(h("p", "zx-sub", "ИТОГИ СМЕНЫ"), list);
+    }
+    const bye = f.farewell;
+    if (bye) {
+      const letter = h("div", "zx-farewell");
+      letter.append(h("p", "zx-sub", "ПИСЬМО ДЛЯ ТЕБЯ"), h("p", "zx-label", bye.speaker_ru));
+      bye.parts.forEach((part) => letter.append(h("p", "zx-ru", part)));
+      const said = h("div", "zx-msg-body");
+      lines(said, { zh: bye.zh, pinyin: bye.pinyin, ru: bye.tail });
+      letter.append(said);
+      box.append(letter);
     }
     const ac = f.after_credits, part = t.after_credits[ac.version];
     const scene = h("div", "zx-credits");

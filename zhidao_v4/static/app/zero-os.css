@@ -229,6 +229,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zx-counts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
 .zx-counts b { font: 700 24px cond, sans-serif; color: var(--cyan); }
 .zx-credits { display: grid; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px dashed #9cc3dc77; }
+.zx-farewell { display: grid; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px dashed #9cc3dc77; }
 .zx-sign { margin: 0; font: 700 22px cond, sans-serif; color: var(--cyan); }
 .zx-bar { display: block; height: 6px; margin-top: 3px; border-radius: 3px; background: linear-gradient(90deg, #ffd12e var(--w), #9cc3dc33 var(--w)); }
 .zx-summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }

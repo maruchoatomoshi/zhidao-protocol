@@ -394,7 +394,7 @@ class ZeroCampaignTests(ZeroCoreTests):
         events = self.events("kid1")
         self.assertEqual(events["d11_key"]["result"], "architect")
         self.assertTrue(events["d11_key"]["neutral"])
-        self.assertIn("Архитектор", events["d11_key"]["neutral_ru"])
+        self.assertIn("Марк Альбертович", events["d11_key"]["neutral_ru"])
         self.assertTrue(events["d3_choice"]["neutral"])
 
     def test_reply_to_the_file_depends_on_the_faction(self):
@@ -707,6 +707,34 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertTrue(self.get("kid1").json()["blackout"]["open"])
         self.now = JAN(12, 11)
         self.assertNotIn("blackout", self.get("kid1").json())
+
+    def test_a_hero_answers_next_day_and_writes_the_farewell(self):
+        self.now = JAN(6)           # день 3
+        self.post("kid1", "/memory", {"code": "xiaozhi_quiet", "reaction": "need"})
+        self.assertEqual(self.get("kid1").json()["followups"], [])            # в тот же день тихо
+        self.now = JAN(7)
+        note, = self.get("kid1").json()["followups"]
+        self.assertEqual((note["hero"], note["ru"].startswith("Я сегодня всё утро повторял «вы нужны»")), ("xiaozhi", True))
+        self.now = JAN(11)
+        self.post("kid1", "/memory", {"code": "mu_night", "reaction": "care"})
+        conn = connect_database(self.db_path)
+        try:                        # поровну: пишет тот, кому отвечали последним
+            letter = zero.farewell(conn, 1, self.kids["kid1"], "balance")
+            self.assertEqual((letter["speaker_ru"], letter["zh"]), ("Михаил Юрьевич", "一路平安。"))
+            self.assertIn("Вы просто заботитесь", letter["parts"][1])
+            silent = zero.farewell(conn, 1, self.kids["kid2"], "balance")     # не отвечал никому
+            self.assertEqual((silent["hero"], len(silent["parts"])), ("xiaozhi", 1))
+        finally:
+            conn.close()
+        self.now = JAN(17, 11)
+        self.assertEqual(self.get("kid1").json()["finale"]["farewell"]["hero"], "mu")
+
+    def test_every_reaction_has_a_follow_up_and_a_line_in_the_letter(self):
+        data = zero.scenario()
+        for memory in data["memories"]:
+            for reaction in memory["reactions"]:
+                self.assertTrue(reaction["next_ru"], memory["code"])
+                self.assertIn(reaction["code"], data["farewell"]["heroes"][memory["hero"]]["quotes"])
 
     def test_finale_opens_on_the_evening_of_january_17(self):
         self.result("d11_key", "zero")
