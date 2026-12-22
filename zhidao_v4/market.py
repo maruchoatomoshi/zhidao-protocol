@@ -271,8 +271,11 @@ def _settle(conn, season, day: str, now: datetime) -> None:
     prizes_on = len(rows) >= rules["min_players"]
     ranked = sorted((r for r in rows if r["traded"]), key=lambda r: (-wealth(r), r["display_name"]))
     results = []
+    children = 0    # призы за места — только детям: вожатый занимает место, но приз переходит дальше
     for place, row in enumerate(ranked, start=1):
-        prize = rules["prizes"][place - 1] if prizes_on and place <= len(rules["prizes"]) else 0
+        staff = cases.can_manage(conn, int(row["account_id"]), season["id"])
+        children += not staff
+        prize = rules["prizes"][children - 1] if prizes_on and not staff and children <= len(rules["prizes"]) else 0
         if prize:
             _credit(conn, season["id"], int(row["account_id"]), prize, {"day": day, "place": place})
         results.append({"place": place, "name": row["display_name"], "wealth": wealth(row), "prize": prize,

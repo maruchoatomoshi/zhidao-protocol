@@ -514,13 +514,16 @@ def _finish(conn, game, state: dict, now: datetime) -> None:
     prizes = config()["prizes"] if state.get("starters", 0) >= config()["prize_min_players"] else []
     day = shop.shop_day(season, now)
     results = []
+    children = 0    # призы за места — только детям: вожатый занимает место, но приз переходит дальше
     for place, player in enumerate(ordered if scored else ordered[:10], start=1):
         pid = int(player["account_id"])
         entry = {"place": place, "account_id": pid, "name": player["display_name"], "prize": None, "limited": False}
         if scored:
             entry.update(score=int(player["weighted"]), raw=int(player["score"]), level=int(player["level"]))
-        if place <= len(prizes):
-            prize = prizes[place - 1]
+        staff = cases.can_manage(conn, pid, season["id"])
+        children += not staff
+        if not staff and children <= len(prizes):
+            prize = prizes[children - 1]
             taken = conn.execute("INSERT OR IGNORE INTO v4_royale_prize_days(season_id, account_id, prize_day) VALUES (?,?,?)",
                                  (season["id"], pid, day)).rowcount
             if taken:

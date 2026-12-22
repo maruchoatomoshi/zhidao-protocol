@@ -243,7 +243,7 @@ def _finish(conn, game, now: datetime, side: str, reason: str) -> None:
         if p["role"] != role:
             continue
         stars, limited = 0, False
-        if prizes_on and rules["prize"]["winner_stars"] > 0:
+        if prizes_on and rules["prize"]["winner_stars"] > 0 and not cases.can_manage(conn, int(p["account_id"]), season["id"]):
             if conn.execute("INSERT OR IGNORE INTO v4_sabotage_prize_days(season_id, account_id, prize_day) VALUES (?,?,?)",
                             (season["id"], int(p["account_id"]), day)).rowcount:
                 stars = rules["prize"]["winner_stars"]

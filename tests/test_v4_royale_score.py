@@ -127,6 +127,23 @@ class RoyaleScoreTests(unittest.TestCase):
         self.assertEqual(game["me"]["place"], 2)
         self.assertIn("KID05", places)
 
+    def test_a_counselor_takes_a_place_but_the_prizes_go_to_children(self):
+        self.sql("INSERT INTO v4_role_assignments(account_id, role_code, season_id) VALUES (?,'operator',1)", (self.ids["kid05"],))
+        self.begin({**{n: 1 for n in KIDS}, "kid05": 2})
+        before = {n: self.wallet(n) for n in KIDS}
+        for round_no in range(SCORE["rounds"]):
+            self.play("kid05", True)                            # вожатый впереди всех
+            self.play("kid01", True)
+            if round_no % 2 == 0:
+                self.play("kid02", True)
+            self.finish_round()
+        results = self.view("kid01")["game"]["results"]
+        self.assertEqual((results[0]["name"], results[0]["prize"]), ("KID05", None))
+        self.assertEqual([r["prize"] for r in results[1:3]], RULES["prizes"][:2])
+        self.assertEqual(self.wallet("kid05"), before["kid05"])
+        first = RULES["prizes"][0]
+        self.assertEqual(self.wallet("kid01"), (before["kid01"][0] + first["stars"], before["kid01"][1] + first["rep"]))
+
     def test_a_small_game_gives_no_prizes(self):
         small = KIDS[:3]
         self.begin({n: 1 for n in small}, players=small)

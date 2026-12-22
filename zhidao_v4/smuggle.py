@@ -41,7 +41,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import rooms, shop
-from .cases import encoded, ensure_wallet
+from .cases import can_manage, encoded, ensure_wallet
 from .diary import full_wallet
 from .rooms import GameError
 
@@ -460,7 +460,10 @@ def award(conn, state: dict, now: datetime, season_id: int) -> None:
     result["stars"] = stars
     if not stars or state.get("starters", 0) < rules["min_players"]:
         return
-    for pid in result["winners"]:
+    # Приз — только детям. Если лучший за столом вожатый, приз получает лучший из детей.
+    kids = {pid: row["total"] for pid, row in result["scores"].items() if not can_manage(conn, int(pid), season_id)}
+    best = max(kids.values(), default=None)
+    for pid in [pid for pid, total in kids.items() if total == best]:
         season = conn.execute(
             """SELECT s.* FROM v4_seasons s JOIN v4_season_memberships m ON m.season_id = s.id
                WHERE s.status='active' AND m.account_id=? AND m.status='active' AND s.id=?""",

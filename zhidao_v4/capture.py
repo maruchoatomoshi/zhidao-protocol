@@ -394,7 +394,8 @@ def _settle_day(conn, season, day: date, war: int, now: datetime) -> None:
            JOIN v4_capture_factions f ON f.season_id = a.season_id AND f.account_id = a.account_id
            JOIN v4_season_memberships m ON m.season_id = a.season_id AND m.account_id = a.account_id AND m.status='active'
            WHERE a.season_id=? AND a.activity_day=?""", (season["id"], day.isoformat())).fetchall():
-        if row["faction"] in winners and (reward["stars"] or reward["rep"]):
+        if (row["faction"] in winners and (reward["stars"] or reward["rep"])
+                and not cases.can_manage(conn, int(row["account_id"]), season["id"])):
             _credit(conn, season["id"], int(row["account_id"]), stars=reward["stars"], rep=reward["rep"],
                     operation=DAILY_OPERATION, details={"day": day.isoformat(), "faction": row["faction"], "war": war})
             rewarded += 1

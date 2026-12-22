@@ -223,6 +223,18 @@ class MarketTests(unittest.TestCase):
         fresh = self.ok(self.post("kid1", "/join"))["me"]
         self.assertEqual(fresh["money"], RULES["start_money"])
 
+    def test_a_counselor_takes_a_market_place_but_the_prizes_go_to_children(self):
+        self.open_market(KIDS[:5])
+        self.sql("INSERT INTO v4_role_assignments(account_id, role_code, season_id) VALUES (?,'operator',1)", (self.ids["kid1"],))
+        for who, money in (("kid1", 50), ("kid2", 40), ("kid3", 30), ("kid4", 20)):
+            self.stock(who, {}, money=money)
+        self.sql("UPDATE v4_market_players SET traded=1 WHERE account_id IN (?,?,?,?)",
+                 tuple(self.ids[k] for k in KIDS[:4]))
+        self.now = datetime(2026, 9, 12, 13, 0, tzinfo=timezone.utc)
+        results = self.view("kid2")["results"]["results"]
+        self.assertEqual([(r["name"], r["prize"]) for r in results], [("kid1", 0), ("kid2", 10), ("kid3", 6), ("kid4", 3)])
+        self.assertEqual([self.stars(k) for k in ("kid1", "kid2", "kid3", "kid4")], [0, 10, 6, 3])
+
     def test_a_small_market_pays_no_prizes(self):
         self.open_market(KIDS[:2])
         self.sql("UPDATE v4_market_players SET traded=1")

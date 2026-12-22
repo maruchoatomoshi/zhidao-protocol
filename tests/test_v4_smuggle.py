@@ -322,6 +322,23 @@ class SmuggleTests(unittest.TestCase):
         self.assertEqual(again["result"]["prizes"], {self.pid("kid2"): "limited"})
         self.assertEqual(self.wallet("kid2"), 10)
 
+    def test_a_counselor_who_wins_leaves_the_prize_to_the_best_child(self):
+        self.table()
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                conn.execute("INSERT INTO v4_role_assignments(account_id, role_code, season_id) VALUES (?,'operator',1)",
+                             (self.ids["kid2"],))
+        finally:
+            conn.close()
+        game = self.finish_with_kid2_ahead()
+        scores = game["result"]["scores"]
+        children = {pid: row["total"] for pid, row in scores.items() if pid != self.pid("kid2")}
+        best = [pid for pid, total in children.items() if total == max(children.values())]
+        self.assertEqual(game["result"]["winners"], [self.ids["kid2"]])
+        self.assertEqual(game["result"]["prizes"], {pid: "granted" for pid in best})
+        self.assertEqual(self.wallet("kid2"), 0)
+
     def test_a_three_player_game_brings_no_prize_and_leaving_below_three_ends_it(self):
         self.table(players=("kid1", "kid2", "kid3"))
         self.rig(players=("kid1", "kid2", "kid3"), rounds=1, stalls={"kid2": ["pearl"]})
