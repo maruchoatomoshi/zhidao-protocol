@@ -1363,7 +1363,7 @@ const eventsLive=(()=>{
     open(k){return LIVEKEY[k]||k}
   }
 })()
-// «Вместе»: совместные механики живут в экранах прежнего приложения и открываются в том же фрейме, что и игры.
+// «Вместе»: «Встречи» работают внутри OS. Остальные экраны пока открываются во фрейме.
 const TOGETHER19=[
  ['meet','Встречи','相遇','desktop-group.svg','Пазл из знакомств'],
  ['trade','Обмен','交换','nav-cases.png','Дубли из рук в руки'],
@@ -1372,7 +1372,15 @@ const TOGETHER19=[
  ['campus-map','Карта','地图','desktop-map.svg','Туман и метки'],
  ['story','Архив','档案','desktop-archive.svg','Скрытые файлы']]
 function togetherView(){return cn('一起　 /　 ВМЕСТЕ')+'<div class="together19">'+TOGETHER19.map(x=>'<button type="button" data-together="'+x[0]+'"><img alt="" src="../assets/icons/'+x[3]+'"><b>'+x[1]+'</b><small><span lang="zh">'+x[2]+'</span> · '+x[4]+'</small></button>').join('')+'</div>'}
+let leaveMeet19
 function openTogether(k){
+ if(k==='meet'){
+  $('home').textContent='‹ Вместе'
+  prevScreen=true;fromRoom=false;game='meet';hide()
+  $('app').hidden=false;$('ribbon').classList.add('game19');$('title').textContent='Встречи'
+  leaveMeet19=window.mountMeet19($('inner'),window.account19.meet,tone)
+  return
+ }
  const x=TOGETHER19.find(y=>y[0]===k);if(!x)return
  if(!window.account19?.shop?.sid?.()){toast('Сначала войдите и дождитесь сезона');return}
  openLiveFrame(x[1],d=>{
@@ -2522,7 +2530,7 @@ function launchNow(k){
  }catch{if(f.isConnected)toast('Для этой сцены нужен WebGL 2')}}
  f.srcdoc=html;$('inner').replaceChildren(f)
 }
-function home(){$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
+function home(){leaveMeet19?.();leaveMeet19=null;$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
 $('home').onclick=home
 document.addEventListener('click',e=>{
  const lg=e.target.closest('[data-live-game]');if(lg){openLiveGame(lg.dataset.liveGame);return}
@@ -2534,7 +2542,7 @@ document.addEventListener('click',e=>{
  if(el){openPanel(el.dataset.open);return}
  if(page&&!e.composedPath().some(v=>['sheet','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#meetHelp19[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
 function finish(){
   document.getElementById('appIntro')?.dispatchEvent(new Event('pointerdown'))
 }

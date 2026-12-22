@@ -1,0 +1,56 @@
+#meet19 {
+  flex:1; min-width:0; overflow:auto; overscroll-behavior:contain;
+  padding:0 clamp(10px,3.7vw,20px) calc(22px + var(--bot));
+  background:linear-gradient(#03568824,#00254b69 45%,#001431 99%),url(coast0.jpg) center/cover;
+  font-size:15px; text-shadow:0 1px 3px #002451;
+}
+#meet19 header,.mHeading {display:flex;align-items:center;gap:7px}
+#meet19 header {min-height:clamp(66px,10vh,90px)}
+#meet19 header img {width:clamp(39px,12vw,55px);filter:drop-shadow(0 3px 4px #033b63)}
+#meet19 strong {flex:1;line-height:1.1}
+#mToday {color:#fff393;font:700 22px cond;vertical-align:middle;margin-left:3px}
+#meet19 button:not(.gold) {
+  min-height:44px; padding:6px 12px; border-radius:13px; background:var(--glass);
+  border:1px solid #a7ddfe;box-shadow:inset 0 1px 2px #fff7,0 2px 4px #001c39aa;
+  text-shadow:0 1px 2px #001739;
+}
+#meet19 button:disabled {opacity:.55}
+#meet19 header #mHelp {border-radius:24px;font-size:14px}
+#meet19 article,#mActions,#meet19 aside,#meetHelp19 {
+  border-radius:20px;border:1px solid #abe9ff; padding:12px;
+  background:linear-gradient(155deg,#217dbcdf,#053569ee 35%,#021c43ee 78%,#08416de8);
+  box-shadow:inset 0 2px 2px #fff6,inset 0 -2px 3px #49b3ff66,0 4px 10px #00143666;
+}
+#meet19 article {padding:10px 9px 9px;background:linear-gradient(163deg,#47b9ef,#1263a7 19%,#032b5d 48%,#08669c)}
+.mHeading {justify-content:space-between;padding:0 4px 10px}
+#meet19 h2,#meet19 h3 {margin:0;font:600 clamp(19px,5.6vw,23px)/1.25 cond}
+#mCount {white-space:nowrap;color:#fff7b3;font:600 16px cond;background:#02295d;border-radius:18px;padding:3px 12px;box-shadow:inset 0 2px 5px #001d3f,0 1px 1px #9eecff}
+#mBoard {border-radius:12px;overflow:hidden;border:1px solid #9ddfff;background:radial-gradient(ellipse at 50% 0%,#2186bf,#074278 64%,#032047)}
+#mBoard svg {display:block;width:100%;height:auto;stroke:none}
+#mBoard text {fill:#b0e9ff;font-family:cond}
+.mTile {fill:url(#mGlass);stroke:#69caff;stroke-width:3}
+.mFresh {stroke:#ffe371;stroke-width:7;fill:none}
+@media(prefers-reduced-motion:no-preference){.mFresh{animation:piece19 1s ease-out}@keyframes piece19{from{fill:#fffac2;fill-opacity:1}to{fill:#fffac2;fill-opacity:0}}}
+#mNotice:not(:empty) {margin-top:12px;background:#012348ed;border-radius:12px;padding:10px 12px;color:#fff5bd;overflow-wrap:anywhere}
+#mRetry,#mActions,#meet19 aside {margin-top:14px}
+#meet19 .gold {margin:0;height:48px;border-radius:14px;font-size:18px}
+#meet19 form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;margin-top:12px}
+#meet19 label {grid-column:1/-1;color:#c4f3ff}
+#mCode {min-width:0;width:100%;border:1px solid #81cbfc;border-radius:11px;color:white;text-align:center;background:#031b36;font:600 22px cond;letter-spacing:5px;box-shadow:inset 0 2px 7px #000b,0 1px 1px #99deff}
+#mCode::placeholder {color:#7da4c6}
+#meet19 form button {min-width:88px}
+#mOffer {text-align:center;color:#c4f3ff}
+#mOffer b {display:block;font:700 40px cond;letter-spacing:5px;color:#fff2a5}
+#mOffer span {margin-right:14px}
+#meet19 aside div {color:#bee8ff;margin-top:7px;font-size:14px}
+#meet19 figure {display:inline-grid;width:48%;margin:5px 2% 0 0;gap:5px}
+#meet19 figure img {width:100%;border-radius:8px}
+#meetHelp19 {width:min(92vw,365px);color:white;max-height:88dvh;background:linear-gradient(#126197,#031a3b)}
+#meetHelp19::backdrop {background:#000e27b5}
+#meetHelp19 img {float:left;width:28%;margin-right:12px}
+#meetHelp19 h3 {padding-top:10px;color:#ffeb92}
+#meetHelp19 p {line-height:1.35}
+#meetHelp19 div button {display:block;clear:both;width:100%;margin-top:10px}
+#meetHelp19 #mClose {float:right;width:44px;font-size:22px}
+#meetHelp19 summary {padding:14px 0;cursor:pointer;color:#acfbff}
+#ribbon.game19>span:last-child {visibility:hidden}
