@@ -8,7 +8,7 @@
 @font-face{font-family:deskCond;src:url(oswald-latin.woff2);font-weight:200 700}
 @font-face{font-family:deskPT;src:url(pt-sans-700-cyrillic.woff2);font-weight:bold;unicode-range:U+0400-04ff}
 @font-face{font-family:deskPT;src:url(pt-sans-700-latin.woff2);font-weight:bold}
-html.table19[data-game-full=table] {
+html.table19[data-game-full=table],html:is([data-game-full=royale],[data-game-full=agent]) {
   --blue19:linear-gradient(#418fcb,#1c5791 47%,#092c5d 51%,#154e86);
   --gold19:linear-gradient(#fffed6,#fff28d 12%,#ffda53 44%,#ffb700 48%,#fa8704 90%,#ffd12e);
   --pane19:linear-gradient(155deg,#1d7dbeee,#053566f5 35%,#021b42f5 78%,#08416df5);
@@ -191,3 +191,138 @@ html.table19 #gameRoom #gameRoomBody .sm-xray::before{display:none}
 html.table19 #gameRoom #gameRoomBody .smuggle-manifest{background:#001839a8;border:1px solid #65a0cc;border-radius:12px}
 html.table19 #gameRoom #gameRoomBody .out-leds{flex-wrap:wrap}
 html.table19 #gameRoom #gameRoomBody .out-led{flex:1 0 80px;padding:0 5px;gap:4px;letter-spacing:0;font:bold 13px deskPT,Arial;text-transform:none}
+
+/* Protocol 60 and Secret Agent. Restrict the skin to the two OS windows.
+   The big screen, training frame and WebGL documents own their rendering. */
+html:is([data-game-full=royale],[data-game-full=agent]) #gamesBack{left:auto;right:10px;top:6px}
+html:is([data-game-full=royale],[data-game-full=agent]) #gamesBack [data-catalog-back]{display:none}
+html:is([data-game-full=royale],[data-game-full=agent]) #gamesBack .game-sound-toggle{
+  width:44px;min-height:44px;background:var(--blue19);border:1px solid #99daff;border-radius:50%
+}
+html[data-game-full] :is(#royaleWindow,#agentWindow){
+  --agent-ink:#effaff;--agent-muted:#c1e7ff;--agent-accent:#86f2ff;--agent-border:#68a8d6;--agent-inset:#001b3d;
+  background:linear-gradient(#06264b88,#001e43dc 65%,#001631),url(coast0.jpg) center/cover!important;
+  font:bold 15px/1.3 deskPT,Arial,sans-serif;color:white;text-shadow:0 1px 2px #002249;scroll-padding:60px 0 84px
+}
+html[data-game-full] :is(#royaleWindow,#agentWindow)>.case-titlebar{
+  padding:6px 68px 6px 14px;min-height:56px;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(#105d98,#052451);border:0;box-shadow:0 1px #8bd4ff66
+}
+html[data-game-full] :is(#royaleWindow,#agentWindow)>.case-titlebar h2{font:600 21px deskCond,Arial;color:white;letter-spacing:normal;text-transform:none}
+html[data-game-full] :is(#royaleWindow,#agentWindow)>.case-titlebar span{color:#b0ecff;font:15px sans-serif}
+html[data-game-full] :is(#royaleWindow,#agentWindow)>.case-statusbar{
+  min-height:28px;padding:5px 12px;background:var(--blue19);border:none;color:#dcf6ff;
+  font:bold 13px deskPT,Arial;letter-spacing:.5px
+}
+html[data-game-full] :is(#royaleWindow,#agentWindow)>.game-banner{width:calc(100% - 24px);height:clamp(82px,14vh,132px);margin:10px auto 0;object-fit:cover;border:1px solid #9bd6ff;border-radius:16px}
+html[data-game-full] :is(#royaleWindow,#agentWindow):is([data-phase=live],[data-phase=question],[data-phase=reveal],[data-phase=over],[data-stage3d])>.game-banner,
+html[data-game-full] :is(#royaleWindow,#agentWindow):has(.agent-station-holder)>.game-banner{display:none}
+html[data-game-full] :is(#royaleWindow,#agentWindow)>.game-help-row{display:flex;gap:8px;padding:10px 12px 0;flex-wrap:wrap;background:none}
+html[data-game-full] :is(#royaleWindow,#agentWindow)[data-phase=live]>.game-help-row{display:none}
+html[data-game-full] :is(#royaleWindow,#agentWindow)>.spy-body{display:flex;flex-direction:column;padding:10px 12px;gap:10px;background:none}
+html[data-game-full] :is(#royaleWindow,#agentWindow)>.spy-body>*{min-width:0;flex-shrink:0}
+html[data-game-full] :is(#royaleWindow,#agentWindow) :is(.capture-actions,.game-actionbar){display:flex;gap:8px;flex-wrap:wrap}
+html[data-game-full] :is(#royaleWindow,#agentWindow) :is(.capture-actions,.game-actionbar,.game-help-row)>.btn{flex:1 1 120px}
+html[data-game-full] :is(#royaleWindow,#agentWindow)>.spy-body>.game-actionbar{
+  bottom:28px;margin:auto -12px -10px;padding:9px 12px;background:linear-gradient(#0b426ffa,#001937);
+  border-top:1px solid #70bff2;box-shadow:0 -5px 14px #01163777
+}
+html[data-game-full] :is(#royaleWindow,#agentWindow) .btn,html[data-game-full] :is(#royaleWindow,#agentWindow) .agent-select{
+  min-width:0;min-height:46px;padding:7px 10px;border:1px solid #a1ddff;border-radius:13px;
+  font:bold 16px/1.15 deskPT,Arial;color:white;background:var(--blue19);text-shadow:0 1px 2px #00234c;
+  box-shadow:inset 0 1px 2px #fffa,0 2px 4px #00142c99;overflow-wrap:anywhere;white-space:normal;
+  text-transform:none;letter-spacing:normal
+}
+html[data-game-full] :is(#royaleWindow,#agentWindow) .btn:is(.btn-primary,[aria-pressed=true]){
+  color:#492300;background:var(--gold19);border-color:#fff79d;box-shadow:inset 0 -2px #ae5600;text-shadow:0 1px #fff9
+}
+html[data-game-full] :is(#royaleWindow,#agentWindow) .btn:disabled{opacity:.65;filter:saturate(.3)}
+html[data-game-full] :is(#royaleWindow,#agentWindow) .btn:active:enabled{filter:brightness(.84)}
+html[data-game-full] :is(#royaleWindow,#agentWindow) :focus-visible{outline:3px solid #fff391;outline-offset:2px}
+html[data-game-full] :is(#royaleWindow,#agentWindow) .game-help-row .btn{font-size:14px;padding:5px}
+html[data-game-full] :is(#royaleWindow,#agentWindow) .capture-label{color:#ffe992;font:600 18px/1.25 deskCond,Arial;letter-spacing:normal;text-transform:none}
+html[data-game-full] :is(#royaleWindow,#agentWindow) :is(.spy-lead,.royale-meta,.royale-explain,.door-pitch,.agent-meta,.agent-stats,.agent-news,.case-message){
+  font:bold 15px/1.32 deskPT,Arial;color:#effaff;letter-spacing:normal;margin:0;overflow-wrap:anywhere
+}
+html[data-game-full] :is(#royaleWindow,#agentWindow) .case-message{color:#ffe59b;background:#00162de6;padding:10px;border-radius:12px}
+html[data-game-full] :is(#royaleWindow,#agentWindow) .case-message:empty{display:none}
+html[data-game-full] :is(#royaleWindow,#agentWindow) :is(.door-state,.royale-question,.royale-win,.royale-out,.royale-board,.royale-results,.royale-explain,.agent-card,.agent-rating,.agent-stats,.agent-news,.agent-staff li){
+  padding:12px;margin:0;background:var(--pane19);border:1px solid #a8deff;border-radius:16px;
+  color:white;box-shadow:inset 0 2px 2px #fff6,0 3px 8px #00142c80;overflow-wrap:anywhere
+}
+html[data-game-full] :is(#royaleWindow,#agentWindow) :is(.is-ok,.door-state-text b){color:#94ffdf}
+html[data-game-full] :is(#royaleWindow,#agentWindow) :is(.door-state-text small,.door-state-text b){font:bold 15px/1.3 deskPT,Arial}
+
+/* The level picker and answer controls are also used below the score stage. */
+#royaleWindow #royaleBody :is(.royale-levels,.royale-options,.royale-votes){display:grid;gap:7px;margin:0;min-width:0}
+#royaleWindow #royaleBody .royale-level{display:grid;justify-items:start;text-align:left;padding:8px 12px;gap:4px}
+#royaleWindow #royaleBody .royale-level b{font:bold 17px deskPT,Arial;color:inherit}
+#royaleWindow #royaleBody .royale-level small{font:bold 13px/1.25 deskPT,Arial;color:inherit;opacity:1}
+#royaleWindow #royaleBody .royale-count{font:600 21px deskCond,Arial;color:#fff2ae;text-align:center}
+#royaleWindow #royaleBody :is(.royale-meta,.royale-risk){text-align:center}
+#royaleWindow #royaleBody .royale-meta{background:#001d40d9;border-radius:12px;padding:8px}
+#royaleWindow #royaleBody .royale-question{display:grid;justify-items:center;gap:5px;text-align:center}
+#royaleWindow #royaleBody .royale-word{font:600 24px/1.2 deskCond,Arial;color:#fff7c2}
+#royaleWindow #royaleBody .royale-hanzi{color:#fff7c2;font-size:clamp(32px,10vw,44px)}
+#royaleWindow #royaleBody :is(.royale-pinyin,.royale-clues){color:#d0f5ff;font:bold 17px/1.3 deskPT,Arial;margin:0}
+#royaleWindow #royaleBody .royale-clues{text-align:left;padding-left:20px}
+#royaleWindow #royaleBody .royale-option{
+  background:#062952;color:#effbff;border:1px solid #559dd2;border-radius:12px;padding:8px;
+  text-align:center;overflow-wrap:anywhere;font:bold 16px deskPT,Arial
+}
+#royaleWindow #royaleBody .royale-option.is-right{background:linear-gradient(#168569,#06473e);border-color:#8effbf;color:white}
+#royaleWindow #royaleBody .royale-option.is-wrong{background:linear-gradient(#a73248,#561338);border-color:#ffafa7;color:white}
+#royaleWindow #royaleBody .royale-options.is-hanzi{grid-template-columns:repeat(2,minmax(0,1fr))}
+#royaleWindow #royaleBody .royale-options:is(.is-hanzi,.is-pinyin,.is-number) :is(.btn,.royale-option){font-size:22px;line-height:1.2}
+#royaleWindow #royaleBody .royale-hint{font-size:14px;color:inherit;opacity:1}
+#royaleWindow #royaleBody .royale-win b{font:600 26px deskCond,Arial;color:#ffea88}
+#royaleWindow #royaleBody :is(.royale-board,.royale-results) li{font:bold 15px deskPT,Arial;color:white;padding:6px;border-radius:8px}
+#royaleWindow #royaleBody .royale-board li.is-you{background:#185c94;color:#ffed98}
+#royaleWindow #royaleBody :is(.royale-board,.royale-results) li b{color:#ffeb9e}
+#royaleWindow #royaleBody .podium-name{color:#fff;font:bold 14px deskPT,Arial}
+
+/* Station controls and native mission cards when WebGL is unavailable. */
+#agentWindow #agentBody .agent-card{display:grid;gap:9px}
+#agentWindow #agentBody .agent-card::before{display:none}
+#agentWindow #agentBody .agent-card.is-incoming{--pane19:linear-gradient(145deg,#863555,#15244a);border-color:#ffaea3}
+#agentWindow #agentBody .agent-target{color:#fff0a0;font:600 26px deskCond,Arial;letter-spacing:normal}
+#agentWindow #agentBody .agent-mission{color:#fff;font:bold 18px/1.3 deskPT,Arial;margin:0}
+#agentWindow #agentBody .agent-select{width:100%;color-scheme:dark;background:#042751}
+#agentWindow #agentBody .agent-stats{color:#ffec93;text-align:center}
+#agentWindow #agentBody .agent-news{border-color:#6cead9}
+#agentWindow #agentBody :is(.agent-staff,.agent-rating){display:grid;gap:8px;font:bold 15px deskPT,Arial}
+#agentWindow #agentBody .agent-staff li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+#agentWindow #agentBody .agent-staff li span{grid-column:1;color:#b3e8ff;font-size:13px}
+#agentWindow #agentBody .agent-staff li .btn{grid-area:1/2/3/3;max-width:125px;font-size:14px}
+#agentWindow #agentBody .agent-rating li{gap:4px;padding:6px 0 6px 30px}
+#agentWindow #agentBody .agent-rating li::before{top:6px;color:#ffe78a}
+#agentWindow #agentBody .agent-rating li span{color:#b6f0ff}
+
+/* Keep the entry choices above the longer rules, including below the 3D panel. */
+#royaleWindow #royaleBody .royale-s3d-rest{display:flex;flex-direction:column;gap:10px}
+#royaleWindow #royaleBody :is(.royale-logo,.royale-marquee){display:none}
+#royaleWindow #royaleBody :is(.door-state,.royale-count,.capture-label:has(+ .royale-levels),.royale-levels){order:-1}
+#royaleWindow #royaleBody .door-how{
+  border-radius:15px;background:#04234cdb;border:1px solid #6baad3;color:#e4f6ff;padding:12px;margin:0
+}
+#royaleWindow #royaleBody .door-how h3{color:#ffeb9d;font:600 18px deskCond,Arial;text-transform:none;letter-spacing:normal}
+#royaleWindow #royaleBody .door-facts li{background:#04244bdb;color:#d0f4ff;font:bold 13px deskPT,Arial}
+#royaleWindow #royaleBody .royale-options :is(.btn,.royale-option){
+  display:flex;align-items:center;justify-content:center;flex-flow:column;gap:2px;
+  padding:8px 8px 8px 42px;min-height:48px;text-align:center;min-width:0;overflow-wrap:anywhere
+}
+#royaleWindow #royaleBody .royale-left{white-space:nowrap;color:#ffe37e;font:bold 17px deskPT,Arial}
+#royaleWindow #royaleBody .royale-results{padding-left:32px}
+#royaleWindow #royaleBody .royale-results li span{font-size:14px;color:#c9efff}
+#royaleWindow #royaleBody .podium-rep{font:bold 12px deskPT,Arial;letter-spacing:0;color:#ffed9c}
+#agentWindow #agentBody>.spy-lead{
+  padding:12px 14px;background:var(--pane19);border:1px solid #92d2ff;border-radius:16px;
+  box-shadow:inset 0 2px 2px #fff6;line-height:1.4
+}
+#agentWindow #agentBody>.agent-meta{padding:3px 8px;color:#d4f4ff}
+#agentWindow #agentBody>.agent-meta+.agent-meta,
+#agentWindow #agentBody>.agent-rating+.agent-meta,
+#agentWindow #agentBody .agent-station-rest>.agent-meta{
+  padding:14px;border:1px solid #ffd05e;border-radius:16px;color:#fff3be;font:600 20px/1.35 deskCond,Arial;
+  background:linear-gradient(140deg,#126892,#031d42 75%);box-shadow:inset 0 2px 2px #fff6
+}
