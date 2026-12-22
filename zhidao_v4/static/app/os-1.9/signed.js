@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), q=s=>document.querySelector(s)
 const apps={}, catalog={"walk": {"code": "walk", "kind": "coupon", "slot": null, "price": 120, "name_ru": "+30 минут свободы", "note_ru": "Гасит вожатый, когда вы отпрашиваетесь."}, "fr_chrome": {"code": "fr_chrome", "kind": "cosmetic", "slot": "frame", "price": 20, "name_ru": "Хромированная рамка", "note_ru": "Рамка профиля: холодный металл."}, "fr_aqua": {"code": "fr_aqua", "kind": "cosmetic", "slot": "frame", "price": 30, "name_ru": "Аква-стекло", "note_ru": "Рамка профиля: голубое стекло с бликом."}, "fr_pixel": {"code": "fr_pixel", "kind": "cosmetic", "slot": "frame", "price": 30, "name_ru": "Пиксельная рамка", "note_ru": "Рамка профиля: ступенчатый край."}, "fr_neon": {"code": "fr_neon", "kind": "cosmetic", "slot": "frame", "price": 40, "name_ru": "Неон NetWatch", "note_ru": "Рамка профиля: пурпурное свечение."}, "fr_jade": {"code": "fr_jade", "kind": "cosmetic", "slot": "frame", "price": 50, "name_ru": "Нефрит", "note_ru": "Рамка профиля: зелёный камень 玉."}, "fr_gold": {"code": "fr_gold", "kind": "cosmetic", "slot": "frame", "price": 60, "name_ru": "Золото Цайшэня", "note_ru": "Рамка профиля: золото с красным шнуром."}, "fr_cup": {"code": "fr_cup", "kind": "award", "slot": "frame", "name_ru": "Кубок фракции", "note_ru": "Рамка победителей войны фракций в Захвате кампуса. Не продаётся."}, "fr_agent": {"code": "fr_agent", "kind": "award", "slot": "frame", "name_ru": "Тайный агент", "note_ru": "Рамка лучшего агента смены в «Тайном агенте». Не продаётся."}, "fr_architect": {"code": "fr_architect", "kind": "award", "slot": "frame", "name_ru": "Послание Архитектора", "note_ru": "Рамка всех участников сезона, когда собрано сообщение Архитектора в скрытых файлах. Не продаётся."}, "snd_modem": {"code": "snd_modem", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Модем»", "note_ru": "Писк и трель соединения на события приложения."}, "snd_arcade": {"code": "snd_arcade", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Аркада»", "note_ru": "Восьмибитные сигналы на события приложения."}, "snd_crystal": {"code": "snd_crystal", "kind": "cosmetic", "slot": "sounds", "price": 50, "name_ru": "Звуки «Кристалл»", "note_ru": "Стеклянные колокольчики на события приложения."}, "wp_live_market": {"code": "wp_live_market", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Ночной квартал", "note_ru": "Обои: чайные, фонари и прохожие. Меняются вместе со временем суток."}, "wp_live_karst": {"code": "wp_live_karst", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Река Лицзян", "note_ru": "Обои: горы, мост и лодочник с бакланами. Ночью летят светлячки."}, "wp_live_city": {"code": "wp_live_city", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Огни залива", "note_ru": "Обои: небоскрёбы, поезд и колесо обозрения. Ночью салют."}, "wp_live_reef": {"code": "wp_live_reef", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Дворец дракона", "note_ru": "Обои: риф с черепахой и затонувшими воротами. Ночью всплывают медузы."}, "wp_live_beach": {"code": "wp_live_beach", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Пляж Саньи", "note_ru": "Обои: волны, пальмы и воздушный змей. Ночью костёр и маяк."}, "wp_live_terraces": {"code": "wp_live_terraces", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Рисовые террасы", "note_ru": "Обои: буйволы, утки и водяное колесо. Ночью плывут фонарики."}, "wp_live_rocket": {"code": "wp_live_rocket", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Космодром Вэньчан", "note_ru": "Обои: на Хайнане стартует ракета, а люди машут флажками."}, "wp_live_forest": {"code": "wp_live_forest", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Тропический лес", "note_ru": "Обои: водопад, подвесной мост и гиббоны. Ночью светятся грибы."}}
 const icons={
  day:['Сегодня','nav-schedule.png'],events:['Ивенты','desktop-spy.svg'],cases:['Кейсы','nav-cases.png'],mart:['Магазин','nav-shop.png'],rating:['Рейтинг','nav-rating.png'],files:['Мои вещи','desktop-collection.svg'],
- profile:['Пропуск','desktop-person.svg'],inbox:['Входящие','desktop-bell.svg'],prefs:['Система','desktop-weather.svg'],windows:['Окна','desktop-archive.svg'],menu:['Программы','zhidao-dragon-logo-256.png'],info:['О системе','desktop-info.svg'],
+ profile:['Пропуск','desktop-person.svg'],inbox:['Входящие','desktop-bell.svg'],prefs:['Система','desktop-weather.svg'],windows:['Окна','desktop-archive.svg'],menu:['Программы','zhidao-dragon-logo-256.png'],info:['О системе','desktop-info.svg'],together:['Вместе','../assets/icons/desktop-group.svg'],
  agent:['Тайный агент','desktop-spy.svg'],fault:['Сбой системы','desktop-shield.svg'],customs:['Таможня','desktop-archive.svg'],album:['Коллекция','desktop-collection.svg'],stock:['Инвентарь','nav-shop.png']
 }
 icons.royale=['Протокол 60','nav-rating.png']
@@ -1363,22 +1363,44 @@ const eventsLive=(()=>{
     open(k){return LIVEKEY[k]||k}
   }
 })()
+// «Вместе»: совместные механики живут в экранах прежнего приложения и открываются в том же фрейме, что и игры.
+const TOGETHER19=[
+ ['meet','Встречи','相遇','desktop-group.svg','Пазл из знакомств'],
+ ['trade','Обмен','交换','nav-cases.png','Дубли из рук в руки'],
+ ['antivirus','Антивирус','杀毒','desktop-shield.svg','Лечение и защита'],
+ ['workshop','Мастерская','工坊','desktop-forge.svg','4 одинаковых → новый'],
+ ['campus-map','Карта','地图','desktop-map.svg','Туман и метки'],
+ ['story','Архив','档案','desktop-archive.svg','Скрытые файлы']]
+function togetherView(){return cn('一起　 /　 ВМЕСТЕ')+'<div class="together19">'+TOGETHER19.map(x=>'<button type="button" data-together="'+x[0]+'"><img alt="" src="../assets/icons/'+x[3]+'"><b>'+x[1]+'</b><small><span lang="zh">'+x[2]+'</span> · '+x[4]+'</small></button>').join('')+'</div>'}
+function openTogether(k){
+ const x=TOGETHER19.find(y=>y[0]===k);if(!x)return
+ if(!window.account19?.shop?.sid?.()){toast('Сначала войдите и дождитесь сезона');return}
+ openLiveFrame(x[1],d=>{
+  const shell=d.querySelector('.app-shell'),button=d.querySelector('[data-open-screen="'+k+'"]:not([data-map-mode])')
+  const w=d.defaultView
+  if(!shell||shell.inert||!button||w.ZhidaoSession?.mode!=='authenticated')return false
+  button.click();return true
+ },'‹ Вместе')
+}
 function openLiveGame(k){
  const g=GAMES19.find(x=>x[0]===k);if(!g)return
- $('home').textContent='‹ Ивенты';prevScreen=true;fromRoom=false;game='live';hide();$('app').hidden=false;$('ribbon').classList.add('game19');$('title').textContent=g[1]
- const f=document.createElement('iframe');f.title=g[1];f.allow='fullscreen; geolocation';f.allowFullscreen=true
+ openLiveFrame(g[1],d=>{
+  const nav=d.querySelector('[data-target="games"]')
+  if(nav&&!nav.dataset.opened19){nav.dataset.opened19=1;nav.click()}
+  const tile=d.querySelector('.catalog-tile[data-key="'+k+'"]')
+  if(!tile)return false
+  tile.click();return true
+ },'‹ Ивенты')
+}
+function openLiveFrame(title,go,homeLabel){
+ $('home').textContent=homeLabel;prevScreen=true;fromRoom=false;game='live';hide();$('app').hidden=false;$('ribbon').classList.add('game19');$('title').textContent=title
+ const f=document.createElement('iframe');f.title=title;f.allow='fullscreen; geolocation';f.allowFullscreen=true
  f.onload=()=>{
   const w=f.contentWindow,d=f.contentDocument
   const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css';d.head.append(css);d.documentElement.dataset.theme='dark'
   let tries=0
-  const go=()=>{
-   const nav=d.querySelector('[data-target="games"]')
-   if(nav&&!nav.dataset.opened19){nav.dataset.opened19=1;nav.click()}
-   const tile=d.querySelector('.catalog-tile[data-key="'+k+'"]')
-   if(tile){tile.click();return}
-   if(++tries<40)setTimeout(go,250)
-  }
-  go()
+  const step=()=>{if(!go(d)&&++tries<40)setTimeout(step,250)}
+  step()
  }
  f.src='../index.html'
  $('inner').replaceChildren(f)
@@ -2401,6 +2423,7 @@ function render(k){
  case 'menu':return cn('海南　 /　 ZHIDAO OS　1.9')+'<div class="grid">'+account19.shortcuts(true)+'</div>'+line('info')
  case 'stereo':return stereo18.view()
  case 'events':return eventView()
+ case 'together':return togetherView()
  case 'day':return organizer()
  case 'rating':return scoreView()
  case 'inbox':return messenger()
@@ -2439,7 +2462,7 @@ function openPanel(k){
   Promise.all([repLive.sync(),cupsLive.sync()]).then(()=>openPanel(k),()=>toast('Рейтинг не открылся: нет связи'))
   return
  }
- if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files','events'].includes(k)&&!/^base[0-3]$/.test(k))return
+ if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files','events','together'].includes(k)&&!/^base[0-3]$/.test(k))return
  if(animating)return
  if(k==='sound'){cfg.sound=!cfg.sound;stereo18.sync();save('prefs',cfg);if(cfg.sound)tone(true);k='prefs'}
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
@@ -2499,13 +2522,14 @@ function launchNow(k){
  }catch{if(f.isConnected)toast('Для этой сцены нужен WebGL 2')}}
  f.srcdoc=html;$('inner').replaceChildren(f)
 }
-function home(){$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel('events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
+function home(){$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
 $('home').onclick=home
 document.addEventListener('click',e=>{
  const lg=e.target.closest('[data-live-game]');if(lg){openLiveGame(lg.dataset.liveGame);return}
  if(stereo18.click(e)||climateClick17(e)||arenaClick(e)||filesClick(e)||plannerClick(e))return
  if(e.composedPath().includes($('content'))&&e.composedPath().some(v=>v.id==='hall')){if(!e.target.closest('#tune,#startDisc'))tone();return}
  if(e.target.closest('button')&&!e.target.closest('#boot,[data-open=sound]'))tone()
+ const t19=e.target.closest('[data-together]');if(t19){openTogether(t19.dataset.together);return}
  let el=e.target.closest('[data-open]')
  if(el){openPanel(el.dataset.open);return}
  if(page&&!e.composedPath().some(v=>['sheet','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()

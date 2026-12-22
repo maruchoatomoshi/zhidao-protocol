@@ -63,3 +63,10 @@ body.live19 #ribbon span:last-child{visibility:hidden}
 
 /* Живые обои из магазина: дымка рабочего стола слабее, чтобы не прятать мелкие детали. */
 #device.liveWall19 #mist{opacity:.45}
+
+/* «Вместе»: совместные механики */
+.together19{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:10px}
+.together19 button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:14px;border:1px solid #c0f8ff52;background:linear-gradient(#13375eaf,#001637bc);color:#fff;font:inherit;min-width:0}
+.together19 img{width:48px;height:48px}
+.together19 b{font-size:16px}
+.together19 small{font-size:12px;opacity:.85;text-align:center}

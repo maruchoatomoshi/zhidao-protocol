@@ -156,6 +156,7 @@
         return;
       }
       data = await api(`/api/v4/seasons/${season.id}/puzzles`);
+      if ($("meetStatus").textContent.startsWith("Войдите")) setStatus("");
       draw();
     } catch (error) {
       setStatus(error.message);

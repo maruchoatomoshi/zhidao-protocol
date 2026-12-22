@@ -557,7 +557,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=54ac6515'
+      script.src='signed.js?v=e208a846'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -665,6 +665,7 @@ window.account19 = (() => {
         ['data-open="cases"','nav-cases.png','Кейсы'],
         ['data-open="day"','nav-schedule.png','Сегодня'],
         ['data-climate="open"','desktop-weather.svg','Обои'],
+        ['data-open="together"','../assets/icons/desktop-group.svg','Вместе'],
         ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','desktop-spy.svg','Ивенты']]:[])
       ].map(([attr,img,label])=>{
         const tag=attr.startsWith('href')?'a':'button'

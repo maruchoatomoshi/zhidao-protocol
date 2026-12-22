@@ -132,7 +132,7 @@ class OsShopLiveTests(unittest.TestCase):
     def test_events_window_opens_real_games(self):
         signed = self.read("signed.js")
         for needle in ("const eventsLive=", "const GAMES19=", "function openLiveGame(k)",
-                       "if(eventsLive.active()){openLiveGame(eventsLive.open(g.key));return}", "'rating','files','events']"):
+                       "if(eventsLive.active()){openLiveGame(eventsLive.open(g.key));return}", "'rating','files','events',"):
             self.assertIn(needle, signed)
         self.assertIn("data-open=\"events\"", self.read("account.js"))
         self.assertTrue((OS / "game-frame.css").exists())
