@@ -107,7 +107,7 @@ window.openCode19 = function (host, o) {
     stale = false
     dialog.dataset.tab = name
     dialog.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === name))
-    $('.cpHint').textContent = name === 'offer' ? o.offerHint : 'Наберите ' + length + ' цифр с телефона друга'
+    $('.cpHint').textContent = name === 'offer' ? o.offerHint : 'Наберите ' + length + (length < 5 ? ' цифры' : ' цифр') + ' с телефона друга'
     const create = name === 'offer' && !!o.create
     cells.hidden = create
     $('.cpKeys').hidden = name === 'offer'
