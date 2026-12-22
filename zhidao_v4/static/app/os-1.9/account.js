@@ -290,8 +290,9 @@ window.account19 = (() => {
         body:data?JSON.stringify(data):undefined
       })
       if(!response.ok){
-        const reason=response.status===409?(await response.json().catch(()=>null))?.detail?.reason:null
-        throw Object.assign(new Error('API'),{status:response.status,reason})
+        const detail=(await response.json().catch(()=>null))?.detail
+        const reason=response.status===409?detail?.reason:null
+        throw Object.assign(new Error('API'),{status:response.status,reason,detail})
       }
       return response.status===204?null:await response.json()
     } finally {clearTimeout(timeout)}
@@ -557,7 +558,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=e208a846'
+      script.src='signed.js?v=001321bd'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -651,6 +652,18 @@ window.account19 = (() => {
   }
   return {
     shop:shopApi,
+    meet:{
+      get season(){return current},
+      async request(sid,path,data){
+        if(!current?.is_member||current.id!==sid)throw Error('Сезон изменился. Откройте встречи заново.')
+        try{return await api('seasons/'+sid+'/'+path,data,data?csrfHeaders():{})}
+        catch(e){
+          if(e.status===401)reset('Сессия завершилась.')
+          throw Object.assign(new Error(typeof e.detail==='string'?e.detail:
+            e.status?'Запрос отклонён. Обновите профиль.':'Нет ответа от сервера. Проверьте связь.'),{status:e.status})
+        }
+      }
+    },
     cases:casesApi,
     rep:{board:()=>api('seasons/'+shopApi.sid()+'/rep/board')},
     today:{itinerary:()=>api('itinerary/'+shopApi.sid()),snapshot:()=>api('today'),seasons:()=>api('seasons')},
