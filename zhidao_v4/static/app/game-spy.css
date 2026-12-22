@@ -3,9 +3,9 @@
    раскрытие показывается сразу итоговой картинкой. Макет:
    design/spy-table/mockup.html; детали: V4_DESIGN.md. */
 .sp-stage{position:relative;width:100%;max-width:390px;margin:0 auto 10px;border-radius:14px;overflow:hidden;background:#03060d;box-shadow:0 8px 24px #0008}
-.sp-ring{position:relative;z-index:2;text-align:center;padding:10px 0 8px;pointer-events:none}
-.sp-ring span{display:block;font:700 44px/1 "Oswald",system-ui;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#ffe2a8;text-shadow:0 2px 10px #000}
-.sp-ring small{display:block;margin-top:5px;font:700 12px/1 system-ui;letter-spacing:.2em;color:#9fc4e8}
+.sp-ring{position:relative;z-index:2;text-align:center;padding:7px 0 8px;pointer-events:none}
+.sp-ring span{display:flex;align-items:baseline;justify-content:center;gap:10px;font:700 30px/1 "Oswald",system-ui;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#ffe2a8;text-shadow:0 2px 10px #000}
+.sp-ring small{font:700 12px/1 system-ui;letter-spacing:.14em;color:#9fc4e8}
 .sp-time{position:absolute;left:50%;bottom:0;height:3px;width:calc(var(--p,0)*2.4px);transform:translateX(-50%);border-radius:3px;background:#ffcc66;box-shadow:0 0 10px #ffcc66aa}
 .sp-ring.sp-paused span{color:#b8c6e4}
 .sp-ring.sp-paused .sp-time{background:#8ea2c8;box-shadow:none}
