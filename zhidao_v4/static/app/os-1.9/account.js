@@ -439,7 +439,7 @@ window.account19 = (() => {
   function staffShortcut(){
     return current?.can_manage
       ? '<button class="short" data-slot19 data-staff19><img alt="" src="desktop-shield.svg"><span>Вожатый</span></button>'
-      : '<a class="short" data-slot19 href="demo.html"><img alt="" src="desktop-spy.svg"><span>Демо</span></a>'
+      : ''
   }
   function role(){
     const grants = user.roles.filter(r=>r.season_id===null || r.season_id===current?.id)
@@ -667,7 +667,6 @@ window.account19 = (() => {
         ['data-climate="open"','desktop-weather.svg','Обои'],
         ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','desktop-spy.svg','Ивенты']]:[])
       ].map(([attr,img,label])=>{
-        if(attr==='href="demo.html"')return staffShortcut()
         const tag=attr.startsWith('href')?'a':'button'
         return '<'+tag+' class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></'+tag+'>'
       }).join('')
