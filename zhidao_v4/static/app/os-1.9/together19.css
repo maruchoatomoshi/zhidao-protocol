@@ -52,7 +52,7 @@
 #social19 .award19 img {width:88px}
 #social19 .scan19 {background:radial-gradient(ellipse at 50% 24%,#1295ae,#073f78 50%,#011f47)}
 #social19 .scan19.sick {background:radial-gradient(ellipse at 50% 24%,#a54155,#572654 50%,#051e43)}
-#social19 .shield19 {width:100px;filter:drop-shadow(0 0 11px #79fff9aa)}
+#social19 .scan19 .shield19 {width:100px;filter:drop-shadow(0 0 11px #79fff9aa)}
 #social19 .scan19 h2 {font-size:26px}
 #social19 .st-warning,#social19 .st-message {color:#ffe596}
 #social19 .st-message:not(:empty) {background:#02214af5;border-radius:12px;padding:12px}
@@ -91,7 +91,7 @@
 @media(max-width:350px){
   #social19 .st-pane {padding:10px}
   #social19 article {margin-bottom:10px}
-  #social19 .st-shield19,#social19 .shield19 {width:73px}
+  #social19 .st-shield19,#social19 .scan19 .shield19 {width:73px}
   #social19 .st-item img,#social19 .st-glyph {width:61px;height:61px}
   #social19 .st-pane>*+* {margin-top:8px}
   #social19 .st-day19 small {font-size:12px}
@@ -107,3 +107,14 @@
   @keyframes shake19 {0%,18%,100%{rotate:0deg}5%,12%{rotate:4deg}9%,15%{rotate:-3deg}}
 }
 .still19 #social19 * {animation:none}
+/* Glossy warning light. The check-mark shield is reserved for clean devices. */
+#social19 .infection19 {
+  display:inline-grid;place-items:center;width:1.45em;aspect-ratio:1;border-radius:50%;
+  color:#fff6d0;font:700 58px/1 cond;text-shadow:0 2px 3px #801003;
+  border:.06em solid #ffe1ad;
+  background:radial-gradient(ellipse at 38% 10%,#fff8 0%,transparent 42%),
+    linear-gradient(#ff9934,#fb4017 49%,#ac1026 51%,#f13422 88%,#ffad53);
+  box-shadow:inset 0 0 0 2px #9d1b16,inset 0 3px 5px #fff7,0 0 .45em #ff431db3;
+}
+#social19 header .infection19 {font-size:28px;flex:none}
+@media(max-width:350px){#social19 .scan19 .infection19{font-size:46px}}

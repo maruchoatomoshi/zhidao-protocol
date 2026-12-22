@@ -2,3 +2,95 @@
 .app-shell{padding-top:8px!important;padding-bottom:12px!important}
 
 [data-open-screen="more"]{visibility:hidden}
+
+/* OS 1.9: only the shared entry and the pre-round Spy table. */
+@font-face{font-family:deskCond;src:url(oswald-cyrillic.woff2);font-weight:200 700;unicode-range:U+0400-04ff}
+@font-face{font-family:deskCond;src:url(oswald-latin.woff2);font-weight:200 700}
+@font-face{font-family:deskPT;src:url(pt-sans-700-cyrillic.woff2);font-weight:bold;unicode-range:U+0400-04ff}
+@font-face{font-family:deskPT;src:url(pt-sans-700-latin.woff2);font-weight:bold}
+html.table19[data-game-full=table] {
+  --blue19:linear-gradient(#418fcb,#1c5791 47%,#092c5d 51%,#154e86);
+  --gold19:linear-gradient(#fffed6,#fff28d 12%,#ffda53 44%,#ffb700 48%,#fa8704 90%,#ffd12e);
+  --pane19:linear-gradient(155deg,#1d7dbeee,#053566f5 35%,#021b42f5 78%,#08416df5);
+}
+html.table19[data-game-full=table] :is(#gameIntro,#gameRoom.spyLobby19){
+  background:linear-gradient(#05254740,#001c3ac9 70%,#001636),url(coast0.jpg) center/cover!important;
+  color:#fff;font:bold 15px deskPT,Arial,sans-serif;text-shadow:0 1px 2px #002142;
+  padding:0 0 16px;letter-spacing:normal;
+}
+html.table19[data-game-full=table] #gamesBack {left:auto;top:6px;right:10px}
+html.table19[data-game-full=table] #gamesBack [data-catalog-back],
+html.table19 #gameIntro :is(.door-how,.case-statusbar,.case-titlebar,.door-pitch,#gameJoinForm),
+html.table19 #gameRoom.spyLobby19 .case-statusbar,
+html.table19 #gameIntro .game-card[hidden] {display:none!important}
+html.table19[data-game-full=table] #gamesBack .game-sound-toggle {width:44px;min-height:44px;background:var(--blue19);border:1px solid #99daff;border-radius:50%}
+html.table19[data-game-full=table] :is(#gameRoom.spyLobby19,#gameIntro)>.spy-body{
+  padding:10px 12px;gap:12px;background:none;display:flex;flex-direction:column;align-items:stretch
+}
+html.table19 #gameIntro .spy-body>* {margin:0}
+#gameIntro[data-os19] .tableTabs19{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-right:50px;background:#011c3e;border-radius:16px;padding:3px}
+html.table19 #gameIntro .tableTabs19{margin-right:50px}
+#gameIntro[data-os19] .tableTabs19 button {font:bold 14px deskPT,Arial;color:#c1ecff;border:0;border-radius:12px;padding:0;min-width:0;min-height:44px;background:transparent}
+#gameIntro[data-os19] .tableTabs19 button[aria-pressed=true]{color:#4a2204;background:var(--gold19);box-shadow:inset 0 1px 2px white}
+html.table19 #gameIntro .game-card,html.table19 #gameRoom.spyLobby19 .spy-settings,
+html.table19 #gameRoom.spyLobby19 .spy-player,html.table19 #gameRoom.spyLobby19 .spy-code-plate{
+  background:var(--pane19);border-radius:18px;border:1px solid #abe1ff;padding:12px;
+  box-shadow:inset 0 2px 2px #fff7,inset 0 -2px 3px #49b3ff66,0 4px 10px #00143666
+}
+html.table19 #gameIntro .game-card{order:3;display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:hidden}
+html.table19 #gameIntro .game-card>*{margin:0;grid-column:1/-1}
+html.table19 #gameIntro .game-card .game-cover{display:block;margin:-12px -12px 0;width:auto;height:clamp(90px,18dvh,160px);border-radius:0;overflow:hidden}
+html.table19 #gameIntro .game-cover img{width:100%;height:100%;object-fit:cover}
+html.table19 #gameIntro .game-card h3,html.table19 #gameRoom.spyLobby19 #gameRoomTitle{
+  font:600 23px/1.2 deskCond,Arial;color:#fff;text-transform:none;letter-spacing:normal
+}
+html.table19 #gameIntro .game-card h3 span{font-size:16px;color:#97f5ff}
+html.table19 #gameIntro .game-card p,html.table19 #gameRoom.spyLobby19 :is(.spy-lead,.spy-hint,.spy-progress,.spy-minutes,.spy-player-name,.spy-score,.zd-chatline){
+  font:bold 15px/1.3 deskPT,Arial;color:#e8f7ff;letter-spacing:normal
+}
+html.table19 #gameIntro .spy-facts {display:flex;flex-wrap:wrap;gap:5px;padding:0}
+html.table19 #gameIntro .spy-facts li {padding:4px 8px;font:bold 13px deskPT,Arial;border:0;background:#001a3a;color:#aff5ff;border-radius:12px}
+html.table19 #gameIntro :is(.tableEnter19,.game-card button),html.table19 #gameRoom.spyLobby19 :is(.btn,select) {
+  background:var(--blue19);border-radius:13px;border:1px solid #a4e3ff;
+  box-shadow:inset 0 1px 2px #fffa,0 2px 3px #00142c9c;color:white;
+  min-height:46px;padding:6px 10px;font:bold 16px/1.15 deskPT,Arial;letter-spacing:normal;text-transform:none;
+  text-shadow:0 1px 2px #00223c
+}
+html.table19 #gameIntro .game-card .tutor-start,html.table19 #gameIntro .game-card .guide-btn{grid-column:auto;font-size:14px}
+html.table19 #gameIntro .game-card [data-create-game],html.table19 #gameRoom.spyLobby19 .btn-primary,
+html.table19 #gameRoom.spyLobby19 .spy-segmented button[aria-pressed=true]{
+  background:var(--gold19);color:#492300;border-color:#fff797;text-shadow:0 1px #fff8;box-shadow:inset 0 -2px #a74d00;font-size:18px
+}
+html.table19 #gameIntro .door-state {order:4;background:#031d3ccc;border:1px solid #86dcff80;color:#fff;border-radius:13px;padding:9px}
+html.table19 #gameIntro .door-state-text :is(b,small){font:bold 14px deskPT,Arial;color:white}
+html.table19 #gameIntro #gameIntroStatus:empty,html.table19 #gameRoom.spyLobby19 #gameNote:empty{display:none}
+html.table19 #gameIntro #gameIntroStatus,html.table19 #gameRoom.spyLobby19 #gameNote{padding:9px;color:#ffe598;background:#001637;font-size:15px}
+html.table19 #gameRoom.spyLobby19>.case-titlebar{position:static;background:none;min-height:56px;padding:6px 64px 0 15px;border:none;box-shadow:none}
+html.table19 #gameRoom.spyLobby19 #gameRoomTitle{font-size:19px}
+html.table19 #gameRoom.spyLobby19 #gameLeave{width:44px;height:44px;flex:none;font-size:22px;background:var(--blue19);border:1px solid #99daff;border-radius:50%;color:white}
+html.table19 #gameRoom.spyLobby19 .spy-actions {display:flex;flex-direction:column;gap:10px;margin:0;padding:0}
+html.table19 #gameRoom.spyLobby19 .spy-code-plate {
+  background:linear-gradient(90deg,#001e44f2 0%,#01294ab8 48%,#041b390c),url(../assets/games/cover-spy.webp) center/cover;
+  display:flex;align-items:flex-start;flex-direction:column;text-align:left;gap:0;padding:12px 16px
+}
+html.table19 #gameRoom.spyLobby19 .spy-label{font:bold 15px deskPT,Arial;color:#baf1ff;text-transform:none;letter-spacing:normal}
+html.table19 #gameRoom.spyLobby19 .spy-code{font:600 44px/1.25 deskCond,Arial;color:#ffed8b;letter-spacing:6px}
+html.table19 #gameRoom.spyLobby19 .spy-settings{display:grid;gap:9px}
+html.table19 #gameRoom.spyLobby19 .spy-segmented{padding:0;gap:6px;background:none;display:grid;grid-template-columns:1fr 1fr}
+html.table19 #gameRoom.spyLobby19 .spy-segmented .btn{font-size:15px;padding:5px}
+html.table19 #gameRoom.spyLobby19 .spy-minutes{display:flex;justify-content:space-between;align-items:center}
+html.table19 #gameRoom.spyLobby19 select{width:48%;color-scheme:dark}
+html.table19 #gameRoom.spyLobby19 .spy-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+html.table19 #gameRoom.spyLobby19 .spy-player{display:flex;align-items:center;gap:6px;min-width:0;padding:9px 6px;border-radius:12px}
+html.table19 #gameRoom.spyLobby19 .spy-avatar{width:32px;height:32px;flex:none}
+html.table19 #gameRoom.spyLobby19 .spy-player-name{flex:1;overflow-wrap:anywhere;white-space:normal;min-width:0;font-size:14px}
+html.table19 #gameRoom.spyLobby19 .spy-player-name small{display:block;color:#a4efef;font:bold 12px deskPT,Arial}
+html.table19 #gameRoom.spyLobby19 .spy-score{color:#ffe788}
+html.table19 #gameRoom.spyLobby19 .game-actionbar{background:none;padding:0;box-shadow:none;border:none}
+html.table19 #gameRoom.spyLobby19 .spy-progress{color:#ffecac}
+html.table19 #gameRoom.spyLobby19 .zd-chatlog{padding:8px;background:#031937aa;border-radius:12px}
+html.table19 #gameRoom.spyLobby19 .zd-chatline{font-size:13px}
+html.table19 #gameRoom.spyLobby19 #gameRoomBody::before{display:none}
+html.table19 #gameRoom.spyLobby19 #gameRoomTitle{white-space:normal;font-size:clamp(16px,5vw,20px)}
+html.table19 #gameRoom.spyLobby19 .game-actionbar .btn-primary{width:100%}
+html.table19 #gameIntro .game-card h3{background:none;padding:0;border:none;box-shadow:none}
