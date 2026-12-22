@@ -646,7 +646,396 @@ p.note{max-width:420px;margin:8px auto;text-align:center;font-size:13px;opacity:
     },
   };
 
-  const SCENES = { market: street, karst, city, reef };
+  // ------------------------------------------------------------------ общие предметы окружения
+  const disc = (c, x, y, r, col, al = 1) => { c.beginPath(); c.arc(x, y, max(.5, r), 0, TAU); c.fillStyle = css(col, al); c.fill(); };
+  const oval = (c, x, y, rx, ry, col, al = 1, a = 0) => { c.beginPath(); c.ellipse(x, y, max(.5, rx), max(.5, ry), a, 0, TAU); c.fillStyle = css(col, al); c.fill(); };
+  const curve = (c, col, lw, x0, y0, mx, my, x1, y1, al = 1) => { c.strokeStyle = css(col, al); c.lineWidth = lw; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke(); };
+  function palm(c, p, x, base, hh, lean, t, s = 1, far = 0) {
+    const top = base - hh;
+    c.strokeStyle = css(toned([124, 98, 72], p, .65, far)); c.lineWidth = max(1.5, 5 * s); c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x, base - hh * .5, x + lean, top); c.stroke();
+    for (let y = top + 6; y < base; y += max(3, 7 * s)) box(c, x + lean * pow((base - y) / hh, 2) - 3 * s, y, 6 * s, 1, toned([72, 54, 40], p, .5, far));
+    for (let j = 0; j < 9; j++) { const a = -Math.PI + j / 8 * Math.PI + sin(t * .8 + j + x) * .04, L = (32 + hash(j, x | 0) * 16) * s, ex = x + lean + cos(a) * L, ey = top + sin(a) * L * .55 + L * .3, mx = x + lean + cos(a) * L * .6, my = top + sin(a) * L * .7 - 6 * s;
+      curve(c, toned([96, 140, 64], p, .85, far), max(1, 1.4 * s), x + lean, top, mx, my, ex, ey);
+      for (let k = 2; k < 15; k++) { const q = k / 15, px = (1 - q) * (1 - q) * (x + lean) + 2 * q * (1 - q) * mx + q * q * ex, py = (1 - q) * (1 - q) * top + 2 * q * (1 - q) * my + q * q * ey, leaf = toned([60, 122, 62], p, .45 + hash(j, k) * .65, far); line(c, leaf, 1, px, py, px + cos(a) * 4 * s + 2 * s, py + (10 - q * 4) * s); line(c, leaf, 1, px, py, px + cos(a) * 5 * s - 2 * s, py + (7 - q * 3) * s); } }
+    for (let k = 0; k < 3; k++) disc(c, x + lean - 3 * s + k * 3.4 * s, top + 4 * s + (k % 2) * 2, 2.6 * s, toned([120, 88, 44], p, .8, far));
+  }
+  function gull(c, p, x, y, s, t, col = [246, 246, 240]) { const f = sin(t) * s * .5, k = toned(col, p, 1); curve(c, k, 1.4, x, y, x - s * .45, y - f - s * .3, x - s, y - f * .4); curve(c, k, 1.4, x, y, x + s * .45, y - f - s * .3, x + s, y - f * .4); box(c, x - 1, y, 3, 2, k); }
+  function cat(c, p, x, y, s, col, t) { const k = toned(col, p, .65); oval(c, x, y - s * .35, s * .45, s * .35, k); disc(c, x + s * .35, y - s * .72, s * .23, k); poly(c, k, [x + s * .18, y - s * .85, x + s * .2, y - s * 1.08, x + s * .34, y - s * .9]); poly(c, k, [x + s * .38, y - s * .92, x + s * .52, y - s * 1.08, x + s * .53, y - s * .82]); curve(c, k, max(1, s * .12), x - s * .4, y - s * .2, x - s * .85, y - s * .2, x - s * .7, y - s * (.7 + sin(t * 2) * .12)); if (p.night > .4) { box(c, x + s * .27, y - s * .76, 1, 1, [255, 226, 90]); box(c, x + s * .41, y - s * .76, 1, 1, [255, 226, 90]); } }
+  function duck(c, p, x, y, s, dir, col = [236, 230, 214]) { const k = toned(col, p, .85); oval(c, x, y, s, s * .52, k); disc(c, x + dir * s * .85, y - s * .6, s * .38, k); box(c, x + dir * s * 1.15 - (dir < 0 ? s * .35 : 0), y - s * .62, s * .4, max(1, s * .2), toned([232, 150, 50], p, .9)); line(c, toned([220, 240, 250], p, .9), 1, x - s * 1.5, y + s * .55, x + s * 1.5, y + s * .55, .35); }
+  function buffalo(c, p, x, y, s, dir, t) { const k = toned([74, 66, 66], p, .7), d = toned([48, 42, 44], p, .6); oval(c, x, y - s * .55, s * .72, s * .36, k); for (const lx of [-.45, -.2, .25, .5]) box(c, x + lx * s, y - s * .35, s * .11, s * .38, d); const hx = x + dir * s * .82, hy = y - s * (.6 - sin(t * .7) * .04); oval(c, hx, hy, s * .24, s * .19, k); curve(c, toned([206, 196, 170], p, .8), max(1, s * .06), hx - s * .08, hy - s * .12, hx - s * .42, hy - s * .46, hx - s * .46, hy - s * .12); curve(c, toned([206, 196, 170], p, .8), max(1, s * .06), hx + s * .08, hy - s * .12, hx + s * .42, hy - s * .46, hx + s * .46, hy - s * .12); curve(c, d, max(1, s * .05), x - dir * s * .7, y - s * .6, x - dir * s * .92, y - s * .4, x - dir * s * (.86 + sin(t * 1.6) * .08), y - s * .12); }
+  function grass(c, p, x, y, h, col, seed, far = 0, n = 7) { const r = rng(seed); for (let i = 0; i < n; i++) { const dx = (r() - .5) * h, l = h * (.5 + r() * .6); curve(c, toned(col, p, .4 + r() * .7, far), 1, x + dx * .3, y, x + dx * .5, y - l * .7, x + dx, y - l); } }
+  function leafBig(c, p, x, y, len, a, col, k) { const ex = x + cos(a) * len, ey = y + sin(a) * len, nx = -sin(a), ny = cos(a), mx = (x + ex) / 2, my = (y + ey) / 2;
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(mx + nx * len * .3, my + ny * len * .3, ex, ey); c.quadraticCurveTo(mx - nx * len * .3, my - ny * len * .3, x, y); c.fillStyle = css(toned(col, p, k)); c.fill();
+    line(c, toned([190, 220, 140], p, k), 1, x, y, ex, ey, .7); for (let i = 1; i < 7; i++) { const q = i / 7, px = x + (ex - x) * q, py = y + (ey - y) * q, w = len * .14 * sin(q * Math.PI); line(c, toned([28, 62, 36], p, k), 1, px, py, px + cos(a) * 4 + nx * w, py + sin(a) * 4 + ny * w, .6); line(c, toned([28, 62, 36], p, k), 1, px, py, px + cos(a) * 4 - nx * w, py + sin(a) * 4 - ny * w, .6); } }
+  // подробности поверх уже готовой сцены
+  function enrich(scene, still, move) {
+    const s0 = scene.still, m0 = scene.move;
+    scene.still = function (c, w, H, p, hz) { s0.call(this, c, w, H, p, hz); still.call(this, c, w, H, p, hz); };
+    scene.move = function (c, w, H, p, hz, t) { m0.call(this, c, w, H, p, hz, t); move.call(this, c, w, H, p, hz, t); };
+  }
+
+  // ------------------------------------------------------------------ Квартал: быт улицы
+  enrich(street, function (c, w, H, p, hz) {
+    const { f, at } = this.proj(w, H, hz);
+    for (let i = 8; i >= 0; i--) for (const side of [-1, 1]) {
+      const z = 3.8 + i * 3.4 + (side > 0 ? 1.3 : 0), u = f / z, r = rng(900 + i * 2 + side), far = clamp((z - 10) / 34) * .7;
+      const [ax, ay] = at(side * 3.42, 3.95, z), [bx, by] = at(side * 3.42, 3.95, z + 1.5);                 // бельё на шестах
+      if (i % 2 === 0) { line(c, toned([60, 44, 34], p, .7, far), 1, ax, ay, bx, by); for (let k = 0; k < 5; k++) { const q = (k + .5) / 5, x = ax + (bx - ax) * q, y = ay + (by - ay) * q, ww = u * .16 * (1 - q * .3); box(c, x - ww / 2, y, ww, ww * (1 + r()), toned([[226, 220, 208], [90, 130, 190], [200, 90, 90], [110, 160, 110]][floor(r() * 4)], p, .8, far)); } }
+      for (let k = 0; k < 3; k++) { const [x, y] = at(side * 3.3, 2.16, z - 1 + k * .8), rr = u * .09; line(c, [30, 16, 16], 1, x, y - rr * 2, x, y - rr); oval(c, x, y, rr, rr * 1.15, mix(toned([184, 40, 34], p, .8, far), [255, 120, 60], p.night * .8)); box(c, x - rr * .5, y - rr * 1.25, rr, max(1, rr * .25), toned([200, 160, 80], p, .9, far)); box(c, x, y + rr, 1, rr, toned([220, 170, 70], p, .9, far)); if (p.night > .3) glow(c, x, y, rr * 4, [255, 110, 50], .35 * p.night); }
+      const [ux, uy] = at(side * 3.4, 2.9, z + .7); box(c, ux - u * .14, uy - u * .2, u * .28, u * .2, toned([168, 172, 176], p, .7, far)); for (let k = 1; k < 4; k++) box(c, ux - u * .11, uy - u * .2 + k * u * .045, u * .22, 1, toned([90, 96, 104], p, .6, far));
+      const [px, py] = at(side * 3.3, 2.55, z + 2); foliage(c, px, py - u * .12, u * .22, u * .14, [60, 118, 66], p, 1500 + i * 3 + side, far); if (r() > .4) for (let k = 0; k < 5; k++) box(c, px + (r() - .5) * u * .34, py - u * .15 - r() * u * .1, 2, 2, toned([236, 100, 130], p, 1, far));
+    }
+    for (const [X, z] of [[-2.45, 5.6], [2.55, 6.9], [-2.5, 10.4]]) {                                        // велосипеды у стен
+      const [x, y] = at(X, 0, z), u = f / z, k = toned([44, 46, 58], p, .7);
+      for (const d of [-.42, .42]) { c.strokeStyle = css(k); c.lineWidth = max(1, u * .035); c.beginPath(); c.arc(x + d * u, y - u * .28, u * .27, 0, TAU); c.stroke(); for (let j = 0; j < 5; j++) line(c, toned([150, 156, 168], p, .7), 1, x + d * u, y - u * .28, x + d * u + cos(j * 1.26) * u * .25, y - u * .28 + sin(j * 1.26) * u * .25, .6); }
+      for (const [a, b, cc, d2] of [[-.42, -.28, -.05, -.62], [-.05, -.62, .3, -.62], [.3, -.62, .42, -.28], [-.05, -.62, .05, -.28], [.05, -.28, .3, -.62], [-.42, -.28, .05, -.28]]) line(c, toned([190, 60, 52], p, .8), max(1, u * .035), x + a * u, y + b * u, x + cc * u, y + d2 * u);
+      box(c, x - u * .12, y - u * .68, u * .16, u * .045, k); line(c, k, max(1, u * .03), x + u * .3, y - u * .62, x + u * .36, y - u * .82); box(c, x + u * .3, y - u * .84, u * .14, u * .035, k);
+    }
+    for (let i = 0; i < 3; i++) { const [x, y] = at((i - 1) * .9, 0, 4.2 + i * 3.7), u = f / (4.2 + i * 3.7); oval(c, x, y, u * .3, u * .07, toned([50, 46, 50], p, .7)); for (let k = -2; k <= 2; k++) box(c, x + k * u * .09, y - u * .04, 1, u * .08, toned([150, 140, 130], p, .7), .7); }   // люки
+    const lamp = (z) => { for (const side of [-1, 1]) { const [x, y] = at(side * 2.5, 0, z), u = f / z; line(c, toned([40, 34, 36], p, .7), max(1, u * .04), x, y, x, y - u * 2.1); curve(c, toned([40, 34, 36], p, .7), 1, x, y - u * 2.1, x - side * u * .2, y - u * 2.3, x - side * u * .34, y - u * 2.05); box(c, x - side * u * .42, y - u * 2.05, u * .17, u * .2, p.night > .3 ? [255, 222, 140] : toned([160, 170, 170], p, .8)); glow(c, x - side * u * .34, y - u * 1.95, u * .9, [255, 196, 110], .6 * p.night); if (p.night > .3) { c.save(); c.globalCompositeOperation = "lighter"; oval(c, x - side * u * .4, y, u * .8, u * .14, [255, 170, 80], .16 * p.night); c.restore(); } } };
+    lamp(9.5); lamp(16); lamp(24);
+  }, function (c, w, H, p, hz, t) {
+    const { f, at } = this.proj(w, H, hz);
+    const mz = 26 - (t * 2.6) % 22, [mx, my] = at(.9, 0, mz), u = f / mz;                                  // мопед с фарой
+    if (mz > 4.5) { for (const d of [-.3, .3]) disc(c, mx + d * u * .5, my - u * .18, u * .18, [24, 22, 28]); box(c, mx - u * .26, my - u * .55, u * .52, u * .34, toned([60, 140, 170], p, .8)); walker(c, mx, my - u * .3, u * 1.05, [220, 160, 50], p, 0); box(c, mx - u * .28, my - u * .72, u * .56, u * .07, [30, 28, 34]); disc(c, mx, my - u * .58, u * .07, p.night > .3 ? [255, 240, 180] : [200, 200, 200]); glow(c, mx, my - u * .58, u * .9, [255, 230, 160], .7 * p.night); }
+    cat(c, p, at(-2.7, 0, 4.6)[0], at(-2.7, 0, 4.6)[1], f / 4.6 * .34, [214, 140, 70], t);
+    cat(c, p, at(2.75, 0, 8.2)[0], at(2.75, 0, 8.2)[1], f / 8.2 * .34, [44, 40, 46], t + 2);
+    const [kx, ky] = at(-.6 + sin(t * .3) * .5, 0, 7.2), ku = f / 7.2;                                       // ребёнок с шариком
+    walker(c, kx, ky, ku * .95, [240, 190, 60], p, sin(t * 4)); const bx = kx + ku * .3 + sin(t * 1.3) * 3, by = ky - ku * 1.7 + sin(t * 2) * 2; curve(c, [230, 230, 236], 1, kx + ku * .16, ky - ku * .5, kx + ku * .4, ky - ku, bx, by + ku * .14, .7); oval(c, bx, by, ku * .13, ku * .16, toned([230, 60, 80], p, 1)); box(c, bx - ku * .07, by - ku * .09, 2, 3, [255, 220, 220], .8);
+  });
+
+  // ------------------------------------------------------------------ Река: берега живут
+  enrich(karst, function (c, w, H, p, hz) {
+    const base = hz + H * .012, r = rng(61);
+    const px = w * .11, py = hz - H * .085;                                                                  // беседка на холме
+    foliage(c, px, py + 9, 30, 12, [62, 104, 56], p, 2100, .2);
+    for (let i = -2; i <= 2; i++) box(c, px + i * 5 - 1, py - 10, 2, 12, toned([170, 66, 50], p, .8, .18));
+    poly(c, toned([64, 80, 92], p, .8, .18), [px - 18, py - 8, px - 10, py - 13, px, py - 22, px + 10, py - 13, px + 18, py - 8]); line(c, toned([210, 170, 90], p, 1, .1), 1, px, py - 22, px, py - 28);
+    if (p.night > .3) glow(c, px, py - 4, 20, [255, 180, 90], .5 * p.night);
+    for (let i = 0; i < 5; i++) { const y = base - 1 + i * 3; box(c, 0, y, w * (.2 - i * .022), 2, toned(i % 2 ? [170, 190, 90] : [96, 140, 70], p, .8)); for (let x = 3; x < w * (.2 - i * .022); x += 5) box(c, x, y - 2, 1, 3, toned([150, 200, 90], p, .9)); }   // рисовое поле
+    for (let i = 0; i < 90; i++) grass(c, p, r() * w, base + 5 + r() * 3, 6 + r() * 7, [110, 150, 70], 2200 + i);
+    for (let i = 0; i < 40; i++) { const x = r() * w; oval(c, x, base + 6 + r() * 2, 2 + r() * 4, 1.5 + r() * 2, toned([150, 140, 124], p, .5 + r() * .6)); }
+    for (let k = 0; k < 2; k++) { const x = w * (.585 + k * .33), y = base + 5; box(c, x - 10, y, 20, 3, toned([140, 100, 62], p, .8)); for (let j = -1; j <= 1; j++) box(c, x + j * 8 - 1, y + 3, 2, 8, toned([90, 62, 40], p, .6)); }   // мостки
+    walker(c, w * .59, base + 5, 17, [70, 100, 150], p, 0); walker(c, w * .91, base + 5, 16, [180, 80, 70], p, 0); oval(c, w * .61, base + 4, 4, 2, toned([236, 232, 224], p, .9));
+    for (const [x, n] of [[w * .33, 0], [w * .71, 1]]) { line(c, toned([110, 80, 50], p, .7), 1, x, base + 6, x - 3, base - 26); line(c, toned([110, 80, 50], p, .7), 1, x + 24, base + 6, x + 27, base - 24); for (let i = 0; i < 9; i++) curve(c, toned([190, 180, 150], p, .8), 1, x - 3 + i * 3.4, base - 25 + (i % 2), x + i * 3.2, base - 8, x + 1 + i * 2.8, base + 4, .45); curve(c, toned([150, 130, 90], p, .8), 1, x - 3, base - 26, x + 12, base - 18 + n, x + 27, base - 24); }   // рыбацкие сети
+  }, function (c, w, H, p, hz, t) {
+    const base = hz + H * .014;
+    buffalo(c, p, w * .06, base + 9, 17, 1, t); buffalo(c, p, w * .135, base + 11, 13, -1, t + 1); gull(c, p, w * .065, base - 8, 3, t * .4);
+    for (let i = 0; i < 6; i++) { const x = ((t * .006 + .42 + i * .022) % 1.2 - .05) * w; duck(c, p, x, H * .632 + (i % 2) * 3 + sin(t * 2 + i), 3, 1); }
+    for (const [q, y, s] of [[.62, .815, 1], [.3, .9, 1.4]]) { const x = ((-t * .007 * s + q + 2) % 1.4 - .15) * w, yy = H * y + sin(t + q * 9); for (let i = 0; i < 5; i++) box(c, x - 22 * s, yy + i * 1.6 * s, 44 * s, max(1, s), toned(i % 2 ? [196, 160, 90] : [140, 108, 60], p, .8)); walker(c, x - 6 * s, yy, 17 * s, [90, 120, 100], p, 0); poly(c, toned([190, 154, 86], p, .9), [x - 11 * s, yy - 14 * s, x - 6 * s, yy - 18 * s, x - s, yy - 14 * s]); line(c, toned([120, 90, 50], p, .8), 1, x - 4 * s, yy - 12 * s, x + 16 * s, yy + 8 * s); oval(c, x + 10 * s, yy - 3 * s, 5 * s, 4 * s, toned([170, 130, 70], p, .8)); box(c, x - 22 * s, yy + 9 * s, 44 * s, 1, [210, 235, 245], .25 * p.day + .1); }
+    for (let i = 0; i < 8; i++) { const fx = w * (.22 + hash(i, 40) * .6), fy = H * (.7 + hash(i, 41) * .25), k = (t * .22 + hash(i, 42)) % 1; c.strokeStyle = css(mix(p.hor, [255, 255, 255], .4), (1 - k) * .4); c.lineWidth = 1; c.beginPath(); c.ellipse(fx, fy, 2 + k * 14, 1 + k * 4, 0, 0, TAU); c.stroke(); }
+    const jx = w * .44, jk = (t * .16) % 1; if (jk < .16) { const a = jk / .16; oval(c, jx + a * 18, H * .77 - sin(a * Math.PI) * 14, 4, 1.6, toned([220, 230, 236], p, 1), 1, (a - .5) * 2); }
+    for (let i = 0; i < 5; i++) { const x = w * (.06 + i * .22) + sin(t * 1.4 + i * 2) * 8, y = H * (.8 + (i % 3) * .03) + sin(t * 2.3 + i) * 5; if (p.day > .5) { box(c, x, y, 6, 1, [60, 190, 220]); box(c, x + 1, y - 2 + (floor(t * 10 + i) % 2) * 3, 4, 1, [225, 245, 255], .8); } }
+  });
+
+  // ------------------------------------------------------------------ Залив: стройка, воздух, набережная
+  enrich(city, function (c, w, H, p, hz) {
+    for (const [x, hh, d] of [[w * .045, .26, 1], [w * .94, .21, -1]]) { const top = hz - H * hh, col = toned([230, 176, 60], p, .8, .2); line(c, col, 2, x, hz, x, top); for (let y = top; y < hz; y += 7) { line(c, col, 1, x - 2, y, x + 2, y + 7, .8); line(c, col, 1, x + 2, y, x - 2, y + 7, .8); } line(c, col, 2, x - d * 16, top, x + d * 46, top); line(c, col, 1, x, top - 10, x + d * 46, top, .8); line(c, col, 1, x, top - 10, x - d * 16, top, .8); line(c, [60, 60, 70], 1, x + d * 36, top, x + d * 36, top + 26); box(c, x + d * 36 - 4, top + 26, 8, 4, toned([150, 90, 60], p, .8)); box(c, x - d * 16 - 4, top, 8, 6, toned([120, 120, 130], p, .7)); box(c, x - 1, top - 12, 2, 2, [255, 70, 70], .4 + .6 * p.night); }
+    for (const [x, y, s, a, col] of [[w * .41, hz - H * .2, "海口银行", [80, 170, 255]], [w * .66, hz - H * .15, "椰风酒店", [90, 220, 160]]].map((v) => [v[0], v[1], v[2], 0, v[3]])) { box(c, x - 19, y - 6, 38, 12, toned([24, 30, 52], p, .9)); c.font = "700 9px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = css(mix(toned([230, 240, 255], p, 1), col, p.night)); c.fillText(s, round(x), round(y)); if (p.night > .3) glow(c, x, y, 34, col, .4 * p.night); }
+    const pr = H * .875, r = rng(64);
+    for (let i = 0; i < 4; i++) { const x = w * (.2 + i * .2); box(c, x - 13, pr - 8, 26, 2, toned([150, 104, 64], p, .9)); box(c, x - 13, pr - 13, 26, 2, toned([150, 104, 64], p, .75)); for (const d of [-11, 10]) box(c, x + d, pr - 8, 2, 8, toned([50, 50, 60], p, .7)); }
+    const kx = w * .42, ky = pr - 2;                                                                          // киоск с кокосами
+    box(c, kx - 20, ky - 22, 40, 22, toned([220, 208, 180], p, .7)); box(c, kx - 16, ky - 18, 32, 9, p.night > .3 ? [255, 214, 130] : toned([90, 70, 60], p, .8)); for (let k = 0; k < 8; k++) poly(c, toned(k % 2 ? [240, 232, 214] : [50, 130, 110], p, .85), [kx - 24 + k * 6, ky - 27, kx - 18 + k * 6, ky - 27, kx - 18 + k * 6, ky - 21, kx - 24 + k * 6, ky - 19]); for (let k = 0; k < 7; k++) disc(c, kx - 14 + k * 4.6, ky - 9 - (k % 2) * 2, 2.6, toned([110, 140, 60], p, .8)); c.font = "700 9px sans-serif"; c.textAlign = "center"; c.fillStyle = css(toned([250, 240, 220], p, 1)); c.fillText("椰子", round(kx), round(ky - 30)); if (p.night > .3) glow(c, kx, ky - 14, 40, [255, 200, 110], .45 * p.night);
+    for (let i = 0; i < 70; i++) { const x = r() * w; grass(c, p, x, pr - 17 + r() * 2, 4 + r() * 4, [70, 130, 66], 2600 + i, 0, 4); if (r() > .7) box(c, x, pr - 22, 2, 2, toned([236, 90, 120], p, 1)); }
+  }, function (c, w, H, p, hz, t) {
+    const hx = ((-t * .03 + .9) % 1.5 - .25) * w, hy = H * .25 + sin(t * 1.4) * 2;                            // вертолёт
+    oval(c, hx, hy, 8, 4, toned([220, 70, 60], p, .9)); box(c, hx + 6, hy - 1, 12, 2, toned([220, 70, 60], p, .8)); box(c, hx + 17, hy - 4, 2, 6, [200, 200, 210]); box(c, hx - 14, hy - 6, 28, 1, [60, 60, 70], floor(t * 12) % 2 ? .9 : .35); box(c, hx - 5, hy - 2, 4, 3, [150, 210, 240]); if (floor(t * 2.4) % 2) box(c, hx - 2, hy + 4, 2, 2, [255, 60, 60]);
+    for (const [q, y, dir, s] of [[.1, .735, 1, 11], [.75, .775, -1, 15]]) { const x = ((t * .02 * dir + q + 3) % 1.3 - .15) * w, yy = H * y + sin(t * 2 + q * 9); poly(c, toned([232, 236, 240], p, .9), [x - s, yy, x + s * 1.2 * dir, yy - 1, x + s * .7 * dir, yy + s * .35, x - s * .8, yy + s * .35]); walker(c, x - 2, yy, s * 1.3, [240, 140, 50], p, 0); for (let k = 1; k < 14; k++) box(c, x - dir * (s + k * 3), yy + s * .35 + (k % 2), 3, 1, [235, 245, 255], .4 * (1 - k / 14)); }
+    for (let i = 0; i < 7; i++) gull(c, p, ((t * .012 + .15 + i * .05) % 1.3 - .1) * w, H * (.66 + (i % 3) * .012) + sin(t * 2 + i) * 4, 4, t * 5 + i);
+    for (let i = 0; i < 46; i++) { const k = (t * .9 + i / 46) % 1, x = w * .9 + (hash(i, 50) - .5) * 26 * k, y = H * .7 - sin(k * Math.PI) * (20 + hash(i, 51) * 26); box(c, x, y, 1, 2, p.night > .4 ? mix([110, 230, 255], [255, 130, 220], hash(i, 52)) : [235, 248, 255], .8); }   // фонтан
+    if (p.night > .6) { const phase = floor(t / 7) % 2; for (let i = 0; i < 90; i++) { let x, y; const a = i / 90 * TAU; if (phase) { x = w * .5 + 16 * pow(sin(a), 3) * 3.4; y = H * .2 - (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)) * 3.4; } else { const arm = floor(i / 18), q = (i % 18) / 18, a0 = -Math.PI / 2 + arm * TAU * .4, a1 = a0 + TAU * .4; x = w * .5 + (cos(a0) * (1 - q) + cos(a1) * q) * 52; y = H * .2 + (sin(a0) * (1 - q) + sin(a1) * q) * 52; } const col = phase ? [255, 90, 140] : [255, 214, 80]; glow(c, x, y, 3.5, col, .6 * p.night); box(c, x, y, 1, 1, [255, 245, 220], p.night); } }   // шоу дронов
+  });
+
+  // ------------------------------------------------------------------ Риф: новые жители и затонувший корабль
+  enrich(reef, function (c, w, H, p) {
+    const amb = this.amb, r = rng(83), sx = w * .21, sy = H * .77;                                             // остов корабля
+    c.save(); c.translate(sx, sy); c.rotate(-.16);
+    poly(c, amb([84, 62, 46], .8, .42), [-58, 0, 66, -8, 52, 20, -38, 24]); for (let i = 0; i < 5; i++) line(c, amb([46, 34, 28], 1, .42), 1, -52 + i * 3, 5 + i * 4, 60 - i * 3, -2 + i * 4); for (let i = 0; i < 6; i++) disc(c, -34 + i * 16, 6 - i, 3, amb([20, 24, 30], 1, .3));
+    for (const [mx, mh] of [[-20, 62], [24, 44]]) { line(c, amb([96, 72, 52], .9, .42), 3, mx, -2, mx + 6, -mh); line(c, amb([96, 72, 52], .9, .42), 2, mx - 10, -mh * .78, mx + 20, -mh * .72); poly(c, amb([150, 160, 146], .7, .5), [mx - 8, -mh * .76, mx + 16, -mh * .72, mx + 10, -mh * .45, mx + 2, -mh * .55, mx - 4, -mh * .4]); }
+    c.restore();
+    for (const [x, y, s] of [[.34, .9, 1], [.69, .885, .8]]) { const ax = w * x, ay = H * y; oval(c, ax, ay - 8 * s, 6 * s, 9 * s, amb([176, 108, 66], .9)); box(c, ax - 3 * s, ay - 21 * s, 6 * s, 6 * s, amb([158, 96, 58], .9)); box(c, ax - 4 * s, ay - 22 * s, 8 * s, 2 * s, amb([200, 134, 84], 1)); for (const d of [-1, 1]) curve(c, amb([150, 90, 56], 1), 1.5, ax + d * 3 * s, ay - 19 * s, ax + d * 9 * s, ay - 18 * s, ax + d * 5 * s, ay - 11 * s); line(c, amb([220, 190, 150], 1), 1, ax - 5 * s, ay - 8 * s, ax + 5 * s, ay - 8 * s); }   // амфоры
+    for (let i = 0; i < 7; i++) { const x = w * (.14 + r() * .72), y = H * (.91 + r() * .07); for (let k = 0; k < 22; k++) { const a = -Math.PI * (k / 21); line(c, amb(k % 2 ? [66, 40, 86] : [30, 20, 46], 1), 1, x, y, x + cos(a) * (7 + r() * 4), y + sin(a) * (7 + r() * 4)); } disc(c, x, y - 1, 3, amb([96, 60, 120], 1)); }   // ежи
+    for (const [x, y, col] of [[.3, .935, [230, 170, 70]], [.67, .975, [150, 100, 190]], [.9, .93, [220, 90, 80]]]) for (let k = 0; k < 4; k++) { const bx = w * x + k * 8 - 12, hh = 10 + r() * 16, by = H * y; box(c, bx - 3, by - hh, 6, hh, amb(col, .75)); box(c, bx - 3, by - hh, 2, hh, amb(col, 1.1)); oval(c, bx, by - hh, 3.4, 1.6, amb([40, 24, 40], 1)); }   // губки
+  }, function (c, w, H, p, hz, t) {
+    const amb = this.amb;
+    const hx = ((t * .006 + .6) % 1.6 - .3) * w, hy = H * .52 + sin(t * .4) * 6, sc = amb([74, 108, 136], 1, .42);   // акула вдали
+    c.beginPath(); c.moveTo(hx + 34, hy); c.quadraticCurveTo(hx + 10, hy - 10, hx - 26, hy - 2); c.lineTo(hx - 40, hy - 14 + sin(t * 3) * 2); c.lineTo(hx - 35, hy + 1); c.lineTo(hx - 40, hy + 10 + sin(t * 3) * 2); c.lineTo(hx - 25, hy + 3); c.quadraticCurveTo(hx + 8, hy + 10, hx + 34, hy); c.fillStyle = css(sc); c.fill(); poly(c, sc, [hx + 2, hy - 7, hx - 8, hy - 19, hx - 12, hy - 5]); poly(c, sc, [hx + 6, hy + 5, hx - 4, hy + 16, hx - 6, hy + 4]); box(c, hx + 24, hy - 3, 2, 2, amb([10, 14, 20], 1));
+    const ax = w * .19, ay = H * .875;                                                                         // рыбы-клоуны в актинии
+    for (let i = 0; i < 3; i++) { const a = t * (.7 + i * .2) + i * 2.1, x = ax + cos(a) * (16 + i * 7), y = ay - 22 - i * 7 + sin(a * 1.7) * 5, d = -sin(a) > 0 ? 1 : -1, s = 6 - i * .6; c.save(); c.translate(x, y); c.scale(d, 1); oval(c, 0, 0, s, s * .55, amb([246, 128, 40], 1)); poly(c, amb([246, 128, 40], .9), [-s * .8, 0, -s * 1.5, -s * .5, -s * 1.5, s * .5]); for (const k of [-.3, .3]) box(c, s * k, -s * .5, max(1, s * .22), s, amb([248, 244, 232], 1)); box(c, s * .6, -s * .2, 1, 1, [10, 10, 20]); c.restore(); }
+    for (let i = 0; i < 3; i++) { const x = w * [.075, .88, .8][i] + sin(t * .7 + i) * 3, y = H * [.8, .79, .84][i] + sin(t * 1.1 + i * 2) * 4, col = amb([[240, 180, 60], [220, 100, 80], [200, 160, 90]][i], 1), d = i === 0 ? 1 : -1; curve(c, col, 3.4, x, y - 8, x - d * 5, y, x, y + 7); curve(c, col, 2, x, y + 7, x + d * 5, y + 13, x - d, y + 13); disc(c, x + d * 1.5, y - 10, 3, col); box(c, x + (d > 0 ? 3 : -8), y - 10, 5, 2, col); box(c, x + d * 2, y - 11, 1, 1, [10, 10, 20]); for (let k = 0; k < 4; k++) box(c, x - d * 4, y - 6 + k * 3, 2, 1, amb([255, 240, 200], 1)); }   // коньки
+    const ox = w * .56 + sin(t * .25) * 14, oy = H * .935, oc = amb([190, 80, 100], .95);                       // осьминог
+    for (let j = 0; j < 8; j++) { const d = (j - 3.5) / 3.5; c.strokeStyle = css(oc); c.lineWidth = 2.6; c.beginPath(); c.moveTo(ox + d * 6, oy); for (let k = 1; k <= 7; k++) c.lineTo(ox + d * (6 + k * 3.6) + sin(t * 2 + k * .8 + j) * 2.4, oy + k * 1.5 + sin(t * 1.6 + k + j) * 1.6); c.stroke(); }
+    oval(c, ox, oy - 9, 10, 12, oc); for (const d of [-4, 4]) { disc(c, ox + d, oy - 5, 2.4, amb([250, 236, 220], 1)); box(c, ox + d, oy - 6, 1, 2, [14, 10, 24]); } for (let k = 0; k < 9; k++) box(c, ox - 7 + hash(k, 60) * 13, oy - 18 + hash(k, 61) * 9, 1, 1, amb([246, 160, 160], 1));
+    const lx = ((-t * .006 + .75) % 1.3 - .15) * w, ly = H * .66 + sin(t * .9) * 5, lc = amb([214, 110, 70], .95);   // крылатка
+    for (let k = -5; k <= 5; k++) { line(c, lc, 1, lx, ly, lx + k * 3.2, ly - 17 + abs(k) * 1.6 + sin(t * 2 + k) * 1.4, .9); line(c, amb([250, 236, 220], 1), 1, lx, ly, lx + k * 2.4 + 3, ly + 13 - abs(k) + sin(t * 2 + k) * 1.4, .8); } oval(c, lx, ly, 10, 5.5, lc); for (let k = 0; k < 4; k++) box(c, lx - 7 + k * 4, ly - 5, 1.6, 10, amb([250, 236, 220], 1)); box(c, lx - 8, ly - 2, 2, 2, [10, 10, 20]); poly(c, lc, [lx + 9, ly, lx + 17, ly - 6, lx + 17, ly + 6]);
+  });
+
+  // ------------------------------------------------------------------ Пляж Саньи
+  const beach = {
+    hz: .46, focus: .55,
+    shore(x, H) { return H * .66 + sin(x * .011 + 1.2) * H * .026 + (fbm(x * .03, 5, 3) - .5) * 10; },
+    still(c, w, H, p, hz) {
+      sky(c, w, hz, p);
+      ridge(c, w, hz, towers(91, 3, w * .55, hz, H * .1), p, { leafCol: [66, 108, 74], rockCol: [160, 148, 134], rock: .4, leaf: .4, far: .55, mist: .3 });
+      ridge(c, w, hz, (x) => hz - max(0, 1 - pow(abs(x - w * .92) / (w * .24), 2)) * H * .058 - fbm(x * .07, 3, 4) * 6 + 2, p, { leafCol: [58, 104, 58], rockCol: [170, 156, 134], rock: .8, leaf: .8, far: .18, mist: .2 });
+      const lx = w * .87, ly = hz - H * .052;                                                                  // маяк на мысу
+      poly(c, toned([240, 236, 226], p, .95, .1), [lx - 6, ly, lx - 3.5, ly - 42, lx + 3.5, ly - 42, lx + 6, ly]); for (let i = 0; i < 3; i++) box(c, lx - 5 + i * .5, ly - 12 - i * 12, 10 - i, 5, toned([206, 58, 52], p, .9, .1)); box(c, lx - 5, ly - 44, 10, 2, toned([60, 60, 70], p, .8)); box(c, lx - 3, ly - 50, 6, 6, p.night > .3 ? [255, 240, 170] : toned([120, 170, 190], p, .9)); poly(c, toned([190, 54, 50], p, .9), [lx - 5, ly - 50, lx, ly - 57, lx + 5, ly - 50]);
+      // море: от тёмной глубины к бирюзе, рябь в перспективе
+      const deep = toned([20, 96, 150], p, .75), turq = toned([60, 208, 196], p, .85);
+      raster(c, 0, hz, w, H * .72, (x, y, o) => {
+        const sh = this.shore(x, H); if (y > sh) return false;
+        const d = (y - hz) / (sh - hz), z = 1 / (d + .04);
+        let col = mix(deep, turq, smooth(.25, .95, d));
+        col = mix(col, p.hor, pow(1 - d, 3) * .6);
+        const wave = fbm(x * .02 * z + 3, z * 4.2, 3);
+        col = mix(col, mix(p.lit, p.hor, .4), smooth(.6, .78, wave) * .42 * (.4 + .6 * d));
+        col = mul(col, 1 - smooth(.55, .3, wave) * .16);
+        if (d > .55) col = mix(col, toned([150, 140, 96], p, .7), smooth(.6, .75, fbm(x * .03, y * .09, 3)) * .35 * d);   // камни под водой
+        return put(o, col);
+      });
+      raster(c, 0, H * .6, w, H, (x, y, o) => {                                                                 // песок: мокрый и сухой
+        const sh = this.shore(x, H); if (y <= sh) return false;
+        const d = y - sh, wet = 1 - smooth(8, 34, d + (noise(x * .08, y * .08) - .5) * 14);
+        const dune = fbm(x * .018, y * .05, 4), grain = noise(x * .9, y * .9) - .5, ripple = sin(y * .55 + fbm(x * .025, y * .04, 3) * 11);
+        let col = toned([236, 208, 150], p, .66 + (dune - .5) * .55 + grain * .24 + ripple * .045);
+        col = mix(col, mix(toned([150, 126, 92], p, .6), p.mid, .42), wet * .9);
+        if (hash(x, y) > .992) col = mul(col, grain > 0 ? 1.3 : .7);
+        return put(o, col);
+      });
+      const r = rng(92);
+      for (let k = 0; k < 2; k++) for (let i = 0; i < 24; i++) { const q = i / 24, x = w * (.15 + k * .5) + q * w * (.3 - k * .5) + (i % 2) * 6, y = H * (.99 - q * .28) + k * 6; oval(c, x, y, 3.4 - q * 1.8, 2.2 - q, toned([160, 134, 96], p, .5), .75); box(c, x - 1, y - 3 + q, 2, 1, toned([246, 224, 172], p, .9), .8); }   // следы
+      for (let i = 0; i < 46; i++) { const x = r() * w, y = H * (.74 + r() * .25), s = 2 + r() * 3; if (r() > .55) { for (let k = 0; k < 5; k++) line(c, toned(k % 2 ? [246, 220, 206] : [222, 150, 130], p, .95), 1, x, y, x + cos(-Math.PI + k / 4 * Math.PI) * s, y + sin(-Math.PI + k / 4 * Math.PI) * s); } else oval(c, x, y, s * .7, s * .45, toned([[176, 160, 150], [246, 236, 220], [130, 112, 100]][i % 3], p, .8)); }
+      const tx = w * .16, ty = H * .725;                                                                        // спасательная вышка
+      for (const d of [-14, 14]) line(c, toned([150, 104, 66], p, .7), 2.5, tx + d, ty, tx + d * .6, ty - 34); line(c, toned([150, 104, 66], p, .7), 1.5, tx - 13, ty - 4, tx + 9, ty - 28); line(c, toned([150, 104, 66], p, .7), 1.5, tx + 13, ty - 4, tx - 9, ty - 28);
+      box(c, tx - 17, ty - 38, 34, 4, toned([180, 130, 84], p, .9)); box(c, tx - 13, ty - 60, 26, 22, toned([238, 230, 210], p, .8)); box(c, tx - 9, ty - 55, 18, 10, p.night > .3 ? [255, 214, 130] : toned([60, 100, 130], p, .8)); poly(c, toned([210, 70, 54], p, .85), [tx - 20, ty - 59, tx, ty - 72, tx + 20, ty - 59]); line(c, toned([80, 80, 90], p, .8), 1, tx + 12, ty - 66, tx + 12, ty - 86); for (let i = 0; i < 6; i++) line(c, toned([90, 60, 40], p, .7), 1, tx + 18 + i * .4, ty - i * 6.5, tx + 28 - i * 1.6, ty - i * 6.5); line(c, toned([90, 60, 40], p, .7), 1, tx + 18, ty, tx + 20, ty - 36);
+      for (const [x, y, col] of [[.64, .755, [230, 92, 72]], [.86, .8, [64, 140, 190]], [.4, .79, [240, 186, 66]]]) { const ux = w * x, uy = H * y; oval(c, ux + 8, uy + 4, 30, 6, [20, 20, 40], .22); line(c, toned([130, 96, 62], p, .7), 2, ux, uy + 4, ux - 3, uy - 38); for (let k = 0; k < 8; k++) poly(c, toned(k % 2 ? [246, 238, 220] : col, p, k < 4 ? .95 : .72), [ux - 3, uy - 46, ux - 30 + k * 6.8, uy - 30 + sin(k / 7 * Math.PI) * -4, ux - 23.2 + k * 6.8, uy - 30 + sin((k + 1) / 7 * Math.PI) * -4]); box(c, ux + 6, uy - 4, 24, 3, toned([236, 230, 214], p, .9)); line(c, toned([236, 230, 214], p, .9), 3, ux + 8, uy - 3, ux + 2, uy - 13); for (const d of [8, 26]) box(c, ux + d, uy - 1, 2, 6, toned([120, 92, 64], p, .7)); box(c, ux - 26, uy + 2, 20, 8, toned(col, p, .85)); box(c, ux - 26, uy + 5, 20, 2, toned([250, 244, 230], p, .9)); }   // зонты и лежаки
+      for (const [x, y, col, a] of [[.29, .735, [255, 120, 80], -.12], [.325, .737, [90, 200, 200], .1]]) { oval(c, w * x, H * y - 18, 4.5, 20, toned(col, p, .9), 1, a); line(c, toned([255, 250, 230], p, 1), 1, w * x + sin(a) * 18, H * y - 36, w * x - sin(a) * 18, H * y); }   // доски
+      const cx = w * .62, cy = H * .9, sand = (k) => toned([230, 196, 134], p, k);                             // замок из песка
+      oval(c, cx, cy + 2, 30, 6, [40, 30, 20], .25); for (const [dx, ww, hh] of [[-22, 12, 16], [10, 12, 16], [-8, 17, 26]]) { box(c, cx + dx, cy - hh, ww, hh, sand(.66)); box(c, cx + dx, cy - hh, ww * .3, hh, sand(.95)); for (let k = 0; k < ww; k += 4) box(c, cx + dx + k, cy - hh - 3, 2, 3, sand(.85)); box(c, cx + dx + ww / 2 - 1, cy - hh * .6, 2, 4, sand(.3)); } box(c, cx - 3, cy - 9, 7, 9, sand(.32)); line(c, toned([120, 90, 60], p, .8), 1, cx, cy - 29, cx, cy - 40); poly(c, toned([220, 60, 56], p, 1), [cx, cy - 40, cx + 9, cy - 37, cx, cy - 34]); box(c, cx + 34, cy - 7, 9, 8, toned([70, 150, 220], p, .9)); curve(c, toned([240, 240, 240], p, .9), 1, cx + 34, cy - 7, cx + 38, cy - 15, cx + 43, cy - 7); line(c, toned([230, 80, 60], p, .9), 2, cx + 46, cy, cx + 58, cy - 5);
+      const nx = w * .4, ny = H * .7; for (const d of [0, 66]) line(c, toned([90, 70, 60], p, .7), 2, nx + d, ny + 18, nx + d, ny - 22); for (let y = ny - 21; y < ny - 6; y += 4) line(c, toned([230, 230, 230], p, .8), 1, nx, y, nx + 66, y, .6); for (let x = nx; x <= nx + 66; x += 5) line(c, toned([230, 230, 230], p, .8), 1, x, ny - 21, x, ny - 6, .5); box(c, nx, ny - 23, 66, 2, toned([250, 250, 250], p, .9));   // сетка
+      for (const [x, y, n] of [[0, .86, 16], [w, .9, 18]]) for (let i = 0; i < n; i++) leafBig(c, p, x, H * y + r() * H * .1, 26 + r() * 30, (x ? Math.PI : 0) + (r() - .62) * 1.8, [52, 118, 66], .35 + r() * .6);
+      for (let i = 0; i < 70; i++) grass(c, p, r() > .5 ? r() * w * .12 : w * (.88 + r() * .12), H * (.78 + r() * .22), 9 + r() * 12, [130, 150, 76], 3000 + i);
+    },
+    move(c, w, H, p, hz, t) {
+      const sx = ((t * .004 + .3) % 1.3 - .15) * w;                                                             // корабли у горизонта
+      box(c, sx - 16, hz + 1, 34, 4, toned([120, 60, 60], p, .7, .35)); for (let i = 0; i < 6; i++) box(c, sx - 12 + i * 4.4, hz - 2, 4, 3, toned([[190, 90, 70], [70, 120, 160], [200, 170, 90]][i % 3], p, .8, .35)); box(c, sx + 13, hz - 7, 4, 8, toned([230, 230, 235], p, .9, .3));
+      for (const [q, y, s, col] of [[.55, .515, 1, [250, 246, 236]], [.12, .56, 1.6, [232, 96, 66]]]) { const x = ((-t * .006 * s + q + 2) % 1.3 - .15) * w, yy = H * y + sin(t * 1.5 + q * 9); poly(c, toned([110, 70, 50], p, .7), [x - 11 * s, yy, x + 13 * s, yy - s, x + 8 * s, yy + 4 * s, x - 8 * s, yy + 4 * s]); line(c, toned([90, 70, 60], p, .8), 1, x, yy, x, yy - 25 * s); poly(c, toned(col, p, .95), [x + 1, yy - 24 * s, x + 13 * s, yy - 4 * s, x + 1, yy - 3 * s]); poly(c, toned([236, 232, 224], p, .8), [x - 1, yy - 20 * s, x - 9 * s, yy - 4 * s, x - 1, yy - 3 * s]); for (let k = 0; k < 7; k++) box(c, x - 8 * s + k * 2.6 * s, yy + 6 * s + (k % 3) * 2, 4, 1, toned(col, p, .8), .35); }
+      for (let i = 0; i < 130; i++) { const v = pow(hash(i, 70), 1.3), y = hz + 2 + v * (H * .64 - hz), x = (hash(i, 71) * w + t * (1 + v * 3)) % w, a = sin(t * 2 + i); if (a > .5) box(c, x, y, 1 + v * 7, 1, mix(p.lit, [255, 255, 255], .5), (a - .5) * 1.2); }
+      for (let n = 0; n < 4; n++) { const k = (t * .11 + n / 4) % 1;                                              // накаты и пена
+        for (let x = 0; x < w; x += 3) { const sh = this.shore(x, H), y = sh - (1 - k) * H * .09 + sin(x * .05 + n * 3 + t) * 3; if (noise(x * .09 + n * 7, t * .6) > .34) box(c, x, y, 3, 1 + k * 2.4, [238, 250, 255], (.18 + .62 * k) * (.35 + .65 * p.day) * (k > .9 ? (1 - k) * 10 : 1)); } }
+      const run = 4 + sin(t * .8) * 6;
+      for (let x = 0; x < w; x += 2) { const sh = this.shore(x, H) + run + noise(x * .08, t * .7) * 5; box(c, x, sh - 4, 2, 4, [230, 250, 252], .28 + .4 * p.day); box(c, x, sh, 2, 2, [255, 255, 255], (.35 + .55 * noise(x * .3, t * 2)) * (.4 + .6 * p.day)); if (p.night > .5 && hash(x, floor(t * 3)) > .7) { box(c, x, sh - 2, 2, 2, [90, 240, 255], p.night); glow(c, x, sh - 1, 5, [70, 220, 255], .4 * p.night); } }
+      for (let i = 0; i < 3; i++) { const k = ((t * (i % 2 ? .012 : -.009) + .2 + i * .33) % 1.2 + 1.2) % 1.2 - .1; walker(c, k * w, H * (.705 + i * .02), 24 + i * 2, [[230, 90, 80], [70, 150, 200], [240, 200, 80]][i], p, sin(t * 5 + i)); }
+      walker(c, w * .47, H * .742, 30, [80, 180, 150], p, sin(t * 3) * .3); walker(c, w * .56, H * .742, 28, [240, 140, 60], p, 0); const ball = (t * .55) % 2, bk = ball < 1 ? ball : 2 - ball; disc(c, w * (.48 + bk * .07), H * .7 - sin(bk * Math.PI) * 38, 3.4, toned([250, 250, 250], p, 1)); box(c, w * (.48 + bk * .07) - 3, H * .7 - sin(bk * Math.PI) * 38, 6, 1, [230, 80, 60]);
+      const kx = w * .66 + sin(t * .6) * 16, ky = H * .24 + sin(t * 1.1) * 8; curve(c, [240, 240, 245], 1, w * .72, H * .705, w * .73, H * .45, kx, ky + 12, .55); walker(c, w * .72, H * .72, 25, [150, 90, 190], p, 0);   // воздушный змей
+      poly(c, toned([240, 80, 70], p, 1), [kx, ky - 13, kx + 10, ky, kx, ky]); poly(c, toned([250, 200, 70], p, 1), [kx, ky - 13, kx - 10, ky, kx, ky]); poly(c, toned([70, 170, 210], p, 1), [kx - 10, ky, kx, ky + 13, kx, ky]); poly(c, toned([110, 200, 130], p, 1), [kx + 10, ky, kx, ky + 13, kx, ky]); for (let k = 1; k < 8; k++) box(c, kx + sin(t * 4 + k) * 3, ky + 13 + k * 4, 3, 2, k % 2 ? [240, 80, 70] : [250, 200, 70]);
+      for (let i = 0; i < 6; i++) gull(c, p, ((t * .014 + .1 + i * .11) % 1.3 - .1) * w, H * (.3 + (i % 3) * .035) + sin(t * 1.5 + i * 2) * 6, 5 + i % 3, t * 4 + i * 1.3);
+      for (let i = 0; i < 4; i++) { const x = ((t * (i % 2 ? .008 : -.011) + i * .27) % 1.1 + 1.1) % 1.1 * w, y = H * (.8 + i * .045), k = toned([220, 90, 60], p, .9); box(c, x - 3, y, 7, 3, k); box(c, x - 5, y - 2, 2, 2, k); box(c, x + 4, y - 2, 2, 2, k); for (let j = 0; j < 3; j++) { box(c, x - 5 - j, y + 2 + j + (floor(t * 8 + j + i) % 2), 2, 1, k); box(c, x + 4 + j, y + 2 + j + (floor(t * 8 + j + i + 1) % 2), 2, 1, k); } }
+      palm(c, p, w * .05, H * .95, H * .34, 30, t, 1.5); palm(c, p, w * .12, H * .99, H * .22, 14, t, 1.1); palm(c, p, w * .97, H * .93, H * .39, -40, t, 1.6); palm(c, p, w * .9, H * .7, H * .13, -10, t, .7, .1);
+      if (p.night > .4) { const fx = w * .34, fy = H * .84; glow(c, fx, fy - 8, 70, [255, 140, 50], .65 * p.night); for (let i = 0; i < 4; i++) line(c, [70, 40, 24], 3, fx - 11 + i * 3, fy + 2, fx + 11 - i * 3, fy - 4); for (let i = 0; i < 24; i++) { const k = (t * 1.3 + hash(i, 72)) % 1, x = fx + (hash(i, 73) - .5) * 16 * (1 - k) + sin(t * 8 + i) * 2; box(c, x, fy - 3 - k * 24, 3 * (1 - k) + 1, 4 * (1 - k) + 1, mix([255, 240, 130], [240, 60, 20], k), p.night); } for (let i = 0; i < 9; i++) { const k = (t * .4 + i / 9) % 1; box(c, fx + sin(i * 9 + k * 6) * 10, fy - 26 - k * 46, 1, 1, [255, 180, 80], (1 - k) * p.night); }
+          walker(c, fx - 24, fy + 6, 24, [200, 90, 80], p, 0); walker(c, fx + 26, fy + 4, 23, [80, 120, 180], p, 0);
+          for (let i = 0; i < 22; i++) { const q = i / 21, x = w * .08 + q * w * .4, y = H * .66 + sin(q * Math.PI) * 16; glow(c, x, y, 6, [[255, 220, 90], [255, 110, 130], [100, 220, 255]][i % 3], .7 * p.night); box(c, x, y, 2, 2, [255, 244, 200]); }
+          const a = t * .5; c.save(); c.globalCompositeOperation = "lighter"; poly(c, [255, 236, 170], [w * .87, H * .398, w * .87 - w * .9, H * (.33 + .1 * sin(a)), w * .87 - w * .9, H * (.4 + .1 * sin(a))], .09 * p.night); c.restore(); glow(c, w * .87, H * .398, 18, [255, 240, 170], .9 * p.night); }
+    },
+  };
+
+  // ------------------------------------------------------------------ Рисовые террасы
+  const terraces = {
+    hz: .36, focus: .52,
+    cell(x, y, H, hz) {                                      // к какой ступени относится точка
+      const v = max(0, y - hz - H * .04);
+      const bend = sin(x * .016 + v * .006) * 3.1 + sin(x * .041 + 2 - v * .012) * 1.2 + (fbm(x * .012, y * .006, 3) - .5) * 6;
+      const lv = pow(v + 30, .52) * 1.45 - 8 + bend * .42;
+      return [floor(lv), lv - floor(lv)];
+    },
+    still(c, w, H, p, hz) {
+      sky(c, w, hz + H * .05, p);
+      const rock = [160, 150, 138];
+      ridge(c, w, hz + H * .05, towers(55, 5, w, hz, H * .2), p, { leafCol: [72, 112, 80], rockCol: rock, rock: .4, leaf: .3, far: .72, mist: .3 });
+      ridge(c, w, hz + H * .06, towers(29, 4, w, hz + H * .02, H * .14), p, { leafCol: [64, 108, 62], rockCol: rock, rock: .5, leaf: .6, far: .42, mist: .5 });
+      const top = round(hz + H * .04);
+      raster(c, 0, top - 8, w, H, (x, y, o) => {
+        const edge = top + (fbm(x * .02, 9, 3) - .5) * 16; if (y < edge) return false;
+        const [n, q] = this.cell(x, y, H, hz), kind = hash(n, 90 + floor((x + n * 53) / (96 + hash(n, 1) * 90))), far = clamp(1 - (y - top) / (H * .3)) * .45;
+        let col;
+        if (q < .07) col = toned([170, 198, 100], p, .74 + (noise(x * .4, y * .4) - .5) * .4, far);        // травяная кромка
+        else if (q < .26) col = toned([120, 88, 58], p, .5 - q * .9 + (fbm(x * .2, y * .25, 3) - .5) * .8, far);   // земляная стенка
+        else if (kind > .52) {                                                                              // вода-зеркало
+          const t = (q - .26) / .74;
+          col = mix(mix(p.zen, p.mid, t), p.hor, .25 + .5 * (1 - t));
+          col = mix(col, p.lit, smooth(.58, .75, fbm(x * .014 + n, y * .05, 4)) * .55);
+          col = mix(col, toned([60, 90, 60], p, .5), t < .14 ? .65 : 0);
+          col = mix(col, p.sun, Math.exp(-pow((x - p.sx) / 34, 2)) * (noise(x * .2, y * .9) > .52 ? .65 : .1));
+          col = mix(col, p.hor, far);
+          const rows = 4 + (y - top) * .02;
+          if ((x + n * 7 + floor(y / rows) * 3) % round(rows * 1.9) === 0 && y % round(rows) < max(2, rows * .45)) col = toned([96, 160, 62], p, .8, far);   // рассада
+        } else {
+          const gold = kind < .14;
+          const tuft = noise(x * .55, y * .22), rowk = sin((q * 9 + sin(x * .03 + n) * .6) * Math.PI);
+          col = toned(gold ? [206, 176, 86] : kind < .34 ? [92, 156, 74] : [126, 176, 76], p, .68 - q * .22 + (tuft - .5) * .4 + rowk * .06 + (fbm(x * .02, y * .03, 3) - .5) * .42, far);
+          if (hash(x, y) > .97) col = mul(col, 1.22);
+        }
+        return put(o, col);
+      });
+      const r = rng(57);
+      const tree = (x, y, s, col, far) => { line(c, toned([96, 68, 48], p, .6, far), max(1, s * .14), x, y, x, y - s); foliage(c, x, y - s * 1.3, s * .8, s * .65, col, p, floor(x * 7 + y), far); };
+      for (let i = 0; i < 80; i++) { const x = r() * w, y = top + 2 + (fbm(x * .02, 9, 3) - .5) * 16 + r() * 8; tree(x, y, 5 + r() * 6, [52, 100, 58], .3); }
+      for (let i = 0; i < 10; i++) { const x = w * (.08 + i * .044) + (i % 2) * 5, y = top + H * .034 + (i % 3) * 7; house(c, x, y, 15 + (i % 3) * 4, 9 + (i % 2) * 4, p, 700 + i); }
+      for (let i = 0; i < 26; i++) tree(w * (.03 + r() * .52), top + H * (.042 + r() * .02), 4 + r() * 5, r() > .8 ? [190, 110, 130] : [56, 110, 60], .1);
+      for (let i = 0; i < 6; i++) house(c, w * (.66 + i * .052), H * .565 + (i % 3) * 8 - i * 3, 17 + (i % 2) * 6, 12 + (i % 3) * 3, p, 760 + i);
+      let px = w * .52, py = top + 14;                                                                      // тропинка со ступенями
+      for (let i = 0; i < 74; i++) { const k = i / 74, wd = 3 + k * 13; px = w * (.52 + sin(k * 7.2) * .11 * (.4 + k) - k * .06); py = top + 14 + pow(k, 1.35) * (H - top - 14); oval(c, px, py, wd, max(1.4, wd * .34), toned(i % 3 ? [168, 150, 124] : [130, 116, 100], p, .55 + hash(i, 3) * .5)); box(c, px - wd * .7, py - 1, wd * 1.4, 1, toned([210, 196, 168], p, .9), .8); }
+      for (let i = 0; i < 9; i++) { const x = r() * w, y = H * (.52 + r() * .34); tree(x, y, 10 + (y - top) * .035, [66, 122, 60], 0); }
+      const bx = w * .1, by = H * .735;                                                                     // дом крестьянина крупно
+      house(c, bx - 6, by, 56, 36, p, 801); for (let i = 0; i < 5; i++) { box(c, bx + 1 + i * 9, by - 18, 2, 6, toned([236, 180, 60], p, 1)); } for (let i = 0; i < 26; i++) box(c, bx + 54 + (i % 6) * 2, by - 4 - floor(i / 6) * 3, 2, 2, toned([206, 170, 100], p, .7));
+      for (let i = 0; i < 60; i++) { const sd = r() > .5, x = sd ? r() * w * .22 : w * (.78 + r() * .22), y = H * (.83 + r() * .17); grass(c, p, x, y, 10 + r() * 16, [120, 170, 70], 3200 + i, 0, 8); if (r() > .72) disc(c, x, y - 10, 2, toned([[240, 120, 150], [250, 220, 90], [240, 240, 250]][i % 3], p, 1)); }
+      for (const [x, y, n] of [[w * .97, H * .9, 7], [w * .03, H * .93, 6]]) { line(c, toned([104, 128, 66], p, .7), 5, x, H, x, y - 30); for (let i = 0; i < n; i++) leafBig(c, p, x, y - 30, 40 + r() * 22, -Math.PI / 2 + (i / (n - 1) - .5) * 3.2, [72, 140, 66], .5 + r() * .5); }
+    },
+    move(c, w, H, p, hz, t) {
+      const top = hz + H * .04;
+      for (let k = 0; k < 2; k++) for (let i = 0; i < 26; i++) { const x = ((t * (.004 + k * .003) + i / 26) % 1.2 - .1) * w, y = top + k * H * .1 + sin(i * 2.3) * 8; glow(c, x, y, 18 + hash(i, k) * 16, mix(p.hor, [255, 255, 255], .5), .13); }
+      for (let i = 0; i < 90; i++) { const x = hash(i, 74) * w, y = top + 30 + hash(i, 75) * (H * .9 - top), [n, q] = this.cell(x, y, H, hz); if (q > .35 && hash(n, 90 + floor((x + n * 53) / (96 + hash(n, 1) * 90))) > .52 && sin(t * 2 + i * 1.7) > .55) box(c, x, y, 2 + hash(i, 76) * 5, 1, mix(p.lit, [255, 255, 255], .6), .8); }
+      for (let i = 0; i < 3; i++) for (let k = 0; k < 9; k++) { const a = (t * .12 + k / 9 + i * .4) % 1, x = w * [.16, .34, .12][i] + sin(a * 4 + i) * 5 + a * 14, y = [top + H * .02, top + H * .028, H * .735 - 50][i] - a * 44; glow(c, x, y, 4 + a * 11, mix([228, 232, 240], p.hor, .3), .22 * (1 - a)); }
+      const farmer = (x, y, s, coat, bend) => { walker(c, x, y, s, coat, p, 0); poly(c, toned([214, 180, 100], p, .95), [x - s * .2, y - s * .88, x, y - s * 1.04 + bend, x + s * .2, y - s * .88]); box(c, x + s * .14, y - s * .42 + sin(t * 2 + x) * 3, 2, s * .42, toned([120, 90, 50], p, .8)); };
+      for (const [x, y, s, col] of [[.6, .57, 20, [70, 110, 170]], [.67, .585, 19, [180, 76, 70]], [.3, .66, 27, [90, 130, 90]], [.78, .775, 36, [160, 110, 170]]]) farmer(w * x, H * y + sin(t * 1.5 + x * 9), s, col, 0);
+      buffalo(c, p, w * (.42 + sin(t * .06) * .04), H * .69, 30, cos(t * .06) > 0 ? 1 : -1, t); walker(c, w * (.42 + sin(t * .06) * .04) - 26, H * .69, 26, [190, 150, 70], p, sin(t * 2) * .4);
+      buffalo(c, p, w * .74, H * .505, 16, -1, t + 2);
+      for (let i = 0; i < 9; i++) duck(c, p, w * (.56 + i * .034) + sin(t * .5 + i) * 6, H * (.835 + (i % 3) * .012), 4.4, i % 4 === 0 ? -1 : 1);
+      const wx = w * .9, wy = H * .655, R = 24;                                                              // водяное колесо
+      c.strokeStyle = css(toned([136, 94, 58], p, .8)); c.lineWidth = 3; c.beginPath(); c.arc(wx, wy, R, 0, TAU); c.stroke(); c.lineWidth = 1; c.beginPath(); c.arc(wx, wy, R * .7, 0, TAU); c.stroke();
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t * .5; line(c, toned([150, 106, 66], p, .8), 2, wx, wy, wx + cos(a) * R, wy + sin(a) * R); box(c, wx + cos(a) * R - 3, wy + sin(a) * R - 2, 6, 4, toned([180, 134, 84], p, .9)); if (sin(a) > 0 && cos(a) < .3) for (let k = 0; k < 4; k++) box(c, wx + cos(a) * R - 2 - k, wy + sin(a) * R + k * 4, 1, 3, [220, 244, 255], .6); }
+      disc(c, wx, wy, 4, toned([90, 62, 40], p, .8)); box(c, wx - R - 6, wy + R - 2, R * 2 + 12, 4, toned([80, 150, 170], p, .8));
+      for (let i = 0; i < 12; i++) gull(c, p, ((t * .01 + .05 + i * .032) % 1.3 - .1) * w, H * .2 + abs(i - 6) * 5 + sin(t + i) * 2, 4, t * 3.4 + i * .5);
+      if (p.day > .4) for (let i = 0; i < 9; i++) { const x = hash(i, 77) * w + sin(t * .9 + i) * 18, y = H * (.74 + hash(i, 78) * .22) + sin(t * 1.7 + i * 2) * 9, f = abs(sin(t * 11 + i)), col = [[255, 200, 60], [255, 120, 160], [150, 200, 255]][i % 3]; oval(c, x - 2 * f, y, 2.4 * f + .4, 2, col); oval(c, x + 2 * f, y, 2.4 * f + .4, 2, col); box(c, x, y - 2, 1, 4, [40, 30, 30]); }
+      if (p.night > .4) { for (let i = 0; i < 70; i++) { const x = hash(i, 79) * w + sin(t * .5 + i) * 10, y = top + 40 + hash(i, 80) * (H - top - 50) + cos(t * .7 + i) * 7, a = p.night * abs(sin(t * 1.3 + i)); glow(c, x, y, 5, [200, 255, 110], a * .6); box(c, x, y, 1, 1, [236, 255, 180], a); }
+        for (let i = 0; i < 6; i++) { const x = w * (.14 + i * .15) + sin(t * .3 + i) * 7, y = H * .3 - ((t * .006 + hash(i, 81)) % 1) * H * .2; glow(c, x, y, 14, [255, 150, 60], .75 * p.night); oval(c, x, y, 3.4, 4.6, [255, 190, 90], p.night); } }
+    },
+  };
+
+  // ------------------------------------------------------------------ Космодром Вэньчан
+  const rocket = {
+    hz: .62, focus: .55,
+    still(c, w, H, p, hz) {
+      sky(c, w, hz, p);
+      raster(c, 0, hz - H * .045, w, hz, (x, y, o) => { const d = (y - (hz - H * .045)) / (H * .045); return put(o, mix(mix(toned([40, 118, 160], p, .75), p.hor, .55 * (1 - d)), p.lit, noise(x * .08, y * .9) > .66 ? .35 : 0)); });
+      const grove = (y, s, far, seed, n) => { const r = rng(seed); for (let i = 0; i < n; i++) foliage(c, i * w / (n - 1) + r() * 8, y - r() * 5 * s, (6 + r() * 7) * s, (4 + r() * 5) * s, [46, 100, 58], p, seed * 50 + i, far); for (let i = 0; i < n * .5; i++) palm(c, p, r() * w, y + 2, (16 + r() * 16) * s, (r() - .5) * 10, 0, .36 * s, far); };
+      raster(c, 0, hz - 2, w, H, (x, y, o) => {
+        if (y < hz - 2 + (fbm(x * .05, 2, 3) - .5) * 5) return false;
+        const d = (y - hz) / (H - hz), patch = fbm(x * .018, y * .05, 4), leaf = noise(x * .5, y * .35) - .5, plot = hash(floor((x + y * .7) / 46), floor(y / 17));
+        let col = toned(plot > .7 ? [150, 156, 76] : plot < .2 ? [128, 108, 74] : [74, 130, 62], p, .5 + (patch - .5) * .9 + leaf * .45, clamp(.3 - d));
+        return put(o, col);
+      });
+      grove(hz - 3, .7, .4, 41, 60);
+      const steel = (k, far = .08) => toned([176, 182, 196], p, k, far), red = (k) => toned([196, 72, 54], p, k, .06);
+      const pad = hz + H * .012, rx = w * .56;
+      poly(c, toned([168, 164, 160], p, .7, .08), [w * .06, pad + 4, w * .96, pad + 4, w * .99, pad + 17, w * .02, pad + 17]); box(c, w * .06, pad + 4, w * .9, 1, toned([222, 220, 214], p, .9));
+      poly(c, toned([120, 120, 128], p, .65), [rx - 14, pad + 14, rx + 14, pad + 14, rx + 40, H * .77, rx - 40, H * .77]); for (const d of [-1, 1]) line(c, toned([70, 70, 80], p, .7), 1.5, rx + d * 5, pad + 14, rx + d * 15, H * .77);
+      for (const [x, hh] of [[w * .33, .36], [w * .82, .38]]) { for (let y = pad - H * hh; y < pad; y += 9) { const ww = 2 + (y - (pad - H * hh)) * .032; line(c, steel(.8), 1, x - ww, y, x + ww, y + 9); line(c, steel(.8), 1, x + ww, y, x - ww, y + 9); line(c, steel(.55), 1, x - ww, y, x + ww, y); } line(c, steel(1), 1, x, pad - H * hh, x, pad - H * hh - 18); box(c, x - 1, pad - H * hh - 20, 3, 3, [255, 70, 70]); }   // молниеотводы
+      const tx = rx - 30, th = H * .27;                                                                      // башня обслуживания
+      for (let y = pad - th; y < pad; y += 8) { box(c, tx - 9, y, 2, 8, red(.95)); box(c, tx + 8, y, 2, 8, red(.7)); box(c, tx - 9, y, 19, 1, red(.85)); line(c, red(.75), 1, tx - 8, y, tx + 9, y + 8); line(c, red(.6), 1, tx + 9, y, tx - 8, y + 8); }
+      for (let k = 1; k < 6; k++) { const y = pad - th + k * th / 6.4; box(c, tx + 8, y, 16, 3, red(.9)); box(c, tx + 8, y - 4, 16, 1, steel(.7)); }
+      box(c, tx - 11, pad - th - 4, 24, 4, red(1)); line(c, steel(.9), 1, tx, pad - th - 4, tx, pad - th - 24);
+      const ax = w * .12, ah = H * .15;                                                                      // сборочный корпус
+      box(c, ax - 30, pad - ah, 60, ah, toned([214, 216, 220], p, .66, .12)); box(c, ax - 30, pad - ah, 14, ah, toned([232, 234, 238], p, .9, .12)); box(c, ax - 34, pad - ah - 5, 68, 5, toned([80, 100, 130], p, .8, .12)); for (let y = pad - ah + 8; y < pad - 6; y += 9) for (let x = ax - 12; x < ax + 26; x += 8) box(c, x, y, 4, 4, p.night > .3 && hash(x | 0, y | 0) > .4 ? [255, 224, 150] : toned([80, 110, 140], p, .8, .12)); box(c, ax - 8, pad - ah * .62, 16, ah * .62, toned([90, 96, 110], p, .7, .12)); c.font = "700 10px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = css(toned([190, 40, 40], p, 1)); c.fillText("文昌", round(ax + 8), round(pad - ah - 12));
+      for (let i = 0; i < 3; i++) { const x = w * .9 + i * 14 - 6, y = pad - 9; disc(c, x, y - 4, 8, toned([228, 232, 236], p, .7)); disc(c, x - 2, y - 6, 3.4, toned([255, 255, 255], p, 1)); box(c, x - 1, y + 3, 2, 8, steel(.7)); }   // топливные баки
+      box(c, rx - 58, pad - 3, 116, 14, toned([150, 150, 156], p, .6)); box(c, rx - 58, pad - 3, 116, 2, toned([220, 220, 226], p, .9)); for (let i = 0; i < 9; i++) box(c, rx - 52 + i * 13, pad + 1, 6, 10, toned([60, 60, 70], p, .6));
+      grove(hz + H * .045, 1, .14, 43, 46);
+      grove(hz + H * .09, 1.4, .02, 47, 34);
+      const road = hz + H * .13; box(c, 0, road, w, H * .036, toned([88, 88, 96], p, .7)); box(c, 0, road, w, 2, toned([200, 196, 180], p, .9)); for (let x = 6; x < w; x += 22) box(c, x, road + H * .017, 11, 2, toned([240, 236, 200], p, 1));
+      grove(hz + H * .2, 1.7, 0, 53, 26);
+      raster(c, 0, H * .84, w, H, (x, y, o) => { if (y < H * .856 + (fbm(x * .02, 4, 3) - .5) * 12) return false; return put(o, toned([104, 146, 66], p, .5 + (fbm(x * .06, y * .09, 4) - .5) * 1.1 + (noise(x * .8, y * .4) - .5) * .5)); });
+      const r = rng(59); for (let i = 0; i < 240; i++) { const x = r() * w, y = H * (.86 + r() * .14); grass(c, p, x, y, 5 + r() * 8, [120, 170, 70], 3400 + i, 0, 4); if (r() > .88) box(c, x, y - 6, 2, 2, toned(r() > .5 ? [250, 220, 90] : [240, 240, 240], p, 1)); }
+    },
+    move(c, w, H, p, hz, t) {
+      const pad = hz + H * .012, rx = w * .56, cycle = (t + 22) % 40;                                          // отсчёт → пуск → полёт
+      const fire = smooth(27, 28.5, cycle), up = max(0, cycle - 29.5), lift = min(H * 1.1, up * up * 6.2), gone = cycle > 38.6;
+      const ry = pad - 3 - lift, rh = H * .2;
+      if (p.night > .3) for (const [x, a] of [[w * .3, -1.05], [w * .84, -2.1], [w * .2, -.9]]) { c.save(); c.globalCompositeOperation = "lighter"; poly(c, [150, 180, 220], [x, pad, x + cos(a - .05) * H * .34, pad + sin(a - .05) * H * .34, x + cos(a + .05) * H * .34, pad + sin(a + .05) * H * .34], .11 * p.night); c.restore(); }
+      if (up > 0) for (let i = 0; i < 70; i++) { const q = i / 70, y = ry + 8 + q * max(0, pad - ry - 8); if (y > pad) continue; const age = q * min(1, up / 3); oval(c, rx + sin(i * 2.7 + t * .4) * age * 16 + age * age * 34, y, 4 + age * 15, 4 + age * 11, toned([236, 232, 228], p, .75 + hash(i, 82) * .4), .34 * (1 - age * .55) * (cycle > 37 ? max(0, (40 - cycle) / 3) : 1)); }
+      if (!gone) {
+        const body = (x, y, bw, bh, tip) => { box(c, x - bw / 2, y - bh, bw, bh, toned([238, 240, 244], p, .78)); box(c, p.sx < w / 2 ? x - bw / 2 : x + bw * .14, y - bh, bw * .36, bh, toned([255, 255, 255], p, 1.05)); poly(c, toned([232, 236, 242], p, .9), [x - bw / 2, y - bh, x, y - bh - tip, x + bw / 2, y - bh]); box(c, x - bw * .35, y, bw * .7, 4, toned([70, 70, 80], p, .7)); };
+        const keep = p.tint; if (p.night > .3) p.tint = mix(keep, [255, 246, 226], .8 * p.night);
+        for (const d of [-9, 9]) body(rx + d, ry - 4, 7, rh * .42, 11);
+        body(rx, ry - 4, 12, rh * .8, 26); box(c, rx - 6, ry - rh * .62, 12, 4, toned([200, 50, 46], p, .9)); box(c, rx - 6, ry - rh * .34, 12, 2, toned([60, 60, 80], p, .8));
+        c.font = "700 8px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = css(toned([196, 40, 40], p, 1)); [..."中国航天"].forEach((ch, i) => c.fillText(ch, round(rx), round(ry - rh * .56 + i * 9))); p.tint = keep;
+      }
+      if (fire > 0 && !gone) { for (const d of [-9, 0, 9]) { const L = (22 + up * 7 + sin(t * 31 + d) * 6) * fire * (d ? .7 : 1); poly(c, [255, 150, 40], [rx + d - 5, ry, rx + d + 5, ry, rx + d, ry + L], .9); poly(c, [255, 240, 160], [rx + d - 2.6, ry, rx + d + 2.6, ry, rx + d, ry + L * .6]); } glow(c, rx, ry + 8, 90, [255, 170, 70], .75 * fire); c.save(); c.globalCompositeOperation = "lighter"; oval(c, rx, pad, w * .55, H * .06, [255, 120, 40], .16 * fire * (1 - clamp(up / 7)) * (.4 + p.night)); c.restore(); }
+      const steam = cycle < 27 ? .2 : clamp((cycle - 27) / 3) * clamp((40 - cycle) / 6);
+      for (let i = 0; i < (cycle < 27 ? 8 : 90); i++) { const dir = i % 2 ? 1 : -1, sp = hash(i, 83), age = cycle < 27 ? (t * .25 + sp) % 1 : clamp((cycle - 27) / 8 - sp * .25); if (age <= 0) continue; const x = rx + dir * (8 + pow(age, .7) * w * .42 * (cycle < 27 ? .12 : .3 + sp)), y = pad - hash(i, 84) * 26 * age - age * 8 + 4; oval(c, x, y, 5 + age * 24 * (cycle < 27 ? .3 : 1), 4 + age * 17 * (cycle < 27 ? .3 : 1), toned([238, 234, 232], p, .7 + hash(i, 85) * .5), steam * (.75 - age * .35)); }
+      const count = cycle > 19 && cycle < 29.5;                                                              // табло отсчёта
+      const bx = w * .2, by = H * .715; line(c, toned([60, 60, 70], p, .7), 2, bx - 20, by + 14, bx - 20, by + 30); line(c, toned([60, 60, 70], p, .7), 2, bx + 20, by + 14, bx + 20, by + 30); box(c, bx - 34, by - 14, 68, 30, [16, 22, 36]); box(c, bx - 34, by - 14, 68, 2, toned([200, 200, 210], p, .9)); c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 9px sans-serif"; c.fillStyle = "rgb(150,220,255)"; c.fillText(count ? "倒计时" : up > 0 ? "发射成功" : "长征五号", bx, by - 6); c.font = "700 13px monospace"; c.fillStyle = count && cycle > 26 ? "rgb(255,110,90)" : "rgb(120,255,150)"; c.fillText(count ? "00:" + String(max(0, Math.ceil(29.5 - cycle))).padStart(2, "0") : up > 0 ? "加油!" : "准备中", bx, by + 7);
+      const road = hz + H * .13; for (const [q, v, col, len] of [[.1, .03, [236, 180, 50], 46], [.55, .045, [70, 140, 200], 28], [.8, -.026, [224, 228, 234], 36]]) { const x = ((t * v + q + 4) % 1.4 - .2) * w, y = road + H * (v > 0 ? .032 : .016), d = v > 0 ? 1 : -1; box(c, x - len / 2, y - 14, len, 12, toned(col, p, .8)); box(c, x + d * len * .3 - 5, y - 19, 10, 6, toned(col, p, .95)); for (let k = -len / 2 + 4; k < len / 2 - 6; k += 8) box(c, x + k, y - 11, 5, 4, p.night > .4 ? [255, 228, 150] : toned([60, 100, 140], p, .9)); for (const wx of [-len * .34, len * .34]) disc(c, x + wx, y - 1, 3.4, [20, 18, 24]); if (p.night > .4) glow(c, x + d * len / 2, y - 7, 16, [255, 240, 180], .8); }
+      const coats = [[220, 80, 70], [60, 130, 190], [240, 190, 70], [80, 160, 120], [150, 90, 180], [230, 230, 224], [60, 70, 100]];
+      const cheer = up > 0 && !gone;
+      for (let i = 0; i < 22; i++) { const x = w * (.02 + i * .046) + hash(i, 86) * 8, s = 30 + hash(i, 87) * 18 + (i % 3) * 5, y = H * (.9 + (i % 3) * .028) - (cheer ? abs(sin(t * 7 + i * 2)) * 4 : 0), coat = coats[i % 7]; walker(c, x, y, s, coat, p, 0); if (cheer) { for (const d of [-1, 1]) line(c, toned(coat, p, .9), 2, x + d * s * .13, y - s * .72, x + d * s * .26, y - s * (1.02 + sin(t * 8 + i) * .05)); } else if (i % 3 === 1) { box(c, x + s * .14, y - s * .98, s * .13, s * .2, [20, 22, 30]); box(c, x + s * .155, y - s * .95, s * .1, s * .14, [130, 200, 240]); } if (i % 6 === 2) { line(c, toned([120, 100, 80], p, .8), 1, x - s * .18, y - s * .6, x - s * .3, y - s * 1.3); poly(c, toned([216, 40, 40], p, 1), [x - s * .3, y - s * 1.3, x - s * .3 + 12, y - s * 1.27 + sin(t * 6 + i) * 2, x - s * .3, y - s * 1.14]); } }
+      palm(c, p, w * .02, H * .99, H * .3, 20, t, 1.5); palm(c, p, w * .99, H * .98, H * .26, -26, t, 1.4);
+      for (let i = 0; i < 5; i++) gull(c, p, ((t * .016 + i * .13) % 1.3 - .1) * w + (cheer ? i * 9 : 0), H * (.22 + i % 3 * .04) + sin(t + i) * 3 - (cheer ? up * 3 : 0), 4, t * (cheer ? 9 : 4) + i);
+    },
+  };
+
+  // ------------------------------------------------------------------ Тропический лес Хайнаня
+  const forest = {
+    hz: .42, focus: .55,
+    still(c, w, H, p, hz) {
+      sky(c, w, hz, p);
+      const rock = [150, 146, 132];
+      ridge(c, w, H * .66, towers(66, 4, w, hz - H * .02, H * .2), p, { leafCol: [66, 112, 82], rockCol: rock, rock: .4, leaf: .3, far: .7, mist: .5 });
+      ridge(c, w, H * .72, towers(14, 3, w, hz + H * .07, H * .13), p, { leafCol: [52, 100, 62], rockCol: rock, rock: .5, leaf: .8, far: .42, mist: .5 });
+      // скала с водопадом
+      const top = H * .36, base = H * .72, cx = w * .52;
+      raster(c, w * .22, top - 10, w * .82, base, (x, y, o) => {
+        const k0 = (y - top) / (base - top), half = w * (.17 + k0 * .1) + (fbm(y * .03, 2, 4) - .5) * 40;
+        if (abs(x - cx) > half || y < top + (fbm(x * .03, 8, 3) - .5) * 26 + pow(abs(x - cx) / half, 3) * 24) return false;
+        const strata = fbm(x * .03, y * .11, 4), crack = fbm(x * .16, y * .035, 4), moss = smooth(.52, .66, fbm(x * .045 + 3, y * .05, 4));
+        let col = toned(mix([128, 116, 100], [64, 116, 52], moss), p, .5 + (strata - .5) * 1.3 + (crack - .5) * .8 + (noise(x * .5, y * .5) - .5) * .3 - smooth(.6, 1, abs(x - cx) / half) * .2);
+        return put(o, mix(col, p.hor, smooth(.6, 1, k0) * .22));
+      });
+      const r = rng(68);
+      for (let i = 0; i < 90; i++) { const s = r() > .5 ? 1 : -1, y = top + r() * (base - top) * .9; foliage(c, cx + s * (w * (.09 + (y - top) / (base - top) * .08) + r() * w * .12), y, 7 + r() * 11, 5 + r() * 7, [50, 104, 54], p, 3600 + i); }
+      for (let i = 0; i < 26; i++) foliage(c, cx - w * .2 + r() * w * .4, top - 2 + r() * 8 + (i % 5) * 2, 8 + r() * 9, 6 + r() * 6, [56, 110, 56], p, 3700 + i);
+      for (let i = 0; i < 40; i++) foliage(c, r() * w, H * (.68 + r() * .05), 14 + r() * 18, 10 + r() * 10, [40, 88, 50], p, 3800 + i);
+      // озеро и камни
+      const wl = H * .715;
+      raster(c, 0, wl, w, H * .9, (x, y, o) => { const d = (y - wl) / (H * .185); if (y > H * .87 + (fbm(x * .025, 6, 3) - .5) * 18) return false; let col = mix(toned([52, 160, 140], p, .75), toned([14, 70, 82], p, .7), clamp(d)); col = mix(col, p.hor, (1 - clamp(d)) * .3); col = mix(col, p.lit, noise(x * .05, y * .7) > .66 ? .22 : 0); return put(o, col); });
+      const stone = (x, y, rx, ry, seed) => raster(c, x - rx - 3, y - ry - 3, x + rx + 3, y + ry, (px, py, o) => { const nx = (px - x) / rx, ny = (py - y) / ry, e = nx * nx + ny * ny + (noise(px * .16 + seed, py * .16) - .5) * .45; if (e > 1 || py > y + ry * .45) return false; const moss = ny < -.35 && noise(px * .12, py * .2 + seed) > .45; return put(o, toned(moss ? [86, 140, 62] : [138, 130, 118], p, .42 - ny * .5 + (p.sx < w / 2 ? -nx : nx) * .2 + (fbm(px * .13, py * .13 + seed, 4) - .5) * .9)); });
+      for (let i = 0; i < 16; i++) stone(i < 8 ? r() * w * .32 : w * (.68 + r() * .32), H * (.73 + r() * .11), 9 + r() * 20, 7 + r() * 13, i * 9);
+      stone(w * .36, H * .755, 15, 10, 70); stone(w * .66, H * .77, 19, 12, 71); stone(cx, H * .728, 34, 11, 72);
+      raster(c, 0, H * .84, w, H, (x, y, o) => { if (y < H * .87 + (fbm(x * .025, 6, 3) - .5) * 18) return false; const root = abs(fbm(x * .03, y * .09, 3) - .5) < .02; return put(o, toned(root ? [130, 96, 60] : [76, 70, 44], p, .45 + (fbm(x * .08, y * .1, 4) - .5) * 1.2 + (noise(x * .7, y * .7) - .5) * .5)); });
+      // стволы великанов и подлесок
+      const trunk = (x0, wd, lean, seed) => { raster(c, x0 - wd * 2.4, 0, x0 + wd * 2.4 + abs(lean), H, (x, y, o) => { const k = y / H, mx = x0 + lean * (1 - k), half = wd * (.55 + .2 * k) + pow(smooth(.82, 1, k), 2) * wd * 1.3; const u = (x - mx) / half; if (abs(u) > 1) return false; const bark = fbm(x * .22 + seed, y * .028, 4), moss = smooth(.55, .68, fbm(x * .05 + seed, y * .04, 4)); return put(o, toned(mix([104, 80, 62], [72, 118, 52], moss), p, .36 + (bark - .5) * 1.5 + (p.sx < w / 2 ? -u : u) * .24 - abs(u) * .12)); }); };
+      trunk(w * .045, 17, 12, 1); trunk(w * .955, 22, -16, 2); trunk(w * .16, 6, 8, 3); trunk(w * .85, 7, -6, 4);
+      for (let i = 0; i < 90; i++) foliage(c, r() * w, r() * H * .09 + (i % 7) * 3, 14 + r() * 20, 9 + r() * 12, [38 + (i % 3) * 10, 92 + (i % 4) * 9, 48], p, 3900 + i);
+      for (let i = 0; i < 70; i++) { const s = r() > .5; foliage(c, s ? r() * w * .14 : w * (.86 + r() * .14), H * (.08 + r() * .5), 9 + r() * 15, 7 + r() * 10, [46, 102, 52], p, 4000 + i); }
+      const fern = (x, y, len, a, k) => { const ex = x + cos(a) * len, ey = y + sin(a) * len + len * .35, mx = x + cos(a) * len * .55, my = y + sin(a) * len * .8; curve(c, toned([70, 130, 62], p, k), 1.4, x, y, mx, my, ex, ey); for (let i = 2; i < 16; i++) { const q = i / 16, px = (1 - q) * (1 - q) * x + 2 * q * (1 - q) * mx + q * q * ex, py = (1 - q) * (1 - q) * y + 2 * q * (1 - q) * my + q * q * ey, l = len * .17 * (1 - q * .7); line(c, toned([64, 134, 64], p, k + q * .2), 1.3, px, py, px + cos(a - 1.25) * l, py + sin(a - 1.25) * l + 2); line(c, toned([50, 112, 56], p, k), 1.3, px, py, px + cos(a + 1.25) * l, py + sin(a + 1.25) * l + 2); } };
+      for (let i = 0; i < 34; i++) { const x = i < 17 ? r() * w * .3 : w * (.7 + r() * .3), y = H * (.84 + r() * .15); fern(x, y, 22 + r() * 30, -Math.PI * (.1 + r() * .8), .4 + r() * .6); }
+      for (let i = 0; i < 34; i++) { const s = i % 2; leafBig(c, p, s ? w : 0, H * (.8 + r() * .2), 34 + r() * 34, (s ? Math.PI : 0) + (r() - .65) * 1.6, i % 5 ? [44, 110, 58] : [96, 140, 54], .3 + r() * .65); }
+      for (let i = 0; i < 60; i++) { const x = r() > .5 ? r() * w * .28 : w * (.72 + r() * .28), y = H * (.8 + r() * .19), col = [[240, 110, 170], [250, 250, 244], [250, 190, 60], [200, 120, 240]][i % 4]; for (let k = 0; k < 5; k++) disc(c, x + cos(k * TAU / 5) * 2.6, y + sin(k * TAU / 5) * 2.6, 1.8, toned(col, p, .95)); box(c, x - 1, y - 1, 2, 2, [255, 230, 90]); }
+      for (let i = 0; i < 9; i++) { const x = w * (.3 + r() * .4), y = H * (.9 + r() * .08); box(c, x - 1, y - 6, 2, 6, toned([226, 216, 190], p, .8)); oval(c, x, y - 6, 5, 3, toned([206, 84, 60], p, .85)); box(c, x - 2, y - 8, 1, 1, [250, 240, 220]); box(c, x + 2, y - 6, 1, 1, [250, 240, 220]); }
+    },
+    move(c, w, H, p, hz, t) {
+      const top = H * .375, wl = H * .722, cx = w * .52;
+      for (let i = 0; i < 560; i++) { const u = hash(i, 93) - .5, k = (t * (.55 + hash(i, 94) * .35) + hash(i, 95)) % 1, wd = 26 + k * 24, x = cx + u * wd + sin(k * 9 + i) * 1.4, y = top + pow(k, 1.5) * (wl - top), bright = hash(i, 96); box(c, x, y, bright > .7 ? 2 : 1, 4 + k * 9, mix(toned([170, 220, 232], p, 1), [255, 255, 255], bright * p.day * .7), .3 + .45 * bright); }
+      for (let i = 0; i < 80; i++) { const a = (t * .6 + hash(i, 97)) % 1, d = (hash(i, 98) - .5) * 90; oval(c, cx + d * (.4 + a), wl - sin(a * Math.PI) * 22 * hash(i, 99), 2 + a * 5, 2 + a * 4, toned([232, 246, 250], p, 1), .32 * (1 - a)); }
+      for (let i = 0; i < 7; i++) { const k = (t * .16 + i / 7) % 1; c.strokeStyle = css(toned([220, 244, 246], p, 1), (1 - k) * .55); c.lineWidth = 1; c.beginPath(); c.ellipse(cx, wl + 8 + k * 30, 30 + k * w * .42, 3 + k * 20, 0, 0, TAU); c.stroke(); }
+      if (p.day > .4 && p.weather < 2) for (let i = 0; i < 6; i++) { c.strokeStyle = css([[255, 90, 90], [255, 170, 60], [255, 236, 90], [110, 220, 110], [90, 170, 255], [170, 110, 240]][i], .2 * p.day); c.lineWidth = 3; c.beginPath(); c.arc(cx + 30, wl + 4, 92 - i * 3, Math.PI * 1.06, Math.PI * 1.75); c.stroke(); }
+      const by = H * .535, sag = 26, plank = (q) => [w * .04 + q * w * .92, by + sin(q * Math.PI) * sag + sin(t * 1.3 + q * 5) * sin(q * Math.PI) * 1.6];   // подвесной мост
+      for (const off of [0, -20]) { c.strokeStyle = css(toned([140, 108, 72], p, .8)); c.lineWidth = off ? 1.4 : 2; c.beginPath(); for (let i = 0; i <= 40; i++) { const [x, y] = plank(i / 40); c[i ? "lineTo" : "moveTo"](x, y + off); } c.stroke(); }
+      for (let i = 0; i <= 56; i++) { const [x, y] = plank(i / 56); box(c, x - 2.6, y, 5, 3, toned(i % 3 ? [176, 130, 82] : [146, 104, 64], p, .85)); if (i % 3 === 0) line(c, toned([150, 120, 84], p, .8), 1, x, y, x, y - 20); }
+      for (let i = 0; i < 3; i++) { const q = ((t * (i === 2 ? -.014 : .018) + .2 + i * .12) % 1 + 1) % 1, [x, y] = plank(q); walker(c, x, y, 21 - i, [[232, 90, 70], [70, 150, 210], [244, 196, 70]][i], p, sin(t * 4 + i)); box(c, x - 6, y - 15, 4, 8, toned([80, 100, 70], p, .8)); }
+      for (let i = 0; i < 9; i++) { const s = i % 2, x0 = s ? w * (.72 + hash(i, 100) * .26) : w * (.02 + hash(i, 100) * .26), L = H * (.14 + hash(i, 101) * .26), sw = sin(t * .7 + i) * 7; curve(c, toned([70, 108, 52], p, .7), 1.6, x0, 0, x0 + sw * .3, L * .6, x0 + sw, L); for (let k = 1; k < 14; k++) { const q = k / 14; oval(c, x0 + sw * q * q + (k % 2 ? 3 : -3), L * q, 3.2, 1.8, toned([66, 130, 60], p, .5 + hash(i, k) * .6), 1, k % 2 ? .5 : -.5); } }
+      const gib = (x0, y0, L, ph, col) => { const a = sin(t * 1.5 + ph) * .75, x = x0 + sin(a) * L, y = y0 + cos(a) * L; curve(c, toned([92, 68, 46], p, .7), 1.6, x0 - 40, y0 - 10, x0, y0 + 6, x0 + 44, y0 - 8); const k = toned(col, p, .7); line(c, k, 2.6, x0, y0, x - 2, y - 7); oval(c, x, y, 5.4, 8, k, 1, -a * .5); disc(c, x, y - 11, 4.6, k); oval(c, x, y - 10.4, 2.8, 2.6, toned([214, 180, 146], p, .85)); box(c, x - 2, y - 11, 1, 1, [20, 14, 14]); box(c, x + 1, y - 11, 1, 1, [20, 14, 14]); line(c, k, 2.2, x + 3, y - 4, x + 12 - a * 4, y + 3); line(c, k, 2.2, x - 2, y + 6, x - 7 - a * 5, y + 16); line(c, k, 2.2, x + 2, y + 6, x + 6 - a * 5, y + 16); };   // хайнаньские гиббоны
+      gib(w * .24, H * .17, 30, 0, [52, 40, 36]); gib(w * .76, H * .27, 24, 2.4, [196, 150, 90]);
+      const hx = w * .11, hy = H * .395; curve(c, toned([92, 68, 46], p, .7), 4, 0, hy + 8, w * .1, hy + 14, w * .22, hy + 5); oval(c, hx, hy, 9, 7, toned([28, 26, 34], p, .9)); oval(c, hx - 2, hy + 2, 5, 4.6, toned([240, 236, 224], p, .9)); disc(c, hx + 7, hy - 8 + sin(t * .9) * 1.4, 5, toned([28, 26, 34], p, .9)); curve(c, toned([246, 196, 60], p, 1), 4, hx + 10, hy - 9, hx + 19, hy - 9, hx + 21, hy - 2); box(c, hx + 6, hy - 14, 9, 3, toned([236, 150, 50], p, 1)); box(c, hx + 8, hy - 9, 2, 2, [250, 244, 220]); line(c, toned([28, 26, 34], p, .9), 3, hx - 7, hy + 3, hx - 14, hy + 20);   // птица-носорог
+      for (let i = 0; i < 10; i++) { const x = hash(i, 102) * w + sin(t * .8 + i) * 22, y = H * (.56 + hash(i, 103) * .4) + sin(t * 1.5 + i * 2) * 11, f = abs(sin(t * 10 + i)), col = [[90, 190, 255], [255, 210, 70], [255, 110, 170], [250, 250, 250]][i % 4]; oval(c, x - 3 * f, y - 1, 3.4 * f + .5, 3, col, p.day * .9 + .1); oval(c, x + 3 * f, y - 1, 3.4 * f + .5, 3, col, p.day * .9 + .1); box(c, x, y - 3, 1, 6, [30, 24, 26]); }
+      for (let i = 0; i < 4; i++) duck(c, p, w * (.2 + i * .06) + sin(t * .3) * 24, H * (.81 + i % 2 * .012), 4, 1, [150, 110, 70]);
+      for (let i = 0; i < 5; i++) { const x = ((t * .02 + i * .21) % 1.2 - .1) * w, y = H * (.14 + i % 3 * .03) + sin(t * 2 + i) * 4; gull(c, p, x, y, 4.5, t * 6 + i, [[230, 70, 60], [70, 170, 90], [240, 200, 60]][i % 3]); }
+      for (let i = 0; i < 40; i++) { const x = (i * 29 % w + t * 4) % (w + 40) - 20, y = H * (.66 + hash(i, 104) * .07); glow(c, x, y, 16 + hash(i, 105) * 14, mix(p.hor, [255, 255, 255], .5), .09); }
+      if (p.night > .4) { for (let i = 0; i < 100; i++) { const x = hash(i, 106) * w + sin(t * .5 + i) * 12, y = H * (.4 + hash(i, 107) * .58) + cos(t * .7 + i) * 8, a = p.night * abs(sin(t * 1.3 + i)); glow(c, x, y, 5, [190, 255, 110], a * .65); box(c, x, y, 1, 1, [236, 255, 180], a); }
+        for (let i = 0; i < 14; i++) { const x = i < 7 ? hash(i, 108) * w * .26 : w * (.74 + hash(i, 108) * .26), y = H * (.88 + hash(i, 109) * .11); glow(c, x, y - 4, 13, [80, 255, 220], .55 * p.night); oval(c, x, y - 5, 4, 2.6, [130, 255, 230], p.night); box(c, x - 1, y - 4, 2, 5, [200, 255, 240], p.night); } }
+    },
+  };
+
+  const SCENES = { market: street, karst, city, reef, beach, terraces, rocket, forest };
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + .5) / 16);
   function posterize(g, W, H) {                                 // палитра с лёгким дизерингом
     const im = g.getImageData(0, 0, W, H), d = im.data, STEP = 9;
@@ -688,7 +1077,7 @@ p.note{max-width:420px;margin:8px auto;text-align:center;font-size:13px;opacity:
     };
   }
   window.LiveWalls = { make, has: (code) => String(code).startsWith("wp_live_") && Object.prototype.hasOwnProperty.call(SCENES, String(code).slice(8)),
-    list: [["market", "Ночной квартал", "夜街"], ["karst", "Река Лицзян", "漓江"], ["city", "Огни залива", "海湾灯火"], ["reef", "Дворец дракона", "龙宫"]] };
+    list: [["market", "Ночной квартал", "夜街"], ["karst", "Река Лицзян", "漓江"], ["city", "Огни залива", "海湾灯火"], ["reef", "Дворец дракона", "龙宫"], ["beach", "Пляж Саньи", "三亚湾"], ["terraces", "Рисовые террасы", "梯田"], ["rocket", "Космодром Вэньчан", "文昌"], ["forest", "Тропический лес", "雨林"]] };
 }());
 </script><script>"use strict";
 /* Карточки участника. PassCards.art(canvas, код) рисует фон; разметка и фольга — в CSS. */

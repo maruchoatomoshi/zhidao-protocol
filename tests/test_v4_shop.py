@@ -231,7 +231,7 @@ class ShopTests(unittest.TestCase):
 
     def test_living_wallpapers_are_sold_every_day_and_drawn_by_the_app(self):
         walls = [c for c in shop.catalogue()["standing"] if c.startswith("wp_live_")]
-        self.assertEqual(len(walls), 4)
+        self.assertEqual(len(walls), 8)
         items = shop.items_by_code()
         self.assertEqual({i["code"] for i in items.values() if i["slot"] == "wallpaper"}, set(walls))
         app = Path(shop.__file__).parent / "static/app"
