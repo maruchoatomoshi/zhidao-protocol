@@ -139,6 +139,13 @@ class OsShopLiveTests(unittest.TestCase):
         # игры открываются в ночной теме приложения, не трогая сохранённый выбор темы
         self.assertIn("d.documentElement.dataset.theme='dark'", signed)
 
+    def test_meet_uses_the_shared_code_panel(self):
+        page = self.read("index.html")
+        self.assertLess(page.index("code-panel19.js"), page.index("meet19.js"))
+        self.assertIn("code-panel19.css", page)
+        self.assertIn("window.openCode19", self.read("meet19.js"))
+        self.assertIn("#codePanel19[open]", self.read("signed.js"))
+
 
 if __name__ == "__main__":
     unittest.main()

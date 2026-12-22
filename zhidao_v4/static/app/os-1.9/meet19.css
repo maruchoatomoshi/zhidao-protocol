@@ -34,14 +34,7 @@
 #mNotice:not(:empty) {margin-top:12px;background:#012348ed;border-radius:12px;padding:10px 12px;color:#fff5bd;overflow-wrap:anywhere}
 #mRetry,#mActions,#meet19 aside {margin-top:14px}
 #meet19 .gold {margin:0;height:48px;border-radius:14px;font-size:18px}
-#meet19 form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;margin-top:12px}
-#meet19 label {grid-column:1/-1;color:#c4f3ff}
-#mCode {min-width:0;width:100%;border:1px solid #81cbfc;border-radius:11px;color:white;text-align:center;background:#031b36;font:600 22px cond;letter-spacing:5px;box-shadow:inset 0 2px 7px #000b,0 1px 1px #99deff}
-#mCode::placeholder {color:#7da4c6}
-#meet19 form button {min-width:88px}
-#mOffer {text-align:center;color:#c4f3ff}
-#mOffer b {display:block;font:700 40px cond;letter-spacing:5px;color:#fff2a5}
-#mOffer span {margin-right:14px}
+#meet19 #mEnter {display:block;width:100%;margin-top:10px;height:48px;font-size:16px}
 #meet19 aside div {color:#bee8ff;margin-top:7px;font-size:14px}
 #meet19 figure {display:inline-grid;width:48%;margin:5px 2% 0 0;gap:5px}
 #meet19 figure img {width:100%;border-radius:8px}

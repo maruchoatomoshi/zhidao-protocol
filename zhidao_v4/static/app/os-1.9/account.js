@@ -558,7 +558,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=001321bd'
+      script.src='signed.js?v=8e2d12e6'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)

@@ -15,16 +15,7 @@ window.mountMeet19 = function (host, api, tone) {
       <button id="mRetry" hidden>Обновить</button>
       <div id="mActions" hidden>
         <button class="gold" id="mShow">Показать мой код</button>
-        <div id="mOffer" hidden>
-          Покажите код другому участнику
-          <b></b><span role="timer"></span>
-          <button>Скрыть код</button>
-        </div>
-        <form>
-          <label for="mCode">Код собеседника</label>
-          <input id="mCode" type="text" inputmode="numeric" autocomplete="off" placeholder="••• •••" required>
-          <button>Ввести</button>
-        </form>
+        <button id="mEnter">Ввести код друга</button>
       </div>
       <aside hidden><h3>Моя коллекция</h3><div></div></aside>
       <dialog id="meetHelp19" aria-label="Как играть?">
@@ -36,11 +27,10 @@ window.mountMeet19 = function (host, api, tone) {
   const live = () => root.isConnected && api.season?.id === season?.id
   const request = (path, data) => api.request(season.id, path, data)
   const notice = text => { $('#mNotice').textContent = text }
-  const input = $('#mCode'), show = $('#mShow'), retry = $('#mRetry')
-  let offer, timer, busy = false, highlight
+  const show = $('#mShow'), enter = $('#mEnter'), retry = $('#mRetry')
+  let closePanel, highlight
   function lock(value) {
-    busy = value
-    input.disabled = $('form button').disabled = retry.disabled = show.disabled = value
+    enter.disabled = retry.disabled = show.disabled = value
   }
 
   // Draw one continuous picture with interlocking covers over missing pieces.
@@ -117,16 +107,10 @@ window.mountMeet19 = function (host, api, tone) {
   }
 
   function stop() {
-    clearInterval(timer)
-    offer = null
-    $('#mOffer').hidden = true
-    show.hidden = false
-    $("form").hidden = false
+    closePanel?.()
+    closePanel = null
   }
   async function met(result) {
-    stop()
-    input.value = ''
-    input.blur()
     highlight = result.piece
     tone(!!highlight?.complete)
     let text = 'Встреча: '+result.partner+'. '
@@ -138,58 +122,26 @@ window.mountMeet19 = function (host, api, tone) {
     notice(text)
     await load(text)
   }
-  async function tick() {
-    const current = offer
-    if (!current || !live()) return stop()
-    const now = performance.now()
-    const left = Math.max(0,Math.ceil((current.ends-now)/1000))
-    $('#mOffer span').textContent = 'Осталось '+left+' с'
-    if (document.hidden || busy || current.polling || (left && now<current.next)) return
-    current.polling = true
-    current.next = now+1500
-    try {
-      const status = await request('meet/offer/'+current.code)
-      if (!live() || current!==offer) return
-      if (status.state==='met') return met(status)
-      if (status.state==='expired' || !left) {
-        stop()
-        notice('Код истёк. Покажите новый код.')
-      } else notice('')
-    } catch (e) {
-      if (current!==offer) return
-      if (!left || e.status) stop()
-      notice(e.message)
-    } finally { current.polling = false }
-  }
-  async function submit(path,data) {
-    if (busy || !live()) return
-    lock(true)
+  function panel(tab) {
+    if (!live()) return
+    stop()
     notice('')
-    try {
-      const result = await request('meet/'+path,data)
-      if (!live()) return
-      if (path==='accept') return await met(result)
-      const {code,expires_in} = result
-      offer = {code,ends:performance.now()+expires_in*1000,next:performance.now()+1500}
-      $('#mOffer b').textContent = code.slice(0,3)+' '+code.slice(3)
-      show.hidden = true
-      $("form").hidden = true
-      $('#mOffer').hidden = false
-      timer = setInterval(tick,250)
-      tick()
-    } catch (e) { notice(e.message) }
-    finally { lock(false) }
+    closePanel = window.openCode19(host, {
+      title: 'Встреча', tab,
+      offerHint: 'Покажите этот код другу',
+      waitText: 'Как только друг введёт код, вы оба получите по кусочку пазла.',
+      offer: () => request('meet/offer', {}),
+      poll: async code => {
+        const status = await request('meet/offer/'+code)
+        return status.state==='met' ? {done:status} : status.state==='expired' ? {expired:true} : null
+      },
+      accept: code => request('meet/accept', {code}),
+      done: result => { if (live()) met(result) }
+    })
   }
-  show.onclick = () => submit('offer',{})
-  $('#mOffer button').onclick = stop
-  input.oninput = () => { input.value = input.value.replace(/\D/g,'').slice(0,6) }
-  $('form').onsubmit = e => {
-    e.preventDefault()
-    if (input.value.length!==6) return notice('В коде встречи должно быть шесть цифр.')
-    submit('accept',{code:input.value})
-  }
+  show.onclick = () => panel('offer')
+  enter.onclick = () => panel('enter')
   retry.onclick = () => load()
-  document.addEventListener('visibilitychange',tick)
   if (season?.is_member) load()
   else notice('Встречи откроются, когда вас добавят в сезон.')
 
@@ -262,6 +214,5 @@ window.mountMeet19 = function (host, api, tone) {
   return () => {
     stop()
     dialog.close()
-    document.removeEventListener('visibilitychange',tick)
   }
 }
