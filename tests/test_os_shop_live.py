@@ -159,7 +159,7 @@ class OsShopLiveTests(unittest.TestCase):
                      "diary/mine", "diary/leaderboard", "story/"):
             self.assertIn(path, app)
 
-    def test_table_uses_shared_panel_and_scoped_spy_styles(self):
+    def test_table_uses_shared_panel_and_scoped_room_styles(self):
         page = self.read("index.html")
         self.assertLess(page.index("code-panel19.js"), page.index("table19.js"))
         bridge = self.read("table19.js")
@@ -167,7 +167,13 @@ class OsShopLiveTests(unittest.TestCase):
         self.assertIn("length:4", bridge)
         self.assertIn("['Создать','Ввести код']", bridge)
         self.assertNotIn("createElement('input')", bridge)
-        self.assertIn("#gameRoom.spyLobby19", self.read("game-frame.css"))
+        self.assertNotIn("#gameRoomPhase", bridge)
+        self.assertIn("!intro.hidden||!room.hidden", bridge)
+        css = self.read("game-frame.css")
+        self.assertIn("#gameRoom[data-catalog=table]", css)
+        for game in ("spy", "cipher", "outage", "smuggle"):
+            self.assertIn(f"#gameRoom[data-game={game}]", css)
+            self.assertTrue((OS.parent / "assets" / "games" / f"cover-{game}.webp").exists())
         digest = hashlib.sha256((OS / "game-frame.css").read_bytes()).hexdigest()[:8]
         self.assertIn("game-frame.css?v=" + digest, self.read("signed.js"))
 

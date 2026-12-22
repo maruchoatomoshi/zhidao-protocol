@@ -85,15 +85,11 @@ window.mountTable19 = function (doc,disc) {
   },true)
   enter.onclick=()=>panel('enter')
   function sync(){
-    const lobby=!room.hidden && $('#gameRoomPhase').textContent==='ЛОББИ' &&
-      room.dataset.game==='spy'
-    doc.documentElement.classList.toggle('table19',!intro.hidden||lobby)
-    room.classList.toggle('spyLobby19',lobby)
+    doc.documentElement.classList.toggle('table19',!intro.hidden||!room.hidden)
     enter.disabled=$('#gameJoinSubmit').disabled
   }
   const observer=new MutationObserver(sync)
   for(const el of [room,intro,$('#gameJoinSubmit')])observer.observe(el,{attributes:true,attributeFilter:['hidden','disabled']})
-  for(const el of [$('#gameRoomTitle'),$('#gameRoomPhase')])observer.observe(el,{childList:true})
   sync()
   win.addEventListener('pagehide',()=>{observer.disconnect();closePanel?.()},{once:true})
 }
