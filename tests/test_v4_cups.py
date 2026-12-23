@@ -3,8 +3,7 @@ import json
 import unittest
 
 from tests import test_v4_shop as shop_tests
-from zhidao_v4 import shop
-from zhidao_v4 import cups
+from zhidao_v4 import cups, meet, royale, shop
 from zhidao_v4.cases import CaseError
 from zhidao_v4.db import connect_database, immediate_transaction
 
@@ -73,6 +72,84 @@ class CupsTests(unittest.TestCase):
             self.assertIn(code, earned)
         self.assertNotIn("rollcall", earned)
         self.assertEqual(self.cups("boris"), [])
+
+    def test_handshakes_count_at_once_and_stay_after_the_day_ends(self):
+        alice, boris = self.ids["alice"], self.ids["boris"]
+        conn = connect_database(self.path)
+        try:
+            season = conn.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()
+            day = shop.shop_day(season)
+        finally:
+            conn.close()
+        for number in range(4):                                  # четыре сегодняшних рукопожатия уже были
+            other = 900 + number
+            self.sql("""INSERT INTO v4_accounts(id,public_id,display_name,status)
+                        VALUES (?,?,?,'active')""", (other, f"friend-{number}", f"Друг {number}"))
+            self.sql("INSERT INTO v4_meet_pairs(season_id,meet_day,account_low,account_high) VALUES (1,?,?,?)",
+                     (day, alice, other))
+        conn = connect_database(self.path)
+        try:
+            with immediate_transaction(conn):
+                meet.meet(conn, 1, boris, alice)                 # пятое — настоящее
+        finally:
+            conn.close()
+        self.sql("DELETE FROM v4_meet_pairs")                    # назавтра пары стираются
+        earned = self.cups("alice")
+        self.assertIn("friends", earned)
+        self.assertIn("fiveday", earned)
+        self.assertNotIn("crowd", earned)                        # кусок всего один
+        self.assertNotIn("fiveday", self.cups("boris"))
+        self.sql("DELETE FROM v4_puzzle_pieces WHERE account_id=?", (alice,))
+        for piece in range(meet.puzzles()[0]["grid"] ** 2):
+            self.sql("INSERT INTO v4_puzzle_pieces(season_id,account_id,puzzle_code,piece) VALUES (1,?,?,?)",
+                     (alice, meet.puzzles()[0]["code"], piece))
+        self.assertIn("crowd", self.cups("alice"))
+
+    def test_champion_streak_signal_and_legend(self):
+        alice = self.ids["alice"]
+        new = {"champion", "streak", "zerotalk", "legend"}
+        def prize(place):
+            self.sql("""INSERT INTO v4_economy_operations(season_id,account_id,actor_account_id,operation,stars_delta,
+                        scans_delta,rep_delta,stars_after,scans_after,rep_after,details_json)
+                        VALUES (1,?,?,?,0,0,0,0,0,0,?)""",
+                     (alice, alice, royale.PRIZE_OPERATION, json.dumps({"game": 1, "place": place})))
+        def graded(day):
+            self.sql("""INSERT INTO v4_diary_ratings(season_id,account_id,entry_date,stars,bonus,rated_by_account_id)
+                        VALUES (1,?,?,1,0,?)""", (alice, f"2026-09-{day}", self.ids["staff"]))
+        def answered(number):
+            self.sql("""INSERT INTO v4_zero_answers(season_id,account_id,event_code,option_code,answered_at)
+                        VALUES (1,?,?,'a','2026-09-11T00:00:00Z')""", (alice, f"event{number}"))
+        prize(2)
+        for day in (11, 12, 13, 14, 16):                        # пятнадцатого пропуск
+            graded(day)
+        for number in range(9):
+            answered(number)
+        self.assertFalse(new & set(self.cups("alice")))
+        prize(1)
+        graded(15)
+        answered(9)
+        self.sql("""INSERT INTO v4_case_inventory(season_id,account_id,item_code,quantity,effect_state)
+                    VALUES (1,?,'implant_terracota',1,'active')""", (alice,))
+        self.assertTrue(new <= set(self.cups("alice")))
+
+    def test_dragons_count_the_other_cups(self):
+        alice = self.ids["alice"]
+        other = [c for c in cups.CODES if c not in ("bronze", "silver", "gold")]
+        def give(codes):
+            for code in codes:
+                self.sql("INSERT INTO v4_cups VALUES (1,?,?,'2026-09-11')", (alice, code))
+        give(other[:9])
+        self.assertNotIn("bronze", self.cups("alice"))
+        give(other[9:10])
+        earned = self.cups("alice")
+        self.assertIn("bronze", earned)
+        self.assertNotIn("silver", earned)
+        give(other[10:29])                                       # дракон в счёт следующего не идёт
+        self.assertNotIn("gold", self.cups("alice"))
+        give(other[29:30])
+        earned = self.cups("alice")
+        self.assertIn("silver", earned)
+        self.assertIn("gold", earned)
 
     def test_five_roll_calls_present(self):
         alice = self.ids["alice"]

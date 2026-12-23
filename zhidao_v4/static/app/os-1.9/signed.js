@@ -1116,7 +1116,7 @@ function trophyMesh(id){
    quad(D,pt(i,.035),pt(i+1,.035),pt(i+1,-.035),pt(i,-.035))
   }
  }
- const metal=[G,S,G,S,G,G,S,G,G,S,G,S,S,G,G,S,G,G,G,S,G,S,G,G,S,G,G,S,G,G,S,G][id],accent=[J,B,R,V,B,R,J,J,R,V,R,B,J,V,R,J,B,R,B,V,J,R,J,V,B,R,R,B,J,V,R,J][id]
+ const metal=[G,S,G,S,G,G,S,G,G,S,G,S,S,G,G,S,G,G,G,S,G,S,G,G,S,G,G,S,G,G,S,G,G,S,G,G,G,S,S,G][id],accent=[J,B,R,V,B,R,J,J,R,V,R,B,J,V,R,J,B,R,B,V,J,R,J,V,B,R,R,B,J,V,R,J,J,B,R,J,R,B,V,R][id]
  revolve(N,[[-1.14,0],[-1.14,.63],[-1.09,.68],[-1.04,.68],[-1,.61],[-.84,.55],[-.79,.53],[-.79,0]],12,PI/12)
  revolve(metal,[[-1.1,.686],[-1.07,.7],[-1.03,.7],[-1.01,.64]],12,PI/12)
  revolve(accent,[[-1,.617],[-.963,.607]],12,PI/12)
@@ -1339,7 +1339,7 @@ function trophyMesh(id){
     const tip=[-.98,.3,0];for(const [a,b] of [[[-.46,.33,.26],[-.46,.33,-.26]],[[-.46,.33,-.26],[-.46,.07,0]],[[-.46,.07,0],[-.46,.33,.26]]])tri(S,tip,a,b)
     tube(D,t=>[-.14+.86*t,.76+.36*t,.12],.072,6);orb(G,.72,1.12,.12,.09);box(G,-.2,.73,.12,.32,.56,.36,.4);box(S,-.2,.73,.12,.36,.16,.39,.4)
     for(const [x,y,r] of [[-.6,.5,.14],[-.78,.78,.08],[.34,.52,.1]])star(G,x,y,.2,r,4)
-   }else{              // пальма Хайнаня
+   }else if(id===31){  // пальма Хайнаня
     revolve(G,[[-.32,.3],[-.3,.66],[-.18,.54],[-.08,.3],[-.04,0]])
     orb(R,.52,.46,-.26,.24)
     const trunk=t=>[-.2+.3*t*t,-.1+.68*t,0]
@@ -1353,6 +1353,83 @@ function trophyMesh(id){
     }
     for(const [x,y] of [[-.11,0],[.11,-.01],[0,-.13]])orb(D,top[0]+x,top[1]-.05+y,.15,.1)
     for(const d of [-1,1])orb(S,d*.42,-.2,.36,.075)
+   }else if(id<=34){   // три дракона: медный, серебряный, золотой — одна фигура, разный металл и число звёзд
+    const body=[[.8,.44,.2],S,G][id-32], spine=[J,B,R][id-32]
+    const path=t=>{const a=t*PI*2.5+.5,k=.6*(1-.32*t);return [k*sin(a),-.42+1.03*t,.34*cos(a)*(1-.3*t)]}
+    const rad=t=>.035+.135*sin(PI*Math.min(1,.06+t*.8))
+    let prev
+    for(let i=0;i<=72;i++){
+     const t=i/72,c0=path(t),dir=unit(sub(path(t+.002),path(t-.002))),u=unit(cross(dir,[0,0,1])),v=cross(dir,u),r=rad(t)
+     const ring=Array.from({length:15},(_,j)=>{const n=u.map((a,k)=>a*cos(tau*j/14)+v[k]*sin(tau*j/14));return [c0.map((a,k)=>a+r*n[k]),n]})
+     if(prev)for(let j=0;j<14;j++){const [[a,h],[b,k2],[d,l],[e,m]]=[prev[j],prev[j+1],ring[j+1],ring[j]];quad(body,a,b,d,e,h,k2,l,m)}
+     prev=ring
+     if(i%5===3&&i<68){const out=unit([c0[0],.55,c0[2]]),base=c0.map((a,k)=>a+out[k]*r*.82),tip=c0.map((a,k)=>a+out[k]*(r+.13)),w=dir.map(a=>a*.075)
+      const l=base.map((a,k)=>a-w[k]),q=base.map((a,k)=>a+w[k]),f=[base[0],base[1],base[2]+.04],bk=[base[0],base[1],base[2]-.04]
+      tri(spine,tip,l,f);tri(spine,tip,f,q);tri(spine,tip,q,bk);tri(spine,tip,bk,l)}
+    }
+    const [hx,hy,hz]=path(1), H=[hx,hy+.13,hz+.04]
+    const egg=(c,x,y,z,r,sx,sy,sz)=>{let q=data.length;orb(c,0,0,0,r);for(let j=q;j<data.length;j+=9){data[j]=data[j]*sx+x;data[j+1]=data[j+1]*sy+y;data[j+2]=data[j+2]*sz+z}}
+    egg(body,H[0],H[1],H[2],.23,1.05,.9,.95)                       // голова
+    egg(body,H[0],H[1]-.07,H[2]+.21,.15,1.1,.66,1)                 // морда
+    egg(R,H[0],H[1]-.17,H[2]+.19,.11,1.15,.4,1)                    // пасть
+    for(const d of [-1,1]){
+     egg(S,H[0]+d*.11,H[1]+.05,H[2]+.19,.07,1,1,.6);orb(N,H[0]+d*.11,H[1]+.05,H[2]+.235,.034)
+     orb(N,H[0]+d*.065,H[1]-.04,H[2]+.355,.022)
+     tube(G,t=>[H[0]+d*(.1+.2*t),H[1]+.15+.26*t,H[2]-.04-.16*t*t],.036,8);orb(G,H[0]+d*.3,H[1]+.41,H[2]-.2,.046)
+     tube(spine,t=>[H[0]+d*(.12+.34*t),H[1]-.08-.14*sin(PI*t)+.12*t*t,H[2]+.27-.08*t],.017,12)
+     tri(spine,[H[0]+d*.21,H[1]+.08,H[2]],[H[0]+d*.42,H[1]+.12,H[2]-.08],[H[0]+d*.19,H[1]-.08,H[2]-.04])
+     tri(spine,[H[0]+d*.21,H[1]+.08,H[2]],[H[0]+d*.19,H[1]-.08,H[2]-.04],[H[0]+d*.42,H[1]+.12,H[2]-.08])
+    }
+    orb([.93,.97,1],-.05,.08,.55,.155);loop(G,.08,.205,.55,.016,0,.35)       // жемчужина
+    for(let i=0;i<id-31;i++)star(G,-.76,.94-i*.29,0,.14)
+   }else if(id===35){  // пьедестал чемпиона
+    for(const [x,h] of [[0,.62],[-.52,.42],[.52,.3]]){box(S,x,-.31+h/2,0,.5,h,.46);box(G,x,-.31+h,0,.54,.06,.5)}
+    box(N,0,.02,.24,.3,.44,.02);box(G,.02,.02,.27,.075,.32,.02);box(G,-.04,.13,.27,.13,.06,.02,.7);box(G,.02,-.13,.27,.2,.06,.02)
+    revolve(G,[[.52,.27],[.66,.3],[.7,.27]],40)
+    for(let i=0;i<5;i++){const x=(i-2)*.14,h=i===2?.36:i%2?.22:.29;tube(G,t=>[x*(1+.3*t),.66+h*t,.14],.042,4);orb(i%2?R:J,x*1.3,.66+h+.03,.14,.055)}
+    star(G,-.66,.62,0,.14);star(G,.66,.5,0,.11)
+   }else if(id===36){  // огонь пяти дней подряд
+    const flame=(c,x0,y0,z,h,r,bend)=>{          // язык пламени: капля с загнутым кончиком
+     const path=t=>[x0+bend*sin(t*PI*1.25)*t,y0+h*t,z]
+     const rad=t=>t<.28?r*Math.sqrt(1-((.28-t)/.28)**2*.9):r*Math.pow(Math.max(0,1-(t-.28)/.72),1.15)
+     let prev
+     for(let i=0;i<=24;i++){
+      const t=i/24,c0=path(t),dir=unit(sub(path(Math.min(1,t+.01)),path(Math.max(0,t-.01)))),u=unit(cross(dir,[0,0,1])),v=cross(dir,u),q=rad(t)+.004
+      const ring=Array.from({length:19},(_,j)=>{const n=u.map((w,k)=>w*cos(tau*j/18)+v[k]*sin(tau*j/18));return [c0.map((w,k)=>w+q*n[k]),n]})
+      if(prev)for(let j=0;j<18;j++){const [[a,h1],[b,h2],[d,h3],[e,h4]]=[prev[j],prev[j+1],ring[j+1],ring[j]];quad(c,a,b,d,e,h1,h2,h3,h4)}
+      prev=ring
+     }
+    }
+    flame(R,0,-.28,0,1.32,.4,.17)
+    flame(R,-.34,-.22,.04,.84,.23,-.24);flame(R,.34,-.22,.04,.9,.23,.24)
+    flame([1,.42,.02],.02,-.2,.3,.86,.27,-.16);flame(G,0,-.14,.5,.52,.17,.12)
+    for(let i=0;i<5;i++){const a=(i-2)*.52;star(G,.86*sin(a),.3+.82*cos(a),0,.105)}
+   }else if(id===37){  // пятеро за день: звезда из пяти рукопожатий
+    const P=i=>{const a=i*tau/5;return [.66*sin(a),.42+.66*cos(a),0]}
+    for(let i=0;i<5;i++){const a=P(i),b=P((i+1)%5);tube(S,t=>a.map((v,k)=>v+(b[k]-v)*t),.035,6);tube(G,t=>[a[0]*t,.42+(a[1]-.42)*t,0],.024,6)}
+    for(let i=0;i<5;i++){const [x,y]=P(i),c=[R,J,B,V,[1,.45,.02]][i];orb(c,x,y,.04,.17);for(const d of [-1,1])orb(S,x+d*.055,y+.035,.2,.028)}
+    disc(N,0,.42,.05,.2);loop(G,.42,.21,.05,.032);star(G,0,.42,.1,.17)
+    tube(S,t=>[0,-.32+.5*t,-.1],.06,3)
+   }else if(id===38){  // разговор с ZERO
+    const egg=(c,x,y,z,r,sx,sy,sz)=>{let q=data.length;orb(c,0,0,0,r);for(let j=q;j<data.length;j+=9){data[j]=data[j]*sx+x;data[j+1]=data[j+1]*sy+y;data[j+2]=data[j+2]*sz+z}}
+    tube(S,t=>[0,-.32+.25*t,-.05],.07,3)
+    egg(N,0,.5,0,.56,1.4,1,.34)
+    tube(S,t=>[.784*cos(t*tau),.5+.56*sin(t*tau),.02],.045,80)
+    for(const z of [.07,-.07]){tri(S,[-.5,.08,z],[-.2,.0,z],[-.66,-.24,0]);tri(S,[-.2,.0,z],[-.5,.08,z],[-.66,-.24,0])}
+    for(const from of [.4,.4+tau/3,.4+2*tau/3])tube(J,t=>{const a=from+1.5*t;return [.32*sin(a),.5+.32*cos(a),.22]},.055,24)
+    for(const x of [-.13,0,.13])orb(G,x,.5,.24,.048)
+    orb(R,.66,1.0,.1,.11);star(S,-.78,1.02,0,.11)
+   }else{              // сундук с легендой
+    tube(S,t=>[0,-.32+.1*t,0],.09,3)
+    box(D,0,.02,0,1.04,.46,.56);box(G,0,.26,0,1.1,.07,.62);box(G,0,-.2,0,1.1,.06,.62)
+    for(const x of [-.36,.36])box(G,x,.02,.29,.09,.46,.03)
+    box(G,0,.12,.31,.18,.2,.03);orb(N,0,.11,.33,.038)
+    const a=[-.52,.3,-.28],b=[.52,.3,-.28],c=[.52,.78,-.5],d=[-.52,.78,-.5]
+    quad(D,a,b,c,d);quad(D,b,a,d,c)
+    for(const [f,g] of [[a,d],[d,c],[c,b]])tube(G,t=>f.map((v,i)=>v+(g[i]-v)*t),.045,6)
+    gem(V,0,.76,.27);star(G,0,1.14,0,.11)
+    for(const [x,y,r] of [[-.34,.5,.11],[.36,.56,.13],[-.66,.82,.09],[.68,.9,.08]])star(G,x,y,.05,r,4)
+    for(let i=0;i<7;i++)orb(i%2?G:[1,.45,.02],-.36+i*.12,.32+(i%3)*.025,.05,.085)
    }
   }
  }else{
@@ -1431,7 +1508,7 @@ const cups16=[
  ['Сигнал принят','信号','Пройди «Сигнал 00» до финала и получи значок допуска.','К витрине'],
  ['Память друзей','回忆','Открой три воспоминания героев в «Сигнале 00» и ответь на них.','К витрине'],
  ['Флаг острова','海岛旗','Сыграй в «Захват кампуса».','К витрине'],
- ['Своя компания','朋友圈','Обменяйся кодом-рукопожатием с тремя разными участниками.','К витрине'],
+ ['Своя компания','朋友圈','Обменяйся кодом-рукопожатием с тремя разными участниками за один день.','К витрине'],
  ['Знаток слов','词王','Сыграй в «Протокол 60» вместе со сменой.','К витрине'],
  ['Мастер саботажа','破坏王','Сыграй в «Саботаж».','К витрине'],
  ['Под прикрытием','特工','Выполни хотя бы одно задание в «Тайном агенте».','К витрине'],
@@ -1445,7 +1522,7 @@ const cups16=[
  ['Торговец','商人','Зайди торговать на «Рынок Контрабанды».','К витрине'],
  ['Дуэлянт','决斗','Проведи дуэль в «Захвате кампуса».','К витрине'],
  ['Душа стола','桌游','Сыграй в три разные игры за столом.','К витрине'],
- ['Всех знаю','好人缘','Обменяйся кодом-рукопожатием с десятью разными участниками.','К витрине'],
+ ['Пазл встреч','拼图','Обменивайся кодом с участниками, пока не соберёшь весь пазл встреч.','К витрине'],
  ['Меняла','交换','Соверши обмен предметами с другим участником.','К витрине'],
  ['Щедрое сердце','热心','Отправь другу подарок, открытку или салют из Happy Mart.','К витрине'],
  ['Фонарь знаний','好学','Делай «Китайский на сегодня» пять разных дней.','К витрине'],
@@ -1453,10 +1530,20 @@ const cups16=[
  ['Всегда вовремя','准时','Будь отмечен «на месте» на пяти перекличках.','К витрине'],
  ['Хранитель архива','档案','Раскрой все скрытые файлы и получи награду.','К витрине'],
  ['Кузнец','工匠','Собери новый имплант в Мастерской.','К витрине'],
- ['Память о Хайнане','纪念','Собери пять разных сувениров Хайнаня.','К витрине']
+ ['Память о Хайнане','纪念','Собери пять разных сувениров Хайнаня.','К витрине'],
+ ['Медный дракон','铜龙','Собери десять других наград.','К витрине'],
+ ['Серебряный дракон','银龙','Собери двадцать других наград.','К витрине'],
+ ['Золотой дракон','金龙','Собери тридцать других наград.','К витрине'],
+ ['Чемпион','冠军','Займи первое место в «Протоколе 60» и получи приз.','К витрине'],
+ ['Без пропусков','全勤','Получи оценки за дневник пять дней подряд.','К витрине'],
+ ['Пять за день','好客','Обменяйся рукопожатием с пятью разными участниками за один день.','К витрине'],
+ ['Собеседник ZERO','对话','Ответь на десять сообщений в «Сигнале 00».','К витрине'],
+ ['Легенда','传说','Получи легендарный имплант.','К витрине']
 ]
-const SHELF19=[['Особые',[0,1,2,3,4,5,6,7]],['Игры',[8,10,11,12,13,14,20,21,22]],['Общение',[9,23,24,25]],['Учёба',[15,16,17,26,27]],['События и коллекции',[18,19,28,29,30,31]]]
-const cupPictures=Array.from({length:32},(_,i)=>'award'+i+'.webp')
+const SECRET19=[39]                                  // пока не получена, не видно ни названия, ни фигуры
+const DRAGONS19=[32,33,34]
+const SHELF19=[['Особые',[0,1,2,3,4,5,6,7]],['Игры',[8,10,11,12,13,14,20,21,22,35]],['Общение',[9,23,24,25,37,38]],['Учёба',[15,16,17,26,27,36]],['События и коллекции',[18,19,28,29,30,31,39]],['Драконы',[32,33,34]]]
+const cupPictures=Array.from({length:40},(_,i)=>'award'+i+'.webp')
 const podiumTrack=new Audio('podium.mp3')
 podiumTrack.volume=.67
 const GAMES19=[
@@ -1562,7 +1649,8 @@ const owns16=i=>collection16.won.includes(i)
 // В сезоне кубки выдаёт сервер (cups.py); на телефоне только копия для показа. Без сезона — локальное демо.
 const CUPS19=['compass','style','phrases','orbit','series','hainan','signal','memory','flag','friends',
   'royale','sabotage','agent','allgames','prize','grade','excellent','chronicle','orders','collector',
-  'market','duel','table','crowd','swap','gift','daily','brilliant','rollcall','archive','craft','souvenir']
+  'market','duel','table','crowd','swap','gift','daily','brilliant','rollcall','archive','craft','souvenir',
+  'bronze','silver','gold','champion','streak','fiveday','zerotalk','legend']
 const cupsLive=(()=>{
   let on=false,pending=new Set()
   const sid=()=>window.account19?.shop?.sid?.()||null
@@ -1675,17 +1763,21 @@ function standings16(){
  <div class="table16"><div class="trhead16"><span>Место</span><b>Участник</b><span>REP</span></div><div id="teams16">${players16.map(([id,rep],i)=>`<div id="rank16-${i}" class="rank16 ${i===self16?'mine16':''}"><i>${pad(i+1)}</i>${crest16(i)}<span>${player16(i)} ${i===self16?'<small>ЭТО ТЫ</small>':''}</span><b>${rep16(rep)}</b></div>`).join('')}</div></div>
  ${btn16('me',crest16(self16)+`<span>${self16+1}-е место<small>До 6-го места ещё ${diff} REP</small></span><b>${pts} <small>REP</small></b>${ico.right}`,'mySpot16','Показать моё место в таблице')}</div>`
 }
+const hidden19=i=>SECRET19.includes(i)&&!owns16(i)
 function shelf16(){
  return `<div class="glassCab16"><div class="headShelf16"><span>Витрина　奖杯</span>${btn16('toggle',onlyMine?'Показать все':'Только мои')}</div><div class="prizes16">
  ${SHELF19.map(([title,ids])=>{
   const list=ids.filter(i=>!onlyMine||owns16(i))
-  return list.length?`<h3 class="group19">${title}<small>${ids.filter(owns16).length} из ${ids.length}</small></h3>`+list.map(i=>{const [name,han]=cups16[i];return btn16('cup'+i,`<span class="tray16">${medalImage(i)}<i>${owns16(i)?fileIcons.check:fileIcons.lock}</i></span><b>${name}</b><small>${collection16.pin===i?'На пропуске':han}</small>`,owns16(i)?'own16':'')}).join(''):''
+  return list.length?`<h3 class="group19">${title}<small>${ids.filter(owns16).length} из ${ids.length}</small></h3>`+list.map(i=>{const [name,han]=hidden19(i)?['Секретная награда','？？？']:cups16[i];return btn16('cup'+i,`<span class="tray16">${hidden19(i)?'<em class="secret19">?</em>':medalImage(i)}<i>${owns16(i)?fileIcons.check:fileIcons.lock}</i></span><b>${name}</b><small>${collection16.pin===i?'На пропуске':han}</small>`,owns16(i)?'own16':'')}).join(''):''
  }).join('')}</div></div>`
 }
 function prizeView16(){
  let [name,han,desc,action]=cups16[cupId],ok=owns16(cupId),why=ok?'Получено':cupId===2?'Просмотрено '+collection16.read.length+' / 6':cupId===5?'Приз за 1-е место':'Ещё не получено'
+ const dragon=DRAGONS19.indexOf(cupId)
+ if(dragon>=0&&!ok)why='Собрано '+collection16.won.filter(i=>i<cups16.length&&!DRAGONS19.includes(i)).length+' из '+(dragon+1)*10
+ if(hidden19(cupId))[name,han,desc]=['Секретная награда','？？？','Что за неё нужно сделать, станет известно, когда она тебе достанется.']
  return `<div class="single16">${btn16('shelf',ico.left+' К витрине','back16')}<div class="stage16">
- <div class="dais16"></div><div id="cup16">${medalImage(cupId)}</div>
+ <div class="dais16"></div><div id="cup16">${hidden19(cupId)?'<em class="secret19 big19">?</em>':medalImage(cupId)}</div>
  ${onlyMine&&cupAwarded()===1?'':btn16('prev',ico.left,'turnLeft16','Предыдущая награда')+btn16('next',ico.right,'turnRight16','Следующая награда')}
  <small class="hint16">Проведи пальцем по награде</small></div>
  <div class="more16"><small>${ok?fileIcons.check:fileIcons.lock}${why}　·　${han}</small><h2>${name}</h2><div>${cupId===2?'Нажми на каждую фразу и прочитай её вслух.':desc}</div>
@@ -1726,6 +1818,7 @@ function mountArena(){
  if(arenaMode==='show'&&!reduced.matches&&cfg.sound&&!quiet){podiumTrack.currentTime=0;podiumTrack.play().catch(()=>{})}
  arenaTime=performance.now()
  const holder=$('cup16');if(!holder)return
+ if(arenaMode==='prize'&&hidden19(cupId)){const hint=q('.hint16');if(hint)hint.textContent='Секрет';return}
  if(!prizeCanvas){
   prizeCanvas=document.createElement('canvas');prizeCanvas.width=prizeCanvas.height=512
   try{render16=prizeRenderer(prizeCanvas)}catch{render16=null}

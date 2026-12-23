@@ -1066,3 +1066,5 @@ header { padding: calc(var(--top) + 8px) 12px 3px; gap: 8px }
   #desk:has(~ #now[hidden]) #icons { inset-block: 7%; align-content: space-between }
   #desk:has(~ #now[hidden]) .short img { width: clamp(58px,9.8dvh,84px); height: clamp(58px,9.8dvh,84px) }
 }
+
+.secret19{position:absolute;inset:0 0 12%;display:grid;place-items:center;font:700 54px/1 cond,sans-serif;font-style:normal;color:#9fe4ff;text-shadow:0 0 16px #38cfff}.secret19.big19{font-size:150px}
