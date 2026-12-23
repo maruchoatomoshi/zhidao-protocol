@@ -107,7 +107,7 @@
 #vtStreet article{margin:10px 0}
 #vtStreet .vtGrid small{color:#ffe295;font-size:13px;margin-top:auto}
 #vtStreet .vtGrid img{width:100%;border-radius:14px}
-#vtStreet .vtArt{position:relative;display:grid;place-items:center;margin:auto;width:76px;height:76px;filter:drop-shadow(0 4px 5px #001530ac)}
+#vtStreet .vtArt{position:relative;display:grid;place-items:center;margin:auto;width:104px;height:104px;filter:drop-shadow(0 4px 5px #001530ac)}
 #vtStreet .vtArt svg,.vtDrop svg{width:100%;height:100%}
 #vtStreet .vtArt i,.vtDrop i{font:900 34px/1 Arial;display:grid;place-items:center;width:85%;aspect-ratio:1;border-radius:18%;background:linear-gradient(#fff7,transparent 45%,#0004 51%),#0099da;border:2px solid #acf4ff}
 #vtStreet .vtArt.digital i,.vtDrop.digital>div{background:conic-gradient(#309dfa,#ffdcfe,#44fff0,#4066cb,#fffba8,#30a0fa);border-radius:50%}
@@ -227,7 +227,7 @@
 #vtStreet .vtConfirm svg{width:64px;height:64px}
 #vtStreet .vtConfirm.zero{background:#220d16;border-color:#ff6458}
 #vtStreet .vtConfirm.happy{background:#ed3829}
-#vtStreet .vtArt canvas{height:100%;width:100%;touch-action:none;cursor:grab}
+#vtStreet .vtArt canvas{position:absolute;inset:0;height:100%;width:100%;touch-action:none;cursor:grab}
 #vtStreet .vtArt:has(canvas) svg{display:none}
 #vtStreet .vtDetail .vtArt:has(canvas){width:min(210px,52cqw);height:min(210px,52cqw)}
 #vtStreet .vtScroll article{color:#fff}
@@ -238,3 +238,9 @@
 #vtStreet .vtViewer canvas{width:min(100%,46cqh,340px);height:auto;touch-action:none;cursor:grab;display:block;margin:auto;filter:drop-shadow(0 9px 5px #0006)}
 #vtStreet .vtViewer:not(:has(canvas))+.vtHint,#vtStreet .vtViewer:has(canvas)+.vtDrop{display:none}
 #vtStreet .vtViewer canvas:active{cursor:grabbing}
+#vtStreet .vtArt.shot:after,#vtStreet .vtArt:has(canvas):after{display:none}
+#vtStreet .vtGrid .vtArt.shot canvas{cursor:pointer;touch-action:auto}
+#vtStreet .vtConfirm.shot{width:120px;height:120px}
+#vtStreet .vtConfirm.shot canvas{width:112px;height:112px}
+#vtStreet .vtPopup:has(.vtGive){width:min(94vw,360px);max-height:92dvh;padding:12px}
+#vtStreet .vtViewer.vtGive canvas{width:min(100%,56dvh);filter:none}

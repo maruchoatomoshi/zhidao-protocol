@@ -84,6 +84,7 @@ const casesLive=(()=>{
     }
   }
 })()
+const OFF19='Автомат дня отключён: идёт BLACKOUT'
 const shopLive=(()=>{
   let cat=null, state=null, order=[], chain=Promise.resolve(), live=false, ui19=null, chip19=null, dlg19=null
   const known=c=>catalog[c]&&catalog[c].kind!=='award'&&catalog[c].slot!=='card'
@@ -217,6 +218,7 @@ const shopLive=(()=>{
       }
     },
     announce:()=>state?.announce||null,
+    offline:()=>live&&Boolean(state?.offline),
     collection:()=>state?.collection||null,
     sets:()=>cat?.sets||[],
     left(code){const v=state?.vitrine.find(x=>x.code===code);return v?v.remaining:0},
@@ -265,9 +267,9 @@ const shopLive=(()=>{
           for(const sl of worn)await account19.shop.equip(sl,now.equipped?.[sl]||null)
         }catch(e){
           const msg=e.status===409?'Витрина изменилась — обновляю автомат':'Не получилось: нет связи с сервером'
-          toast(msg)
           try{await this.sync()}catch{}
-          if(game==='mart')launchNow('mart')
+          toast(this.offline()?OFF19:msg)
+          if(game==='mart')this.offline()?openStreet19():launchNow('mart')
         }
       })
     }
@@ -2509,6 +2511,7 @@ function openStreet19(shelf=false){
  window.Street19.open($('inner'),api,minute17,shelf,()=>{
    shopLive.sync().then(()=>{
      if(game!=='street')return
+     if(shopLive.offline())return toast(OFF19)
      launchNow('mart')
      $('home').textContent='‹ Улица'
    },()=>toast('Автомат недоступен. Проверь связь'))
@@ -2522,7 +2525,7 @@ function launch(k){
   return
  }
  if((k==='mart'||k==='stock')&&window.account19?.shop?.sid?.()){
-  shopLive.sync().then(()=>launchNow(k),()=>toast('Магазин не открылся: нет связи'))
+  shopLive.sync().then(()=>k==='mart'&&shopLive.offline()?toast(OFF19):launchNow(k),()=>toast('Магазин не открылся: нет связи'))
   return
  }
  launchNow(k)

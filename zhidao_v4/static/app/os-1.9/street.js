@@ -126,7 +126,7 @@ window.Street19=(()=>{
      if(page==='shelf')html+='<h3>'+types[key][1]+'</h3>'
      html+='<div class="vtGrid">'+group.map(i=>{
       const item=state.owned[i.code]
-      return button('pick-'+i.code,'<div class="vtArt '+key+' '+(item?.tint||'')+'">'+art(i.code)+'</div><strong>'+esc(i.name_ru)+'</strong><small>'+(item?.worn?'Включено':item&&i.kind!=='supply'?'На полке':page==='shelf'?'В запасе · '+item.qty:i.remaining?i.price+' ★ · осталось '+i.remaining:'Раскуплено')+'</small>')
+      return button('pick-'+i.code,'<div class="vtArt '+key+' '+(item?.tint||'')+'" data-art="'+i.code+'">'+art(i.code)+'</div><strong>'+esc(i.name_ru)+'</strong><small>'+(item?.worn?'Включено':item&&i.kind!=='supply'?'На полке':page==='shelf'?'В запасе · '+item.qty:i.remaining?i.price+' ★ · осталось '+i.remaining:'Раскуплено')+'</small>')
      }).join('')+'</div>'
     }
    }else if(page==='mail'){
@@ -137,11 +137,19 @@ window.Street19=(()=>{
   root.innerHTML=header+html+'<div class="vtError" role="status"></div>'
   if(page==='street')cabinetView(root.querySelector('.vtCab'),m)
   if(page==='shop')cabinetView(root.querySelector('.vtViewer'),m)
-  if(page==='detail'&&shapes[selected]){
+  if(page==='detail'){
    const mount=root.querySelector('.vtArt')
-   window.StreetModel19?.(mount,selected,dispose=>{if(mount.isConnected)release=dispose;else dispose()})
-  }
+   window.StreetModel19?.(mount,{item:selected,...look(selected)},dispose=>{if(mount.isConnected)release=dispose;else dispose()})
+  }else pictures()
   root.querySelectorAll('.vtArrow').forEach(b=>b.setAttribute('aria-label',b.classList.contains('right')?'Следующий автомат':'Предыдущий автомат'))
+ }
+ // Подставка есть только у сувениров; её цвет меняет перекраска.
+ const look=c=>({stand:product(c)?.machine==='memory',tint:state.owned[c]?.tint||''})
+ function pictures(){
+  root.querySelectorAll('[data-art]').forEach(mount=>{
+   const code=mount.dataset.art
+   window.StreetGoods19?.thumb(code,look(code)).then(shot=>{if(shot&&mount.isConnected){mount.replaceChildren(shot);mount.classList.add('shot')}}).catch(()=>{})
+  })
  }
  function detail(){
   const i=product(selected),c=i.code,item=state.owned[c]
@@ -194,7 +202,7 @@ window.Street19=(()=>{
   const d=document.createElement('dialog')
   d.className='vtPopup'
   d.innerHTML=extra+'<p>'+esc(text)+'</p>'+button(action,label,'vtGold')+(action==='commit'?button('cancel','Отмена'):'')
-  root.append(d);d.addEventListener('close',()=>d.remove());d.showModal()
+  root.append(d);d.addEventListener('close',()=>d.remove());d.showModal();pictures()
  }
  function check(buy){
   const p=product(selected),item=state.owned[selected]
@@ -205,7 +213,7 @@ window.Street19=(()=>{
   const id=JSON.stringify(body)
   if(pending?.id!==id)pending={id,key:'street-'+crypto.randomUUID(),body,buy}
   if(!buy&&effects.includes(p.slot))commit()
-  else popup(descr,'commit',buy?({memory:'Повернуть ручку',happy:'Нажать кнопку',digital:'Получить диск',zero:'Сканировать пропуск'})[p.machine]:'Подтвердить',buy?'<div class="vtConfirm '+p.machine+'">'+art(p.code)+'</div>':'')
+  else popup(descr,'commit',buy?({memory:'Повернуть ручку',happy:'Нажать кнопку',digital:'Получить диск',zero:'Сканировать пропуск'})[p.machine]:'Подтвердить',buy?'<div class="vtConfirm '+p.machine+'" data-art="'+p.code+'">'+art(p.code)+'</div>':'')
  }
  async function commit(){
   if(busy)return
@@ -233,7 +241,7 @@ window.Street19=(()=>{
    if(req.legacy)message('Готово')
    else if(req.buy){
     const p=product(code)
-    popup(p.name_ru+' · на полке','cancel','Забрать','<div class="vtViewer"></div><div class="vtDrop '+p.machine+'"><div>'+art(code)+'</div></div>')
+    popup(p.name_ru+' · на полке','cancel','Забрать','<div class="vtViewer vtGive"></div><div class="vtDrop '+p.machine+'"><div>'+art(code)+'</div></div>')
     cabinetView(root.querySelector('dialog[open] .vtViewer'),p.machine,code)
    }else if(req.salute)popup('Салют для тебя!','cancel','Спасибо','<div class="vtFire">✷</div>')
    else message('Готово')

@@ -56,6 +56,14 @@ class StreetTests(unittest.TestCase):
         self.assertEqual(self.buy('glitch').status_code,409)
         self.sql('UPDATE v4_zero_season SET forced_day=12')
         self.assertEqual(self.view()['mode'],'blackout')
+        shop_state = self.clients['alice'].get('/api/v4/seasons/1/shop').json()
+        self.assertTrue(shop_state['offline'])
+        # «Автомат дня» тоже молчит: ни списания, ни покупки.
+        stars = self.view()['stars']
+        for offer in shop_state['vitrine'][:2]:
+            res = self.buy(offer['code'])
+            self.assertEqual((res.status_code, res.json()['detail']), (409, 'Автомат отключён.'), res.text)
+        self.assertEqual(self.view()['stars'], stars)
         self.assertEqual(self.buy('glitch').status_code,200)
         self.assertEqual(self.buy('crt').status_code,409)
         self.sql('UPDATE v4_zero_season SET forced_day=13')

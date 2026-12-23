@@ -213,6 +213,12 @@ def _equipped(conn, account_id: int, season_id: int) -> dict:
     return result
 
 
+def offline(conn, season) -> bool:
+    """Во время BLACKOUT «Автомат дня» ничего не продаёт: на улице работает только ZERO."""
+    from . import street
+    return street.phase(conn, season) == "blackout"
+
+
 def state(conn, account_id: int, season_id: int) -> dict:
     """Витрина дня и то, что у человека уже есть."""
     season = authorize(conn, account_id, season_id)
@@ -245,6 +251,7 @@ def state(conn, account_id: int, season_id: int) -> dict:
         "announce": announce,
         "schedule": schedule(groups, group, announce, owned),
         "refresh_at": refresh_at(season, day),
+        "offline": offline(conn, season),
         "stars": full_wallet(conn, account_id, season_id)["stars"],
         "vitrine": vitrine,
         "cosmetics": [
@@ -277,6 +284,8 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     quoted = item["price"] if expected_price is None else expected_price
     if special:
         street.stock(conn, season, today, item)
+    elif street.phase(conn, season) == "blackout":
+        raise CaseError("Автомат отключён.", 409)
     else:
         item = _ensure_stock(conn, season, today, group).get(item_code)
     if not item or item["price"] != quoted:
