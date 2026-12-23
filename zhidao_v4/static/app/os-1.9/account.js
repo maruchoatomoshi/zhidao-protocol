@@ -511,7 +511,10 @@ window.account19 = (() => {
       el('stars').textContent=stars
       el('wallet19').hidden=true
     }
-    window.PassCard?.reset()
+    window.PassCard?.reset({
+      roles:user.roles.filter(r=>r.season_id===null || r.season_id===current?.id).map(r=>r.code),
+      name:user.account.display_name, member:!!current?.is_member
+    })
     if(!current){message('state19','Нет доступных сезонов');return}
     if(!current.is_member){message('state19',current.can_manage?'Управление сезоном · личный баланс не открыт':'Нет участия в этом сезоне');return}
     message('state19','Обновляем данные…')
@@ -648,6 +651,11 @@ window.account19 = (() => {
     sid:()=>current?.is_member&&current.status==='active'?current.id:null,
     catalogue:()=>api('shop/catalogue'),
     cups:()=>api('cups'),
+    pinnedCup(cups){
+      if(typeof collection16==='undefined'||collection16.who!==cups.account_id||cups.season_id!==current?.id)return null
+      const pin=collection16.pin
+      return pin!=null&&cups.earned.includes(CUPS19[pin])?cupPictures[pin]:null
+    },
     claimCup:code=>api('cups/claim',{code},csrfHeaders()),
     state:()=>api('seasons/'+shopApi.sid()+'/shop'),
     // Архитектор и вожатые без строки в составе: первый вход в магазин записывает их в сезон.

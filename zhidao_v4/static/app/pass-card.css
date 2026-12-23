@@ -1,29 +1,70 @@
-/* Карточка участника в «Личном пропуске» ZHIDAO OS. */
-.pc19{width:min(100%,300px);margin:20px auto 4px;perspective:1100px}
-.pc19-card{position:relative;width:100%;aspect-ratio:320/500;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.2,.5,1);cursor:pointer;touch-action:pan-y;outline-offset:6px}
-.pc19-side{position:absolute;inset:0;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 12px 26px #000a}
+/* Коллекционный пропуск. Картинка, фольга и подписи — независимые слои. */
+#passport19{padding:0 13px 16px;border-radius:24px;background:linear-gradient(160deg,#3188b3,#0c365b 18%,#071c39 60%,#103c60)}
+.pc19-title{height:44px;display:flex;align-items:center;padding-left:7px;font:600 18px cond,sans-serif}
+.pc19{width:min(100%,306px);margin:0 auto 8px;perspective:1100px}
+.pc19-card{--foil:#ffe6a4;--ink:#022d2a;--view:url(assets/zero/scenes/tianhao.webp);
+ position:relative;width:100%;aspect-ratio:320/456;transform-style:preserve-3d;transition:transform .46s cubic-bezier(.24,.84,.28,1);cursor:pointer;touch-action:pan-y;outline-offset:3px}
+.pc19-card[data-skin=lantern]{--ink:#530e21;--view:url(assets/zero/scenes/mu.webp)}
+.pc19-card[data-skin=orbit]{--ink:#121342;--foil:#b8efff;--view:none}
+.pc19-card[data-skin=wave]{--ink:#083d64;--view:url(os-1.9/street-morning.webp)}
+.pc19-card[data-hero=staff][data-skin=jade]{--view:url(os-1.9/street-night.webp);--ink:#081f39}
+.pc19-card[data-hero=architect]{--view:url(assets/zero/scenes/architect.webp);--face:url(assets/zero/portraits/architect-serious.webp);--ink:#091735;--foil:#bfeeff}
+.pc19-card[data-hero=mu]{--view:url(assets/zero/scenes/mu.webp);--face:url(assets/zero/portraits/mu-calm.webp);--ink:#410f0f}
+.pc19-card[data-hero=asya]{--view:url(assets/zero/scenes/asya.webp);--face:url(assets/zero/portraits/asya-smile.webp);--ink:#31163e;--foil:#ffe1f1}
+.pc19-card[data-hero=tianhao]{--view:url(assets/zero/scenes/tianhao.webp);--face:url(assets/zero/portraits/tianhao-smile.webp);--ink:#073834;--foil:#b9ffea}
+.pc19-side{position:absolute;isolation:isolate;inset:0;border-radius:19px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 7px 16px #001329ad;background:var(--ink)}
 .pc19-side.back{transform:rotateY(180deg)}
-.pc19-side canvas{position:absolute;inset:0;width:100%;height:100%}
-.pc19-side::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.5;background:linear-gradient(115deg,transparent 30%,#9ff8 44%,#fffc 50%,#ffc8 56%,transparent 68%) var(--fx,50%) var(--fy,50%)/260% 260%}
-.pc19-in{position:relative;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:28px 26px 34px;text-shadow:0 1px 4px #000c}
-.pc19-brand{font:600 15px/1.3 cond,sans-serif;letter-spacing:.16em;padding:3px 12px;border-radius:12px;background:#0006}
-.pc19-brand small{display:block;font:11px/1.4 cn,sans-serif;letter-spacing:.25em}
-.pc19-medal{margin-top:12px;width:104px;height:104px;flex:none;border-radius:50%;padding:6px;box-sizing:border-box;background:conic-gradient(#fff1b0,#c8902c,#fff6cf,#a8721c,#fff1b0);box-shadow:0 0 0 3px #0006,0 6px 18px #0009}
-.pc19-medal img{width:100%;height:100%;border-radius:50%;background:radial-gradient(#fff,#bfe6ff)}
-.pc19-cup{position:absolute;right:20px;top:128px;width:58px;height:58px;filter:drop-shadow(0 4px 6px #000a)}
-.card19 .pc19 h2{margin:8px 0 2px;font:600 26px/1.15 cond,cn,sans-serif;max-width:100%;overflow-wrap:anywhere}
-.card19 .pc19 strong{display:block;font:13px/1.3 sans-serif;padding:3px 12px;border-radius:99px;background:#0007;border:1px solid #fff6}
-.pc19-stats{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:14px;background:#0009;border:1px solid #fff5}
-.pc19-stats span{padding:6px 2px;font:11px/1.3 sans-serif}
-.pc19-stats b{display:block;font:600 22px/1.2 cond,sans-serif}
-.pc19-foot{margin-top:8px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font:11px/1.3 ui-monospace,monospace;letter-spacing:.08em;text-align:left}
-.pc19-foot small{overflow-wrap:anywhere}
-.pc19-foot i{flex:none;width:36px;height:36px;border-radius:8px;background:#c21e2b;border:2px solid #ffd8c0;display:grid;place-items:center;font:normal 700 13px/1.05 cn,serif;text-align:center;transform:rotate(-6deg)}
+.pc19-side canvas{position:absolute;z-index:-1;inset:0;width:100%;height:100%}
+.pc19-side:not(.back)::before{content:"";position:absolute;inset:0;background:var(--face,none) center 33px/78% auto no-repeat,var(--view) center top/cover no-repeat}
+.pc19-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:18px 20px 15px;text-shadow:0 1px 4px #000b}
+.pc19-side:not(.back) .pc19-in{background:linear-gradient(#001429e6,transparent 21%,transparent 38%,var(--ink) 68%,var(--ink))}
+.pc19-side::after{content:"";position:absolute;inset:6px;border:1px solid var(--foil);border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #ffffff28,inset 0 0 0 2px #0002;background:linear-gradient(113deg,transparent 37%,#aaffef15 44%,#fff3 48%,#ffd99217 51%,transparent 57%) var(--fx,85%) var(--fy,50%)/250% 200%}
+.pc19-brand,.pc19-foot{width:100%;display:flex;align-items:center;justify-content:space-between}
+.pc19-brand{font:800 italic 18px/1.1 Arial,sans-serif;letter-spacing:.07em}
+.pc19-brand small{font:600 11px/1.3 cn,sans-serif;letter-spacing:.1em;color:var(--foil)}
+.pc19-medal{position:absolute;top:17%;width:46%;aspect-ratio:1;border-radius:50%;border:2px solid var(--foil);background:radial-gradient(#58cdf780,#032c56bd 68%,#ffffff9e);box-shadow:0 0 0 5px #00224255,0 0 0 6px var(--foil),0 7px 22px #0008}
+.pc19-medal img{position:absolute;width:112%;left:-8%;top:-4%;filter:drop-shadow(0 5px 5px #00142f99)}
+.pc19-card:not([data-hero=guest]):not([data-hero=staff]) .pc19-medal{top:16%;right:9%;width:17%}
+.pc19-cup{position:absolute;left:8%;top:38%;width:23%;filter:drop-shadow(0 4px 6px #000a)}
+.card19 .pc19 h2{margin:auto 0 5px;font:600 27px/1.08 cond,cn,sans-serif;max-width:100%;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 1px 4px #000,0 0 12px #001428}
+.card19 .pc19 h2.pc19-long{font-size:18px;max-height:4.32em;overflow:auto;background:#001d3380;border-radius:6px}
+.card19 .pc19 strong{font:600 13px/1.3 sans-serif;color:var(--foil);letter-spacing:.04em}
+.pc19-stats{margin-top:14px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #fff4;padding:9px 0}
+.pc19-stats span{font:12px/1.2 sans-serif}
+.pc19-stats span+span{border-left:1px solid #fff4}
+.pc19-stats b{display:block;font:600 23px/1.25 cond,sans-serif;overflow-wrap:anywhere}
+.pc19-progress{appearance:none;width:100%;height:4px;border:0;background:#ffffff38;accent-color:var(--foil)}
+.pc19-progress::-webkit-progress-bar{background:transparent}
+.pc19-progress::-webkit-progress-value{background:var(--foil)}
+.pc19-no-wallet .pc19-stats{display:none}
+.pc19-no-wallet strong{margin-bottom:14px}
+.pc19-no-wallet .pc19-side:not(.back) .pc19-in{background-size:100% 119%}
+.pc19-foot{margin-top:11px;font:12px/1.4 sans-serif;color:var(--foil)}
+.pc19 #serial19{color:inherit;margin:0;font:600 13px monospace;letter-spacing:.09em}
+.pc19-foot small{font-size:11px}
+.pc19-foot i{background:#ac1628;border:2px solid #ffd8c0;padding:4px;font:700 13px/1 cn,serif;transform:rotate(-6deg)}
+.pc19-side.back .pc19-in{padding:35px;background:#0003}
 .pc19-say{margin:auto 0;width:100%;box-sizing:border-box;padding:18px 12px;border-radius:18px;background:#0009;border:1px solid #fff5}
 .pc19-say b{display:block;font:700 26px/1.35 cn,serif}
 .pc19-say small{display:block;margin-top:6px;font:13px/1.4 sans-serif}
-.pc19-skins{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
-.card19 .pc19-skins button{min-height:44px;border-radius:14px;border:1px solid #8fdcff88;background:#0a2f5fcc;color:#eaf8ff;font:13px/1.25 sans-serif;padding:5px 6px;text-decoration:none}
-.card19 .pc19-skins button[aria-pressed=true]{background:#ffd45a;border-color:#ffd45a;color:#2a1c00;text-shadow:none;font-weight:700}
-.card19 .pc19-skins button small{display:block;font-size:11px}
+.pc19-skins{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px}
+.pc19-skins:empty{display:none}
+.card19 .pc19-skins button{position:relative;display:block;min-height:48px;border-radius:12px;border:1px solid #aadeed50;background:#0d3557;color:white;font:600 14px/1.25 cond,sans-serif;padding:5px 3px 5px 29px;text-decoration:none}
+.pc19-skins button::before{content:"";position:absolute;top:7px;bottom:7px;left:7px;width:18px;border:1px solid #fff9;border-radius:5px;background:linear-gradient(140deg,#8bfec4,#11856d,#033a30)}
+.pc19-skins [data-skin=lantern]::before{background:linear-gradient(140deg,#ffcd75,#f44730,#750629)}
+.pc19-skins [data-skin=orbit]::before{background:linear-gradient(140deg,#98fbff,#7e53fb,#180857)}
+.pc19-skins [data-skin=wave]::before{background:linear-gradient(160deg,#ffe19a,#ff9678 48%,#23bfde 50%,#024781)}
+.card19 .pc19-skins button[aria-pressed=true]{background:#dffaff;border-color:white;color:#073561;text-shadow:none;opacity:1}
+.card19 .pc19-skins button[data-sure]{background:#ffdb7e;color:#442206;text-shadow:none}
+.card19 .pc19-skins button small{display:block;font:11px/1.35 sans-serif}
+.pc19-card.pc19-still{transition:none}
 @media(prefers-reduced-motion:reduce){.pc19-card{transition:none}}
+
+/* Эмаль на медальоне меняется вместе с оформлением, в том числе у вожатых. */
+.pc19-card[data-skin=lantern] .pc19-medal{background:radial-gradient(#ffa74a,#b21513 65%,#ffd478)}
+.pc19-card[data-skin=lantern] .pc19-medal img{filter:sepia(1) saturate(1.9) drop-shadow(0 5px 5px #4e0909)}
+.pc19-card[data-skin=orbit] .pc19-medal{background:radial-gradient(#9e84ffb0,#290f6570);box-shadow:0 0 24px #76faff}
+.pc19-card[data-skin=orbit] .pc19-medal::after{content:"";position:absolute;inset:36% -38%;border-bottom:3px solid #9afaff;border-radius:50%;transform:rotate(-21deg);box-shadow:0 6px 4px -4px #2befff}
+.pc19-card[data-skin=wave] .pc19-medal{background:linear-gradient(#fff8cf,#ef9956 52%,#12cfec 53%,#044682)}
+.pc19-card[data-hero=mu][data-skin=jade] .pc19-medal img{filter:sepia(1) saturate(2)}
+.pc19-card[data-hero=mu][data-skin=jade] .pc19-medal{background:#731723}
