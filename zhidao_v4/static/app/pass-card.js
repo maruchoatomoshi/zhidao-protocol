@@ -134,7 +134,7 @@
       data = state;
       worn = state.equipped.card ? state.equipped.card.slice(5) : "jade";
       if (!(worn in NAMES)) worn = "jade";
-      if (cups) document.getElementById("pcups19").textContent = cups.earned.length + "/20";
+      if (cups) document.getElementById("pcups19").textContent = cups.earned.length + "/" + (cups.total || 32);
       paint(worn); choices();
     } catch { if (mine === run) choices(); }
   }
