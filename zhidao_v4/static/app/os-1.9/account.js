@@ -27,6 +27,13 @@ window.account19 = (() => {
   const shopLink=document.createElement('a')
   shopLink.textContent='Магазин'
   shopLink.hidden=true
+  shopLink.onclick=e=>{
+    if(window.Street19&&shopApi.sid()&&typeof launch==='function'){
+      e.preventDefault()
+      if(pass.open)pass.close()
+      launch('mart')
+    }
+  }
   el('admin19').before(shopLink,launcher)
   const medalLink=document.createElement('button'), album=document.createElement('dialog')
   const medalStyle=document.createElement('link')
@@ -386,6 +393,7 @@ window.account19 = (() => {
     seasons=[]
     window.mountInbox?.(null)
     current=null
+    window.Street19?.reset()
     desk.hidden=desk.inert=true
     if(pass.open)pass.close()
     gate.hidden=false
@@ -480,6 +488,7 @@ window.account19 = (() => {
     const key=++revision
     const previous=current
     current=seasons.find(s=>String(s.id)===picker.value)
+    if(current?.id!==previous?.id)window.Street19?.restore(shopApi)
     if(current?.id!==previous?.id)window.dispatchEvent(new Event('zhidao:virus-check'))
     if(current?.id!==previous?.id)stereo18.seasonAlbum(null,{tracks:[]})
     if(current){
@@ -559,7 +568,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=390db746'
+      script.src='signed.js?v=2a80a364'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -641,8 +650,10 @@ window.account19 = (() => {
     cups:()=>api('cups'),
     claimCup:code=>api('cups/claim',{code},csrfHeaders()),
     state:()=>api('seasons/'+shopApi.sid()+'/shop'),
-    buy:(code,day,price)=>api('seasons/'+shopApi.sid()+'/shop/buy',{item_code:code,shop_day:day,expected_price:price},
-      csrfHeaders({'X-Idempotency-Key':'shop-'+crypto.randomUUID()})),
+    street:()=>api('seasons/'+shopApi.sid()+'/shop/street'),
+    streetUse:(body,key)=>api('seasons/'+shopApi.sid()+'/shop/street',body,csrfHeaders({'X-Idempotency-Key':key})),
+    buy:(code,day,price,key)=>api('seasons/'+shopApi.sid()+'/shop/buy',{item_code:code,shop_day:day,expected_price:price},
+      csrfHeaders({'X-Idempotency-Key':key||'shop-'+crypto.randomUUID()})),
     equip:(slot,code)=>api('seasons/'+shopApi.sid()+'/shop/equip',{slot,item_code:code},csrfHeaders()),
     setStars(n){stars=n;el('stars').textContent=el('points19').textContent=n}
   }

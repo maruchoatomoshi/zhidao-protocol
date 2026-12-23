@@ -14,6 +14,7 @@ from .diary import full_wallet
 from .economy import _local_day
 from .rep import standings
 from .shop import items_by_code
+from .street import PRODUCTS
 
 
 def directory(db, sid):
@@ -55,7 +56,7 @@ def card(db, sid, aid):
         results = json.loads(receipt[0])
         titles = next((w["titles"] for w in results["winners"] if w["id"] == aid), [])
     purchases, rewards, revisions = [], [], []
-    catalog = items_by_code()
+    catalog = {**items_by_code(), **PRODUCTS}
     for r in db.execute("""SELECT operation,stars_delta,rep_delta,scans_delta,created_at,
             json_extract(details_json,'$.item_code') AS item,
             json_extract(details_json,'$.prize.name_ru') AS prize,

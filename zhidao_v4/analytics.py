@@ -9,6 +9,7 @@ from fastapi import Depends, HTTPException
 from .db import connect_database
 from .economy import _local_day
 from .shop import items_by_code
+from .street import PRODUCTS
 
 GAMES = dict(spy="Шпион Протокола", cipher="Шифровальщики", outage="Сбой системы",
              smuggle="Контрабанда", royale="Протокол 60", zombie="Зомби-протокол",
@@ -85,7 +86,7 @@ def report(db, sid, start, end):
     last = end or (date.fromisoformat(season["ends_on"]) if season["ends_on"] else None)
     if first and last and 0 <= (last-first).days < 366:
         dates.update((first+timedelta(days=i)).isoformat() for i in range((last-first).days+1))
-    catalog = items_by_code()
+    catalog = {**items_by_code(), **PRODUCTS}
     return dict(name=season["name"], timezone=season["timezone"], size=len(members), active=len(engaged),
                 rep=sum(rep.values()), purchases=sum(sales.values()), spent=sum(spent.values()),
                 buyers=len(buyers), cases=sum(cases.values()), groups=list(groups.values()),

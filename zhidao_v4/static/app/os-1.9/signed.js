@@ -2501,7 +2501,22 @@ $('min').onclick=minimize
 $('close').onclick=()=>{if(page==='profile'){flipped=false;word=0}hide()}
 $('hub').onclick=()=>openPanel('menu')
 $('fold').onclick=()=>openPanel('fold')
+function openStreet19(shelf=false){
+ const api=window.account19?.shop
+ if(!api?.sid())return launchNow('mart')
+ game='street';hide();$('app').hidden=false;$('title').textContent='Магазин'
+ $('home').textContent='‹ Домой'
+ window.Street19.open($('inner'),api,minute17,shelf,()=>{
+   shopLive.sync().then(()=>{
+     if(game!=='street')return
+     launchNow('mart')
+     $('home').textContent='‹ Улица'
+   },()=>toast('Автомат недоступен. Проверь связь'))
+ })
+}
+$('shelf19').onclick=()=>{$('shelf19').closest('dialog').close();openStreet19(true)}
 function launch(k){
+ if(k==='mart'&&!fromFiles&&window.account19?.shop?.sid?.())return openStreet19()
  if((k==='cases'||k==='album')&&window.account19?.shop?.sid?.()){
   casesLive.sync().then(()=>launchNow(k),()=>toast('Кейсы не открылись: нет связи'))
   return
@@ -2537,7 +2552,10 @@ function launchNow(k){
  }catch{if(f.isConnected)toast('Для этой сцены нужен WebGL 2')}}
  f.srcdoc=html;$('inner').replaceChildren(f)
 }
-function home(){leaveTogether19?.();leaveTogether19=null;$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
+function home(){
+ if(game==='street'&&window.Street19.back())return
+ if(game==='mart'&&!fromFiles&&$('home').textContent==='‹ Улица')return openStreet19()
+ leaveTogether19?.();leaveTogether19=null;$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
 $('home').onclick=home
 document.addEventListener('click',e=>{
  const lg=e.target.closest('[data-live-game]');if(lg){openLiveGame(lg.dataset.liveGame);return}

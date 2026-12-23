@@ -94,6 +94,9 @@ def spread(conn, season_id: int, first: int, second: int) -> dict[int, str]:
         return {target: "blocked"}
     if _rng.random() >= SPREAD_CHANCE:
         return {}
+    from .street import take
+    if take(conn, season_id, target, "vaccine"):
+        return {target: "blocked"}
     _infect(conn, season_id, target, now)
     return {target: "caught"}
 
