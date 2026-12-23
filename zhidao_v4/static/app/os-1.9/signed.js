@@ -1568,6 +1568,7 @@ const eventsLive=(()=>{
 })()
 // «Вместе»: Во фрейме остаётся только карта.
 const TOGETHER19=[
+ ['hq','Штаб','指挥部','desktop-megaphone.svg','Приказы и Дома'],
  ['meet','Встречи','相遇','desktop-group.svg','Пазл из знакомств'],
  ['trade','Обмен','交换','nav-cases.png','Дубли из рук в руки'],
  ['antivirus','Антивирус','杀毒','desktop-shield.svg','Лечение и защита'],
@@ -1581,10 +1582,12 @@ let leaveTogether19
 function openTogether(k){
  const x=TOGETHER19.find(y=>y[0]===k);if(!x)return
  if(k!=='campus-map'){
-  $('home').textContent='‹ Вместе'
-  prevScreen=true;fromRoom=false;game=k;hide()
+  const fromTogether=page==='together'                    // «Штаб» открывают и прямо с рабочего стола
+  $('home').textContent=fromTogether?'‹ Вместе':'‹ Домой'
+  prevScreen=fromTogether;fromRoom=false;game=k;hide()
   $('app').hidden=false;$('ribbon').classList.add('game19');$('title').textContent=x[1]
   leaveTogether19=k==='meet'?window.mountMeet19($('inner'),window.account19.meet,tone):
+   k==='hq'?window.mountHq19($('inner'),window.account19,tone,hqGo):
    window.mountTogether19($('inner'),x,window.account19,tone,()=>{
     leaveTogether19?.();leaveTogether19=null;openTogether('campus-map')
    })
@@ -1598,6 +1601,26 @@ function openTogether(k){
   button.click();return true
  },'‹ Вместе')
 }
+// Кнопка «Перейти» у приказа: сервер называет экран так, как в старом приложении.
+function hqGo(screen){
+ home()
+ if(screen==='cases')openPanel('cases')
+ else if(screen==='games')openPanel('events')
+ else openTogether(screen)
+}
+// Приказы штаб выдаёт по первому запросу за день и сам засчитывает выполненное,
+// поэтому OS спрашивает его раз в минуту, даже если окно «Штаб» не открывали.
+const hqShown=new Set()
+window.hqNews19=news=>(news||[]).forEach(n=>{
+ const key=JSON.stringify(n)
+ if(hqShown.has(key))return
+ hqShown.add(key)
+ toast(n.kind==='orders'?'Приказы дня выполнены: +'+n.stars+'★':'Серия '+n.days+' дн.: '+n.name_ru)
+})
+const hqPing=()=>{
+ if(!document.hidden&&window.account19?.shop?.sid?.())window.account19.hq.view().then(d=>window.hqNews19(d.news),()=>{})
+}
+setTimeout(hqPing,8000);setInterval(hqPing,60000)
 function openLiveGame(k,disc){
  const g=GAMES19.find(x=>x[0]===k);if(!g)return
  openLiveFrame(g[1],d=>{

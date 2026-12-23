@@ -287,12 +287,12 @@ window.account19 = (() => {
     message('status19', mode==='pair'?'Подтверди привязку MAX один раз.':mode==='local'?'Используй учётную запись поездки.':'Проверяем сессию…')
     message('error19',error)
   }
-  async function api(path, data, headers={}){
+  async function api(path, data, headers={}, method){
     const controller = new AbortController()
     const timeout = setTimeout(()=>controller.abort(),12000)
     try {
       const response = await fetch('/api/v4/'+path,{
-        method:data?'POST':'GET',credentials:'same-origin',cache:'no-store',redirect:'error',
+        method:method||(data?'POST':'GET'),credentials:'same-origin',cache:'no-store',redirect:'error',
         signal:controller.signal,headers:{Accept:'application/json',...(data?{'Content-Type':'application/json'}:{}),...headers},
         body:data?JSON.stringify(data):undefined
       })
@@ -568,7 +568,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=76e2493b'
+      script.src='signed.js?v=bafbae4c'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -685,6 +685,12 @@ window.account19 = (() => {
       }
     },
     cases:casesApi,
+    hq:{
+      view:()=>api('campaign'),
+      finale:()=>api('campaign/finale'),
+      bid:(lot,amount)=>api('campaign/auction/bid',{lot,amount},csrfHeaders(),'PUT'),
+      close:()=>api('campaign/auction/close',{},csrfHeaders())
+    },
     rep:{board:()=>api('seasons/'+shopApi.sid()+'/rep/board')},
     today:{itinerary:()=>api('itinerary/'+shopApi.sid()),snapshot:()=>api('today'),seasons:()=>api('seasons')},
     get season(){return current},
@@ -699,6 +705,7 @@ window.account19 = (() => {
         ['data-open="day"','nav-schedule.png','Сегодня'],
         ['data-climate="open"','desktop-weather.svg','Обои'],
         ['data-open="together"','../assets/icons/desktop-group.svg','Вместе'],
+        ['data-together="hq"','../assets/icons/desktop-megaphone.svg','Штаб'],
         ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','desktop-spy.svg','Ивенты']]:[])
       ].map(([attr,img,label])=>{
         const tag=attr.startsWith('href')?'a':'button'

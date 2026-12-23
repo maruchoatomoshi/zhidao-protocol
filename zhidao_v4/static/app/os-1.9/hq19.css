@@ -1,0 +1,25 @@
+/* «Штаб»: добавки к общему виду окон «Вместе» (together19.css). */
+#social19 .hq-days {display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
+#social19 .hq-days i {height:12px;border-radius:4px;background:#04224b;box-shadow:inset 0 1px 2px #001731}
+#social19 .hq-days i.past {background:#3f9fe0}
+#social19 .hq-days i.today {background:#ffd94a;box-shadow:0 0 8px #ffd94a}
+#social19 .hq-evening {color:#fff3ac}
+#social19 .hq-bar {display:block;height:9px;margin-top:5px;border-radius:9px;background:#04224b;overflow:hidden}
+#social19 .hq-bar i {display:block;height:100%;width:var(--fill,0);background:var(--house,#8fe35a)}
+#social19 :where(.hq-orders,.hq-houses,.hq-lots) {list-style:none;margin:11px 0 0;padding:0;display:grid;gap:8px}
+#social19 .hq-orders li {display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px;border-radius:13px;background:#00204fa6;border:1px solid #6fbdf066}
+#social19 .hq-orders li.done {background:#0c4a2ccc;border-color:#9fe36a}
+#social19 .hq-orders b,#social19 .hq-houses b,#social19 .hq-lots b {display:block;line-height:1.25}
+#social19 .hq-orders .st-blue {width:auto;font-size:14px;margin:0;padding:8px 11px}
+#social19 .hq-tick {width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid #9fd8ff;font-weight:700}
+#social19 li.done .hq-tick {background:#58b52c;border-color:#d9ff9a}
+#social19 small.hq-kind {color:#ffd96b;font-size:12px;letter-spacing:.08em}
+#social19 .hq-houses li {display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 10px;border-radius:13px;background:#00204fa6;border:1px solid transparent}
+#social19 .hq-houses li.mine {border-color:#ffe58a}
+#social19 .hq-houses strong {font:700 24px cond}
+#social19 .hq-dot {width:18px;height:18px;border-radius:50%;background:var(--house);box-shadow:inset 0 2px 3px #fff8}
+#social19 .hq-lots li {padding:10px;border-radius:13px;background:#00204fa6;border:1px solid #6fbdf066}
+#social19 .hq-bid {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+#social19 .hq-bid input {min-height:46px;border-radius:13px;border:1px solid #ace2ff;background:#021a3d;color:#fff;font-size:18px;padding:0 12px;width:100%}
+#social19 .hq-bid .gold {width:auto;margin:0;padding:9px 16px}
+#social19 .hq-win {color:#fff3ac;margin-top:5px}
