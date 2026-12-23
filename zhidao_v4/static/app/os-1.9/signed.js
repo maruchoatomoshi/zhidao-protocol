@@ -1411,7 +1411,7 @@ function openLiveFrame(title,go,homeLabel){
  const f=document.createElement('iframe');f.title=title;f.allow='fullscreen; geolocation';f.allowFullscreen=true
  f.onload=()=>{
   const w=f.contentWindow,d=f.contentDocument
-  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=0d2c41b6';d.head.append(css);d.documentElement.dataset.theme='dark'
+  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=4260ab90';d.head.append(css);d.documentElement.dataset.theme='dark'
   let tries=0
   const step=()=>{if(!go(d)&&++tries<40)setTimeout(step,250)}
   step()
