@@ -35,8 +35,12 @@ window.Street19=(()=>{
  const mine=()=>state.items.filter(i=>state.owned[i.code])
  const current=()=>list[index]
  const effects=['theme','weather','trail','screen','boot','bot','name','frame']
+ function clearView(){
+  release?.();release=null
+  window.StreetGoods19?.closeStudio()
+ }
  function reset(){
-  release?.();version++;state=null;pending=null;busy=false
+  clearView();version++;state=null;pending=null;busy=false
   const dev=by('device')
   for(const k of effects)delete dev.dataset['vt'+k]
   by('shelf19').hidden=true
@@ -117,20 +121,20 @@ window.Street19=(()=>{
    }else if(page==='shop'||page==='shelf'){
     const items=page==='shop'?state.items.filter(p=>p.machine===m&&p.enabled):mine()
     html='<h2>'+(page==='shop'?types[m][0]:'Моя полка')+'</h2>'
-    if(page==='shop')html+='<div class="vtViewer"></div><p class="vtHint">Поверни автомат или нажми на товар</p>'
+    if(page==='shop')html+='<div class="vtViewer"></div>'+button('zoom','Приблизить товары','vtZoom')+'<p class="vtHint">Поверни автомат или нажми на товар</p>'
     if(page==='shop'&&m==='digital')html+=button('media','Обои и звуки')
     if(!items.length)html+='<p>Здесь появятся покупки из новых автоматов.</p>'+button('street','К автоматам')
     for(const key of ['memory','digital','happy','zero']){
      const group=items.filter(i=>i.machine===key)
      if(!group.length)continue
      if(page==='shelf')html+='<h3>'+types[key][1]+'</h3>'
-     html+='<div class="vtGrid">'+group.map(i=>{
+     html+='<div class="'+(page==='shelf'?'vtRack':'vtGrid')+'">'+group.map(i=>{
       const item=state.owned[i.code]
       return button('pick-'+i.code,'<div class="vtArt '+key+' '+(item?.tint||'')+'" data-art="'+i.code+'">'+art(i.code)+'</div><strong>'+esc(i.name_ru)+'</strong><small>'+(item?.worn?'Включено':item&&i.kind!=='supply'?'На полке':page==='shelf'?'В запасе · '+item.qty:i.remaining?i.price+' ★ · осталось '+i.remaining:'Раскуплено')+'</small>')
      }).join('')+'</div>'
     }
    }else if(page==='mail'){
-    html='<h2>Почта улицы</h2>'+(state.mail.map(l=>'<article><h3>'+({wrap:'Подарок',post:'Открытка',firework:'Фейерверк'})[l.code]+'</h3><p>'+(l.gift?'На полке · '+esc(product(l.gift)?.name_ru||'Сувенир'):l.code==='post'?'Пусть сегодня тебе повезёт!':'Тебе прислали салют!')+'</p>'+button('read-'+l.id,l.code==='firework'?'Запустить':'Прочитано')+'</article>').join('')||'<p>Писем пока нет. В мини-маркете можно отправить открытку или сувенир.</p>')
+    html='<h2>Почта улицы</h2>'+(state.mail.map(l=>'<article><h3>'+({wrap:'Подарок',post:'Открытка',firework:'Фейерверк'})[l.code]+'</h3><p>'+(l.gift?'На полке · '+esc(product(l.gift)?.name_ru||'Сувенир'):l.code==='post'?'Пусть сегодня тебе повезёт!':'Тебе прислали салют!')+'</p>'+button('read-'+l.id,l.code==='firework'?'Запустить':'Прочитано')+'</article>').join('')||'<article><h3>Писем пока нет</h3><p>В мини-маркете можно отправить открытку или сувенир.</p></article>')
    }else html=detail()
    html='<section class="vtScroll">'+html+'</section>'
   }
@@ -201,7 +205,7 @@ window.Street19=(()=>{
  function popup(text,action,label,extra=''){
   const d=document.createElement('dialog')
   d.className='vtPopup'
-  d.innerHTML=extra+'<p>'+esc(text)+'</p>'+button(action,label,'vtGold')+(action==='commit'?button('cancel','Отмена'):'')
+  d.innerHTML=(action==='commit'?'<b class="vtSlip">ZHIDAO　·　Подтверждение</b>':'')+extra+'<p>'+esc(text)+'</p>'+button(action,label,'vtGold')+(action==='commit'?button('cancel','Отмена'):'')
   root.append(d);d.addEventListener('close',()=>d.remove());d.showModal();pictures()
  }
  function check(buy){
@@ -257,7 +261,7 @@ window.Street19=(()=>{
  function back(){
   if(busy)return true
   if(root?.querySelector('dialog[open]')){root.querySelector('dialog').close();return true}
-  if(page==='street'){release?.();return false}
+  if(page==='street'){clearView();return false}
   go(page==='detail'?from:page==='legacy'&&legacyData.media?'shop':'street');return true
  }
  function click(e){
@@ -266,21 +270,29 @@ window.Street19=(()=>{
   const [action,id]=b.dataset.vend.split('-')
   if(action.startsWith('legacy:'))return legacyCheck(b.dataset.vend.slice(7))
   if(action==='media')return classic(true)
-  if(action==='original'){release?.();return original()}
+  if(action==='original'){clearView();return original()}
   if(action==='open'){
    if(current()!=='original'&&list.length)return go('shop')
    const gl=document.createElement('canvas').getContext('webgl2')
    if(!gl)return classic()
    gl.getExtension('WEBGL_lose_context')?.loseContext()
-   release?.();return original()
+   clearView();return original()
   }
   if(action==='prev'||action==='next'||action==='jump')return step(action==='jump'?Number(id):index+(action==='next'?1:-1))
+  if(action==='zoom'){
+   if(!release?.zoom)return
+   const near=b.getAttribute('aria-pressed')!=='true'
+   release.zoom(near)
+   b.setAttribute('aria-pressed',String(near))
+   b.textContent=near?'Автомат целиком':'Приблизить товары'
+   return
+  }
   if(action==='pick'){selected=id;from=page;return go('detail')}
   if(action==='return')return go(from)
   if(action==='reload')return open(root.parentElement,api,clock,false,original)
   if(action==='cancel')return b.closest('dialog').close()
   if(action==='rotate'&&release)return release.turn()
-  if(action==='rotate')return root.querySelector('.vtArt').animate([{transform:'perspective(450px) rotateY(0deg)'},{transform:'perspective(450px) rotateY(360deg)'}],matchMedia('(prefers-reduced-motion: reduce)').matches?0:1400)
+  if(action==='rotate')return root.querySelector('.vtArt').animate([{transform:'perspective(450px) rotateY(0deg)'},{transform:'perspective(450px) rotateY(360deg)'}],(by('device').classList.contains('still19')||matchMedia('(prefers-reduced-motion: reduce)').matches)?0:1400)
   if(action==='commit')return commit()
   if(action==='read'){
    pending={key:'street-'+crypto.randomUUID(),body:{code:'read',letter:Number(id)},salute:state.mail.find(l=>l.id===Number(id)).code==='firework'}
@@ -290,7 +302,7 @@ window.Street19=(()=>{
   go(action)
  }
  async function open(host,a,time,shelf,legacy){
-  release?.();list=[];const v=++version
+  clearView();list=[];const v=++version
   api=a;clock=time;original=legacy;busy=false;page='street'
   root=document.createElement('div');root.id='vtStreet';root.textContent='Загружаем улицу…'
   host.replaceChildren(root);root.onclick=click

@@ -115,6 +115,43 @@ window.StreetGoods19=(()=>{
  const TITLE={classic:'РУБЕЖ 2000',aqua:'AQUA OS',sakura:'САКУРА',spark:'ИСКРА',reef:'АКВАРИУМ',crt:'МОНИТОР',boot:'СТАРТ'}
  const TINT={pink:0xff79b7,lime:0x7df249,gold:0xffd23a}
 
+ // Bake static parts in local space. Keep each SKU, moving joint and transparent layer separate.
+ function batch(T,root,parts){
+  const buckets=new Map()
+  root.updateMatrixWorld(true)
+  const inverse=root.matrixWorld.clone().invert()
+  for(const m of parts){
+   if(!m.isMesh||m.isInstancedMesh)continue
+   const a=m.material
+   if(a.transparent||a.map||a.vertexColors||a.emissive?.getHex()||!m.geometry.attributes.normal)continue
+   const key=[a.type,a.roughness,a.metalness,a.clearcoat,a.envMapIntensity,a.side,m.renderOrder].join('/')
+   if(!buckets.has(key))buckets.set(key,[])
+   buckets.get(key).push(m)
+  }
+  for(const meshes of buckets.values()){
+   if(meshes.length<2)continue
+   const count=meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)
+   const pos=new Float32Array(count*3),norm=new Float32Array(count*3),rgb=new Float32Array(count*3),idx=[]
+   const material=meshes[0].material.clone()
+   material.color.set(0xffffff);material.vertexColors=true
+   let offset=0
+   for(const mesh of meshes){
+    const geo=mesh.geometry
+    geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld))
+    const {position,normal}=geo.attributes
+    pos.set(position.array,offset*3);norm.set(normal.array,offset*3)
+    for(let j=0;j<position.count;j++)mesh.material.color.toArray(rgb,(offset+j)*3)
+    if(geo.index)for(const k of geo.index.array)idx.push(k+offset)
+    else for(let j=0;j<position.count;j++)idx.push(j+offset)
+    offset+=position.count
+    mesh.parent.remove(mesh);geo.dispose();mesh.material.dispose()
+   }
+   const geo=new T.BufferGeometry()
+   for(const [name,data] of [['position',pos],['normal',norm],['color',rgb]])geo.setAttribute(name,new T.BufferAttribute(data,3))
+   geo.setIndex(idx)
+   const merged=new T.Mesh(geo,material);merged.renderOrder=meshes[0].renderOrder;root.add(merged)
+  }
+ }
  function item(T,code,opts={}){
   const g=new T.Group()
   const k=kit(T,g)
@@ -198,16 +235,24 @@ window.StreetGoods19=(()=>{
    for(let i=0;i<20;i++){const a=i*Math.PI/10,r=cyl(Math.cos(a)*.57,.46+Math.sin(a)*.57,-.26,.008,.14,gold,'metal',g,.03,8);r.rotation.z=a-Math.PI/2}
    const robe=[[.5,-.72],[.46,-.6],[.34,-.4],[.27,-.1],[.25,.12],[.2,.28],[.12,.36],[.08,.4]].map(v=>new T.Vector2(...v))
    add(new T.LatheGeometry(robe,40),porcelain,0,0,0)
-   ball(0,.55,0,.19,porcelain).scale.y=1.14
+   ball(0,.55,0,.19,porcelain).scale.set(.93,1.17,1)
+   for(let i=-3;i<=3;i++){
+    const x=i*.11
+    pipe([[x*.34,.16,.21],[x*.66,-.23,.274-x*x*.55],[x,-.64,.45-x*x]],.019,porcelain)
+   }
+   pipe([[-.17,.26,.167],[0,.119,.27],[.17,.26,.167]],.012,gold,'metal')
+   ball(0,.61,.185,.012,gold)
    const veil=add(new T.SphereGeometry(.25,32,16,0,Math.PI*2,0,Math.PI*.62),mat(ivory,'paint'),0,.6,-.05);veil.scale.set(1,1.1,1);veil.rotation.x=-.45
    prism([[-.14,0],[-.07,.19],[0,.08],[.07,.19],[.14,0]],.04,gold,'metal',g,0,.74,.08)
    ball(0,.82,.11,.045,0xff5d6c,'gloss')
    for(const s of [-1,1]){
     pipe([[s*.19,.24,.04],[s*.38,-.06,.14],[s*.24,-.16,.3],[s*.07,-.06,.34]],.085,porcelain)
     pipe([[s*.14,.3,.12],[s*.16,-.2,.3],[s*.28,-.68,.46]],.018,gold,'metal')
-    ball(s*.075,.56,.165,.018,0x3a2a22)
+    pipe([[s*.035,.543,.184],[s*.073,.538,.173],[s*.109,.55,.147]],.005,0x83654e)
+    pipe([[s*.038,.578,.182],[s*.071,.589,.172],[s*.109,.58,.146]],.004,0xae8863)
+    pipe([[s*.13,.734,.107],[s*.196,.54,.058],[s*.179,.37,.11],[s*.27,.16,.19]],.03,porcelain)
    }
-   pipe([[-.05,.49,.17],[0,.47,.19],[.05,.49,.17]],.008,0xd2556b)
+   pipe([[-.05,.49,.17],[0,.484,.182],[.05,.49,.17]],.005,0xb87267)
    const vase=[[0,0],[.09,.01],[.11,.09],[.05,.17],[.035,.22],[.06,.25]].map(v=>new T.Vector2(...v))
    add(new T.LatheGeometry(vase,24),mat(0x35c8b8,'gloss'),0,-.16,.38)
    pipe([[0,.08,.38],[.06,.26,.4],[.2,.3,.4],[.3,.2,.4]],.011,0x3f9b35)
@@ -222,8 +267,13 @@ window.StreetGoods19=(()=>{
    const c=group(0,.2,0)
    const s=new T.Shape();s.absarc(0,0,.72,0,Math.PI*2,false)
    const hole=new T.Path();hole.moveTo(-.19,-.19);hole.lineTo(-.19,.19);hole.lineTo(.19,.19);hole.lineTo(.19,-.19);hole.closePath();s.holes.push(hole)
-   add(new T.ExtrudeGeometry(s,{depth:.12,bevelSize:.025,bevelThickness:.025,bevelSegments:3,curveSegments:40}),mat(0xe59a1e,'metal'),0,0,-.06,c)
+   add(new T.ExtrudeGeometry(s,{depth:.12,bevelSize:.025,bevelThickness:.025,bevelSegments:3,curveSegments:40}),mat(0xad681f,'metal'),0,0,-.06,c)
    for(const z of [-.1,.1]){
+    for(let j=0;j<44;j++){
+     const a=j*Math.PI/22
+     const bead=add(new T.SphereGeometry(.017,7,5),mat(0xffdc82,'metal'),.622*Math.cos(a),.622*Math.sin(a),z,c)
+     bead.scale.y=1.6;bead.rotation.z=a
+    }
     ring(0,0,z,.7,.045,gold,'metal',c);ring(0,0,z,.56,.014,0xffe27a,'metal',c)
     for(const [dx,dy,w,h] of [[0,.215,.46,.05],[0,-.215,.46,.05],[.215,0,.05,.46],[-.215,0,.05,.46]])box(dx,dy,z,w,h,.04,gold,.012,'metal',c)
     ;['长','命','富','贵'].forEach((ch,i)=>{
@@ -280,11 +330,13 @@ window.StreetGoods19=(()=>{
    for(const [x,y,r] of [[-.62,-.86,.22],[-.3,-.9,.28],[.1,-.88,.24],[.44,-.9,.28],[.75,-.84,.19],[-.05,-.96,.2]])ball(x,y,.06,r,0xf4fbff,'gloss').scale.y=.62
   }else if(code==='pearl'){
    const fan=(lift)=>{
-    const nu=72,nv=14,pos=[],col=[],idx=[],rose=linear(0xff86ab),cream=linear(0xfff0e6)
+    const nu=108,nv=24,pos=[],col=[],idx=[],rose=linear(0xff86ab),cream=linear(0xfff0e6)
     for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
      const u=(i/nu-.5)*2.5,v=j/nv,edge=1+.055*Math.abs(Math.cos(u*9)),r=v*.86*edge
-     pos.push(Math.sin(u)*r,Math.cos(u)*r,lift*(v*v*.34+Math.cos(u*18)*.035*v))
-     const c=cream.clone().lerp(rose,v*.9*(.75+.25*Math.cos(u*18)));col.push(c.r,c.g,c.b)
+     pos.push(Math.sin(u)*r,Math.cos(u)*r,lift*(v*v*.39+Math.cos(u*18)*.047*v))
+     const c=cream.clone().lerp(rose,v*.9*(.75+.25*Math.cos(u*18)));if(v>.92)c.lerp(cream,(v-.92)*11)
+     if(v<.6)c.lerp(linear(0xb194ed),(.6-v)*.8)
+     col.push(c.r,c.g,c.b)
     }
     for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;idx.push(a,b,a+1,b,b+1,a+1)}
     const geo=new T.BufferGeometry()
@@ -295,8 +347,12 @@ window.StreetGoods19=(()=>{
    const back=fan(1);back.position.set(0,-.46,-.22);back.rotation.x=-.12;g.add(back)
    const base=fan(1);base.position.set(0,-.5,-.2);base.rotation.x=Math.PI/2.12;base.scale.set(1,1,.8);g.add(base)
    cyl(0,-.48,-.18,.09,.34,0xf2a6bb,'gloss').rotation.z=Math.PI/2
-   const pearl=new T.MeshPhysicalMaterial({color:linear(0xf4f1ff),metalness:.35,roughness:.08,clearcoat:1,envMapIntensity:1.5})
+   const pearl=new T.MeshPhysicalMaterial({color:linear(0xfff2ee),metalness:.18,roughness:.08,clearcoat:1,envMapIntensity:1.5})
    add(new T.SphereGeometry(.31,32,24),pearl,0,-.2,.24)
+   for(const s of [-1,1])for(let i=1;i<5;i++){
+    const a=s*i*.235
+    ball(Math.sin(a)*.71,-.46+Math.cos(a)*.71,.005,.023,0xffedd0,'gloss')
+   }
    for(const [x,y,r] of [[-.12,-.05,.11],[.55,.45,.14],[-.62,.3,.09]])prism(star(4,r,r*.22),.02,0xffffff,'basic',g,x,y,.55)
   }else if(code==='classic'){
    jewel(f=>{
@@ -504,15 +560,35 @@ window.StreetGoods19=(()=>{
    // Банки и коробки «Автомата дня» на уличной витрине.
    const n=Number(code.slice(1))||0,han=['阳','终','金','湾','龙','时'][n%6]
    const face=(a,w,h,col)=>{a.fillStyle='#fff';a.beginPath();a.arc(w/2,h/2,w*.46,0,7);a.fill();text(a,han,w/2,h*.52,w*.6,col,w,'serif')}
-   if(n%3===1){
+   if(n<2){
+    const tint=n?0x009acf:0xd4236d
+    ball(0,0,0,.764,tint,'paint')
+    ring(0,-.06,0,.756,.036,0xe9f4ff,'metal').rotation.x=Math.PI/2
+    cyl(0,-.71,0,.44,.12,0x15283e,'metal')
+    print(0,.041,.767,.79,.79,(a,w,h)=>face(a,w,h,n?'#08569b':'#951046'))
+   }else if(n===2||n===4){
     const col=['#6b2f86','#1f5a8c','#1f6b7a'][n%3]
     box(0,0,0,1.18,1.6,.6,[0x6b2f86,0x1f5a8c,0x1f6b7a][(n>>1)%3],.08,'paint')
     print(0,0,.305,1.04,1.44,(a,w,h)=>{fill(a,w,h,['#9a52c0','#2f86c8','#2a98a8'][(n>>1)%3],col);text(a,'知道商店',w/2,h*.12,h*.085,'#ffe9a8',w*.9,'serif');a.save();a.translate(0,h*.2);face(a,w,h*.6,col);a.restore();text(a,'海南限定',w/2,h*.9,h*.085,'#fff',w*.9,'serif')})
    }else{
-    const col=[0xe8902a,0,0xb3261c,0x2a4ea8,0,0xe86a1f][n%6]
+    const col=[0xe8902a,0,0xb3261c,0xc02823,0,0xe86a1f][n%6]
     cyl(0,0,0,.56,1.52,0xdfe8f2,'metal',g,.56,36);cyl(0,-.04,0,.572,1.14,col,'paint',g,.572,36)
     for(const y of [-.76,.76])ring(0,y,0,.54,.035,0xc4d0de).rotation.x=Math.PI/2
-    cyl(0,.77,0,.2,.02,0x9aa8ba,'metal')
+    cyl(0,.77,0,.405,.02,0xa2b0be,'metal')
+    ring(0,.79,.095,.139,.034,0xdce7ef).rotation.x=Math.PI/2
+    const label=paintLabel()
+    function paintLabel(){
+     return k.paint(512,208,(a,w,h)=>{
+      fill(a,w,h,'#'+col.toString(16).padStart(6,'0'),'#201641')
+      a.fillStyle='#ffffff44'
+      for(let i=0;i<14;i++)a.fillRect(i*40,0,2,h)
+      a.strokeStyle='#fff3bb';a.lineWidth=6
+      for(const y of [9,h-9]){a.beginPath();a.moveTo(0,y);a.lineTo(w,y);a.stroke()}
+      text(a,'海南限定',w*.75,h*.45,28,'#fff',135)
+      text(a,'ZHIDAO  •  330 ml',w*.75,h*.63,15,'#fff',135)
+     })
+    }
+    add(new T.CylinderGeometry(.576,.576,1.13,32,1,true),new T.MeshStandardMaterial({map:label,metalness:.33,roughness:.25}),0,-.04,0)
     print(0,0,.585,.72,.72,(a,w,h)=>face(a,w,h,'#a8131c'))
    }
   }
@@ -521,10 +597,17 @@ window.StreetGoods19=(()=>{
    const col=TINT[opts.tint]||0x2a8fc4
    const goods=new T.Group()
    for(const child of [...g.children])goods.add(child)
-   goods.scale.setScalar(.8);goods.position.y=.16;g.add(goods)
+   const bounds=new T.Box3().setFromObject(goods)
+   const scale=Math.min(.93,1.79/(bounds.max.y-bounds.min.y))
+   goods.scale.setScalar(scale)
+   goods.position.y=-.726-bounds.min.y*scale
+   g.add(goods)
    cyl(0,-.78,0,.58,.09,col,'paint',g,.65,48)
    ring(0,-.735,0,.57,.016,0xffffff,'paint').rotation.x=Math.PI/2
   }
+  const pieces=[]
+  g.traverse(m=>pieces.push(m))
+  batch(T,g,pieces)
   return g
  }
 
@@ -554,7 +637,7 @@ window.StreetGoods19=(()=>{
    const edge=new T.DirectionalLight(0xb5eeff,.7);edge.position.set(4,2,-2)
    scene.add(sun,edge,new T.HemisphereLight(0xe6f6ff,0x8286bc,.62))
    scene.environment=studio(T,renderer)
-   canvas.addEventListener('webglcontextlost',()=>{studioShot=null})
+   canvas.addEventListener('webglcontextlost',()=>{if(studioShot?.canvas===canvas)studioShot=null})
    studioShot={canvas,renderer,scene,camera}
   }
   if(cache.has(key))return copy(cache.get(key))
@@ -566,5 +649,12 @@ window.StreetGoods19=(()=>{
   cache.set(key,shot)
   return copy(shot)
  }
- return {library,kit,studio,item,thumb,release,rainbow,rr}
+ function closeStudio(){
+  cache.clear()
+  if(!studioShot)return
+  const {renderer,scene}=studioShot
+  studioShot=null
+  scene.environment.dispose();renderer.dispose();renderer.forceContextLoss()
+ }
+ return {library,kit,studio,item,thumb,release,rainbow,rr,batch,closeStudio}
 })()

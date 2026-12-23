@@ -244,3 +244,58 @@
 #vtStreet .vtConfirm.shot canvas{width:112px;height:112px}
 #vtStreet .vtPopup:has(.vtGive){width:min(94vw,360px);max-height:92dvh;padding:12px}
 #vtStreet .vtViewer.vtGive canvas{width:min(100%,56dvh);filter:none}
+
+/* Стеллаж сувенирного киоска. Одна непрерывная доска под каждым рядом. */
+#vtStreet[data-view=shelf] .vtScroll,#vtStreet[data-view=mail] .vtScroll{
+ background:linear-gradient(#01234579,#02162bc9),url(street.webp) center/cover
+}
+#vtStreet[data-view=shelf] .vtScroll>h3{
+ margin:14px auto 0;width:fit-content;max-width:100%;padding:6px 19px;
+ color:#ffecb0;font-size:15px;background:linear-gradient(#15597a,#06263e);
+ border:2px solid #f5c880;border-radius:14px 14px 0 0
+}
+#vtStreet .vtRack{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:157px;
+ border:6px ridge #cb8344;border-radius:12px;overflow:hidden;
+ box-shadow:0 7px 14px #0008,inset 0 5px 15px #210d08bb;
+ background:
+  repeating-linear-gradient(180deg,#160702a8 0,transparent 19px,transparent 88px,#9e5522 89px,#ffdc8c 105px,#fff3c8 106px,#ac6027 108px,#572610 114px,#36180c77 115px,#39170777 157px),
+  repeating-linear-gradient(90deg,#42170c22 0 1px,transparent 2px 6px),
+  linear-gradient(90deg,#774022,#bb793c 40%,#a76031 78%,#784021)
+}
+#vtStreet .vtRack button{
+ padding:0 2px;position:relative;background:radial-gradient(ellipse 47% 6% at 50% 61%,#260d01d9,transparent),radial-gradient(ellipse at 50% 30%,#ffebac99,transparent 70%);
+ display:flex;flex-direction:column;align-items:center;border:none;border-radius:0;box-shadow:none
+}
+#vtStreet .vtRack button:focus-visible{outline-offset:-3px}
+#vtStreet .vtRack .vtArt{width:min(30cqw,112px);height:108px;margin:0;flex:none;filter:drop-shadow(1px 3px 2px #260e0199)}
+#vtStreet .vtRack .vtArt canvas{touch-action:pan-y;cursor:pointer;object-fit:contain}
+#vtStreet .vtRack .vtArt:not(.shot){padding:14px}
+#vtStreet .vtRack .vtArt.memory:after{bottom:9%;width:72%}
+#vtStreet .vtRack strong{
+ margin-top:3px;display:grid;place-items:center;width:100%;min-height:38px;
+ background:linear-gradient(#fff3ca,#e3ad62);border:2px ridge #ffdb91;border-radius:6px;
+ box-shadow:0 3px 4px #321708aa;font-size:12px;line-height:1.12;color:#48250f;text-shadow:0 1px #fff7;overflow-wrap:anywhere
+}
+#vtStreet .vtRack small{position:absolute;top:4px;right:2px;color:#fff;font-size:11px;padding:2px 5px;background:#014350;border:1px solid #cbffed;border-radius:9px}
+#vtStreet .vtRack:has(.memory) small{display:none}
+#vtStreet[data-view=mail] article,#vtStreet .vtPopup:has(.vtSlip){
+ background:linear-gradient(90deg,#fff9dd 0%,#fffef3 51%,#f8e6b9);
+ border:5px solid #fff2c7;border-radius:14px;color:#123551;text-shadow:none;
+ box-shadow:0 8px 20px #01132a88,inset 0 0 0 1px #ad7743;padding:16px
+}
+#vtStreet[data-view=mail] article:before,#vtStreet .vtSlip:before{
+ content:"";display:block;height:8px;background:repeating-linear-gradient(-50deg,#c43231 0 11px,transparent 11px 17px,#14609a 17px 28px,transparent 28px 34px)
+}
+#vtStreet .vtSlip:before{margin-bottom:12px}
+#vtStreet .vtSlip,#vtStreet[data-view=mail] article h3{
+ color:#983019;font-size:16px;padding:0 0 9px;border-bottom:2px dashed #c59762;margin:3px 0
+}
+#vtStreet[data-view=mail] article p,#vtStreet .vtPopup:has(.vtSlip) p{color:#153659;margin:8px auto;line-height:1.4}
+#vtStreet .vtConfirm.shot{background:radial-gradient(ellipse closest-side at 50% 88%,#74472077,transparent);border:0}
+#vtStreet .vtViewer:not(.vtGive) canvas{width:min(100%,56cqh,390px)}
+#vtStreet .vtViewer:not(.vtGive){background:radial-gradient(ellipse at center,#65cefc72,transparent 72%)}
+#vtStreet .vtHint{margin:4px 0 12px;font-size:14px}
+#vtStreet .vtViewer:not(:has(canvas))~:is(.vtZoom,.vtHint){display:none}
+#vtStreet .vtZoom{margin-top:6px;font-size:14px}
+#vtStreet .vtRack .vtArt i{font-size:26px}
