@@ -670,7 +670,7 @@ const todayLive=(()=>{
       const u=t.urgent(),e=t.upcoming()
       if(u){
         const g=shelf.find(x=>x.key===u[2])
-        return `<section class="nextBox">${g?`<span>${slip(g)}</span>`:''}<div><small><i></i> СЕЙЧАС</small><h2>${u[0]}</h2><small>${u[1]}</small><a class="gold" href="/app/">Открыть в приложении ›</a></div></section>`
+        return `<section class="nextBox">${g?`<span>${slip(g)}</span>`:''}<div><small><i></i> СЕЙЧАС</small><h2>${u[0]}</h2><small>${u[1]}</small><button type="button" class="gold" data-live-game="${u[2]}">Открыть ›</button></div></section>`
       }
       if(e){
         const when=e.day===it.today?(e.start<=it.time?'Сейчас · '+e.start:'Сегодня · '+e.start):e.day.slice(8,10)+'.'+e.day.slice(5,7)+' · '+e.start
