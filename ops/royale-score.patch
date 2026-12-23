@@ -1,0 +1,512 @@
+--- a/royale.js
++++ b/royale.js
+@@ -23,7 +23,43 @@
+   const $ = (id) => document.getElementById(id);
+   const SURPRISE = { fast: "−3 секунды", hanzi: "Без пиньиня", more: "+1 вариант", mirror: "Зеркальный иероглиф", shuffle: "Варианты бегают" };
+-  const LEAD = "Вся смена одновременно отвечает на китайские слова. Ошибся или не успел — выбыл. Последний выживший забирает главный приз";
+-  const MARQUEE = "ЗАХОДИТЕ: ИВЕНТЫ → ПРОТОКОЛ 60 · 大逃杀 · ОДНА ОШИБКА — И ВЫ ВЫБЫЛИ · ПОСЛЕДНИЙ ВЫЖИВШИЙ ЗАБИРАЕТ ГЛАВНЫЙ ПРИЗ · ";
++  const LEAD = "Вся смена одновременно отвечает на китайские слова. Выбери уровень — задания по силам, очки идут в общий рейтинг без вылета";
++  const MARQUEE = "ЗАХОДИТЕ: ИВЕНТЫ → ПРОТОКОЛ 60 · 知道 · ТРИ УРОВНЯ · ОЧКИ БЕЗ ВЫЛЕТА · ПОБЕЖДАЕТ ТОТ, У КОГО БОЛЬШЕ ОЧКОВ · ";
+   const CONFETTI = ["#ffd54a", "#ff7ab8", "#7dffb0", "#6ec3ff", "#b58cff"];
++
++  // --- Тренировка (royale-training.html): одиночный раунд из демо OS, без звёзд и сервера ---
++  let trainer = null;
++  function closeTraining() {
++    if (!trainer) return;
++    document.removeEventListener("keydown", onTrainerKey, true);
++    trainer.remove();
++    trainer = null;
++  }
++  function onTrainerKey(event) {
++    if (event.key === "Escape") { event.preventDefault(); closeTraining(); }
++  }
++  function openTraining() {
++    if (trainer) return;
++    trainer = document.createElement("div");
++    trainer.className = "royale-train";
++    trainer.setAttribute("role", "dialog");
++    trainer.setAttribute("aria-modal", "true");
++    trainer.setAttribute("aria-label", "Тренировка: Протокол 60");
++    const frame = document.createElement("iframe");
++    frame.className = "royale-train-frame";
++    frame.title = "Тренировка";
++    frame.src = "./royale-training.html?v=6ed1f2c16c";
++    const close = document.createElement("button");
++    close.type = "button";
++    close.className = "royale-train-close";
++    close.textContent = "‹ Выйти";
++    close.addEventListener("click", closeTraining);
++    trainer.append(frame, close);
++    document.body.append(trainer);
++    document.addEventListener("keydown", onTrainerKey, true);
++    close.focus({ preventScroll: true });
++  }
++  document.addEventListener("click", (event) => {
++    if (event.target.closest("[data-royale-train]")) openTraining();
++  });
+
+   let session = window.ZhidaoSession || null;
+@@ -50,4 +86,5 @@
+     if (!studio) return;
+     const game = data?.game;
++    if (stageOk(game)) { studio(null); return; }
+     const area = $(stageOpen ? "royaleStage" : "royaleBody");
+     const mount = area.querySelector(".royale-question, .royale-intro, .ry-awards") ||
+@@ -67,4 +104,66 @@
+   let shuffledAt = 0;
+   let quietRefresh = true;
++  // --- 3D-сцена режима «по очкам» (royale-stage.html): отдельный iframe на панель и на большой экран ---
++  const STAGE_SOURCE = "./royale-stage.html?v=817becb929";
++  const hasWebgl2 = (() => { try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch (_) { return false; } })();
++  let stage3dBroken = false;
++  const stageCtx = { panel: { frame: null, holder: null, rest: null, ready: false, big: false },
++                     big: { frame: null, holder: null, rest: null, ready: false, big: true, lead: null } };
++
++  let classicStage = !studio;
++  function stageOk(game) { return classicStage && hasWebgl2 && !stage3dBroken && Boolean(game && game.mode === "score"); }
++
++  function stagePayload(game) {
++    const q = game.question;
++    return { ...game, t: {
++      open: q ? timeOf(q.opens_at) : 0, deadline: q ? timeOf(q.deadline) : 0,
++      intro: game.intro_until ? timeOf(game.intro_until) : 0, until: game.reveal ? timeOf(game.reveal.until) : 0 } };
++  }
++
++  function stagePush(ctx) {
++    const game = data && data.game;
++    if (ctx.frame && ctx.ready && ctx.frame.contentWindow && stageOk(game)) {
++      ctx.frame.contentWindow.postMessage({ zhidao: "royale-stage", type: "state", game: stagePayload(game) }, location.origin);
++    }
++  }
++
++  function onStageMessage(event) {
++    const msg = event.data;
++    if (event.origin !== location.origin || !msg || msg.zhidao !== "royale-stage") return;
++    const ctx = Object.values(stageCtx).find((c) => c.frame && c.frame.contentWindow === event.source);
++    if (!ctx) return;
++    if (msg.type === "ready") { ctx.ready = true; stagePush(ctx); }
++    if (msg.type === "nogl") { stage3dBroken = true; stageDrop(stageCtx.panel); stageDrop(stageCtx.big); draw(); }
++  }
++  window.addEventListener("message", onStageMessage);
++
++  // iframe нельзя переносить (он перезагрузится), поэтому он лежит в постоянном holder, а перерисовывается только rest.
++  function stageMount(ctx, container, parts, lead) {
++    if (!ctx.frame) {
++      const frame = document.createElement("iframe");
++      frame.className = "royale-stage3d";
++      frame.title = "Протокол 60 — сцена";
++      frame.src = STAGE_SOURCE;
++      frame.setAttribute("loading", "eager");
++      ctx.frame = frame;
++      ctx.ready = false;
++      ctx.holder = node("div", `royale-s3d-holder${ctx.big ? " is-big" : ""}`);
++      ctx.holder.append(frame);
++      ctx.rest = node("div", "royale-s3d-rest");
++    }
++    const first = lead ? lead[0] : ctx.holder;
++    if (container.firstChild !== first) container.replaceChildren(...(lead || []), ctx.holder, ctx.rest);
++    ctx.rest.replaceChildren(...parts);
++    stagePush(ctx);
++  }
++
++  function stageDrop(ctx) {
++    ctx.frame = ctx.holder = ctx.rest = null;
++    ctx.ready = false;
++  }
++
++  let lobbyLevel = 1;           // уровень, выбранный в лобби до входа
++  let riskOn = false;           // «Рискнуть ×2» в текущем раунде
++  let riskRound = null;
+   let refreshing = false;
+
+@@ -213,8 +312,8 @@
+   function kindClass(question) {
+     const kind = question.kind || "word";
+-    const hanzi = question.direction === "ru" || kind === "odd" || kind === "pair";
++    const hanzi = question.direction === "ru" || kind === "odd" || kind === "pair" || kind === "seq" || kind === "ded";
+     // В «лишнем слове» нет иероглифа-вопроса: зеркальный сюрприз переворачивает варианты.
+     const mirror = kind === "odd" && question.surprise === "mirror";
+-    return `${hanzi ? " is-hanzi" : ""}${kind === "tone" ? " is-pinyin" : ""}${kind === "number" ? " is-number" : ""}${mirror ? " is-mirror" : ""}`;
++    return `${hanzi ? " is-hanzi" : ""}${kind === "tone" ? " is-pinyin" : ""}${kind === "number" || kind === "seq" || kind === "tf" ? " is-number" : ""}${mirror ? " is-mirror" : ""}`;
+   }
+
+@@ -271,5 +370,5 @@
+     const box = node("div", `royale-question${big ? " is-big" : ""}${fresh ? " is-new" : ""}`);
+     const kind = question.kind || "word";
+-    const titles = { odd: "Найди лишнее", pair: "Собери слово", tone: "Определи тон", number: "Числа" };
++    const titles = { seq: "Продолжи ряд", tf: "Верно или нет?", ded: "Угадай по подсказкам", odd: "Найди лишнее", pair: "Собери слово", tone: "Определи тон", number: "Числа" };
+     box.append(node("span", "ry-kind", titles[kind] || (question.prompt.zh ? "Выбери перевод" : "Выбери иероглиф")));
+     if (question.final) {
+@@ -277,5 +376,10 @@
+       box.prepend(node("span", "royale-final", "Финальная дуэль"));
+     }
+-    if (kind === "odd") {
++    if (kind === "ded") {
++      box.append(node("b", "royale-word", "Что это?"));
++      const list = node("ul", "royale-clues");
++      question.prompt.clues.forEach((c) => list.append(node("li", null, c)));
++      box.append(list);
++    } else if (kind === "odd") {
+       box.append(node("b", "royale-word", "Какое слово лишнее?"), node("p", "royale-pinyin", "Все, кроме одного, — из одной темы"));
+     } else if (question.prompt.zh) {
+@@ -283,5 +387,9 @@
+       if (kind === "tone") box.append(node("p", "royale-pinyin", "Как это читается? Угадайте тон"));
+       else if (kind === "number") box.append(node("p", "royale-pinyin", "Какое это число?"));
+-      else if (kind === "pair") box.append(node("p", "royale-pinyin", `«${question.prompt.ru}» — какого знака не хватает?`));
++      else if (kind === "seq") box.append(node("p", "royale-pinyin", "Какой знак стоит следующим?"));
++      else if (kind === "tf") {
++        box.append(node("p", "royale-pinyin", `Это значит «${question.prompt.ru}»?`));
++        if (question.prompt.pinyin) box.append(node("p", "royale-pinyin", question.prompt.pinyin));
++      } else if (kind === "pair") box.append(node("p", "royale-pinyin", `«${question.prompt.ru}» — какого знака не хватает?`));
+       else if (question.prompt.pinyin) box.append(node("p", "royale-pinyin", question.prompt.pinyin));
+     } else {
+@@ -326,7 +434,7 @@
+
+   const DOOR = {
+-    pitch: "Вся смена отвечает на китайские слова. Ошибся или не успел — выбыл.",
+-    facts: ["вся смена вместе", "один неверный ответ — вылет", "побеждает последний"],
+-    steps: ["Вся смена одновременно отвечает на китайские слова", "Ошибся или не успел — выбыл", "Последний выживший забирает главный приз"],
++    pitch: "Вся смена отвечает на китайские слова. Три уровня — задания по силам, очки общие.",
++    facts: ["вся смена вместе", "три уровня сложности", "очки без вылета"],
++    steps: ["Перед стартом выберите уровень: ★ первый шаг, ★★ средний, ★★★ эксперт", "Верный ответ — 10 очков и до 5 за скорость; «Рискнуть» удваивает или отнимает 5", "В рейтинге очки умножаются на коэффициент уровня: ×1, ×1,2, ×1,5. Тройка лучших получает призы"],
+   };
+
+@@ -334,7 +442,117 @@
+     const prizes = state === "closed" ? (data.prizes || []) : [];
+     const note = prizes.length
+-      ? `В играх от ${data.prize_min_players} человек, один приз в день.${data.revive_price ? ` Воскрешение — ${data.revive_price}★ до середины игры.` : ""}`
++      ? `В играх от ${data.prize_min_players} человек, один приз в день.`
+       : "";
+     return window.ZhidaoGameDoor.build({ state, title, sub, pitch: DOOR.pitch, facts: DOOR.facts, steps: DOOR.steps, prizes, note });
++  }
++
++  // --- режим «по очкам» (решения пользователя 2026-12-14) -------------------------------------
++
++  const isScore = (game) => Boolean(game && game.mode === "score");
++  const stars = (n) => "★".repeat(n);
++  const mult = (x10) => `×${String(x10 / 10).replace(".", ",")}`;
++
++  function timeBar(question) {
++    const bar = node("div", "royale-timebar");
++    const fill = node("span", "royale-timebar-fill");
++    bar.append(fill);
++    bar.dataset.from = String(timeOf(question.opens_at));
++    bar.dataset.until = String(timeOf(question.deadline));
++    bar.setAttribute("role", "progressbar");
++    return bar;
++  }
++
++  function levelPicker(game) {
++    const levels = data.score ? data.score.levels : {};
++    const current = game && game.me ? game.me.level : lobbyLevel;
++    const box = node("div", "royale-levels");
++    Object.entries(levels).forEach(([code, lvl]) => {
++      const n = Number(code);
++      const b = button("btn btn-secondary royale-level", "", () => {
++        lobbyLevel = n;
++        if (game && game.me) act("join", { level: n });
++        else draw();
++      });
++      b.setAttribute("aria-pressed", String(n === current));
++      b.append(node("b", null, `${stars(n)} ${lvl.name}`),
++        node("small", null, `${lvl.seconds} с · ${lvl.options} вар. · ${lvl.pinyin ? "с пиньинем" : "без подсказок"} · рейтинг ${mult(lvl.mult_x10)}`));
++      box.append(b);
++    });
++    return box;
++  }
++
++  function miniBoard(game, limit) {
++    const list = node("ol", "royale-board");
++    (game.board || []).slice(0, limit).forEach((row, i) => {
++      const item = node("li", game.me && game.me.place === i + 1 ? "is-you" : "");
++      item.append(node("span", "royale-board-name", `${row.name} ${stars(row.level)}`), node("b", null, String(row.score)));
++      list.append(item);
++    });
++    return list;
++  }
++
++  function scoreHead(game, label) {
++    const me = game.me;
++    const head = node("p", "royale-meta", `Раунд ${game.round} из ${game.rounds}${me ? ` · ${stars(me.level)} · ${me.score} очк. · ${me.place} место` : ""} · `);
++    if (label) head.append(label);
++    return head;
++  }
++
++  function drawScoreQuestion(game, fresh) {
++    const parts = [];
++    const me = game.me;
++    if (fresh || riskRound !== `${game.id}:${game.round}`) {
++      riskOn = false;
++      riskRound = `${game.id}:${game.round}`;
++    }
++    const left = countdown(game.question.deadline, true);
++    parts.push(scoreHead(game, left), timeBar(game.question), prompt(game.question, false, fresh));
++    if (me && !me.answered) {
++      const risk = button("btn btn-secondary royale-risk", riskOn ? "Рискую ×2 — верно удвоит, ошибка −5" : "Рискнуть ×2", () => {
++        riskOn = !riskOn;
++        draw();
++      });
++      risk.setAttribute("aria-pressed", String(riskOn));
++      const options = node("div", `royale-options${kindClass(game.question)}${fresh ? " is-new" : ""}`);
++      game.question.options.forEach((text, index) => options.append(
++        withHint(button("btn btn-secondary", text, () => act("answer", { choice: index, risk: riskOn })), game.question, index)));
++      parts.push(risk, options);
++    } else if (me) {
++      parts.push(node("p", "royale-meta is-ok", me.risk ? "Ответ принят (с риском). Ждём остальных…" : "Ответ принят. Ждём остальных…"));
++    } else {
++      parts.push(node("p", "royale-meta", "Вы смотрите игру со стороны"));
++    }
++    parts.push(miniBoard(game, 3));
++    return parts;
++  }
++
++  function drawScoreReveal(game, fresh) {
++    const parts = [];
++    const me = game.me;
++    const head = node("p", "royale-meta", `Раунд ${game.round} из ${game.rounds} · следующий через `);
++    head.append(countdown(game.reveal.until));
++    parts.push(head, prompt(game.question, false, false), optionsReveal(game, fresh));
++    if (game.question.explain) parts.push(node("p", "royale-explain", game.question.explain));
++    if (me) {
++      const points = me.points || 0;
++      const text = !me.answered ? "Не успели: 0 очков" : me.correct ? `Верно! +${points} очк.` : points < 0 ? `Мимо: ${points} очк.` : "Мимо: 0 очков";
++      parts.push(node("p", `royale-meta ${me.correct ? "is-ok" : ""}`, text),
++        node("p", "royale-meta", `У вас ${me.score} очк. (${mult(me.mult_x10)}) · ${me.place} место`));
++    }
++    parts.push(miniBoard(game, 5));
++    return parts;
++  }
++
++  function drawScoreLobby(game) {
++    const parts = [...(stageOk(game) ? [] : [logo(false)]), ...door("open", "Игра открыта", game.me ? "Вы в игре. Ждём старта" : "Выберите уровень и входите"),
++      ...(stageOk(game) ? [] : [marquee()]), node("b", "royale-count", `В лобби: ${game.players}`)];
++    if (data.can_play) {
++      parts.push(node("span", "capture-label", "Ваш уровень"), levelPicker(game));
++      const actions = node("div", "capture-actions game-actionbar door-cta");
++      if (game.me) actions.append(button("btn btn-secondary", "Выйти из лобби", () => act("leave")));
++      else actions.append(button("btn btn-primary", `Войти: ${stars(lobbyLevel)}`, () => act("join", { level: lobbyLevel })));
++      parts.push(actions);
++    }
++    return parts;
+   }
+
+@@ -345,4 +563,5 @@
+
+   function drawLobby(game) {
++    if (isScore(game)) return drawScoreLobby(game);
+     const counter = node("section", "ry-lobby");
+     counter.append(node("strong", null, String(game.players).padStart(2, "0")),
+@@ -362,10 +581,12 @@
+
+   function drawIntro(game) {
+-    const parts = [logo(false), intro(game.intro_until, false)];
+-    parts.push(node("p", "royale-meta", game.me ? "Приготовьтесь: одна ошибка — и вы выбыли" : "Битва начинается — смотрите со стороны"));
++    const parts = stageOk(game) ? [] : [logo(false), intro(game.intro_until, false)];
++    if (isScore(game)) parts.push(node("p", "royale-meta", game.me ? `Приготовьтесь: ${stars(game.me.level)} · ${game.rounds} раундов, очки общие` : "Игра начинается — смотрите со стороны"));
++    else parts.push(node("p", "royale-meta", game.me ? "Приготовьтесь: одна ошибка — и вы выбыли" : "Битва начинается — смотрите со стороны"));
+     return parts;
+   }
+
+   function drawQuestion(game, fresh) {
++    if (isScore(game)) return drawScoreQuestion(game, fresh);
+     const parts = [];
+     const me = game.me;
+@@ -389,4 +610,5 @@
+
+   function drawReveal(game, fresh) {
++    if (isScore(game)) return drawScoreReveal(game, fresh);
+     const parts = [];
+     const me = game.me;
+@@ -466,4 +688,5 @@
+       medal.setAttribute("aria-label", r.place + " место");
+       slot.append(medal, node("b", null, r.name));
++      if (isScore(game) && r.score != null) slot.append(node("small", "ry-payout", stars(r.level) + " · " + r.score + " очк."));
+       if (!stage && mine !== r.place && prizeText(r)) {
+         slot.append(node("small", "ry-payout", prizeText(r)));
+@@ -481,5 +704,5 @@
+     const parts = [];
+     if (game.cancelled) {
+-      parts.push(node("p", "royale-meta", "Игру остановил вожатый. Оплаченные воскрешения вернулись"));
++      parts.push(node("p", "royale-meta", isScore(game) ? "Игру остановил вожатый. Призы не выдавались" : "Игру остановил вожатый. Оплаченные воскрешения вернулись"));
+       return parts;
+     }
+@@ -500,4 +723,5 @@
+         item.append(node("b", null, r.name));
+         const prize = prizeText(r);
++        if (isScore(game)) item.append(node("span", null, `${stars(r.level)} ${r.score} очк.`));
+         if (prize) item.append(node("span", null, prize));
+         list.append(item);
+@@ -522,5 +746,5 @@
+       actions.append(button("btn btn-primary", "Открыть лобби", () => act("create")));
+     } else if (game.status === "lobby") {
+-      const go = button("btn btn-primary", `Начать битву (${game.players})`, () => act("start"));
++      const go = button("btn btn-primary", `${isScore(game) ? "Начать игру" : "Начать битву"} (${game.players})`, () => act("start"));
+       go.disabled = busy || game.players < 2;
+       actions.append(go);
+@@ -538,4 +762,5 @@
+     if (windowEl.dataset.ryView !== view) windowEl.scrollTop = 0;
+     windowEl.dataset.ryView = view;
++    windowEl.dataset.ryMode = isScore(data?.game) ? "score" : "battle";
+     if (!signedIn() || !data) {
+       body.replaceChildren(logo(false), node("p", "spy-lead", LEAD), node("p", "royale-meta", signedIn() ? "Загружаем…" : "Войдите, чтобы играть"));
+@@ -564,7 +789,21 @@
+       status.textContent = game.cancelled ? "ОСТАНОВЛЕНА" : "ИТОГИ";
+     }
++    if (isScore(game) && game.status === "lobby" && hasWebgl2 && !stage3dBroken && studio) {
++      const toggle = button("btn btn-secondary", classicStage ? "Включить новую студию" : "Вернуть прежнюю сцену", () => {
++        classicStage = !classicStage;
++        draw();
++      });
++      parts.push(toggle);
++    }
+     if (data.can_host) parts.push(staffControls(game));
+     parts.push(node("p", "case-message royale-note", note));
+-    body.replaceChildren(...parts);
++    if (stageOk(game)) {
++      stageMount(stageCtx.panel, body, parts);
++      $("royaleWindow").dataset.stage3d = "1";
++    } else {
++      stageDrop(stageCtx.panel);
++      delete $("royaleWindow").dataset.stage3d;
++      body.replaceChildren(...parts);
++    }
+     window.ZhidaoGameShell?.settle(body);
+     $("royaleWindow").dataset.phase = game && (game.status === "question" || game.status === "reveal") && game.me ? "live" : (game ? game.status : "idle");
+@@ -617,4 +856,18 @@
+     } else if (game.status === "question" && game.intro_until) {
+       parts.push(intro(game.intro_until, true), grid(game, "play"));
++    } else if (isScore(game) && (game.status === "question" || game.status === "reveal")) {
++      const head = node("p", "royale-stage-head", `Раунд ${game.round} из ${game.rounds} · `);
++      head.append(countdown(game.status === "question" ? game.question.deadline : game.reveal.until, game.status === "question"));
++      parts.push(head, prompt(game.question, true, freshRound));
++      if (game.status === "reveal") {
++        parts.push(optionsReveal(game, freshReveal));
++        if (game.question.explain) parts.push(node("p", "royale-explain", game.question.explain));
++      } else {
++        parts.push(timeBar(game.question));
++        const options = node("div", `royale-options is-big${kindClass(game.question)}${freshRound ? " is-new" : ""}`);
++        game.question.options.forEach((text, index) => options.append(withHint(node("div", "royale-option", text), game.question, index)));
++        parts.push(options);
++      }
++      parts.push(miniBoard(game, 7), grid(game, "play"));
+     } else if (game.status === "question" || game.status === "reveal") {
+       const reviewing = game.status === "reveal";
+@@ -647,8 +900,21 @@
+       const rest = node("ol", "royale-stage-rest");
+       rest.start = 4;
+-      game.results.filter(r => r.place > 3).forEach(r => rest.append(node("li", null, r.name)));
++      game.results.slice(3).forEach((r) => rest.append(node("li", null, isScore(game) ? `${r.name} · ${r.score} очк.` : r.name)));
+       if (rest.children.length) parts.push(rest);
+     }
+-    stage.replaceChildren(...parts);
++    if (stageOk(game)) {
++      if (!stageCtx.big.lead) {
++        stageCtx.big.lead = [bar];
++        const close = bar.querySelector(".royale-stage-close");
++        if (close) close.disabled = false;
++      }
++      stage.dataset.stage3d = "1";
++      stageMount(stageCtx.big, stage, parts.slice(1), stageCtx.big.lead);
++    } else {
++      stageDrop(stageCtx.big);
++      stageCtx.big.lead = null;
++      delete stage.dataset.stage3d;
++      stage.replaceChildren(...parts);
++    }
+   }
+
+@@ -666,4 +932,7 @@
+     stageOpen = false;
+     $("royaleStage").hidden = true;
++    stageDrop(stageCtx.big);
++    stageCtx.big.lead = null;
++    $("royaleStage").replaceChildren();
+     projectStudio();
+     $("royaleStage").querySelector(".royale-fx")?.remove();
+@@ -695,5 +964,5 @@
+       tickSecond = null;
+       sound("join");
+-      if (!stageOpen && game.me && game.me.alive) {
++      if (!stageOpen && game.me && game.me.alive !== false) {
+         // Keep the timed question visible from the first frame.
+         if (moving()) $("royaleWindow").querySelector(".ry-score")?.classList.add("ry-start");
+@@ -736,5 +1005,5 @@
+       window.ZhidaoGameShell?.cue({ name: "turn", title: "Снова в игре!", sub: "Не ошибитесь" }, "royale");
+     }
+-    window.ZhidaoGameShell?.setLive(Boolean(after && (after.status === "question" || after.status === "reveal") && nowMe && nowMe.alive), "royale");
++    window.ZhidaoGameShell?.setLive(Boolean(after && (after.status === "question" || after.status === "reveal") && nowMe && nowMe.alive !== false), "royale");
+     const next = JSON.stringify(body);
+     if (first || next !== signature) {
+@@ -822,4 +1091,11 @@
+       span.classList.toggle("is-hot", Boolean(span.dataset.hot) && left > 0 && left <= 3);
+     });
++    document.querySelectorAll(".royale-timebar").forEach((bar) => {
++      const from = Number(bar.dataset.from), until = Number(bar.dataset.until);
++      const share = Math.max(0, Math.min(1, (until - Date.now()) / Math.max(1, until - from)));
++      const fill = bar.firstChild;
++      fill.style.width = `${share * 100}%`;
++      bar.classList.toggle("is-hot", share > 0 && share < 0.25);
++    });
+     document.querySelectorAll(".royale-intro-count").forEach((count) => {
+       count.textContent = String(Math.max(1, secondsLeft(count.dataset.until)));
+@@ -830,5 +1106,5 @@
+       if (left >= 1 && left <= 3 && left !== tickSecond) {
+         tickSecond = left;
+-        if (stageOpen || (game.me && game.me.alive && !game.me.answered)) sound("tick");
++        if (stageOpen || (game.me && game.me.alive !== false && !game.me.answered)) sound("tick");
+       }
+     }
+--- a/royale.css
++++ b/royale.css
+@@ -481,2 +481,51 @@
+ }
+ #royaleBody .ry-spatial .royale-word+.royale-pinyin {font-size:16px}
++
++/* Тренировка: демо OS во фрейме на весь экран, выход — своей кнопкой. */
++.royale-train{position:fixed;inset:0;z-index:460;background:#020e27}
++.royale-train-frame{display:block;width:100%;height:100%;border:0}
++.royale-train-close{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));min-height:44px;padding:0 16px;border:1px solid #74cafa;border-radius:14px;background:#09294fe6;color:#fff;font:700 15px/1 system-ui,sans-serif;cursor:pointer}
++
++/* Режим «по очкам» (2026-12-14): шкала времени, выбор уровня, рейтинг */
++.royale-timebar { height: 16px; margin: 6px 0 10px; padding: 3px; border: 2px solid #2f7fe0; border-radius: 10px; background: #02102a; }
++.royale-timebar-fill { display: block; height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(#fff, #73e7ff 45%, #24c7ff 49%, #00a4f9 95%, #d3ffff); box-shadow: 0 0 8px #009aff; }
++.royale-timebar.is-hot .royale-timebar-fill { background: linear-gradient(#fff, #ffa0a0 45%, #ff4a4a 49%, #d71a2a 95%, #ffd0d0); box-shadow: 0 0 10px #ff3b3b; }
++.royale-levels { display: grid; gap: 8px; margin: 6px 0 10px; }
++.royale-level { display: grid; gap: 2px; justify-items: start; text-align: left; min-height: 58px; }
++.royale-level b { font-size: 17px; }
++.royale-level small { font-size: 12px; opacity: .85; }
++.royale-level[aria-pressed="true"] { outline: 3px solid #ffd54a; outline-offset: 1px; }
++.royale-risk { width: 100%; margin: 4px 0 8px; }
++.royale-risk[aria-pressed="true"] { outline: 3px solid #ffd54a; outline-offset: 1px; font-weight: 700; }
++.royale-board { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; counter-reset: place; }
++.royale-board li { counter-increment: place; display: flex; justify-content: space-between; gap: 8px; padding: 5px 9px; border-radius: 8px; background: #0b2c5f14; font: 14px/1.2 Tahoma, "Trebuchet MS", sans-serif; }
++.royale-board li::before { content: counter(place) "."; width: 22px; font-weight: 700; }
++.royale-board-name { flex: 1; }
++.royale-board li.is-you { background: #ffd54a55; font-weight: 700; }
++.royale-stage .royale-board { max-width: 520px; margin-inline: auto; }
++.royale-stage .royale-board li { background: #ffffff1c; color: #fff; font-size: 18px; }
++.royale-stage .royale-timebar { max-width: 760px; margin-inline: auto; }
++
++/* 3D-сцена режима «по очкам» (royale-stage.html) */
++.royale-s3d-holder, .royale-s3d-rest { min-width: 0; max-width: 100%; }
++.royale-s3d-holder { margin: 0 0 10px; border-radius: 14px; overflow: hidden; border: 2px solid #d3feff; box-shadow: 0 0 0 2px #184881, 0 6px 0 #051e53; background: #2a1148; }
++.royale-stage3d { display: block; width: 100%; height: min(52vh, 400px); border: 0; }
++.royale-s3d-holder.is-big { width: min(100%, calc(56vh * 16 / 9)); margin-inline: auto; }
++.royale-s3d-holder.is-big { height: 56vh; min-height: 300px; }
++.royale-s3d-holder.is-big .royale-stage3d { height: 100%; }
++.royale-window[data-stage3d] .royale-timebar, .royale-stage[data-stage3d] .royale-timebar { display: none; }
++.royale-clues { margin: 6px 0 0; padding: 0 0 0 22px; text-align: left; font: 700 18px/1.5 Tahoma, sans-serif; }
++.royale-stage .royale-clues { font-size: clamp(18px, 2.2vw, 30px); }
++
++#royaleBody .royale-level {white-space:normal}
++#royaleBody .royale-clues {background:#021331de;border-radius:12px;padding:8px 12px 8px 30px}
++#royaleBody .royale-s3d-rest .royale-question {min-height:0;margin:6px 0;padding:8px}
++#royaleBody .royale-s3d-rest .royale-hanzi {font-size:34px}
++#royaleBody .royale-s3d-rest .royale-options>[data-letter] {min-height:56px}
++#royaleBody .royale-s3d-holder .royale-stage3d {height:clamp(145px,29vh,340px)}
++#royaleBody .royale-s3d-rest .royale-logo {display:none}
++#royaleStage .royale-s3d-rest .royale-question {min-height:0}
++#royaleStage .royale-s3d-rest .royale-hanzi {font-size:5vh}
++#royaleWindow[data-ry-mode=score] #royaleBody>.royale-question {flex:none;min-height:clamp(130px,24vh,235px);padding:12px}
++#royaleWindow[data-ry-mode=score] .royale-options>[data-letter] {min-height:clamp(54px,8vh,74px)}
++#royaleWindow[data-ry-mode=score] .royale-level {display:grid;justify-items:start;text-align:left}
