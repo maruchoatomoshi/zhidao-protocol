@@ -334,3 +334,25 @@ body.vtMachine[data-light=blackout]{background-image:linear-gradient(#08031599,#
 .vtMachine #waves[hidden]{display:none}
 @media(max-height:746px){.vtMachine #stage{bottom:196px}}
 @media(min-aspect-ratio:114/100) and (min-width:671px){.vtMachine #stage{inset:var(--nav) 41% 12px 0}}
+
+/* Карточка новой покупки: у каждого автомата свой цвет. */
+.vtMachine .rv19{--card-a:#2a78d0;--card-b:#0c3a7d;--card-c:#06234f;--card-edge:#ffd24d;--card-ray:#ffe27a33}
+.vtMachine .rv19[data-machine=memory]{--card-a:#14b39a;--card-b:#0a6a66;--card-c:#06323f;--card-edge:#ffe6a0;--card-ray:#a8fff033}
+.vtMachine .rv19[data-machine=happy]{--card-a:#ff7a35;--card-b:#c23a14;--card-c:#57150c;--card-edge:#ffe27a;--card-ray:#ffe27a40}
+.vtMachine .rv19[data-machine=zero]{--card-a:#4a1630;--card-b:#220916;--card-c:#0b0309;--card-edge:#ff4a5c;--card-ray:#ff4a5c30}
+.vtMachine .rv19 .rays19{background:repeating-conic-gradient(var(--card-ray) 0 6deg,transparent 6deg 18deg)}
+.vtMachine .rv19 .card19{background:linear-gradient(var(--card-a),var(--card-b) 55%,var(--card-c));border-color:var(--card-edge);max-height:96dvh;overflow:auto}
+.vtMachine .rv19 .art19{position:relative;overflow:hidden;height:min(34dvh,236px);background:radial-gradient(circle at 50% 46%,#fff9 0,#ffffff26 34%,#0000 62%),linear-gradient(var(--card-b),var(--card-c))}
+.vtMachine .rv19 .art19::before{content:"";position:absolute;inset:-45%;background:repeating-conic-gradient(var(--card-ray) 0 8deg,transparent 8deg 22deg);pointer-events:none}
+.vtMachine .rv19 .flat19,.vtMachine .rv19 .stand19{position:absolute;inset:0;z-index:1;display:grid;place-items:center}
+.vtMachine .rv19 .flat19>*{width:100%;height:100%;object-fit:contain}
+.vtMachine .rv19 .stand19 canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
+.vtMachine .rv19 .han19 b{margin-right:4px;font-size:30px}
+.vtMachine .rv19 .note19{margin:0 0 8px;font-size:14px;line-height:1.35;color:#eaf6ff}
+.vtMachine .rv19 .prog19{color:#fff;opacity:.92}
+@media(prefers-reduced-motion:no-preference){
+ .vtMachine .rv19:not(.calm) .art19::before{animation:spin19 18s linear infinite}
+}
+.vtMachine .rv19.calm *,.vtMachine .rv19.calm *::before{animation:none!important}
+.vtMachine .rv19.calm .card19::before{display:none}
+.vtMachine #stage canvas.vtWide{width:100%;height:100%;max-width:none;filter:none;-webkit-mask-image:linear-gradient(#0000,#000 9%,#000 92%,#0000);mask-image:linear-gradient(#0000,#000 9%,#000 92%,#0000)}

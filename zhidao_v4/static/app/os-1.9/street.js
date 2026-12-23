@@ -30,7 +30,7 @@ window.Street19=(()=>{
     '<div class="vtGlass">'+seq(rows,r=>'<div>'+seq(m==='digital'?3:5,i=>'<i><b>'+(['✿','★','✚','◉','知','✷','乐'][(r*3+i)%7])+'</b></i>')+'</div>')+'</div>'
   return '<div class="vtBox '+m+'"><div class="vtSign"><strong>'+brand+'</strong><small>'+zh+'</small></div>'+display+'<div class="vtPay"><span>★</span><i></i><b></b></div><div class="vtSlot"></div><div class="vtGrill"></div></div>'
  }
- let root,api,state,clock,original,legacyData,release,index=0,list=[],page='street',selected,from='street',busy=false,pending=null,version=0
+ let root,api,state,clock,original,legacyData,release,index=0,list=[],page='street',selected,from='street',busy=false,pending=null,version=0,prices=[]
  const product=c=>state.items.find(i=>i.code===c)
  const mine=()=>state.items.filter(i=>state.owned[i.code])
  const current=()=>list[index]
@@ -88,7 +88,7 @@ window.Street19=(()=>{
  }
  setInterval(light,30000)
  function cabinetView(mount,id,drop){
-  const config={id,drop,light:root.dataset.light,items:state.items.filter(i=>i.machine===id&&i.enabled)}
+  const config={id,drop,light:root.dataset.light,items:id==='original'?prices:state.items.filter(i=>i.machine===id&&i.enabled)}
   if(page==='shop'&&!drop)config.pick=code=>{selected=code;from='shop';go('detail')}
   window.StreetModel19?.(mount,config,dispose=>{
    if(!mount.isConnected)return dispose()
@@ -348,8 +348,10 @@ window.Street19=(()=>{
    x=null
   })
   try{
-   const s=await a.street()
+   // Цены «Автомата дня» нужны только для ценников на его корпусе: без них улица тоже открывается.
+   const [s,today]=await Promise.all([a.street(),Promise.resolve(a.state?.()).catch(()=>null)])
    if(v!==version||!root.isConnected)return
+   prices=(today?.vitrine||[]).slice(0,6).map(i=>({price:i.price}))
    state=s;apply();a.setStars(s.stars)
    list=Object.keys(types).filter(k=>s.mode==='blackout'?k==='zero':k!=='zero'||s.mode==='unlocked')
    index=0;go(shelf?'shelf':'street')

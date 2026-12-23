@@ -13,9 +13,9 @@ window.StreetCounter19=(()=>{
  }
  const kind=i=>({theme:'Тема',weather:'Эффект',screen:'Экран',boot:'Заставка',shelf:'Сувенир',use:'Расходник',frame:'Рамка',name:'Имя',bot:'Помощник',album:'Фотоархив',trail:'След'})[i.slot]||'Оформление'
  return function mount(frame,api){
-  let dispose,closed=false,ctx,leave,paint,resize
+  let dispose,closed=false,ctx,leave,paint,resize,model,wait
   function close(){
-   closed=true;dispose?.();ctx?.close();resize?.disconnect()
+   closed=true;clearTimeout(wait);model?.();dispose?.();ctx?.close();resize?.disconnect()
   }
   close.back=()=>leave?.()
   close.light=()=>paint?.()
@@ -72,14 +72,14 @@ window.StreetCounter19=(()=>{
     $('stars').textContent=state.stars
     $('count').textContent=Object.values(state.owned).reduce((n,o)=>n+o.qty,0)
     $('title').textContent=i.name_ru
-    $('label').textContent=got?'В ИНВЕНТАРЕ':take?'В ЛОТКЕ':phase==='vend'?'ПОКУПКА':String(pos+1).padStart(2,'0')+' / '+kind(i).toUpperCase()
+    $('label').textContent=got?'В ИНВЕНТАРЕ':take||phase==='fly'?'В ЛОТКЕ':phase==='vend'?'ПОКУПКА':String(pos+1).padStart(2,'0')+' / '+kind(i).toUpperCase()
     $('stock').textContent=phase!=='idle'?'−'+i.price+' ★':have?worn(i)?'Применено':'Куплено':'Осталось '+i.remaining+' шт.'
     $('prev').disabled=$('next').disabled=!free
     $('shop').disabled=api.busy()
     $('bag').disabled=$('menu').disabled=$('coll19').disabled=$('zoom').disabled=$('look').disabled=!free&&!got
     $('word').textContent=i.slot==='shelf'?i.note_ru.split('.')[0]:kind(i)
     $('zoom').textContent=inspect||got?'К витрине':'Рассмотреть'
-    $('buy').textContent=take?'Забрать':got?active(i):!free?'Выдача…':have?active(i):blocked||'Купить за '+i.price+' ★'
+    $('buy').textContent=take?'Забрать':got?active(i):!free?phase==='fly'?'Достаём…':'Выдача…':have?active(i):blocked||'Купить за '+i.price+' ★'
     $('buy').disabled=!(take||got||free&&(have||!blocked))
     $('icon').textContent='Подробнее'
     if($('sample').dataset.code!==i.code)picture($('sample'),i)
@@ -106,19 +106,51 @@ window.StreetCounter19=(()=>{
    }
    function take(){
     if(phase!=='take')return
-    phase='got';sound(1040);update()
+    // Сначала товар вылетает из лотка, и только потом появляется карточка.
+    const ticket=scene
+    let shown=false
+    const show=()=>{
+     if(shown||closed||ticket!==scene)return
+     shown=true;clearTimeout(wait);phase='got';sound(1040);update();card()
+    }
+    if(!dispose?.collect)return show()
+    phase='fly';sound(720);update()
+    dispose.collect(show);wait=setTimeout(show,2600)
+   }
+   function card(){
     const i=item(),box=d.createElement('div')
-    box.id='reveal19';box.className='rv19'
+    box.id='reveal19';box.className='rv19';box.dataset.machine=id
+    if(document.querySelector('#device.still19'))box.classList.add('calm')
     box.setAttribute('role','dialog');box.setAttribute('aria-modal','true')
-    box.innerHTML='<div class="rays19"></div><div class="card19"><b class="tag19">НОВОЕ!</b><div class="art19 vtPrint"></div><h2></h2><p class="han19"></p><div class="act19"><button class="gold19">Применить</button><button>Дальше</button></div></div>'
+    box.innerHTML='<div class="rays19"></div><div class="card19"><b class="tag19">НОВОЕ!</b><div class="art19 vtPrint"></div><h2></h2><p class="han19"></p><p class="note19"></p><div class="prog19"></div><div class="act19"><button class="gold19">Применить</button><button>Дальше</button></div></div>'
     d.body.append(box)
-    picture(box.querySelector('.art19'),i)
+    const art=box.querySelector('.art19'),flat=d.createElement('div'),stand=d.createElement('div')
+    // Пока грузится модель, виден снимок; потом сама модель медленно поворачивается.
+    flat.className='flat19';stand.className='stand19'
+    art.append(flat,stand)
+    picture(flat,i)
+    window.StreetModel19(stand,{item:i.code,light:api.light(),...api.look(i.code)},fn=>{
+     if(closed||!box.isConnected)return fn()
+     model=fn;flat.remove()
+    }).catch(()=>{})
     box.querySelector('h2').textContent=i.name_ru
-    box.querySelector('.han19').textContent=i.note_ru
+    // «椰子 · yēzi. …» — иероглифы крупно, пиньинь рядом, остальное ниже.
+    const word=/^([\u4e00-\u9fff]+)\s*·\s*([^.]+)\.\s*(.*)$/.exec(i.note_ru),han=box.querySelector('.han19')
+    if(word){
+     const b=d.createElement('b');b.lang='zh-Hans';b.textContent=word[1]
+     han.append(b,' '+word[2])
+    }else han.hidden=true
+    box.querySelector('.note19').textContent=word?word[3]:i.note_ru
+    const dots=d.createElement('span');dots.className='pips19'
+    for(const entry of items){const dot=d.createElement('i');if(own(entry))dot.className='on';dots.append(dot)}
+    const have=items.filter(own).length,prog=box.querySelector('.prog19')
+    prog.append(api.name,dots,have+'/'+items.length)
+    if(have===items.length){const full=d.createElement('p');full.className='full19';full.textContent='Коллекция собрана!';prog.after(full)}
     const [wear,next]=box.querySelectorAll('button')
+    const done=()=>{model?.();model=null;box.remove()}
     wear.hidden=!canWear(i)
-    wear.onclick=()=>{box.remove();api.use(i)}
-    next.onclick=()=>{box.remove();dispose?.collect?.()}
+    wear.onclick=()=>{done();api.use(i)}
+    next.onclick=()=>{done();if(phase==='got')toggle()}
     next.focus()
    }
    function drawScene(){
