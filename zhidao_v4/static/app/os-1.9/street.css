@@ -23,18 +23,17 @@
 #vtStreet .vtNav button{flex:1;min-width:0;padding:4px;font-size:14px}
 #vtStreet .vtNav b{color:#ffe277;font-size:16px;padding:4px;white-space:nowrap}
 #vtStreet .vtSky{
- position:absolute;inset:0 0 12%;background:url(street.webp) left center/auto 100% no-repeat;transition:background-position .7s,filter .6s;z-index:-2
+ position:absolute;inset:0;background:var(--vt-scene) center/cover no-repeat;transition:background-position .7s,filter .6s;z-index:-2
 }
 #vtStreet .vtSky[data-pos="1"]{background-position:32% center}
 #vtStreet .vtSky[data-pos="2"]{background-position:64% center}
 #vtStreet .vtSky[data-pos="3"]{background-position:93% center}
 #vtStreet .vtSky[data-pos="4"]{background-position:100% center}
-#vtStreet[data-light=morning] .vtSky{filter:sepia(.2) brightness(1.12)}
-#vtStreet[data-light=sunset] .vtSky{filter:sepia(.45) saturate(1.65) brightness(.89)}
-#vtStreet[data-light=night] .vtSky{filter:brightness(.46) saturate(1.45)}
-#vtStreet[data-light=blackout] .vtSky{filter:brightness(.18) grayscale(.86)}
-#vtStreet[data-light=night] .vtSky:after,#vtStreet[data-light=sunset] .vtSky:after{content:"";position:absolute;inset:0;background:linear-gradient(#000544a8,#2756a667,transparent 92%)}
-#vtStreet[data-light=sunset] .vtSky:after{background:linear-gradient(#f8518577,#ff9a4366,transparent)}
+#vtStreet,body.vtMachine{--vt-scene:url(street-day.webp)}
+#vtStreet[data-light=morning],body.vtMachine[data-light=morning]{--vt-scene:url(street-morning.webp)}
+#vtStreet[data-light=sunset],body.vtMachine[data-light=sunset]{--vt-scene:url(street-sunset.webp)}
+#vtStreet[data-light=night],body.vtMachine[data-light=night],#vtStreet[data-light=blackout],body.vtMachine[data-light=blackout]{--vt-scene:url(street-night.webp)}
+#vtStreet[data-light=blackout] .vtSky{filter:brightness(.32) grayscale(.72)}
 #vtStreet .vtStage{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-end;padding-bottom:2cqh;position:relative}
 #vtStreet .vtCab{height:min(95%,110cqw);aspect-ratio:.66;max-width:74%;padding:0;border:0;background:none;box-shadow:none;position:relative;animation:vtArrive .42s ease-out}
 #vtStreet .vtCab:before{content:"";position:absolute;bottom:-3%;left:-22%;width:145%;height:11%;background:radial-gradient(ellipse,#101727c9,transparent 69%)}
@@ -98,7 +97,7 @@
 #vtStreet .vtDots button:after{content:"";background:#031e3f;box-shadow:0 1px 1px #fff7;width:10px;height:10px;border-radius:8px}
 #vtStreet .vtDots button.on:after{background:#ffd55b;width:22px;box-shadow:0 0 9px #ffdd72}
 #vtStreet .vtDots span{position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}
-#vtStreet .vtScroll{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:12px;background:linear-gradient(#032653ae,#011637ec),url(street.webp) center/cover}
+#vtStreet .vtScroll{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:12px;background:linear-gradient(#032653ae,#011637ec),var(--vt-scene) center/cover}
 #vtStreet .vtGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 #vtStreet .vtGrid button,#vtStreet article,.vtPopup{
  background:var(--vt-panel);box-shadow:inset 0 2px 3px #fffa,0 5px 14px #00143d88;color:#fff;
@@ -247,7 +246,7 @@
 
 /* Стеллаж сувенирного киоска. Одна непрерывная доска под каждым рядом. */
 #vtStreet[data-view=shelf] .vtScroll,#vtStreet[data-view=mail] .vtScroll{
- background:linear-gradient(#01234579,#02162bc9),url(street.webp) center/cover
+ background:linear-gradient(#01234579,#02162bc9),var(--vt-scene) center/cover
 }
 #vtStreet[data-view=shelf] .vtScroll>h3{
  margin:14px auto 0;width:fit-content;max-width:100%;padding:6px 19px;
@@ -299,3 +298,39 @@
 #vtStreet .vtViewer:not(:has(canvas))~:is(.vtZoom,.vtHint){display:none}
 #vtStreet .vtZoom{margin-top:6px;font-size:14px}
 #vtStreet .vtRack .vtArt i{font-size:26px}
+
+#vtStreet iframe.vtCounter{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+#vtStreet[data-view=shop] .vtSky{background-position:center 65%}
+body.vtMachine{background:#042146 var(--vt-scene) center center/cover no-repeat fixed;min-height:100dvh}
+body.vtMachine[data-light=blackout]{background-image:linear-gradient(#08031599,#090114d9),var(--vt-scene)}
+.vtMachine .rv19 .art19{height:min(34dvh,225px)}
+.vtMachine #coll19{gap:6px;padding:0 9px}
+.vtMachine #coll19 .pips19{gap:2px}
+.vtMachine #coll19 .pips19 i{width:7px;height:7px}
+.vtMachine #list.noGoods{display:block}
+.vtMachine #list button span{font-size:12px}
+.vtMachine #list .vtPrint canvas{object-fit:contain}
+.vtMachine #count{min-width:16px}
+.vtMachine #store{z-index:1}
+.vtMachine #stage{overflow:hidden}
+.vtMachine #stage canvas{max-height:100%}
+.vtMachine #stage{position:absolute;inset:calc(var(--nav) + 31px) 0 242px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.vtMachine #stage canvas{height:108%;width:auto;max-width:100%;aspect-ratio:auto;object-fit:contain;cursor:pointer;touch-action:none;filter:drop-shadow(0 7px 6px #00102f50)}
+.vtMachine #stage.inspect canvas{height:94%;cursor:grab}
+.vtMachine #stage.compact{top:calc(var(--nav) + 24px);bottom:197px}
+.vtMachine .vtPrint{display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 48% 34%,#52b6de,#125490 58%,#032154);width:100%;height:100%}
+.vtMachine .vtPrint canvas,.vtMachine .vtPrint svg{width:100%;height:100%;object-fit:contain;aspect-ratio:1}
+.vtMachine #sample{position:absolute;inset:0;padding:0 0 8px}
+.vtMachine #sample canvas{object-fit:contain;object-position:center;max-height:96px}
+.vtMachine #big{height:min(36dvh,260px);margin-top:10px}
+.vtMachine #profile{height:112px}
+.vtMachine #list .vtPrint{aspect-ratio:1;height:auto}
+.vtMachine #locker{z-index:4}
+.vtMachine header{z-index:5}
+.vtMachine #coll19{max-width:94%;font-size:13px}
+.vtMachine #word{font-size:14px}
+.vtMachine #title{overflow-wrap:anywhere}
+.vtMachine #list:empty{display:block}
+.vtMachine #waves[hidden]{display:none}
+@media(max-height:746px){.vtMachine #stage{bottom:196px}}
+@media(min-aspect-ratio:114/100) and (min-width:671px){.vtMachine #stage{inset:var(--nav) 41% 12px 0}}

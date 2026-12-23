@@ -82,8 +82,9 @@ window.Street19=(()=>{
  }
  function light(){
   if(!root?.isConnected||!state)return
-  const h=clock()/60
+  const h=clock()/60,prev=root.dataset.light
   root.dataset.light=state.mode==='blackout'?'blackout':h<5.6||h>=19.34?'night':h<9?'morning':h<17?'day':'sunset'
+  if(prev!==root.dataset.light)release?.light?.()
  }
  setInterval(light,30000)
  function cabinetView(mount,id,drop){
@@ -95,11 +96,37 @@ window.Street19=(()=>{
    else release=dispose
   })
  }
+ let fallback=false
+ function counter(){
+  const id=current(),frame=document.createElement('iframe')
+  frame.className='vtCounter';frame.title=types[id][0]
+  root.innerHTML='<div class="vtSky"></div><div class="vtError" role="status"></div>'
+  root.prepend(frame)
+  const items=state.items.filter(i=>i.machine===id&&i.enabled)
+  release=window.StreetCounter19(frame,{
+   id,items,state,selected,name:types[id][1],names:types,art,look,go,
+   light:()=>root.dataset.light,busy:()=>busy,media:()=>classic(true),
+   fallback(){fallback=true;draw()},
+   use(i){
+    selected=i.code;from='shop'
+    if(effects.includes(i.slot))check(false)
+    else go('detail')
+   },
+   async buy(i){
+    selected=i.code
+    const body={code:i.code,price:i.price,day:state.shop_day},id=JSON.stringify(body)
+    if(pending?.id!==id)pending={id,key:'street-'+crypto.randomUUID(),body,buy:true}
+    return commit(true)
+   }
+  })
+ }
  function draw(){
   release?.();release=null
   root.dataset.view=page
+  if(by('home'))by('home').textContent=page==='street'?'‹ Домой':page==='shop'?'‹ Улица':'‹ Назад'
   light()
   const m=current()
+  if(page==='shop'&&!fallback&&window.StreetCounter19)return counter()
   const header='<div class="vtNav">'+button('street','Улица',page==='street'?'on':'')+button('shelf','Полка',page==='shelf'?'on':'')+button('mail','Почта'+(state.mail.length?' · '+state.mail.length:''),page==='mail'?'on':'')+'<b>'+state.stars+' ★</b></div>'
   let html=''
   if(page==='street'){
@@ -219,7 +246,7 @@ window.Street19=(()=>{
   if(!buy&&effects.includes(p.slot))commit()
   else popup(descr,'commit',buy?({memory:'Повернуть ручку',happy:'Нажать кнопку',digital:'Получить диск',zero:'Сканировать пропуск'})[p.machine]:'Подтвердить',buy?'<div class="vtConfirm '+p.machine+'" data-art="'+p.code+'">'+art(p.code)+'</div>':'')
  }
- async function commit(){
+ async function commit(inPlace=false){
   if(busy)return
   const v=version,req=pending
   busy=true
@@ -241,6 +268,11 @@ window.Street19=(()=>{
    const s=await api.street()
    if(v!==version)return
    state=s;pending=null;api.setStars(s.stars);apply()
+   if(inPlace){
+    message('')
+    if(!s.items.some(i=>i.code===code&&i.enabled)){go('street');return}
+    return s
+   }
    draw()
    if(req.legacy)message('Готово')
    else if(req.buy){
@@ -252,6 +284,7 @@ window.Street19=(()=>{
   }catch(e){
    if(v!==version)return
    if(e.status&&e.status<500&&!done)pending=null
+   if(done&&inPlace){pending=null;go('street')}
    message(done?'Изменения сохранены. Обнови витрину.':typeof e.detail==='string'?e.detail:'Нет связи. Повтори запрос.')
    root.querySelector('.vtError').append(button('reload','Обновить'))
   }finally{if(v===version){busy=false;root.removeAttribute('aria-busy')}}
@@ -261,6 +294,7 @@ window.Street19=(()=>{
  function back(){
   if(busy)return true
   if(root?.querySelector('dialog[open]')){root.querySelector('dialog').close();return true}
+  if(release?.back?.())return true
   if(page==='street'){clearView();return false}
   go(page==='detail'?from:page==='legacy'&&legacyData.media?'shop':'street');return true
  }
@@ -272,7 +306,7 @@ window.Street19=(()=>{
   if(action==='media')return classic(true)
   if(action==='original'){clearView();return original()}
   if(action==='open'){
-   if(current()!=='original'&&list.length)return go('shop')
+   if(current()!=='original'&&list.length){selected=null;return go('shop')}
    const gl=document.createElement('canvas').getContext('webgl2')
    if(!gl)return classic()
    gl.getExtension('WEBGL_lose_context')?.loseContext()
@@ -302,7 +336,7 @@ window.Street19=(()=>{
   go(action)
  }
  async function open(host,a,time,shelf,legacy){
-  clearView();list=[];const v=++version
+  fallback=false;clearView();list=[];const v=++version
   api=a;clock=time;original=legacy;busy=false;page='street'
   root=document.createElement('div');root.id='vtStreet';root.textContent='Загружаем улицу…'
   host.replaceChildren(root);root.onclick=click

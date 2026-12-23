@@ -411,6 +411,17 @@ window.StreetModel19=(()=>{
   }
   const dynamic=new Set([...bulbs,...leds,...Object.values(coils),...fillers])
   Goods.batch(T,g,g.children.filter(m=>!dynamic.has(m)&&!m.userData.code))
+  if(c.selected&&!c.drop){
+   const marker=ring(0,0,F+.43,.203,.012,0xffed55,'basic')
+   marker.material.depthWrite=false
+   marker.raycast=()=>{}
+   g.userData.mark=code=>{
+    const slot=slots[code]
+    marker.visible=!!slot
+    if(slot)marker.position.set(slot.x,slot.y,F+.43)
+   }
+   g.userData.mark(c.selected)
+  }
   if(c.drop&&drop)deliver()
   return g
   // Выдача: монета → механизм → товар падает в окно → выезжает крупно.
@@ -537,20 +548,24 @@ window.StreetModel19=(()=>{
   let moving=0,x,y,down,drag=false
   const stop=()=>cancelAnimationFrame(moving)
   canvas.onpointerdown=e=>{
-   if(cab&&!config.pick)return
+   if(cab&&(!config.pick||config.drop))return
    canvas.setPointerCapture(e.pointerId);stop();down=x=e.clientX;y=e.clientY;drag=false
   }
   canvas.onpointermove=e=>{
    if(!canvas.hasPointerCapture(e.pointerId))return
    if(Math.hypot(e.clientX-down,e.clientY-y)>4)drag=true
-   if(drag){
+   if(drag&&!config.swipe){
     obj.rotation.y+=(e.clientX-x)/(cab?94:55)
     obj.rotation.x=Math.max(-.38,Math.min(.48,obj.rotation.x+(e.clientY-y)/140))
     x=e.clientX;y=e.clientY;render()
    }
   }
   canvas.onpointerup=e=>{
-   if(!config.pick||drag||!canvas.hasPointerCapture(e.pointerId))return
+   if(!canvas.hasPointerCapture(e.pointerId))return
+   if(!drag&&config.tap)return config.tap()
+   if(!config.pick||config.drop)return
+   if(config.swipe&&Math.abs(e.clientX-down)>48){config.swipe(Math.sign(down-e.clientX));return}
+   if(drag)return
    const b=canvas.getBoundingClientRect(),ray=new T.Raycaster()
    ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera)
    const hit=ray.intersectObjects(obj.children,true).find(h=>h.object.userData.code||!h.object.material.transparent)
@@ -559,14 +574,17 @@ window.StreetModel19=(()=>{
   }
   // Выдача проигрывается целиком, просмотр товара мягко покачивается и сам затихает.
   const start=performance.now()
+  let collected=0,atTray=false
   function frame(now){
    const passed=Math.max(0,now-start),calm=still()
    let more=false
    if(config.drop){
-    const t=calm?1:Math.min(1,passed/DROP)
+    const pause=.656
+    const t=config.tray&&!calm?collected?Math.min(1,pause+Math.max(0,now-collected)/DROP):Math.min(pause,passed/DROP):calm?1:Math.min(1,passed/DROP)
     glow.intensity=.64-.54*Math.max(0,Math.min(1,(t-.62)/.16))
     obj.userData.animate(t)
-    more=t<1
+    if(config.tray&&!atTray&&t>=pause){atTray=true;config.tray()}
+    more=t<1&&(!atTray||!!collected)
    }else if(cab){
     const t=calm?1:Math.min(1,passed/550)
     obj.rotation.y=base.y-.47*(1-t)**3
@@ -587,6 +605,8 @@ window.StreetModel19=(()=>{
    Goods.release(obj);scene.environment?.dispose()
    canvas.remove();renderer.dispose();renderer.forceContextLoss()
   }
+  dispose.select=code=>{obj.userData.mark?.(code);render()}
+  dispose.collect=()=>{stop();collected=performance.now();frame(collected)}
   if(config.pick)dispose.zoom=near=>{
    stop()
    obj.rotation.set(.018,near?0:base.y,0)
