@@ -135,7 +135,7 @@
         cup.hidden = !pin;
         if (pin) cup.src = pin;
 
-        document.getElementById("pcups19").textContent = cups.earned.length + "/20";
+        document.getElementById("pcups19").textContent = cups.earned.length + "/" + (cups.total || 40);
       }
       paint(worn); choices();
     } catch { if (mine === run) choices(); }

@@ -196,6 +196,9 @@ def meet(conn, season_id: int, offerer: int, acceptor: int) -> dict:
                  (season_id, today, low, high))
     names = {row["id"]: row["display_name"] for row in conn.execute(
         "SELECT id, display_name FROM v4_accounts WHERE id IN (?, ?)", (offerer, acceptor))}
+    from . import cups                       # здесь: cups сам импортирует meet
+    for person in (offerer, acceptor):
+        cups.note_meeting(conn, season_id, person, today)
     # Вирус Протокола передаётся и при встрече (V4_GAMES.md §4.7).
     caught = spread(conn, season_id, offerer, acceptor)
     # Миссия Тайного агента «пожмите руки с целью» засчитывается здесь (§4.12).

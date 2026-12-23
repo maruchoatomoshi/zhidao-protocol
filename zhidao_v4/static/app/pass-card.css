@@ -1,10 +1,12 @@
 .illustration{position:relative;display:block;width:100%;padding-bottom:60.31746%;background-size:202% 304%;background-repeat:no-repeat;overflow:hidden}
 .squad{background-image:url(os-1.9/pass-squad.webp?v=0ec3f85e)}
-.myth{background-image:url(os-1.9/pass-myth.webp?v=6abf1bc4)}
+.sheet0{background-image:url(os-1.9/collection-0.webp?v=c966010a)}
+.sheet1{background-image:url(os-1.9/collection-1.webp?v=ecb0922d)}
+.sheet2{background-image:url(os-1.9/collection-2.webp?v=00ca806f)}
+.sheet3{background-image:url(os-1.9/collection-3.webp?v=1ed139c8)}
+.sheet4{background-image:url(os-1.9/collection-4.webp?v=0e8cca05)}
 .pos0{background-position:.5% .35%}.pos1{background-position:99.5% .35%}.pos2{background-position:.5% 50%}.pos3{background-position:99.5% 50%}.pos4{background-position:.5% 99.65%}.pos5{background-position:99.5% 99.65%}
 .passArt .illustration i{position:absolute;display:block;opacity:0;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#fff7ce;box-shadow:0 0 6px 2px #ffbc54;animation:passrise 4.6s var(--delay) infinite ease-out}
-.passArt .illustration.s11 i{height:18px;width:1px;background:#aeeaff;box-shadow:0 0 3px #00ffd9;animation:passrain 1.4s var(--delay) infinite linear}
-.passArt .illustration.s29 i{background:#ffcf73;box-shadow:0 0 7px 2px #ff5511;width:2px;height:9px}
 .passArt .illustration.s32:after{content:'';position:absolute;left:52%;top:20%;width:8%;height:7%;background:radial-gradient(ellipse,#fffaaf99,transparent 68%);animation:passGlow 3.2s infinite alternate}
 .passArt .mist{position:absolute;bottom:8%;left:-50%;width:165%;height:47%;background:radial-gradient(ellipse at 40% 59%,#bbf1ff44,transparent 46%),radial-gradient(ellipse at 72% 71%,#fff3,transparent 29%);animation:passdrift 13s infinite alternate ease-in-out}
 @keyframes passrise{0%{opacity:0}33%{opacity:.95}100%{opacity:0;transform:translate(16px,-75px) rotate(43deg)}}
@@ -80,3 +82,76 @@
 .passDuo{background-image:url(os-1.9/pass-duo.webp?v=ea3559ef);background-size:100% 201%;background-position:top}
 .passDuo.s34{background-position:bottom}
 .passArt .s34 i{background:#efffff;box-shadow:0 0 6px 2px #e793ff}
+/* Only the large face moves. Keep all light below the player's name. */
+.passArt .collection{--foil:#e3f4ff;--intensity:.23;--cycle:9s;--light:#ffeba2;--cx:72%;--cy:42%;--particle:pcStar;--size:3px}
+.passArt .tier1{--foil:#85ffce;--intensity:.28;--cycle:8s}
+.passArt .tier2{--foil:#69ccff;--intensity:.33;--cycle:7s}
+.passArt .tier3{--foil:#dfa3ff;--intensity:.38;--cycle:6.6s}
+.passArt .tier4{--foil:#ffc452;--intensity:.45;--cycle:6s}
+.passArt .tier5{--foil:#ff959c;--intensity:.53;--cycle:5.4s}
+.passArt .foilBand,.passArt .sceneLight{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.passArt .foilBand{opacity:0;background:linear-gradient(111deg,transparent 28%,var(--foil) 42%,#fff 46%,#96faff 49%,transparent 64%);animation:pcSweep var(--cycle) infinite ease-in-out}
+.passArt :is(.tier3,.tier4,.tier5) .foilBand{background:linear-gradient(114deg,transparent 26%,#7d48ff69 33%,#65eeff94 38%,transparent 41%,var(--foil) 46%,#fffeef 48%,#ffb7faad 52%,transparent 56%,#73ffd753 60%,transparent 68%)}
+.passArt .collection:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at var(--glow,50%) 44%,var(--foil),transparent 46%);opacity:var(--intensity);mix-blend-mode:soft-light}
+.passArt .collection:after{content:"";position:absolute;inset:2px;border-radius:4cqw;border:1px solid var(--foil);opacity:var(--intensity);box-shadow:inset 0 0 9px var(--foil)}
+.passArt .sceneLight{background:radial-gradient(ellipse 30% 44% at var(--cx) var(--cy),var(--light),transparent 78%);opacity:.16;animation:pcPulse 4s ease-in-out infinite alternate}
+.passArt .collection i{width:var(--size);height:var(--size);background:var(--light);box-shadow:0 0 5px currentColor;color:var(--light);animation:var(--particle) var(--speed) var(--delay) linear infinite}
+.passArt :is(.fx-surf,.fx-sunset,.fx-tide){--particle:pcRipple;--cy:69%;--light:#b7ffff}
+.passArt :is(.fx-surf,.fx-sunset,.fx-tide) i{width:6%;height:1px}
+.passArt .fx-sunset{--light:#ffbc61;--cx:60%}
+.passArt .fx-tide{--light:#ccdcff;--cy:28%;--cx:66%}
+.passArt :is(.fx-cloud,.fx-mist,.fx-incense) .sceneLight{background:radial-gradient(ellipse 36% 12% at 40% 55%,#fff9,transparent),radial-gradient(ellipse 46% 16% at 66% 65%,#cffb,transparent);animation:pcFog 10s linear infinite alternate}
+.passArt .fx-cloud{--light:#afffee;--particle:pcFloat}
+.passArt .fx-incense{--particle:passrise;--light:#ffb960}
+.passArt .fx-seal{--light:#ff6846;--cy:64%}
+.passArt .fx-tiger{--light:#ffae34;--cy:40%;--cx:70%}
+.passArt .fx-lantern{--particle:passrise;--light:#ff863e}
+.passArt .fx-lantern i{width:4px;height:6px;border-radius:36%}
+.passArt .fx-court{--light:#ffcc63;--particle:pcPetal}
+.passArt .fx-tram .sceneLight{inset:67% auto auto 0;width:45%;height:2px;background:linear-gradient(90deg,transparent,#98fdff);box-shadow:0 0 7px cyan;animation:pcStreak 5s infinite linear}
+.passArt .fx-rain{--light:#a1ecff;--particle:passrain}
+.passArt .fx-rain i{width:1px;height:18px;animation-duration:1.25s;box-shadow:0 0 2px #9ff}
+.passArt .fx-neon{--light:#ff43d1;--cy:25%;--particle:pcFloat}
+.passArt .fx-neon .sceneLight{animation-duration:1.7s}
+.passArt .fx-bamboo{--particle:pcPetal;--light:#cdf66a}
+.passArt .fx-maple{--particle:pcPetal;--light:#ff6b25}
+.passArt :is(.fx-bamboo,.fx-maple,.fx-court) i{width:7px;height:4px;border-radius:90% 0;box-shadow:0 0 3px #ffca7a88}
+.passArt .fx-orbit{--light:#aaeaff}
+.passArt .fx-orbit .sceneLight{inset:8% 5% auto auto;width:28%;height:1px;background:linear-gradient(90deg,transparent,white);animation:pcMeteor 6s infinite}
+.passArt .fx-stardust{--light:#ed99ff;--cx:60%;--cy:32%}
+.passArt .fx-eclipse{--light:#ffae42;--cx:79%;--cy:20%}
+.passArt .fx-grove{--light:#fdff84;--particle:pcFloat}
+.passArt .fx-melon{--light:#ffc49a;--particle:pcPetal}
+.passArt .fx-snow{--particle:pcSnow;--light:#fff}
+.passArt .fx-quartz{--light:#ffb7fe}
+.passArt .fx-ice{--light:#adfaff;--particle:pcSnow}
+.passArt .fx-prism .sceneLight{background:linear-gradient(22deg,transparent 36%,#ff9e609c,#fdff68b8,#48e3a980,#76e0ff8c,#ac78ff89,transparent 59%);animation:pcFog 6s ease-in-out infinite alternate}
+.passArt :is(.fx-quartz,.fx-prism,.fx-stardust) i{--size:10px;clip-path:polygon(50% 0,60% 41%,100% 50%,60% 59%,50% 100%,40% 59%,0 50%,40% 41%)}
+.passArt .fx-bubbles{--particle:pcFloat;--light:#aefbff}
+.passArt .fx-bubbles i{width:6px;height:6px;background:transparent;border:1px solid #dfffff;box-shadow:inset 1px 1px 1px #fff9}
+.passArt .fx-aurora .sceneLight{background:repeating-linear-gradient(106deg,transparent 8%,#62ffbd9c 16%,#448cf787 19%,transparent 27%);mask-image:linear-gradient(black,transparent 62%);animation:pcFog 7s ease-in-out alternate infinite}
+.passArt .fx-plankton{--light:#a4aaff;--particle:pcFloat}
+.passArt :is(.fx-cinder,.fx-wings,.fx-rebirth){--particle:passrise;--light:#ffae3e}
+.passArt .fx-cinder{--cy:66%;--cx:60%}
+.passArt .fx-wings{--light:#ff6745}
+.passArt .fx-rebirth .sceneLight{animation-duration:1.8s}
+.passArt :is(.fx-cinder,.fx-wings,.fx-rebirth) i{width:2px;height:7px}
+@keyframes pcSweep{0%{transform:translateX(-90%);opacity:0}13%,31%{opacity:var(--intensity)}48%,100%{transform:translateX(96%);opacity:0}}
+@keyframes pcPulse{from{opacity:.04;transform:scale(.9)}to{opacity:.38;transform:scale(1.08)}}
+@keyframes pcStar{0%,48%,100%{opacity:0;transform:scale(.2)}64%{opacity:1;transform:scale(1.15)}}
+@keyframes pcRipple{0%,80%,100%{opacity:0;transform:translateX(-6px) scaleX(.2)}40%{opacity:.9;transform:translateX(8px) scaleX(1)}}
+@keyframes pcFloat{0%,100%{opacity:0}38%{opacity:.86;transform:translate(8px,-20px)}100%{transform:translate(-5px,-60px)}}
+@keyframes pcSnow{0%,100%{opacity:0}30%,69%{opacity:.82}100%{transform:translate(18px,92px)}}
+@keyframes pcPetal{0%,100%{opacity:0}30%{opacity:.86;transform:translate(-14px,20px) rotate(87deg)}100%{transform:translate(12px,80px) rotate(292deg)}}
+@keyframes pcFog{from{opacity:.24;transform:translateX(-24%)}to{opacity:.64;transform:translateX(22%)}}
+@keyframes pcStreak{0%,55%{opacity:0;transform:translateX(-100%)}65%,88%{opacity:.95}100%{opacity:0;transform:translateX(240%)}}
+@keyframes pcMeteor{0%,68%{opacity:0;transform:rotate(-29deg) translateX(90%)}75%{opacity:1}96%,100%{opacity:0;transform:rotate(-29deg) translateX(-190%)}}
+#pass.turned .passArt *,#pass.turned .passArt :after{animation-play-state:paused}
+.still19 #pass,.still19 #pass *,.still19 #pass *:after,.still19 #pass *:before{animation:none!important;transition:none!important}
+.still19 #pass{transform:none!important}
+@media(prefers-reduced-motion:reduce){
+ #pass,#pass *,#pass *:after,#pass *:before{animation:none!important;transition:none!important}
+ #pass{transform:none!important}
+}
+#pass .face-a .holder .idNum{background:#00152c91;color:white;padding:2px 5px;border-radius:5px;line-height:1.2;top:-73%;font-size:max(11px,3cqw)}
+#pass .face-a .holder b{color:white;text-shadow:0 1px 3px #001329,0 1px 8px #001329}
