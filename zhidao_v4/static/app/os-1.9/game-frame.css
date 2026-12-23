@@ -219,6 +219,9 @@ html[data-game-full] :is(#royaleWindow,#agentWindow):is([data-phase=live],[data-
 html[data-game-full] :is(#royaleWindow,#agentWindow):has(.agent-station-holder)>.game-banner{display:none}
 html[data-game-full] :is(#royaleWindow,#agentWindow)>.game-help-row{display:flex;gap:8px;padding:10px 12px 0;flex-wrap:wrap;background:none}
 html[data-game-full] :is(#royaleWindow,#agentWindow)[data-phase=live]>.game-help-row{display:none}
+/* royale.css вешает эти кнопки поверх шапки старого приложения; здесь шапки нет, и они ложились на плашку лобби. */
+html[data-game-full] #royaleWindow>.game-help-row{position:static;padding-bottom:10px}
+html[data-game-full] #royaleWindow:is([data-ry-view=intro],[data-ry-view=question],[data-ry-view=reveal],[data-ry-view=over])>.game-help-row{display:none}
 html[data-game-full] :is(#royaleWindow,#agentWindow)>.spy-body{display:flex;flex-direction:column;padding:10px 12px;gap:10px;background:none}
 html[data-game-full] :is(#royaleWindow,#agentWindow)>.spy-body>*{min-width:0;flex-shrink:0}
 html[data-game-full] :is(#royaleWindow,#agentWindow) :is(.capture-actions,.game-actionbar){display:flex;gap:8px;flex-wrap:wrap}
