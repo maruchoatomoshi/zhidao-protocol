@@ -70,6 +70,9 @@ window.Street19=(()=>{
  async function restore(a){
   reset()
   if(!a.sid())return
+  // Открытая улица показывает товары прежнего сезона: собираем её заново.
+  if(root?.isConnected&&root.offsetParent)return open(root.parentElement,api,clock,false,original)
+  root?.remove()
   const v=version
   try{const s=await a.street();if(version===v){state=s;apply(true)}}catch{}
  }
@@ -80,7 +83,7 @@ window.Street19=(()=>{
  }
  setInterval(light,30000)
  function cabinetView(mount,id,drop){
-  const config={id,brand:types[id][0],zh:types[id][3],drop,items:state.items.filter(i=>i.machine===id&&i.enabled)}
+  const config={id,drop,light:root.dataset.light,items:state.items.filter(i=>i.machine===id&&i.enabled)}
   if(page==='shop'&&!drop)config.pick=code=>{selected=code;from='shop';go('detail')}
   window.StreetModel19?.(mount,config,dispose=>{
    if(!mount.isConnected)return dispose()

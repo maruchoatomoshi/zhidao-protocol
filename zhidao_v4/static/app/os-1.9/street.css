@@ -235,6 +235,6 @@
 @media(max-height:510px){#vtStreet .vtBase p,#vtStreet .vtDots{display:none}#vtStreet .vtBase h2{font-size:15px}}
 #vtStreet .vtCab:has(canvas) .vtBox{visibility:hidden}
 #vtStreet .vtCab canvas{position:absolute;height:115%;width:auto;top:-8%;left:50%;transform:translateX(-50%);pointer-events:none}
-#vtStreet .vtViewer canvas{width:min(100%,33cqh,270px);height:auto;touch-action:none;cursor:grab;display:block;margin:auto;filter:drop-shadow(0 9px 5px #0006)}
+#vtStreet .vtViewer canvas{width:min(100%,46cqh,340px);height:auto;touch-action:none;cursor:grab;display:block;margin:auto;filter:drop-shadow(0 9px 5px #0006)}
 #vtStreet .vtViewer:not(:has(canvas))+.vtHint,#vtStreet .vtViewer:has(canvas)+.vtDrop{display:none}
 #vtStreet .vtViewer canvas:active{cursor:grabbing}
