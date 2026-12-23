@@ -1,29 +1,157 @@
-/* Карточка участника в «Личном пропуске» ZHIDAO OS. */
-.pc19{width:min(100%,300px);margin:20px auto 4px;perspective:1100px}
-.pc19-card{position:relative;width:100%;aspect-ratio:320/500;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.2,.5,1);cursor:pointer;touch-action:pan-y;outline-offset:6px}
-.pc19-side{position:absolute;inset:0;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 12px 26px #000a}
-.pc19-side.back{transform:rotateY(180deg)}
-.pc19-side canvas{position:absolute;inset:0;width:100%;height:100%}
-.pc19-side::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.5;background:linear-gradient(115deg,transparent 30%,#9ff8 44%,#fffc 50%,#ffc8 56%,transparent 68%) var(--fx,50%) var(--fy,50%)/260% 260%}
-.pc19-in{position:relative;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:28px 26px 34px;text-shadow:0 1px 4px #000c}
-.pc19-brand{font:600 15px/1.3 cond,sans-serif;letter-spacing:.16em;padding:3px 12px;border-radius:12px;background:#0006}
-.pc19-brand small{display:block;font:11px/1.4 cn,sans-serif;letter-spacing:.25em}
-.pc19-medal{margin-top:12px;width:104px;height:104px;flex:none;border-radius:50%;padding:6px;box-sizing:border-box;background:conic-gradient(#fff1b0,#c8902c,#fff6cf,#a8721c,#fff1b0);box-shadow:0 0 0 3px #0006,0 6px 18px #0009}
-.pc19-medal img{width:100%;height:100%;border-radius:50%;background:radial-gradient(#fff,#bfe6ff)}
-.pc19-cup{position:absolute;right:20px;top:128px;width:58px;height:58px;filter:drop-shadow(0 4px 6px #000a)}
-.card19 .pc19 h2{margin:8px 0 2px;font:600 26px/1.15 cond,cn,sans-serif;max-width:100%;overflow-wrap:anywhere}
-.card19 .pc19 strong{display:block;font:13px/1.3 sans-serif;padding:3px 12px;border-radius:99px;background:#0007;border:1px solid #fff6}
-.pc19-stats{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:14px;background:#0009;border:1px solid #fff5}
-.pc19-stats span{padding:6px 2px;font:11px/1.3 sans-serif}
-.pc19-stats b{display:block;font:600 22px/1.2 cond,sans-serif}
-.pc19-foot{margin-top:8px;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font:11px/1.3 ui-monospace,monospace;letter-spacing:.08em;text-align:left}
-.pc19-foot small{overflow-wrap:anywhere}
-.pc19-foot i{flex:none;width:36px;height:36px;border-radius:8px;background:#c21e2b;border:2px solid #ffd8c0;display:grid;place-items:center;font:normal 700 13px/1.05 cn,serif;text-align:center;transform:rotate(-6deg)}
-.pc19-say{margin:auto 0;width:100%;box-sizing:border-box;padding:18px 12px;border-radius:18px;background:#0009;border:1px solid #fff5}
-.pc19-say b{display:block;font:700 26px/1.35 cn,serif}
-.pc19-say small{display:block;margin-top:6px;font:13px/1.4 sans-serif}
-.pc19-skins{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
-.card19 .pc19-skins button{min-height:44px;border-radius:14px;border:1px solid #8fdcff88;background:#0a2f5fcc;color:#eaf8ff;font:13px/1.25 sans-serif;padding:5px 6px;text-decoration:none}
-.card19 .pc19-skins button[aria-pressed=true]{background:#ffd45a;border-color:#ffd45a;color:#2a1c00;text-shadow:none;font-weight:700}
-.card19 .pc19-skins button small{display:block;font-size:11px}
-@media(prefers-reduced-motion:reduce){.pc19-card{transition:none}}
+.illustration{position:relative;display:block;width:100%;padding-bottom:60.31746%;background-size:202% 304%;background-repeat:no-repeat;overflow:hidden}
+.squad{background-image:url(os-1.9/pass-squad.webp?v=0ec3f85e)}
+.sheet0{background-image:url(os-1.9/collection-0.webp?v=c966010a)}
+.sheet1{background-image:url(os-1.9/collection-1.webp?v=ecb0922d)}
+.sheet2{background-image:url(os-1.9/collection-2.webp?v=00ca806f)}
+.sheet3{background-image:url(os-1.9/collection-3.webp?v=1ed139c8)}
+.sheet4{background-image:url(os-1.9/collection-4.webp?v=0e8cca05)}
+.pos0{background-position:.5% .35%}.pos1{background-position:99.5% .35%}.pos2{background-position:.5% 50%}.pos3{background-position:99.5% 50%}.pos4{background-position:.5% 99.65%}.pos5{background-position:99.5% 99.65%}
+.passArt .illustration i{position:absolute;display:block;opacity:0;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#fff7ce;box-shadow:0 0 6px 2px #ffbc54;animation:passrise 4.6s var(--delay) infinite ease-out}
+.passArt .illustration.s32:after{content:'';position:absolute;left:52%;top:20%;width:8%;height:7%;background:radial-gradient(ellipse,#fffaaf99,transparent 68%);animation:passGlow 3.2s infinite alternate}
+.passArt .mist{position:absolute;bottom:8%;left:-50%;width:165%;height:47%;background:radial-gradient(ellipse at 40% 59%,#bbf1ff44,transparent 46%),radial-gradient(ellipse at 72% 71%,#fff3,transparent 29%);animation:passdrift 13s infinite alternate ease-in-out}
+@keyframes passrise{0%{opacity:0}33%{opacity:.95}100%{opacity:0;transform:translate(16px,-75px) rotate(43deg)}}
+@keyframes passrain{30%{opacity:.55}100%{transform:translate(-10px,105px);opacity:0}}
+@keyframes passGlow{from{opacity:.1}to{opacity:1}}
+@keyframes passdrift{to{transform:translateX(35%)}}
+#sheet[data-window=profile] #content{display:block;overflow-y:auto}
+.passArt,.passArt:after{position:absolute;display:block;top:0;bottom:0;left:0;right:0;pointer-events:none}
+.passArt .illustration,.passArt>svg{width:100%;height:100%;padding:0}
+.passArt:after{content:"";background:linear-gradient(90deg,#031328bb,transparent 73%),linear-gradient(0deg,#001229cf,transparent 44%,transparent 75%,#00102288)}
+#pass .face-a{border:2px solid var(--color,#8cdfff);box-shadow:0 3px 9px #0009}
+#pass .face-a .art{top:23%;left:6%;width:18%}
+#pass .face-a .holder{left:6%;top:56%;gap:calc(.4 * 1cqw);max-width:85%;text-shadow:0 2px 4px #001226}
+#pass .face-a .holder b{font:700 calc(6.3 * 1cqw)/1.2 pt,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#pass .face-a .holder>span{color:#fff0bd;font-size:calc(2.9 * 1cqw);text-transform:uppercase}
+#pass .holder .idNum{position:absolute;top:-65%;left:calc(22 * 1cqw);color:white;white-space:nowrap;font-size:calc(3 * 1cqw)}
+#pass .brand small{background:#0010259c;padding:calc(1.1 * 1cqw) calc(2 * 1cqw);border-radius:calc(1.2 * 1cqw);letter-spacing:calc(.1 * 1cqw)}
+#pass .serial{bottom:4%;font-size:calc(3 * 1cqw)}
+#pass .serial>span:first-of-type{max-width:61%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pass .foil{font-size:calc(5 * 1cqw);height:calc(8 * 1cqw);width:calc(10 * 1cqw)}
+.seasonStats{display:grid;position:absolute;top:9%;left:6%;width:88%;height:82%;align-content:space-between;text-align:left}
+.seasonStats strong{font-size:calc(5 * 1cqw)}.seasonStats>span{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:calc(3.4 * 1cqw)}
+.seasonStats b{display:block;color:#ffdf8e;font-size:calc(5.5 * 1cqw)}
+.seasonStats small,.seasonStats em{font:600 calc(3.8 * 1cqw) pt,Arial;color:#bfffff}.seasonStats em{text-align:center}
+.passButtons{display:flex;margin:8px 0 12px}
+.passButtons button+button{margin-left:7px}
+.passButtons button,.applyLook,#myAccount{flex:1;min-height:43px;border-radius:12px;background:var(--glass);border:1px solid #81ccff;box-shadow:inset 0 1px 3px #d8ffff78;font:700 14px pt,Arial;color:white}
+#myAccount,.applyLook{width:100%;margin-bottom:9px}
+#covers{padding:12px;background:#021b39cf;border:1px solid #69c4ff80;border-radius:15px;margin-bottom:12px}
+#covers p,#passNote{font:14px pt,Arial;color:#bdeaff;margin:6px 0 12px}
+#passNote:empty{display:none}
+.applyLook:not(:disabled),.passButtons [aria-pressed=true]{background:linear-gradient(#ffe69e,#f4b548);color:#16243a;border-color:#ffd79f}
+.applyLook:disabled,.passButtons button:disabled{opacity:.62}
+.coversGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.coversGrid button{background:#10335a;overflow:hidden;padding:0 0 5px;border:1px solid #619cbc;border-radius:10px;color:white;font-size:13px}
+.coversGrid button[aria-pressed=true]{border:2px solid #ffdb79}
+.coversGrid svg{width:100%;height:auto;display:block}
+.coversGrid button>span,.coversGrid small{display:block}.coversGrid small{color:#a1e5ff}
+@media(prefers-reduced-motion:reduce){#pass .faces{transition:none}}
+
+#sheet[data-window=profile] .face{transform-style:flat}
+#sheet[data-window=profile] .brand i,#pass .face-a .holder>span,#pass .serial,#pass .holder .idNum,.coversGrid small{font-size:max(11px,3cqw)}
+#pass .face-a .holder{width:86%;grid-template-columns:minmax(0,1fr)}
+#pass .face-a .holder>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pass .passArt canvas{width:100%;height:100%}
+#pass .passArt .illustration{padding:0}
+#covers{text-align:center}
+#covers .passButtons button{font-size:14px}
+#myAccount{margin-top:10px}
+#travel19{margin:auto;padding:0;width:min(100vw,530px);height:100dvh;max-height:100dvh;max-width:100vw;border:0;background:#05263c}
+#travel19 iframe{width:100%;height:100%;display:block;border:0}
+#travel19::backdrop{background:#001126ae}
+.still19 #pass *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){#pass *{animation:none!important;transition:none!important}}
+#passport19 #pcard19{position:relative;border-radius:16px;overflow:hidden;padding:12px 8px}
+#pcard19 canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#pcard19 .pc19-cup{width:42px;height:42px}
+#pcard19 h2{margin:4px 0;font-size:21px}
+#pcard19 #serial19{margin:4px 0;color:white}
+.pc19-stats{display:flex;justify-content:space-around;background:#001c38bf;border-radius:12px;padding:6px}
+.pc19-stats b{display:block}
+.pc19-title{margin-bottom:12px;font-size:18px}
+.pc19-skins{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px}
+.pc19-skins:empty{display:none}
+.card19 .pc19-skins button{position:relative;display:block;min-height:48px;border-radius:12px;border:1px solid #aadeed50;background:#0d3557;color:white;font:600 14px/1.25 cond,sans-serif;padding:5px 3px 5px 29px;text-decoration:none}
+.pc19-skins button::before{content:"";position:absolute;top:7px;bottom:7px;left:7px;width:18px;border:1px solid #fff9;border-radius:5px;background:linear-gradient(140deg,#8bfec4,#11856d,#033a30)}
+.pc19-skins [data-skin=lantern]::before{background:linear-gradient(140deg,#ffcd75,#f44730,#750629)}
+.pc19-skins [data-skin=orbit]::before{background:linear-gradient(140deg,#98fbff,#7e53fb,#180857)}
+.pc19-skins [data-skin=wave]::before{background:linear-gradient(160deg,#ffe19a,#ff9678 48%,#23bfde 50%,#024781)}
+.card19 .pc19-skins button[aria-pressed=true]{background:#dffaff;border-color:white;color:#073561;text-shadow:none;opacity:1}
+.card19 .pc19-skins button[data-sure]{background:#ffdb7e;color:#442206;text-shadow:none}
+.card19 .pc19-skins button small{display:block;font:11px/1.35 sans-serif}
+.passDuo{background-image:url(os-1.9/pass-duo.webp?v=ea3559ef);background-size:100% 201%;background-position:top}
+.passDuo.s34{background-position:bottom}
+.passArt .s34 i{background:#efffff;box-shadow:0 0 6px 2px #e793ff}
+/* Only the large face moves. Keep all light below the player's name. */
+.passArt .collection{--foil:#e3f4ff;--intensity:.23;--cycle:9s;--light:#ffeba2;--cx:72%;--cy:42%;--particle:pcStar;--size:3px}
+.passArt .tier1{--foil:#85ffce;--intensity:.28;--cycle:8s}
+.passArt .tier2{--foil:#69ccff;--intensity:.33;--cycle:7s}
+.passArt .tier3{--foil:#dfa3ff;--intensity:.38;--cycle:6.6s}
+.passArt .tier4{--foil:#ffc452;--intensity:.45;--cycle:6s}
+.passArt .tier5{--foil:#ff959c;--intensity:.53;--cycle:5.4s}
+.passArt .foilBand,.passArt .sceneLight{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.passArt .foilBand{opacity:0;background:linear-gradient(111deg,transparent 28%,var(--foil) 42%,#fff 46%,#96faff 49%,transparent 64%);animation:pcSweep var(--cycle) infinite ease-in-out}
+.passArt :is(.tier3,.tier4,.tier5) .foilBand{background:linear-gradient(114deg,transparent 26%,#7d48ff69 33%,#65eeff94 38%,transparent 41%,var(--foil) 46%,#fffeef 48%,#ffb7faad 52%,transparent 56%,#73ffd753 60%,transparent 68%)}
+.passArt .collection:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at var(--glow,50%) 44%,var(--foil),transparent 46%);opacity:var(--intensity);mix-blend-mode:soft-light}
+.passArt .collection:after{content:"";position:absolute;inset:2px;border-radius:4cqw;border:1px solid var(--foil);opacity:var(--intensity);box-shadow:inset 0 0 9px var(--foil)}
+.passArt .sceneLight{background:radial-gradient(ellipse 30% 44% at var(--cx) var(--cy),var(--light),transparent 78%);opacity:.16;animation:pcPulse 4s ease-in-out infinite alternate}
+.passArt .collection i{width:var(--size);height:var(--size);background:var(--light);box-shadow:0 0 5px currentColor;color:var(--light);animation:var(--particle) var(--speed) var(--delay) linear infinite}
+.passArt :is(.fx-surf,.fx-sunset,.fx-tide){--particle:pcRipple;--cy:69%;--light:#b7ffff}
+.passArt :is(.fx-surf,.fx-sunset,.fx-tide) i{width:6%;height:1px}
+.passArt .fx-sunset{--light:#ffbc61;--cx:60%}
+.passArt .fx-tide{--light:#ccdcff;--cy:28%;--cx:66%}
+.passArt :is(.fx-cloud,.fx-mist,.fx-incense) .sceneLight{background:radial-gradient(ellipse 36% 12% at 40% 55%,#fff9,transparent),radial-gradient(ellipse 46% 16% at 66% 65%,#cffb,transparent);animation:pcFog 10s linear infinite alternate}
+.passArt .fx-cloud{--light:#afffee;--particle:pcFloat}
+.passArt .fx-incense{--particle:passrise;--light:#ffb960}
+.passArt .fx-seal{--light:#ff6846;--cy:64%}
+.passArt .fx-tiger{--light:#ffae34;--cy:40%;--cx:70%}
+.passArt .fx-lantern{--particle:passrise;--light:#ff863e}
+.passArt .fx-lantern i{width:4px;height:6px;border-radius:36%}
+.passArt .fx-court{--light:#ffcc63;--particle:pcPetal}
+.passArt .fx-tram .sceneLight{inset:67% auto auto 0;width:45%;height:2px;background:linear-gradient(90deg,transparent,#98fdff);box-shadow:0 0 7px cyan;animation:pcStreak 5s infinite linear}
+.passArt .fx-rain{--light:#a1ecff;--particle:passrain}
+.passArt .fx-rain i{width:1px;height:18px;animation-duration:1.25s;box-shadow:0 0 2px #9ff}
+.passArt .fx-neon{--light:#ff43d1;--cy:25%;--particle:pcFloat}
+.passArt .fx-neon .sceneLight{animation-duration:1.7s}
+.passArt .fx-bamboo{--particle:pcPetal;--light:#cdf66a}
+.passArt .fx-maple{--particle:pcPetal;--light:#ff6b25}
+.passArt :is(.fx-bamboo,.fx-maple,.fx-court) i{width:7px;height:4px;border-radius:90% 0;box-shadow:0 0 3px #ffca7a88}
+.passArt .fx-orbit{--light:#aaeaff}
+.passArt .fx-orbit .sceneLight{inset:8% 5% auto auto;width:28%;height:1px;background:linear-gradient(90deg,transparent,white);animation:pcMeteor 6s infinite}
+.passArt .fx-stardust{--light:#ed99ff;--cx:60%;--cy:32%}
+.passArt .fx-eclipse{--light:#ffae42;--cx:79%;--cy:20%}
+.passArt .fx-grove{--light:#fdff84;--particle:pcFloat}
+.passArt .fx-melon{--light:#ffc49a;--particle:pcPetal}
+.passArt .fx-snow{--particle:pcSnow;--light:#fff}
+.passArt .fx-quartz{--light:#ffb7fe}
+.passArt .fx-ice{--light:#adfaff;--particle:pcSnow}
+.passArt .fx-prism .sceneLight{background:linear-gradient(22deg,transparent 36%,#ff9e609c,#fdff68b8,#48e3a980,#76e0ff8c,#ac78ff89,transparent 59%);animation:pcFog 6s ease-in-out infinite alternate}
+.passArt :is(.fx-quartz,.fx-prism,.fx-stardust) i{--size:10px;clip-path:polygon(50% 0,60% 41%,100% 50%,60% 59%,50% 100%,40% 59%,0 50%,40% 41%)}
+.passArt .fx-bubbles{--particle:pcFloat;--light:#aefbff}
+.passArt .fx-bubbles i{width:6px;height:6px;background:transparent;border:1px solid #dfffff;box-shadow:inset 1px 1px 1px #fff9}
+.passArt .fx-aurora .sceneLight{background:repeating-linear-gradient(106deg,transparent 8%,#62ffbd9c 16%,#448cf787 19%,transparent 27%);mask-image:linear-gradient(black,transparent 62%);animation:pcFog 7s ease-in-out alternate infinite}
+.passArt .fx-plankton{--light:#a4aaff;--particle:pcFloat}
+.passArt :is(.fx-cinder,.fx-wings,.fx-rebirth){--particle:passrise;--light:#ffae3e}
+.passArt .fx-cinder{--cy:66%;--cx:60%}
+.passArt .fx-wings{--light:#ff6745}
+.passArt .fx-rebirth .sceneLight{animation-duration:1.8s}
+.passArt :is(.fx-cinder,.fx-wings,.fx-rebirth) i{width:2px;height:7px}
+@keyframes pcSweep{0%{transform:translateX(-90%);opacity:0}13%,31%{opacity:var(--intensity)}48%,100%{transform:translateX(96%);opacity:0}}
+@keyframes pcPulse{from{opacity:.04;transform:scale(.9)}to{opacity:.38;transform:scale(1.08)}}
+@keyframes pcStar{0%,48%,100%{opacity:0;transform:scale(.2)}64%{opacity:1;transform:scale(1.15)}}
+@keyframes pcRipple{0%,80%,100%{opacity:0;transform:translateX(-6px) scaleX(.2)}40%{opacity:.9;transform:translateX(8px) scaleX(1)}}
+@keyframes pcFloat{0%,100%{opacity:0}38%{opacity:.86;transform:translate(8px,-20px)}100%{transform:translate(-5px,-60px)}}
+@keyframes pcSnow{0%,100%{opacity:0}30%,69%{opacity:.82}100%{transform:translate(18px,92px)}}
+@keyframes pcPetal{0%,100%{opacity:0}30%{opacity:.86;transform:translate(-14px,20px) rotate(87deg)}100%{transform:translate(12px,80px) rotate(292deg)}}
+@keyframes pcFog{from{opacity:.24;transform:translateX(-24%)}to{opacity:.64;transform:translateX(22%)}}
+@keyframes pcStreak{0%,55%{opacity:0;transform:translateX(-100%)}65%,88%{opacity:.95}100%{opacity:0;transform:translateX(240%)}}
+@keyframes pcMeteor{0%,68%{opacity:0;transform:rotate(-29deg) translateX(90%)}75%{opacity:1}96%,100%{opacity:0;transform:rotate(-29deg) translateX(-190%)}}
+#pass.turned .passArt *,#pass.turned .passArt :after{animation-play-state:paused}
+.still19 #pass,.still19 #pass *,.still19 #pass *:after,.still19 #pass *:before{animation:none!important;transition:none!important}
+.still19 #pass{transform:none!important}
+@media(prefers-reduced-motion:reduce){
+ #pass,#pass *,#pass *:after,#pass *:before{animation:none!important;transition:none!important}
+ #pass{transform:none!important}
+}
+#pass .face-a .holder .idNum{background:#00152c91;color:white;padding:2px 5px;border-radius:5px;line-height:1.2;top:-73%;font-size:max(11px,3cqw)}
+#pass .face-a .holder b{color:white;text-shadow:0 1px 3px #001329,0 1px 8px #001329}

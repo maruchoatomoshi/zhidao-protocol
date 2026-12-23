@@ -66,18 +66,8 @@
   if (!card) return;
   const skins = document.getElementById("pskins19"), dialog = document.getElementById("passport19");
   const NAMES = { jade: "Нефритовый", lantern: "Фонари", orbit: "Орбита", wave: "Южное море" };
-  const PHRASES = [["很高兴认识你！", "Hěn gāoxìng rènshi nǐ!", "Рад знакомству!"], ["加油！", "Jiāyóu!", "Давай, у тебя получится!"],
-    ["这个多少钱？", "Zhège duōshao qián?", "Сколько это стоит?"], ["请再说一遍。", "Qǐng zài shuō yí biàn.", "Повторите, пожалуйста."],
-    ["我们一起去吧！", "Wǒmen yìqǐ qù ba!", "Пойдём вместе!"], ["太好吃了！", "Tài hǎochī le!", "Очень вкусно!"], ["明天见！", "Míngtiān jiàn!", "До завтра!"]];
-  let worn = "jade", data = null, turn = 0, down = null, busy = false, run = 0;
-
-  function paint(code) { card.querySelectorAll("canvas").forEach((c) => window.PassCards.art(c, code)); }
-  function pose(rx = 0, ry = 0) { card.style.transform = `rotateX(${rx}deg) rotateY(${turn + ry}deg)`; }
-  function phrase() {
-    const p = PHRASES[Math.floor(Date.now() / 864e5) % PHRASES.length], say = card.querySelector(".pc19-say");
-    [say.children[0].textContent, say.children[1].textContent, say.children[2].textContent] = p;
-  }
-
+  let worn = "jade", data = null, busy = false, run = 0;
+  function paint(code) { window.PassCards.art(card.querySelector("canvas"), code); }
   function choices() {
     skins.replaceChildren();
     if (!data) return;
@@ -86,20 +76,24 @@
       const owned = code === "jade" || data.cosmetics.some((v) => v.code === item);
       if (!owned && !offer) continue;
       const b = document.createElement("button"), sub = document.createElement("small");
-      b.type = "button"; b.textContent = NAMES[code]; b.setAttribute("aria-pressed", String(code === worn));
-      sub.textContent = code === worn ? "Надета" : owned ? "Надеть" : offer.remaining > 0 ? "Купить · " + offer.price + "★" : "Завтра";
+      b.dataset.skin = code; b.type = "button"; b.textContent = NAMES[code]; b.setAttribute("aria-pressed", String(code === worn));
+      sub.textContent = code === worn ? "Надета" : owned ? "Надеть" : offer.remaining > 0 ? "Примерить · " + offer.price + "★" : "Завтра";
       b.append(sub);
       b.disabled = busy || code === worn || (!owned && offer.remaining <= 0);
-      b.onclick = () => (owned ? wear(code) : preview(code, offer, b, sub));
+      b.onclick = () => (owned ? wear(code) : preview(code, offer, b));
       skins.append(b);
     }
   }
   // Первое нажатие — примерка, второе — покупка: случайным тапом звёзды не тратятся.
-  function preview(code, offer, button, label) {
+  function preview(code, offer, button) {
     if (button.dataset.sure) return buy(code, offer);
     choices();
-    const again = [...skins.children].find((b) => b.firstChild.textContent === NAMES[code]);
-    again.dataset.sure = "1"; again.lastChild.textContent = "Ещё раз — купить · " + offer.price + "★";
+    const cancel = skins.querySelector('[aria-pressed="true"]');
+    cancel.disabled = false;
+    cancel.lastChild.textContent = "Отменить примерку";
+    cancel.onclick = () => { paint(worn); choices(); };
+    const again = [...skins.children].find((b) => b.dataset.skin === code);
+    again.dataset.sure = "1"; again.focus({preventScroll:true}); again.lastChild.textContent = "Купить за " + offer.price + "★";
     paint(code);
   }
   async function act(job) {
@@ -119,7 +113,7 @@
   });
 
   function reset() {
-    run++; data = null; worn = "jade"; turn = 0; pose(); paint(worn); choices();
+    run++; data = null; worn = "jade"; paint(worn); choices();
     document.getElementById("rep19").textContent = document.getElementById("points19").textContent = "—";
     document.getElementById("pcups19").textContent = "—";
     card.querySelector(".pc19-cup").hidden = true;
@@ -134,22 +128,22 @@
       data = state;
       worn = state.equipped.card ? state.equipped.card.slice(5) : "jade";
       if (!(worn in NAMES)) worn = "jade";
-      if (cups) document.getElementById("pcups19").textContent = cups.earned.length + "/" + (cups.total || 40);
+
+      if (cups) {
+        const pin = shop.pinnedCup(cups);
+        const cup = card.querySelector(".pc19-cup");
+        cup.hidden = !pin;
+        if (pin) cup.src = pin;
+
+        document.getElementById("pcups19").textContent = cups.earned.length + "/" + (cups.total || 40);
+      }
       paint(worn); choices();
     } catch { if (mine === run) choices(); }
   }
 
-  card.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
-  card.addEventListener("pointermove", (e) => {
-    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    card.style.setProperty("--fx", x * 100 + "%"); card.style.setProperty("--fy", y * 100 + "%");
-    pose((0.5 - y) * 12, (x - 0.5) * 14);
+  dialog.addEventListener("close", () => {
+    paint(worn); choices();
+    window.dispatchEvent(new Event("passport-refresh"));
   });
-  card.addEventListener("pointerup", (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) turn += 180; down = null; pose(); });
-  card.addEventListener("pointerleave", () => pose());
-  card.addEventListener("pointercancel", () => { down = null; pose(); });
-  card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn += 180; pose(); } });
-  dialog.addEventListener("close", () => { turn = 0; pose(); paint(worn); choices(); });
-  phrase(); paint(worn);
   window.PassCard = { sync, reset };
 }());

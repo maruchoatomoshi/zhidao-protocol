@@ -323,22 +323,176 @@ const arc='<svg class="weave" viewBox="0 0 360 225" preserveAspectRatio="none" a
 const badge=(num=symbol)=>'<span class="crest crest'+num+'"><img alt="" src="'+insignia[num][3]+'"></span>'
 function phrase(){let [place,han,pinyin,ru]=expressions[word];return '<div class="phrase"><div class="place"><span>随身汉语</span>'+place+'　0'+(word+1)+'/06</div><strong lang="zh-Hans">'+han+'</strong><b>'+pinyin+'</b><div>'+ru+'</div></div>'}
 const turnIcon='<svg viewBox="0 0 24 24"><path d="M7 8H4l3-4M4 8c4-4 16-3 16 4s-12 8-16 3M16 16h4l-2 4"/></svg>'
+const passportUI=(()=>{
+const rules=[["level", 1], ["arrival", 1], ["level", 5], ["level", 3], ["talk", 1], ["level", 10], ["visit", 1], ["daily", 4], ["medals", 8], ["level", 2], ["cases", 1], ["secret", 1], ["daily", 1], ["level", 4], ["daily", 12], ["medals", 1], ["level", 7], ["daily", 18], ["level", 1], ["buy", 1], ["medals", 6], ["buys", 1], ["level", 6], ["medals", 10], ["daily", 3], ["level", 8], ["events", 4], ["daily", 6], ["level", 9], ["secret", 3], ["operator", 1], ["architect", 1], ["alpha", 1], ["tianhao", 1], ["asya", 1]]
+const sets=['Хайнань','Мифы Китая','Древний Китай','Кибергород','Природа','Космос','Панда','Кристалл','Глубина','Феникс','Команда']
+const titles='Нефритовый берег|Закат в Санье|Лунный прилив|Страж облаков|Красная печать|Императорский тигр|Тихий храм|Алые фонари|Запретный город|Синий час|Неоновый дождь|Полночь|Бамбуковая роща|Горы в дымке|Осенний лес|Орбита|Туманность|Затмение|Баобао|Сладкая дыня|Снежная панда|Кварц|Ледник|Солнечная призма|Синий кит|Полярное море|Море звёзд|Первое пламя|Багряные крылья|Возрождение|Вожатый|Архитектор|Альфабосс|Архив Тяньхао|Сад Аси'.split('|')
+const rare=['Обычная','Необычная','Редкая','Эпическая','Легендарная','Мифическая','Эксклюзивная']
+const rarity=[0,1,3,2,2,4,2,2,4,1,2,5,1,2,4,1,3,4,0,2,3,1,3,4,1,3,4,2,4,5,6,6,6,6,6]
+// One scene per cover. The gallery uses the same atlas without motion layers.
+const scenes=[
+ 'surf','sunset','tide', 'cloud','seal','tiger',
+ 'incense','lantern','court', 'tram','rain','neon',
+ 'bamboo','mist','maple', 'orbit','stardust','eclipse',
+ 'grove','melon','snow', 'quartz','ice','prism',
+ 'bubbles','aurora','plankton', 'cinder','wings','rebirth'
+]
+function illustration(i){
+ const sheet=i<30?'collection sheet'+Math.floor(i/6)+' pos'+i%6:
+  i<33?'squad pos'+[0,1,3][i-30]:'passDuo'
+ return '<span aria-hidden="true" class="illustration '+sheet+' s'+i+'"></span>'
+}
+function sparkle(card,i){
+ const layer=card.firstChild
+ if(i>=30){
+  card.classList.add('staff')
+  if(i!==32)add(layer,'span','','mist')
+ }
+ const scene=scenes[i]||'staff'
+ layer.classList.add('fx-'+scene,'tier'+rarity[i])
+ if(i<30){
+  add(layer,'span','','foilBand')
+  add(layer,'span','','sceneLight')
+ }
+ const water=i<3, falling=[10,14,20,22].includes(i)
+ const count=i>=30?16:i===10?18:7+rarity[i]
+ for(let j=0;j<count;j++){
+  const spark=add(layer,'i')
+  const x=12+(j*37+i*23)%84
+  const y=water?65+(j*13)%30:falling?(j*17)%82:12+(j*23+i*7)%84
+  spark.style.setProperty('--x',x+'%')
+  spark.style.setProperty('--y',y+'%')
+  spark.style.setProperty('--delay',-(j*.87+i*.31)+'s')
+  spark.style.setProperty('--speed',3+(j*7+i)%12/4+'s')
+ }
+}
+ function reason(i){
+  const [key,n]=rules[i]
+  if(['arrival','talk','visit','events','buy'].includes(key))return 'Печати событий пока недоступны'
+  return {level:'Уровень '+n,daily:'Печати за китайский · нужно '+n,events:'Собери все четыре печати событий',medals:'Собери медали · нужно '+n,secret:'Секретные медали · нужно '+n,buy:'Печать «Первая покупка»',buys:'Сделай покупку в магазине',cases:'Открой первый кейс',arrival:'Печать «Прилёт в Китай»',talk:'Печать «Первый разговор»',visit:'Печать «На экскурсии»',operator:'Только для вожатого',alpha:'Личная карта МЮ',tianhao:'Личная карта Тяньхао',asya:'Личная карта Аси',architect:'Только для Архитектора или системного администратора'}[key]
+ }
+
+let n=0,info={},trial=null,side=0,group=0,busy=false
+const add=(el,tag,t,c)=>{const a=document.createElement(tag);a.textContent=t||'';a.className=c||'';el.append(a);return a}
+const level=()=>info.cards?.count!=null?Math.min(10,1+Math.floor(info.cards.count/2)):0
+function reverse(delta=0){
+ side=(side+delta+7)%7
+ const root=$('phraseArea')
+ q('.reverseFoot').hidden=!side
+ if(side){word=side-1;if(flipped)readPhrase16(word);root.innerHTML=phrase();return}
+ root.innerHTML='<span class="seasonStats"><strong>Мой сезон</strong><span></span><small></small><em>‹　Разговорник　›</em></span>'
+ const list=q('.seasonStats>span')
+ ;['Звёзды','REP','Печати','Медали'].forEach((t,i)=>{
+ const col=add(list,'span')
+ add(col,'b',String([info.balance?.stars,info.balance?.rep,info.cards?.count,info.medals?.earned][i]??'—'))
+ add(col,'span',t)})
+ q('.seasonStats small').textContent=!level()?'Прогресс недоступен':level()===10?'Максимальный уровень':'До уровня '+(level()+1)+' ещё '+(level()*2-info.cards.count)+' печ.'
+}
+function front(){
+ const user=account19.identity(),i=trial??info.cards?.active
+ q('#pass .holder b').textContent=user.name||'Участник'
+ q('#pass .holder span').textContent=i===32&&user.personal===32?'Альфабосс · МЮ':user.title
+ q('#pass .idNum').textContent=user.id
+ q('#pass .serial span').textContent=user.season
+ q('#pass .brand small').textContent=trial!=null&&(i!==info.cards?.active||info.cards?.shopCover)?'Примерка':level()?'LV '+String(level()).padStart(2,'0'):'ZH'
+ const el=q('#pass .passArt')
+ el.className='passArt'
+ if(trial==null&&info.cards?.shopCover){
+  el.replaceChildren()
+  const canvas=add(el,'canvas')
+  canvas.width=320;canvas.height=500
+  window.PassCards.art(canvas,info.cards.shopCover)
+ }else el.innerHTML=i==null?'':illustration(i)
+ if(i!=null&&!el.querySelector("canvas"))sparkle(el,i)
+ $('openDiary').disabled=!user.member||!info.cards
+ $('looks').disabled=!info.cards
+}
+function showGallery(){
+ const box=$('covers'),state=info.cards
+ if(!state||box.hidden)return
+ const i=trial??state.active
+ box.textContent=''
+ if(state.shopId&&!state.shopCover){
+   const restore=add(box,'button','Вернуть оформление магазина','applyLook')
+   restore.disabled=busy||!state.editable
+   restore.onclick=()=>{
+     try{account19.restoreCover(state);loadPass()}
+     catch{$('passNote').textContent='Не удалось вернуть оформление'}
+   }
+ }
+ add(box,'strong',titles[i]+' · '+rare[rarity[i]])
+ add(box,'p',sets[Math.min(10,Math.floor(i/3))]+' · '+reason(i))
+ const use=add(box,'button',busy?'Сохраняем…':i===state.active&&!state.shopCover?'Выбрано':!state.unlocked.includes(i)?'Закрыто':!state.editable?'Сезон завершён':'Применить обложку','applyLook')
+ use.disabled=busy||(i===state.active&&!state.shopCover)||!state.editable||!state.unlocked.includes(i)
+ use.onclick=async()=>{
+ const token=n;busy=true;showGallery()
+ try{const result=await account19.wear(i,state)
+ if(token!==n)return
+ info.cards=result;trial=null;front();$('passNote').textContent='Обложка сохранена на этом устройстве'}
+ catch{if(token===n)$('passNote').textContent='Не удалось сохранить обложку'}
+ finally{if(token===n){busy=false;showGallery()}}
+ }
+ const tabs=add(box,'div','','passButtons')
+ ;['Все','Мои','Команда'].forEach((t,j)=>{
+ const b=add(tabs,'button',t);b.setAttribute('aria-pressed',group===j);b.onclick=()=>{group=j;showGallery()}
+ })
+ const grid=add(box,'div','','coversGrid')
+ titles.forEach((title,k)=>{
+ const mine=state.unlocked.includes(k)
+ if(group===1&&!mine||group===2&&k<30)return
+ const tile=add(grid,'button')
+ tile.innerHTML=illustration(k)
+ add(tile,'span',title);add(tile,'small',state.active===k&&!state.shopCover?'✓ Активна':mine?'Доступна':'Закрыта')
+ tile.setAttribute('aria-pressed',k===i)
+ tile.onclick=()=>{if(busy)return;trial=k;if(flipped)flip();front();showGallery();$('content').scrollTop=0}
+ })
+}
+async function loadPass(){
+ const token=++n
+ if(!$('looks'))return
+ if(flipped)flip()
+ side=0;info={};trial=null;busy=false;group=0
+ $('covers').hidden=true;$('looks').textContent='Мои обложки'
+ front();reverse()
+ $('openDiary').onclick=()=>account19.book(info)
+ $('myAccount').onclick=()=>account19.show()
+ $('looks').onclick=()=>{
+ if(busy)return
+ trial=null;if(flipped)flip()
+ $('covers').hidden=!$('covers').hidden
+ $('looks').textContent=$('covers').hidden?'Мои обложки':'Закрыть выбор'
+ $('passNote').textContent='';front();showGallery()
+ }
+ const note=$('passNote')
+ if(!account19.identity().season){note.textContent='Выбери активный сезон в аккаунте.';return}
+ note.textContent='Обновляем пропуск…'
+ try{
+ const model=await account19.snapshot(rules)
+ if(token!==n||!note.isConnected||page!=='profile')return
+ info=model;front();reverse();note.textContent=model.note||''
+ }catch{if(token===n)note.textContent='Данные сезона недоступны'}
+}
+window.addEventListener('passport-refresh',()=>{if(page==='profile'&&account19.identity().season)loadPass()})
+return {loadPass,reverse}
+})()
+
 function passView(){
  const item=insignia[symbol]
  return '<div class="passbox"><button id="pass" class="'+(flipped?'turned':'')+'" aria-label="Перевернуть пропуск" aria-pressed="'+flipped+'"><span class="faces">'+
- '<span class="face face-a" aria-hidden="'+flipped+'">'+arc+'<span class="brand">ZHIDAO <i>PROTOCOL</i><small>海南　/　04</small></span>'+
- '<span class="art">'+badge()+'</span><span class="holder"><span>学员证　·　УЧАСТНИК</span><b>Игрок 07</b><span class="idNum">HN – 04　/　007</span></span>'+
- '<span class="serial"><i></i>ХАЙНАНЬ　·　СЕЗОН 04<span class="foil">海</span></span></span>'+
+ '<span class="face face-a" aria-hidden="'+flipped+'">'+arc+'<span class="passArt"></span><span class="brand">ZHIDAO <i>PROTOCOL</i><small>海南　/　04</small></span>'+
+ '<span class="art">'+badge()+'</span><span class="holder"><span>学员证　·　УЧАСТНИК</span><b>Участник</b><span class="idNum">—</span></span>'+
+ '<span class="serial"><i></i><span></span><span class="foil">海</span></span></span>'+
  '<span class="face face-b" aria-hidden="'+!flipped+'">'+arc+'<span id="phraseArea">'+phrase()+'</span><span class="reverseFoot">ZHIDAO　 /　 旅行汉语 <i></i></span></span>'+
  '</span></button></div>'+
- '<div class="passnav"><button id="previous" aria-label="Предыдущая фраза" '+(!flipped?'hidden':'')+'>‹</button><button id="turn">'+turnIcon+'<span>'+(flipped?'К пропуску':'Перевернуть')+'</span></button><button id="next" aria-label="Следующая фраза" '+(!flipped?'hidden':'')+'>›</button></div>'+
- pinned16()+'<section class="personal">'+cn('徽章　 /　 МОЯ ЭМБЛЕМА')+
+ '<div class="passnav"><button id="previous" aria-label="Назад" '+(!flipped?'hidden':'')+'>‹</button><button id="turn">'+turnIcon+'<span>'+(flipped?'К пропуску':'Перевернуть')+'</span></button><button id="next" aria-label="Дальше" '+(!flipped?'hidden':'')+'>›</button></div>'+
+ '<div class="passButtons"><button id="openDiary">旅行　Мой паспорт</button><button id="looks">Мои обложки</button></div><div id="passNote" role="status"></div><section id="covers" hidden></section>'+pinned16()+'<section class="personal">'+cn('徽章　 /　 МОЯ ЭМБЛЕМА')+
  '<div class="selection">'+insignia.map((it,n)=>'<button class="choose" aria-label="'+it[2]+'" data-symbol="'+n+'" aria-pressed="'+(n===symbol)+'">'+badge(n)+'</button>').join('')+'</div>'+
  '<div id="description"><span lang="zh-Hans">'+item[0]+'</span> '+item[1]+'　·　'+item[2]+'</div></section>'+
- '<button class="line bezel" data-open="stock"><img alt="" src="nav-shop.png">Мои рамки<span>'+(catalog[equip().frame]?.name_ru||'Инвентарь')+' ›</span></button>'+action('prefs','Оформление и звук')
+ '<button class="line bezel" data-open="stock"><img alt="" src="nav-shop.png">Мои рамки<span>'+(catalog[equip().frame]?.name_ru||'Инвентарь')+' ›</span></button>'+action('prefs','Оформление и звук')+'<button id="myAccount">Аккаунт и смена сезона</button>'
+
 }
 function flip(){
- flipped=!flipped;if(flipped)readPhrase16(word)
+ flipped=!flipped;if(flipped)passportUI.reverse()
  const pass=$('pass')
  pass.classList.toggle('turned',flipped);pass.setAttribute('aria-pressed',flipped)
  q('.face-a').setAttribute('aria-hidden',flipped);q('.face-b').setAttribute('aria-hidden',!flipped)
@@ -354,11 +508,11 @@ function choose(n){
  if(flipped)flip()
  update()
 }
-function nextWord(delta){word=(word+expressions.length+delta)%expressions.length;readPhrase16(word);$('phraseArea').innerHTML=phrase()}
+
 $('content').addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el)return
  if(['pass','turn'].includes(el.id))flip()
- if(el.id==='previous'||el.id==='next')nextWord(el.id==='next'?1:-1)
+ if(el.id==='previous'||el.id==='next')passportUI.reverse(el.id==='next'?1:-1)
  if(el.dataset.symbol)choose(+el.dataset.symbol)
  if(el.dataset.dismiss){
    const k=el.dataset.dismiss
@@ -370,8 +524,8 @@ $('content').addEventListener('click',e=>{
 })
 $('content').addEventListener('pointermove',e=>{
  const p=e.target.closest('#pass')
- if(!p||reduced.matches||e.pointerType==='touch')return
- const r=p.getBoundingClientRect();let dx=(e.clientX-r.x)/r.width-.5,dy=(e.clientY-r.y)/r.height-.5
+ if(!p||!cfg.move||reduced.matches)return
+ const r=p.getBoundingClientRect();let dx=Math.min(1,Math.max(0,(e.clientX-r.x)/r.width))-.5,dy=Math.min(1,Math.max(0,(e.clientY-r.y)/r.height))-.5
  p.style.setProperty('--ry',dx*13+'deg');p.style.setProperty('--rx',-dy*11+'deg');p.style.setProperty('--glow',50+dx*100+'%')
 })
 $('content').addEventListener('pointerout',e=>{let p=e.target.closest('#pass');if(p&&!p.contains(e.relatedTarget))p.removeAttribute('style')})
@@ -381,12 +535,12 @@ function playerArt(){
  $('device').style.setProperty('--color', $('pilot').style.getPropertyValue('--rim'))
 }
 function windowList(){
- const labels={stereo:stereo18.title(),lounge:'Протокол 60',day:'Сегодня',prefs:'Оформление и звук',rating:'7-е место　·　845 REP',profile:flipped?'Разговорник　·　'+(word+1)+'/6':'Личный пропуск',events:'Каталог игр',files:'Обои, рамки и коллекция',inbox:'Сообщения системы',menu:'Программы',info:'ZHIDAO OS　1.9'}
+ const labels={stereo:stereo18.title(),lounge:'Протокол 60',day:'Сегодня',prefs:'Оформление и звук',rating:'7-е место　·　845 REP',profile:'Личный пропуск',events:'Каталог игр',files:'Обои, рамки и коллекция',inbox:'Сообщения системы',menu:'Программы',info:'ZHIDAO OS　1.9'}
  const all=fold?['fold',...minimized]:minimized
  return cn('窗口　 /　 СВЁРНУТО　'+all.length)+(all.length?all.map(k=>{
   let [title,img]=k==='fold'?['Сегодня',icons.day[1]]:icons[k]
   let text=k==='fold'?'Карточка события':labels[k]||''
-  let art=k==='profile'?'<span class="little">'+(flipped?'<b lang="zh">'+expressions[word][1]+'</b>':badge()+' 07')+'</span>':'<img src="'+img+'" alt="">'
+  let art=k==='profile'?'<span class="little">'+(flipped?'<b lang="zh">'+expressions[word][1]+'</b>':badge())+'</span>':'<img src="'+img+'" alt="">'
   return '<div class="winrow"><button data-open="'+k+'">'+art+'<span>'+title+'<small>'+text+'</small></span></button>'+(k==='fold'?'':'<button aria-label="Закрыть '+title+'" data-dismiss="'+k+'">×</button>')+'</div>'
  }).join(''):'<p>Здесь появятся окна, которые ты свернёшь стрелкой в заголовке.</p>')+action('menu','Все программы')
 }
@@ -2692,7 +2846,7 @@ function update(){$('device').classList.toggle('still19',!cfg.move);stereo18.syn
 }
 function hide(){if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
 function openPanel(k){
- if(k==='profile'){paintCup19();account19.show();return}
+ if(k==='profile'){paintCup19();flipped=false;word=0}
  if((k==='day'||k==='inbox')&&window.account19?.shop?.sid?.()&&!todayLive.fresh()){
   todayLive.sync().then(()=>openPanel(k),()=>toast('Сегодня не открылось: нет связи'))
   return
@@ -2709,7 +2863,7 @@ function openPanel(k){
   Promise.all([repLive.sync(),cupsLive.sync()]).then(()=>openPanel(k),()=>toast('Рейтинг не открылся: нет связи'))
   return
  }
- if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files','events','together'].includes(k)&&!/^base[0-3]$/.test(k))return
+ if(!['profile','menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files','events','together'].includes(k)&&!/^base[0-3]$/.test(k))return
  if(animating)return
  if(k==='sound'){cfg.sound=!cfg.sound;stereo18.sync();save('prefs',cfg);if(cfg.sound)tone(true);k='prefs'}
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
@@ -2728,6 +2882,7 @@ function openPanel(k){
  if(page==='day'){sheetDay=0;detail=-1}
  minimized=minimized.filter(id=>id!==k);page=k
  $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
+ if(k==='profile')passportUI.loadPass()
  if(k==='together')window.togetherHints19($('content').querySelector('.together19'))
 }
 $('min').onclick=minimize
@@ -2803,9 +2958,9 @@ document.addEventListener('click',e=>{
  const t19=e.target.closest('[data-together]');if(t19){openTogether(t19.dataset.together);return}
  let el=e.target.closest('[data-open]')
  if(el){openPanel(el.dataset.open);return}
- if(page&&!e.composedPath().some(v=>['sheet','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
+ if(page&&!e.composedPath().some(v=>['sheet','passport19','travel19','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#passport19[open],#travel19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
 function finish(){
   document.getElementById('appIntro')?.dispatchEvent(new Event('pointerdown'))
 }
