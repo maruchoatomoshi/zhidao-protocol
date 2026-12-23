@@ -79,6 +79,15 @@ window.Street19=(()=>{
   root.dataset.light=state.mode==='blackout'?'blackout':h<5.6||h>=19.34?'night':h<9?'morning':h<17?'day':'sunset'
  }
  setInterval(light,30000)
+ function cabinetView(mount,id,drop){
+  const config={id,brand:types[id][0],zh:types[id][3],drop,items:state.items.filter(i=>i.machine===id&&i.enabled)}
+  if(page==='shop'&&!drop)config.pick=code=>{selected=code;from='shop';go('detail')}
+  window.StreetModel19?.(mount,config,dispose=>{
+   if(!mount.isConnected)return dispose()
+   if(drop)mount.closest('dialog').addEventListener('close',dispose,{once:true})
+   else release=dispose
+  })
+ }
  function draw(){
   release?.();release=null
   root.dataset.view=page
@@ -105,6 +114,7 @@ window.Street19=(()=>{
    }else if(page==='shop'||page==='shelf'){
     const items=page==='shop'?state.items.filter(p=>p.machine===m&&p.enabled):mine()
     html='<h2>'+(page==='shop'?types[m][0]:'Моя полка')+'</h2>'
+    if(page==='shop')html+='<div class="vtViewer"></div><p class="vtHint">Поверни автомат или нажми на товар</p>'
     if(page==='shop'&&m==='digital')html+=button('media','Обои и звуки')
     if(!items.length)html+='<p>Здесь появятся покупки из новых автоматов.</p>'+button('street','К автоматам')
     for(const key of ['memory','digital','happy','zero']){
@@ -122,6 +132,8 @@ window.Street19=(()=>{
    html='<section class="vtScroll">'+html+'</section>'
   }
   root.innerHTML=header+html+'<div class="vtError" role="status"></div>'
+  if(page==='street')cabinetView(root.querySelector('.vtCab'),m)
+  if(page==='shop')cabinetView(root.querySelector('.vtViewer'),m)
   if(page==='detail'&&shapes[selected]){
    const mount=root.querySelector('.vtArt')
    window.StreetModel19?.(mount,selected,dispose=>{if(mount.isConnected)release=dispose;else dispose()})
@@ -218,7 +230,8 @@ window.Street19=(()=>{
    if(req.legacy)message('Готово')
    else if(req.buy){
     const p=product(code)
-    popup(p.name_ru+' · на полке','cancel','Забрать','<div class="vtDrop '+p.machine+'"><div>'+art(code)+'</div></div>')
+    popup(p.name_ru+' · на полке','cancel','Забрать','<div class="vtViewer"></div><div class="vtDrop '+p.machine+'"><div>'+art(code)+'</div></div>')
+    cabinetView(root.querySelector('dialog[open] .vtViewer'),p.machine,code)
    }else if(req.salute)popup('Салют для тебя!','cancel','Спасибо','<div class="vtFire">✷</div>')
    else message('Готово')
   }catch(e){
@@ -242,13 +255,13 @@ window.Street19=(()=>{
   const [action,id]=b.dataset.vend.split('-')
   if(action.startsWith('legacy:'))return legacyCheck(b.dataset.vend.slice(7))
   if(action==='media')return classic(true)
-  if(action==='original')return original()
+  if(action==='original'){release?.();return original()}
   if(action==='open'){
    if(current()!=='original'&&list.length)return go('shop')
    const gl=document.createElement('canvas').getContext('webgl2')
    if(!gl)return classic()
    gl.getExtension('WEBGL_lose_context')?.loseContext()
-   return original()
+   release?.();return original()
   }
   if(action==='prev'||action==='next'||action==='jump')return step(action==='jump'?Number(id):index+(action==='next'?1:-1))
   if(action==='pick'){selected=id;from=page;return go('detail')}
