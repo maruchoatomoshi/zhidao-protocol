@@ -167,7 +167,7 @@ class StoryTests(unittest.TestCase):
         # Награда всем участникам сезона: рамка и 20★, по одному разу, без следа того, кто решил.
         reward = final["reward"]
         self.assertEqual((reward["stars"], reward["frame"], reward["name_ru"], reward["received"]),
-                         (20, "fr_architect", "Послание Архитектора", True))
+                         (20, "fr_architect", "Послание Марка Альбертовича", True))
         members = {row["account_id"] for row in self.sql("SELECT account_id FROM v4_season_memberships WHERE season_id=1")}
         journal = self.sql("SELECT account_id, actor_account_id, stars_delta FROM v4_economy_operations "
                            "WHERE operation='story.finale'")

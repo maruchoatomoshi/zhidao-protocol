@@ -45,7 +45,7 @@
   }
   function explain(e){
     if(e.status===401)return "Войдите через приложение.";
-    if(e.status===403)return "Менять сезон может Архитектор или системный администратор.";
+    if(e.status===403)return "Менять сезон может Марк Альбертович или системный администратор.";
     if(e.status===409)return e.message+" Данные обновлены, повторите.";
     if(e.status===422)return "Проверьте поля формы.";
     return e.message||"Нет связи с сервером.";
@@ -159,7 +159,7 @@
       $("desk").hidden=false;
       drawSeason();drawCalendar();
       try{cal=await api("/api/v4/admin/calendar/"+season.id);}
-      catch(e){season.calendarError=e.status===403?"Расписание видит только Архитектор или системный администратор.":"Не удалось загрузить расписание.";}
+      catch(e){season.calendarError=e.status===403?"Расписание видит только Марк Альбертович или системный администратор.":"Не удалось загрузить расписание.";}
       if(token!==serial)return;
       drawSeason();drawCalendar();
     }catch(e){notice(explain(e),true);}
@@ -199,7 +199,7 @@
   $("eCancel").onclick=()=>{$("eventForm").hidden=true;};
   $("refresh").onclick=()=>load(season?.id);
   $("season").onchange=()=>{day=null;load(Number($("season").value));};
-  if(params.get("from")==="architect"){$("back").href="/architect/";put("back","‹ Архитектор");}
+  if(params.get("from")==="architect"){$("back").href="/architect/";put("back","‹ Консоль");}
   (async()=>{
     try{
       const first=await api("/api/v4/seasons");

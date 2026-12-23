@@ -61,7 +61,7 @@
   }
   $("marksLoad").onclick=marks;
   $("refresh").onclick=()=>marks();
-  if(params.get("from")==="architect"){$("back").href="/architect/";$("back").textContent="‹ Архитектор";}
+  if(params.get("from")==="architect"){$("back").href="/architect/";$("back").textContent="‹ Консоль";}
   (async()=>{
     try{
       data=await (await fetch("./zero-staff.json",{cache:"no-store"})).json();

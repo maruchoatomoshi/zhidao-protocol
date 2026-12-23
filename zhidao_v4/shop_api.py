@@ -102,7 +102,7 @@ def register_shop(app, current_principal, csrf_principal):
 
     def admin_season(conn, user, sid):
         if not (user.has_global_role("architect") or user.has_global_role("system_admin")):
-            raise HTTPException(403, "Только для Архитектора")
+            raise HTTPException(403, "Только для Марка Альбертовича")
         season = conn.execute("SELECT * FROM v4_seasons WHERE id=?", (sid,)).fetchone()
         if not season:
             raise HTTPException(404, "Сезон не найден")

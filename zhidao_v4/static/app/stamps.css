@@ -1,0 +1,8 @@
+#codes{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 8px}
+#codes button{min-height:46px;font-size:14px;padding:7px}
+#all{width:100%;margin:8px 0 12px;min-height:46px}
+#list article{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#list article>div{min-width:0;overflow-wrap:anywhere}
+#list article small{display:block}
+#list article button{flex:none;min-width:118px;min-height:44px}
+#about{display:block;margin-bottom:8px}

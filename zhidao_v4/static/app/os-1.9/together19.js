@@ -174,7 +174,7 @@ window.mountTogether19 = (() => {
       alertTimer=setTimeout(warn,75000)
       if(document.hidden||!document.getElementById('app').hidden||!document.getElementById('sheet').hidden||
         document.querySelector('dialog[open],.xg,#virusAlert19')||desk.inert||desk.hidden)return
-      const pop=node('section','',title('Вирус Протокола'),node('p','','Вирус передаёт привет Архитектору и просит не лечиться.'))
+      const pop=node('section','',title('Вирус Протокола'),node('p','','Вирус передаёт привет Марку Альбертовичу и просит не лечиться.'))
       pop.id='virusAlert19'
       pop.setAttribute('role','alert')
       pop.append(button('Лечиться',()=>{
@@ -643,7 +643,7 @@ window.mountTogether19 = (() => {
       render(top)
       if(s.complete){
         const portrait=image('../assets/story/architect.webp')
-        portrait.alt='Архитектор'
+        portrait.alt='Марк Альбертович'
         portrait.className='portrait19'
         const finale=card(portrait,...s.epilogue.map(text=>node('p','',text)),small(s.signature))
         if(s.reward?.received)finale.append(node('p','success','Награда всем участникам — рамка «'+s.reward.name_ru+'» и '+s.reward.stars+' ★'))

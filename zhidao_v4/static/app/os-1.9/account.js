@@ -215,7 +215,7 @@ window.account19 = (() => {
     }
     request()
   }
-  const tools19={counselor:'Вожатый',diaries:'Дневники',rollcall:'Переклички',season:'Сезон','zero-staff':'ZERO'}
+  const tools19={counselor:'Вожатый',diaries:'Дневники',rollcall:'Переклички',season:'Сезон','zero-staff':'ZERO',stamps:'Печати'}
   let frame, staffSeason
   function leaveStaff(){
     frame?.remove()
@@ -269,7 +269,7 @@ window.account19 = (() => {
     const tool=event.target.closest('[data-staff19]')
     if(tool){event.preventDefault();openStaff(tool.dataset.staff19||'counselor')}
   },true)
-  const roles = {system_admin:'Системный администратор',architect:'Архитектор',operator:'Вожатый',participant:'Участник'}
+  const roles = {system_admin:'Системный администратор',architect:'Штаб поездки',operator:'Вожатый',participant:'Участник'}
   const messages = {401:'Неверный логин или пароль.',429:'Слишком много попыток. Подожди минуту.',503:'Вход через MAX пока недоступен.'}
   let user, seasons = [], current, stars = '—', busy = false, revision = 0, loaded = false
   function launchData(){
@@ -412,6 +412,7 @@ window.account19 = (() => {
     ['counselor','Участники','desktop-person.svg'],
     ['rollcall','Переклички','desktop-shield.svg'],
     ['diaries','Дневники','nav-schedule.png'],
+    ['stamps','Печати','desktop-collection.svg'],
     ['season','Сезон','desktop-archive.svg'],
     ['zero-staff','ZERO','desktop-info.svg'],
     ['open:inbox','Входящие','desktop-bell.svg'],
@@ -568,7 +569,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=740b2df0'
+      script.src='signed.js?v=67844b0e'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -655,7 +656,7 @@ window.account19 = (() => {
     },
     claimCup:code=>api('cups/claim',{code},csrfHeaders()),
     state:()=>api('seasons/'+shopApi.sid()+'/shop'),
-    // Архитектор и вожатые без строки в составе: первый вход в магазин записывает их в сезон.
+    // Марк Альбертович и вожатые без строки в составе: первый вход в магазин записывает их в сезон.
     mayJoin:()=>Boolean(current?.status==='active'&&current.can_manage&&!current.is_member),
     join:async()=>{
       await api('seasons/'+current.id+'/shop')
@@ -688,21 +689,23 @@ window.account19 = (() => {
         ['мю','михаил юрьевич'].includes(label)?32:
         ['тяньхао','сунь тяньхао','сунь тянь хао','тянь хао'].includes(label)?33:
         ['ася','анастасия дмитриевна'].includes(label)?34:null
-      const title=architect?'Архитектор':operator?'Вожатый':grants.includes('participant')?'Участник':'Аккаунт ZHIDAO'
+      const title=architect?'Штаб поездки':operator?'Вожатый':grants.includes('participant')?'Участник':'Аккаунт ZHIDAO'
       return {name,title,operator,architect,personal,season:current?.name,member:!!current?.is_member,
         id:el('serial19').textContent,key:'os19.cover.'+user.account.id+'.'+current?.id}
     },
     async snapshot(rules){
       const who=this.identity(), season=current
       const read=path=>api('seasons/'+season.id+'/'+path).catch(()=>null)
-      const [daily,medals,balance,shop]=who.member?await Promise.all([
-        read('daily-chinese'),read('medals'),read('balance'),season.status==='active'?read('shop'):null
+      const [daily,medals,balance,shop,stamped]=who.member?await Promise.all([
+        read('daily-chinese'),read('medals'),read('balance'),season.status==='active'?read('shop'):null,read('event-stamps')
       ]):[]
+      const events=stamped?.events||null
       if(!user||current?.id!==season.id||this.identity().key!==who.key)throw Error('Сезон изменился')
       const count=daily?.stamps.length??null
       const earned=medals?.items.filter(m=>m.earned)||[]
-      const stats={level:Math.min(10,1+Math.floor((count||0)/2)),daily:count,medals:medals?.earned,
+      const stats={level:Math.min(10,1+Math.floor((count||0)*2/3)),daily:count,medals:medals?.earned,
         secret:earned.filter(m=>m.secret).length,cases:earned.some(m=>m.symbol==='宝'),buys:earned.some(m=>m.symbol==='市'),
+        arrival:!!events?.arrival,talk:!!events?.talk,visit:!!events?.visit,buy:!!events?.buy,events:Object.keys(events||{}).length,
         operator:who.operator,architect:who.architect,alpha:who.personal===32,tianhao:who.personal===33,asya:who.personal===34}
       const unlocked=[]
       rules.forEach(([key,goal],i)=>{if(stats[key]>=goal)unlocked.push(i)})
@@ -713,7 +716,7 @@ window.account19 = (() => {
       const valid=saved&&unlocked.includes(saved.index)&&saved.shopId===shopId
       const active=valid?saved.index:fallback
       const shopCover=!valid&&shopId&&['card_wave','card_lantern','card_orbit'].includes(shopId)?shopId.slice(5):null
-      return {daily,medals,balance,name:who.name,season:who.season,
+      return {daily,medals,balance,events,name:who.name,season:who.season,
         note:who.member&&(!daily||!medals||!balance)?'Часть данных сезона недоступна. Открой пропуск позже.':'',
         cards:{active,count,unlocked,key:who.key,shopId,shopCover,editable:season.status==='active'}}
     },
@@ -761,6 +764,14 @@ window.account19 = (() => {
     today:{itinerary:()=>api('itinerary/'+shopApi.sid()),snapshot:()=>api('today'),seasons:()=>api('seasons')},
     get season(){return current},
     get stars(){return stars},
+    // Частые кнопки профиля: пропуск показывает их сразу, не заставляя искать в «Аккаунте».
+    actions(){
+      return [['staff','Панель вожатого',launcher],['console','Панель Марка Альбертовича',el('admin19')],
+        ['daily','Китайский на сегодня',dailyLink],['medals','Медали',medalLink]].filter(x=>!x[2].hidden).map(x=>[x[0],x[1]])
+    },
+    run(code){
+      ({staff:launcher,console:el('admin19'),daily:dailyLink,medals:medalLink})[code]?.click()
+    },
     show(){if(user){pass.showModal();refresh()}},
     shortcuts(all){
       return [

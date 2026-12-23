@@ -60,6 +60,7 @@
     put("graded","Проверено "+d.members.filter(m=>m.grade!==null).length+" из "+d.members.length);
     $("calls").href="./rollcall.html?season="+d.season;
     $("diaries").href="./diaries.html?season="+d.season;
+    $("stamps").href="./stamps.html?season="+d.season;
     $("reports").replaceChildren();
     for(const c of open){
       const link=add($("reports"),"a");

@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from zhidao_v4.api import create_app
 from zhidao_v4.bootstrap import bootstrap_system_admin
 from zhidao_v4.passwd import main as passwd_main
+from zhidao_v4.rename import main as rename_main
 from zhidao_v4.provision import generate_password
 from zhidao_v4.provision import main as provision_main
 from zhidao_v4.roles import main as roles_main
@@ -284,6 +285,17 @@ class RoleCliTests(unittest.TestCase):
             )
         self.assertEqual(code, 0)
         return json.loads(out.getvalue().splitlines()[-1])
+
+    def test_rename_changes_only_the_shown_name_and_lists_the_team(self):
+        with _capture() as out:
+            rename_main(["--db", str(self.db_path), "--username", ADMIN_USERNAME,
+                         "--name", "Марк Альбертович"])
+        self.assertIn("Архитектор → Марк Альбертович", out.getvalue())
+        with _capture() as out:
+            rename_main(["--db", str(self.db_path)])
+        self.assertIn("Марк Альбертович", out.getvalue())
+        self.assertIn("mikhail\tМихаил Юрьевич\toperator", out.getvalue())
+        self.assertEqual(self.login().status_code, 200)
 
     def test_granting_a_role_adds_it_without_losing_the_old_one(self):
         result = self.grant("system_admin")

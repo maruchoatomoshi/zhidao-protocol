@@ -81,7 +81,7 @@ def register(app, database, reader, writer, modules):
     @app.get("/api/v4/admin/games/{sid}")
     def overview(sid: int, user=Depends(reader)):
         if not (user.has_global_role("architect") or user.has_global_role("system_admin")):
-            raise HTTPException(403, "Требуются права Архитектора")
+            raise HTTPException(403, "Требуются права Марка Альбертовича")
         with database() as conn:
             conn.execute("BEGIN")
             return summary(conn, sid)

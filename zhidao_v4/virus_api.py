@@ -100,9 +100,9 @@ def register_virus(app, current_principal, csrf_principal):
 
     @app.post("/api/v4/seasons/{season_id}/virus/release")
     def virus_release(season_id: int, payload: ReleasePayload, principal=Depends(csrf_principal)):
-        # Выпускает Архитектор (или системный администратор) — не вожатый.
+        # Выпускает Марк Альбертович (или системный администратор) — не вожатый.
         if not (principal.has_global_role("architect") or principal.has_global_role("system_admin")):
-            raise HTTPException(403, "Выпускать вирус может только Архитектор.")
+            raise HTTPException(403, "Выпускать вирус может только Марк Альбертович.")
         with database() as conn:
             with immediate_transaction(conn):
                 return virus.release(conn, principal.account_id, season_id, payload.account_id)

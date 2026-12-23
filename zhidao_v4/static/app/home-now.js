@@ -307,7 +307,7 @@
     const rows = groupFeed(entries).map((g) => feedRow(FEED[g.kind](g), when(g.at), false, g.count));
     // Открытый скрытый файл — не запись журнала, а состояние: висит, пока его не разгадали.
     if ((data.items || []).some((i) => i.key === "story")) {
-      rows.unshift(feedRow({ title: "Открылся скрытый файл", note: "Разгадайте — откроется слово Архитектора", icon: "desktop-archive.svg",
+      rows.unshift(feedRow({ title: "Открылся скрытый файл", note: "Разгадайте — откроется слово Марка Альбертовича", icon: "desktop-archive.svg",
         go: () => window.showScreen?.("story") }, "", true, 1));
     }
     feedList.replaceChildren(...(expanded ? rows : rows.slice(0, FEED_SHOWN)));

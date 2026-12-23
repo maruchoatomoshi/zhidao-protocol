@@ -120,7 +120,7 @@
     selectTab(tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length], true);
   });
 
-  const ROLE_LABEL = { system_admin: "Системный администратор", architect: "Архитектор", operator: "Вожатый" };
+  const ROLE_LABEL = { system_admin: "Системный администратор", architect: "Штаб поездки", operator: "Вожатый" };
   function accountKind(session) {
     if (!session || session.mode !== "authenticated") return "Вход не выполнен";
     const codes = (session.roles || []).map((role) => role.code);

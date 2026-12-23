@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0040**. Таблиц: **90**, явных индексов: **38**, триггеров: **15**.
+Последняя миграция: **0041**. Таблиц: **91**, явных индексов: **38**, триггеров: **15**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -53,6 +53,7 @@
 | 0038 | `0038_cups.sql` | Кубки витрины «Награды»: только коллекция, без звёзд и REP. Раз полученный кубок не отбирается. |
 | 0039 | `0039_card_skin.sql` | Надетая карточка участника. Отдельная таблица: у v4_cosmetics_equipped набор слотов зашит в CHECK. |
 | 0040 | `0040_street.sql` | Permanent collectibles and consumables have independent slots from the original cabinet. |
+| 0041 | `0041_event_stamps.sql` | Печати вожатого в «Паспорте путешественника»: прилёт, первый разговор, экскурсия, покупка. |
 
 ## Таблицы
 
@@ -1767,3 +1768,23 @@ _создана в 0040_
 
 Индексы и уникальность:
 - `street_inbox`: индекс — (season_id, recipient, seen)
+
+### Созданы в 0041 — `0041_event_stamps.sql`
+
+#### `v4_event_stamps`
+
+_создана в 0041_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `season_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `code` | TEXT | да |  | 3 |
+| `day` | TEXT | да |  |  |
+| `granted_by_account_id` | INTEGER | да |  |  |
+| `created_at` | TEXT | да | `strftime('%Y-%m-%dT%H:%M:%fZ','now')` |  |
+
+Внешние ключи:
+- (granted_by_account_id) → `v4_accounts`(id) ON DELETE RESTRICT
+- (account_id) → `v4_accounts`(id) ON DELETE CASCADE
+- (season_id) → `v4_seasons`(id) ON DELETE CASCADE

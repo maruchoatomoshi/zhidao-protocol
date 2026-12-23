@@ -11,7 +11,7 @@
   let data,call,mode,filter="all",retry;
   if(params.get("from")==="architect"){
     $("back").href="/architect/";
-    put("back","‹ Архитектор");
+    put("back","‹ Консоль");
   }
   function notice(text,problem=false){
     put("notice",text);

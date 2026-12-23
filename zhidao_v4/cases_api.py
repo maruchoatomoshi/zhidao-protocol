@@ -108,7 +108,7 @@ def register_cases(app, current_principal, csrf_principal):
 
     def settings(conn, user, sid):
         if not (user.has_global_role('architect') or user.has_global_role('system_admin')):
-            raise HTTPException(403, 'Требуются права Архитектора')
+            raise HTTPException(403, 'Требуются права Марка Альбертовича')
         season = cases.authorize(conn, user.account_id, sid, manage=True)
         meta = json.loads(season['metadata_json'] or '{}')
         return season, meta

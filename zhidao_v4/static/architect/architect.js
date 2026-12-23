@@ -88,7 +88,7 @@ async function restoreSession() {
     if (!hasArchitectAccess()) {
       await api("/api/v4/auth/logout", { method: "POST" });
       resetState();
-      throw new Error("Для этой консоли требуется роль Архитектора");
+      throw new Error("Для этой консоли требуется роль Марка Альбертовича");
     }
     showConsole();
     await loadConsole(false);
@@ -114,7 +114,7 @@ async function handleLogin(event) {
     if (!hasArchitectAccess()) {
       await api("/api/v4/auth/logout", { method: "POST" });
       resetState();
-      throw new Error("Для этой консоли требуется роль Архитектора");
+      throw new Error("Для этой консоли требуется роль Марка Альбертовича");
     }
     elements.passwordInput.value = "";
     showConsole();
@@ -141,7 +141,7 @@ async function handleLogout() {
 function acceptIdentity(payload) {
   state.account = payload.account;
   state.roles = payload.roles || [];
-  const name = state.account.display_name || "Architect";
+  const name = state.account.display_name || "Марк Альбертович";
   elements.identityName.textContent = name;
   elements.identityInitial.textContent = firstGrapheme(name);
   elements.identityRole.textContent = roleLabel();
@@ -154,7 +154,7 @@ function hasArchitectAccess() {
 }
 
 function roleLabel() {
-  if (state.roles.some((role) => role.code === "architect" && role.season_id === null)) return "Архитектор";
+  if (state.roles.some((role) => role.code === "architect" && role.season_id === null)) return "Штаб поездки";
   if (state.roles.some((role) => role.code === "system_admin" && role.season_id === null)) return "Системный администратор";
   return "Нет доступа";
 }
@@ -227,7 +227,7 @@ function renderOverview() {
     elements.editSeasonButton.textContent = "Сезон и календарь";
   } else {
     elements.heroSeasonName.textContent = "Сезон не создан";
-    elements.heroSeasonMeta.textContent = "Выполните bootstrap Architect";
+    elements.heroSeasonMeta.textContent = "Заведите учётную запись Марка Альбертовича";
     elements.editSeasonButton.disabled = true;
   }
   renderActivity(state.overview?.recent_activity || []);
@@ -339,7 +339,7 @@ function switchView(view) {
   if (view === "accounts") loadPeople();
   if (view === "campaign" && typeof loadCampaign === "function") loadCampaign();
   const titles = {
-    overview: ["ZHIDAO / HAINAN", "Панель Архитектора"],
+    overview: ["ZHIDAO / HAINAN", "Панель Марка Альбертовича"],
     accounts: ["ZHIDAO / ДОСТУП", "Аккаунты"],
     season: ["SEASON CONFIG", "Сезоны и календарь"],
     campaign: ["ZHIDAO / КАМПАНИЯ", "Кампания"],

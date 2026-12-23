@@ -1,6 +1,6 @@
 "use strict";
 
-/* Финал поездки на «Сегодня» (V4_CAMPAIGN.md §3): аукцион Архитектора с закрытыми
+/* Финал поездки на «Сегодня» (V4_CAMPAIGN.md §3): аукцион Марка Альбертовича с закрытыми
    ставками и итоги поездки. Всё решает сервер (GET /api/v4/campaign/finale,
    PUT /api/v4/campaign/auction/bid): он замораживает звёзды, подводит итоги и
    выдаёт призы. Здесь — показ лотов, ставка и окно «Поездка окончена». */
@@ -122,12 +122,12 @@
   function auctionCard(d) {
     const card = node("section", "fin-card");
     const head = node("div", "fin-head");
-    head.append(node("b", null, "Аукцион Архитектора"));
+    head.append(node("b", null, "Аукцион Марка Альбертовича"));
     head.append(node("span", null, d.state === "open" ? `закроется ${when(d.closes_at)}` : d.state === "before" ? `ставки с ${when(d.opens_at)}` : "закрыт"));
     card.append(head);
     if (d.state !== "closed") {
       const intro = d.state === "before"
-        ? "Копите ★: на финале Архитектор разыграет эти призы. Ставки закрытые, так что цену соперников никто не узнает."
+        ? "Копите ★: на финале Марк Альбертович разыграет эти призы. Ставки закрытые, так что цену соперников никто не узнает."
         : "Ставки закрытые: цену соперников никто не видит. Побеждают самые большие ставки; если не выиграли — звёзды вернутся.";
       card.append(node("p", "fin-note", intro));
       if (d.can_bid) card.append(node("p", "fin-wallet", `У вас ${d.stars}★${d.held ? ` · в ставках заморожено ${d.held}★` : ""}`));

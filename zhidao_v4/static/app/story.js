@@ -9,7 +9,7 @@
    сюда не приходят, их сверяет только он.
 
    «Архив» появляется после первой разгадки: там собирается сообщение
-   Архитектора и лежат все открытые файлы — на случай, если окно закрыли. */
+   Марка Альбертовича и лежат все открытые файлы — на случай, если окно закрыли. */
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -420,7 +420,7 @@
     if (data.complete) {
       const portrait = node("img", "story-architect");
       portrait.src = "./assets/story/architect.webp";
-      portrait.alt = "Архитектор";
+      portrait.alt = "Марк Альбертович";
       finale.replaceChildren(portrait, ...(data.epilogue || []).map((line) => node("p", "story-epilogue", line)),
         node("p", "story-signature", data.signature || ""));
       const reward = data.reward;
