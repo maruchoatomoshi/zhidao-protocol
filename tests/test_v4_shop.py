@@ -84,6 +84,15 @@ class ShopTests(unittest.TestCase):
             json={"item_code": code, "shop_day": day},
         )
 
+    def test_staff_joins_the_season_by_opening_the_shop(self):
+        def seen():
+            return self.clients["staff"].get("/api/v4/cases/context").json()["seasons"][0]["is_member"]
+        self.assertFalse(seen())
+        self.assertEqual(self.clients["stranger"].get("/api/v4/seasons/1/shop").status_code, 403)
+        self.assertEqual(self.clients["staff"].get("/api/v4/seasons/1/shop").status_code, 200)
+        self.assertTrue(seen())
+        self.assertEqual(self.clients["staff"].get("/api/v4/seasons/1/shop/street").status_code, 200)
+
     def equip(self, slot, code, who="alice"):
         return self.clients[who].post("/api/v4/seasons/1/shop/equip",
                                       headers={"X-CSRF-Token": self.tokens[who]},

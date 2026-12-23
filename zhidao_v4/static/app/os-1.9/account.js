@@ -418,19 +418,19 @@ window.account19 = (() => {
     ['open:rating','Рейтинг','nav-rating.png'],
     ['mode','Игрок','desktop-spy.svg']
   ]
-  let deskHTML=null, deskStaff=false
+  let deskStaff=false
   const asParticipant=()=>sessionStorage.getItem('zhidao.asParticipant')==='1'
   function deskSet(enabled){
     const box=el('icons')
     if(!box)return
-    if(deskHTML===null)deskHTML=box.innerHTML
-    const want=enabled&&!asParticipant()
+    const want=enabled&&!asParticipant(), was=deskStaff
     if(want===deskStaff&&box.dataset.set19)return
     deskStaff=want
     box.dataset.set19=want?'staff':'student'
     document.documentElement.dataset.desk19=want?'staff':'student'
     if(!want){
-      box.innerHTML=deskHTML
+      // Значки участника рисуем заново: снимок стола снимался до signed.js и был пустым.
+      if(was)box.innerHTML=window.account19.shortcuts()
       return
     }
     box.innerHTML=staffDesk.map(([k,label,img])=>{
@@ -568,7 +568,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=1b7d038c'
+      script.src='signed.js?v=e49160ca'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -650,6 +650,13 @@ window.account19 = (() => {
     cups:()=>api('cups'),
     claimCup:code=>api('cups/claim',{code},csrfHeaders()),
     state:()=>api('seasons/'+shopApi.sid()+'/shop'),
+    // Архитектор и вожатые без строки в составе: первый вход в магазин записывает их в сезон.
+    mayJoin:()=>Boolean(current?.status==='active'&&current.can_manage&&!current.is_member),
+    join:async()=>{
+      await api('seasons/'+current.id+'/shop')
+      await refresh()
+      if(!current?.is_member)throw Error('join')
+    },
     street:()=>api('seasons/'+shopApi.sid()+'/shop/street'),
     streetUse:(body,key)=>api('seasons/'+shopApi.sid()+'/shop/street',body,csrfHeaders({'X-Idempotency-Key':key})),
     buy:(code,day,price,key)=>api('seasons/'+shopApi.sid()+'/shop/buy',{item_code:code,shop_day:day,expected_price:price},

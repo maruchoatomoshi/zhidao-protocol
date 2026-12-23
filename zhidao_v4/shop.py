@@ -221,7 +221,8 @@ def offline(conn, season) -> bool:
 
 def state(conn, account_id: int, season_id: int) -> dict:
     """Витрина дня и то, что у человека уже есть."""
-    season = authorize(conn, account_id, season_id)
+    # Штат без строки состава получает её при первом открытии магазина, как в играх.
+    season = authorize(conn, account_id, season_id, staff_may_play=True)
     day = shop_day(season)
     groups, group = rotation(conn, season, day)
     chosen = _ensure_stock(conn, season, day, group) if season["status"] == "active" else {}

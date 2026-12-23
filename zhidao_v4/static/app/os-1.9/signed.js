@@ -2519,6 +2519,10 @@ function openStreet19(shelf=false){
 }
 $('shelf19').onclick=()=>{$('shelf19').closest('dialog').close();openStreet19(true)}
 function launch(k){
+ if(k==='mart'&&!fromFiles&&window.account19?.shop?.mayJoin?.()){
+  window.account19.shop.join().then(()=>launch(k),()=>toast('Магазин не открылся: нет связи'))
+  return
+ }
  if(k==='mart'&&!fromFiles&&window.account19?.shop?.sid?.())return openStreet19()
  if((k==='cases'||k==='album')&&window.account19?.shop?.sid?.()){
   casesLive.sync().then(()=>launchNow(k),()=>toast('Кейсы не открылись: нет связи'))
