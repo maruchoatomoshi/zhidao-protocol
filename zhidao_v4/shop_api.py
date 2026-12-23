@@ -8,7 +8,7 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import shop
+from . import shop, street
 from .cases import CaseError
 from .db import connect_database, immediate_transaction
 from .seasons import SeasonValidationError
@@ -31,6 +31,16 @@ class BuyPayload(BaseModel):
     shop_day: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 
+class StreetAction(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    code: str = Field(max_length=40)
+    recipient: int | None = Field(default=None, gt=0)
+    item: str | None = Field(default=None, max_length=40)
+    tint: str | None = Field(default=None, max_length=12)
+    letter: int | None = Field(default=None, gt=0)
+    wear: bool = False
+
+
 class EquipPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     slot: Literal["wallpaper", "frame", "sounds", "card"]
@@ -51,6 +61,17 @@ def register_shop(app, current_principal, csrf_principal):
             raise HTTPException(400, str(exc)) from exc
         finally:
             conn.close()
+
+    @app.get("/api/v4/seasons/{season_id}/shop/street")
+    def street_state(season_id: int, principal=Depends(current_principal)):
+        with database() as conn:
+            return street.state(conn, season_id, principal.account_id)
+
+    @app.post("/api/v4/seasons/{season_id}/shop/street")
+    def street_use(season_id: int, payload: StreetAction, request: Request, principal=Depends(csrf_principal)):
+        with database() as conn, immediate_transaction(conn):
+            return street.use(conn, season_id, principal.account_id,
+                              request.headers.get("x-idempotency-key", ""), payload.model_dump(), request.state.request_id)
 
     @app.get("/api/v4/shop/catalogue")
     def shop_catalogue():

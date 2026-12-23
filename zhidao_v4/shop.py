@@ -213,6 +213,12 @@ def _equipped(conn, account_id: int, season_id: int) -> dict:
     return result
 
 
+def offline(conn, season) -> bool:
+    """Во время BLACKOUT «Автомат дня» ничего не продаёт: на улице работает только ZERO."""
+    from . import street
+    return street.phase(conn, season) == "blackout"
+
+
 def state(conn, account_id: int, season_id: int) -> dict:
     """Витрина дня и то, что у человека уже есть."""
     season = authorize(conn, account_id, season_id)
@@ -245,6 +251,7 @@ def state(conn, account_id: int, season_id: int) -> dict:
         "announce": announce,
         "schedule": schedule(groups, group, announce, owned),
         "refresh_at": refresh_at(season, day),
+        "offline": offline(conn, season),
         "stars": full_wallet(conn, account_id, season_id)["stars"],
         "vitrine": vitrine,
         "cosmetics": [
@@ -268,12 +275,19 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     today = shop_day(season)
     if day != today:
         raise CaseError("Витрина уже обновилась. Посмотрите, что на ней сегодня.", 409)
-    item = items_by_code().get(item_code)
+    from . import street
+    special = item_code in street.PRODUCTS
+    item = street.PRODUCTS.get(item_code) or items_by_code().get(item_code)
     if item is None:
         raise CaseError("Такого товара нет.", 404)
     _, group = rotation(conn, season, today)
     quoted = item["price"] if expected_price is None else expected_price
-    item = _ensure_stock(conn, season, today, group).get(item_code)
+    if special:
+        street.stock(conn, season, today, item)
+    elif street.phase(conn, season) == "blackout":
+        raise CaseError("Автомат отключён.", 409)
+    else:
+        item = _ensure_stock(conn, season, today, group).get(item_code)
     if not item or item["price"] != quoted:
         raise CaseError("Товар или цена изменились. Обновите витрину.", 409)
     row = conn.execute(
@@ -282,7 +296,7 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     ).fetchone()
     if row is None:
         raise CaseError("Этого товара сегодня нет на витрине.", 409)
-    owned = _owned(conn, actor, season_id)
+    owned = street.inventory(conn, season_id, actor) if special else _owned(conn, actor, season_id)
     if item["kind"] == "cosmetic" and owned.get(item_code):
         raise CaseError("Это у вас уже есть.", 409)
     ensure_wallet(conn, actor, season_id)
@@ -300,12 +314,15 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     stars_after = before["stars"] - item["price"]
     conn.execute("UPDATE v4_case_wallets SET stars=? WHERE season_id=? AND account_id=?",
                  (stars_after, season_id, actor))
-    effect = "active" if item["kind"] == "cosmetic" else "pending"
-    conn.execute(
-        """INSERT INTO v4_case_inventory(season_id, account_id, item_code, quantity, effect_state)
-           VALUES (?,?,?,1,?) ON CONFLICT(season_id, account_id, item_code) DO UPDATE SET quantity=quantity+1""",
-        (season_id, actor, item_code, effect),
-    )
+    if special:
+        street.add(conn, season_id, actor, item_code)
+    else:
+        effect = "active" if item["kind"] == "cosmetic" else "pending"
+        conn.execute(
+            """INSERT INTO v4_case_inventory(season_id, account_id, item_code, quantity, effect_state)
+               VALUES (?,?,?,1,?) ON CONFLICT(season_id, account_id, item_code) DO UPDATE SET quantity=quantity+1""",
+            (season_id, actor, item_code, effect),
+        )
     details = {"item_code": item_code, "price": item["price"], "shop_day": today,
                "catalogue_version": catalogue()["catalogue_version"]}
     if "promo_id" in item:
