@@ -323,22 +323,191 @@ const arc='<svg class="weave" viewBox="0 0 360 225" preserveAspectRatio="none" a
 const badge=(num=symbol)=>'<span class="crest crest'+num+'"><img alt="" src="'+insignia[num][3]+'"></span>'
 function phrase(){let [place,han,pinyin,ru]=expressions[word];return '<div class="phrase"><div class="place"><span>随身汉语</span>'+place+'　0'+(word+1)+'/06</div><strong lang="zh-Hans">'+han+'</strong><b>'+pinyin+'</b><div>'+ru+'</div></div>'}
 const turnIcon='<svg viewBox="0 0 24 24"><path d="M7 8H4l3-4M4 8c4-4 16-3 16 4s-12 8-16 3M16 16h4l-2 4"/></svg>'
+const passportUI=(()=>{
+const rules=[["level", 1], ["arrival", 1], ["level", 5], ["level", 3], ["talk", 1], ["level", 10], ["visit", 1], ["daily", 4], ["medals", 8], ["level", 2], ["cases", 1], ["secret", 1], ["daily", 1], ["level", 4], ["daily", 12], ["medals", 1], ["level", 7], ["daily", 18], ["level", 1], ["buy", 1], ["medals", 6], ["buys", 1], ["level", 6], ["medals", 10], ["daily", 3], ["level", 8], ["events", 4], ["daily", 6], ["level", 9], ["secret", 3], ["operator", 1], ["architect", 1], ["alpha", 1], ["tianhao", 1], ["asya", 1]]
+const sets=['Хайнань','Мифы Китая','Древний Китай','Кибергород','Природа','Космос','Панда','Кристалл','Глубина','Феникс','Команда']
+const titles='Нефритовый берег|Закат в Санье|Лунный прилив|Страж облаков|Красная печать|Императорский тигр|Тихий храм|Алые фонари|Запретный город|Синий час|Неоновый дождь|Полночь|Бамбуковая роща|Горы в дымке|Осенний лес|Орбита|Туманность|Затмение|Баобао|Сладкая дыня|Снежная панда|Кварц|Ледник|Солнечная призма|Синий кит|Полярное море|Море звёзд|Первое пламя|Багряные крылья|Возрождение|Вожатый|Архитектор|Альфабосс|Архив Тяньхао|Сад Аси'.split('|')
+const rare=['Обычная','Необычная','Редкая','Эпическая','Легендарная','Мифическая','Эксклюзивная']
+const rarity=[0,1,3,2,2,4,2,2,4,1,2,5,1,2,4,1,3,4,0,2,3,1,3,4,1,3,4,2,4,5,6,6,6,6,6]
+const palettes='06394517ae9fffdf89 55223df37255ffe497 1019355254a3b3fefa 073e46348782ffe098 540e24cb3935ffdc88 17131c6a4323ffdb77 1a36434f918bfff1c3 681e31de6040ffe593 302036995b47ffd787 101750218cbcffcb9c 260e54e635b569fff0 08142c3438b4ff6b93 063d374fac71ebffbe 16364277aeabffedd7 541d25e77532ffed8d 1717535353afffbb86 23094d963dae7cf6fc 111029643367ffc56d 123d474eaa93ffebad 571d43f27d8bbfffcf 13265d659cdffffffa 251752af69c7ffcbef 123865459ec8afffff 572538e7763bffef99 05294909768dd2fff7 133464426bb283ffe6 101a493f4dc1fbc0ff 551533e84326ffcd68 420c32bf2456ffc899 28143c864193fff09c 073a46499571ffe2a5 140f1e433444ffe197'.split(' ')
+let uuid=0
+function art(i,small=false){
+ const [a,b,c]=palettes[i].match(/.{6}/g).map(x=>'#'+x),g=Math.floor(i/3),v=i%3,k='passArt'+(++uuid)
+ let seed=i+6,r=()=>((seed=seed*16807%2147483647)/2147483647)
+ const rep=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('')
+ const dot=(x,y,d,color=c,o=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+d+'" fill="'+color+'" opacity="'+o+'"/>'
+ const p=(d,color=a,o=1,s='none',w=1)=>'<path d="'+d+'" fill="'+color+'" opacity="'+o+'" stroke="'+s+'" stroke-width="'+w+'"/>'
+ const line=(d,color=c,o=1,w=1)=>p(d,'none',o,color,w)
+ const group=(t,x)=>'<g transform="'+t+'">'+x+'</g>'
+ const scene=rep(small?6:72,()=>dot(630*r(),380*r(),r()*1.8,c,r()))+dot(452,154,121,c,.07)+dot(452,154,96,c,.12)+dot(452,154,74,c,g===0||g===2||g===3?1:.18)+rep(5,j=>'<circle cx="452" cy="154" r="'+(130+j*8)+'" fill="none" stroke="'+c+'" opacity=".25"/>')
+ const waves=rep(small?6:29,j=>line('M0 '+(217+6*j)+' q80 -22 160 0t160 0t160 0t160 0',c,.35))
+ const hills=rep(4,j=>p('M0 370V'+(180+j*33)+rep(14,h=>'L'+h*50+' '+(130+44*j+r()*68))+'V380Z',a,.24+j*.16))
+ function palm(x,y,z){return group('translate('+x+' '+y+') scale('+z+')',p('M0 0Q-32 112 -5 222H9Q-23 100 0 0')+rep(10,j=>group('rotate('+(j*29-207)+')',p('M0 0Q42 -54 103 0Q55 -24 0 0')+rep(small?0:13,h=>line('M'+(5+h*6)+' '+(-Math.sin(h/15*3.14)*22)+'l12 13',a,1,2)))))}
+ const bamboo=rep(5,j=>group('translate('+(295+67*j)+' 360) rotate('+(j*6-12)+')',rep(6,h=>group('translate(0 '+(-58*h)+')',p('M0 0h9v-56h-9Z',a,.73)+p('M5 -35Q52 -77 69 -69Q35 -44 5 -35M4 -34Q-40 -58 -57 -51Q-21 -36 4 -34',a,.72)))))
+ const wing=rep(13,j=>group('rotate('+(j*6-33)+')',p('M0 0 Q68 -24 160 -110 Q120 -30 0 0',j%2?b:a,.94,c,1.7)))
+ let fg=''
+ if(g===0)fg=hills+p('M0 200H630V380H0Z',b)+waves+rep(small?6:45,()=>line('M'+(406+r()*82)+' '+(202+r()*80)+'h'+r()*47,c,.8,2))+p('M480 212H548L534 222H494Z M516 149V207H484Z M520 166L542 207H520Z')+palm(329,118,.96)+palm(581,173,.64)
+ if(g===1||i===31)fg=group('translate(450 163)',rep(3,j=>line('M57 -55C-19 -180 -170 -18 -66 75C20 150 160 111 104 24Q69 -14 21 15Q-47 67 -52 2Q-57 -28 -17 -47',[c,a,b][j],1,[44,38,23][j]))+rep(18,j=>group('rotate('+(22*j)+')',line('M-6 -119l6 -6 6 6',c,.9,2)))+p('M-56 -53L-92 -114 -40 -82 -23 -129 -7 -85 42 -86 84 -50 46 -48 71 -27 7 -34 -27 -4 -19 -38 -71 -19Z',a,1,c,4)+p('M-8 -73L21 -64 -3 -58Z',c)+line('M48 -48Q135 -86 124 -10T59 46',c,1,4))
+ if(g===2||i===30)fg=hills+group('translate(450 65)',line('M0 -24V20',a,1,5)+rep(5,j=>group('translate(0 '+j*44+') scale('+(0.52+j*.16)+')',p('M-60 0H60V55H-60Z')+rep(7,h=>p('M'+(h*15-48)+' 10h6v24h-6Z',c))+p('M-107 -17Q-59 -3 0 -42Q59 -3 107 -17L77 4H-77Z',a,1,c,2))))+waves
+ if(g===3)fg=rep(small?17:30,j=>group('translate('+(125+j*18)+' '+(100+r()*155)+')',p('M0 0h26v260h-26Z',a,1,b,1)+line('M0 0h26V130',c,.7,2)+rep(small?2:16,h=>line('M4 '+(7+h*9)+'h14',c,r(),3))))+p('M430 284L451 33 472 284Z')+dot(451,129,20,a)+dot(451,129,16,c)+waves
+ if(g===4)fg=hills+bamboo
+ if(g===5)fg=dot(450,166,90,b)+dot(431,150,72,a,.78)+group('rotate(-25 450 166)',rep(13,j=>line('M300 163C284 '+(224+j)+' 634 '+(224+j)+' 600 163',c,.72,2)))+dot(559,80,19,c)
+ if(g===6)fg=bamboo+group('translate(452 170) rotate('+(v*9-9)+')',dot(-69,-63,43,a)+dot(69,-63,43,a)+p('M-97 7C-85 -120 85 -120 97 7C113 128 -113 128 -97 7','#fff7e2')+[-1,1].map(t=>group('translate('+(39*t)+' 0) rotate('+(-t*30)+')','<ellipse rx="25" ry="34" fill="'+a+'"/>'+dot(-5,-8,7,'white'))).join('')+p('M-13 33Q0 25 13 33Q0 54 -13 33')+line('M-15 51Q0 63 15 51',a,1,4))
+ if(g===7)fg=group('translate(450 173) rotate('+v*12+')',rep(9,j=>group('rotate('+40*j+')',p('M0 0L-47 -81 0 -132 47 -81Z',j%2?b:a,.9,c,2)+p('M0 0L0 -132 47 -81Z',c,r()*.7))))
+ if(g===8)fg=waves+group('translate(438 150) rotate(-18)',p('M-148 -18Q-107 -92 30 -8Q104 36 119 -17Q93 -42 107 -79Q143 -62 137 -24Q150 -52 191 -43Q179 -7 145 -3Q121 92 -54 73Q-141 65 -148 -18',a,1,c,3)+rep(8,j=>line('M-139 '+(j*4)+'Q-68 '+(70+j*2)+' 18 39',c,.6))+dot(-81,-12,4)+p('M-32 27Q-15 90 57 96L8 30',a,1,c,2))
+ if(g===9)fg=group('translate(450 166) scale(.85)',wing+group('scale(-1 1)',wing)+rep(9,j=>group('rotate('+(j*9-36)+')',p('M0 0Q54 68 0 173Q20 75 0 0',b,1,c,2)))+p('M0 36Q-46 -53 8 -72L-15 -115 33 -77 61 -54Q1 -66 0 36',c))
+ return '<svg viewBox="0 0 630 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="'+k+'" x2="1" y2=".6"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient><linearGradient id="'+k+'a" x2="1" y2=".2"><stop stop-color="'+a+'"/><stop offset=".62" stop-color="'+a+'" stop-opacity="0"/></linearGradient></defs><path fill="url(#'+k+')" d="M0 0H630V380H0Z"/>'+scene+fg+'<path fill="url(#'+k+'a)" d="M0 0H630V380H0Z"/></svg>'
+}
+const special=[30,31,5,32,29,11,8,14,17,23,26,7]
+function illustration(i,small){
+ if(i===33||i===34)return '<span aria-hidden="true" class="illustration passDuo s'+i+'"></span>'
+ const j=special.indexOf(i)
+ if(j<0)return art(i,small)
+ return '<span aria-hidden="true" class="illustration '+(j<6?'squad':'myth')+' pos'+j%6+' s'+i+'"></span>'
+}
+function sparkle(card,i,mini){
+ if(!special.includes(i)&&i!==33&&i!==34)return
+ card.classList.add('premium')
+ if(i>=30)card.classList.add('staff')
+ if(i>=30)card.style.setProperty('--rim',['#a8e8cf','#aecdfa','#f8ce72','#6fffc2','#edbaff'][i-30])
+ if(mini||!cfg.move||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const layer=card.firstChild
+ if([30,31,8,14,33,34].includes(i))add(layer,'span','','mist')
+ for(let j=0;j<16;j++){
+  const spark=add(layer,'i')
+  spark.style.setProperty('--x',(18+j*37%77)+'%')
+  spark.style.setProperty('--y',((i===11?0:30)+j*23%65)+'%')
+  spark.style.setProperty('--delay',(-j*.71)+'s')
+ }
+}
+
+ function reason(i){
+  const [key,n]=rules[i]
+  if(['arrival','talk','visit','events','buy'].includes(key))return 'Печати событий пока недоступны'
+  return {level:'Уровень '+n,daily:'Печати за китайский · нужно '+n,events:'Собери все четыре печати событий',medals:'Собери медали · нужно '+n,secret:'Секретные медали · нужно '+n,buy:'Печать «Первая покупка»',buys:'Сделай покупку в магазине',cases:'Открой первый кейс',arrival:'Печать «Прилёт в Китай»',talk:'Печать «Первый разговор»',visit:'Печать «На экскурсии»',operator:'Только для вожатого',alpha:'Личная карта МЮ',tianhao:'Личная карта Тяньхао',asya:'Личная карта Аси',architect:'Только для Архитектора или системного администратора'}[key]
+ }
+
+let n=0,info={},trial=null,side=0,group=0,busy=false
+const add=(el,tag,t,c)=>{const a=document.createElement(tag);a.textContent=t||'';a.className=c||'';el.append(a);return a}
+const level=()=>info.cards?.count!=null?Math.min(10,1+Math.floor(info.cards.count/2)):0
+function reverse(delta=0){
+ side=(side+delta+7)%7
+ const root=$('phraseArea')
+ q('.reverseFoot').hidden=!side
+ if(side){word=side-1;if(flipped)readPhrase16(word);root.innerHTML=phrase();return}
+ root.innerHTML='<span class="seasonStats"><strong>Мой сезон</strong><span></span><small></small><em>‹　Разговорник　›</em></span>'
+ const list=q('.seasonStats>span')
+ ;['Звёзды','REP','Печати','Медали'].forEach((t,i)=>{
+ const col=add(list,'span')
+ add(col,'b',String([info.balance?.stars,info.balance?.rep,info.cards?.count,info.medals?.earned][i]??'—'))
+ add(col,'span',t)})
+ q('.seasonStats small').textContent=!level()?'Прогресс недоступен':level()===10?'Максимальный уровень':'До уровня '+(level()+1)+' ещё '+(level()*2-info.cards.count)+' печ.'
+}
+function front(){
+ const user=account19.identity(),i=trial??info.cards?.active
+ q('#pass .holder b').textContent=user.name||'Участник'
+ q('#pass .holder span').textContent=i===32&&user.personal===32?'Альфабосс · МЮ':user.title
+ q('#pass .idNum').textContent=user.id
+ q('#pass .serial span').textContent=user.season
+ q('#pass .brand small').textContent=trial!=null&&(i!==info.cards?.active||info.cards?.shopCover)?'Примерка':level()?'LV '+String(level()).padStart(2,'0'):'ZH'
+ const el=q('#pass .passArt')
+ el.className='passArt'
+ if(trial==null&&info.cards?.shopCover){
+  el.replaceChildren()
+  const canvas=add(el,'canvas')
+  canvas.width=320;canvas.height=500
+  window.PassCards.art(canvas,info.cards.shopCover)
+ }else el.innerHTML=i==null?'':illustration(i,false)
+ if(i!=null&&!el.querySelector("canvas"))sparkle(el,i,false)
+ $('openDiary').disabled=!user.member||!info.cards
+ $('looks').disabled=!info.cards
+}
+function showGallery(){
+ const box=$('covers'),state=info.cards
+ if(!state||box.hidden)return
+ const i=trial??state.active
+ box.textContent=''
+ if(state.shopId&&!state.shopCover){
+   const restore=add(box,'button','Вернуть оформление магазина','applyLook')
+   restore.disabled=busy||!state.editable
+   restore.onclick=()=>{
+     try{account19.restoreCover(state);loadPass()}
+     catch{$('passNote').textContent='Не удалось вернуть оформление'}
+   }
+ }
+ add(box,'strong',titles[i]+' · '+rare[rarity[i]])
+ add(box,'p',sets[Math.min(10,Math.floor(i/3))]+' · '+reason(i))
+ const use=add(box,'button',busy?'Сохраняем…':i===state.active&&!state.shopCover?'Выбрано':!state.unlocked.includes(i)?'Закрыто':!state.editable?'Сезон завершён':'Применить обложку','applyLook')
+ use.disabled=busy||(i===state.active&&!state.shopCover)||!state.editable||!state.unlocked.includes(i)
+ use.onclick=async()=>{
+ const token=n;busy=true;showGallery()
+ try{const result=await account19.wear(i,state)
+ if(token!==n)return
+ info.cards=result;trial=null;front();$('passNote').textContent='Обложка сохранена на этом устройстве'}
+ catch{if(token===n)$('passNote').textContent='Не удалось сохранить обложку'}
+ finally{if(token===n){busy=false;showGallery()}}
+ }
+ const tabs=add(box,'div','','passButtons')
+ ;['Все','Мои','Команда'].forEach((t,j)=>{
+ const b=add(tabs,'button',t);b.setAttribute('aria-pressed',group===j);b.onclick=()=>{group=j;showGallery()}
+ })
+ const grid=add(box,'div','','coversGrid')
+ titles.forEach((title,k)=>{
+ const mine=state.unlocked.includes(k)
+ if(group===1&&!mine||group===2&&k<30)return
+ const tile=add(grid,'button')
+ tile.innerHTML=illustration(k,true)
+ add(tile,'span',title);add(tile,'small',state.active===k&&!state.shopCover?'✓ Активна':mine?'Доступна':'Закрыта')
+ tile.setAttribute('aria-pressed',k===i)
+ tile.onclick=()=>{if(busy)return;trial=k;if(flipped)flip();front();showGallery();$('content').scrollTop=0}
+ })
+}
+async function loadPass(){
+ const token=++n
+ if(!$('looks'))return
+ if(flipped)flip()
+ side=0;info={};trial=null;busy=false;group=0
+ $('covers').hidden=true;$('looks').textContent='Мои обложки'
+ front();reverse()
+ $('openDiary').onclick=()=>account19.book(info)
+ $('myAccount').onclick=()=>account19.show()
+ $('looks').onclick=()=>{
+ if(busy)return
+ trial=null;if(flipped)flip()
+ $('covers').hidden=!$('covers').hidden
+ $('looks').textContent=$('covers').hidden?'Мои обложки':'Закрыть выбор'
+ $('passNote').textContent='';front();showGallery()
+ }
+ const note=$('passNote')
+ if(!account19.identity().season){note.textContent='Выбери активный сезон в аккаунте.';return}
+ note.textContent='Обновляем пропуск…'
+ try{
+ const model=await account19.snapshot(rules)
+ if(token!==n||!note.isConnected||page!=='profile')return
+ info=model;front();reverse();note.textContent=model.note||''
+ }catch{if(token===n)note.textContent='Данные сезона недоступны'}
+}
+window.addEventListener('passport-refresh',()=>{if(page==='profile'&&account19.identity().season)loadPass()})
+return {loadPass,reverse}
+})()
+
 function passView(){
  const item=insignia[symbol]
  return '<div class="passbox"><button id="pass" class="'+(flipped?'turned':'')+'" aria-label="Перевернуть пропуск" aria-pressed="'+flipped+'"><span class="faces">'+
- '<span class="face face-a" aria-hidden="'+flipped+'">'+arc+'<span class="brand">ZHIDAO <i>PROTOCOL</i><small>海南　/　04</small></span>'+
- '<span class="art">'+badge()+'</span><span class="holder"><span>学员证　·　УЧАСТНИК</span><b>Игрок 07</b><span class="idNum">HN – 04　/　007</span></span>'+
- '<span class="serial"><i></i>ХАЙНАНЬ　·　СЕЗОН 04<span class="foil">海</span></span></span>'+
+ '<span class="face face-a" aria-hidden="'+flipped+'">'+arc+'<span class="passArt"></span><span class="brand">ZHIDAO <i>PROTOCOL</i><small>海南　/　04</small></span>'+
+ '<span class="art">'+badge()+'</span><span class="holder"><span>学员证　·　УЧАСТНИК</span><b>Участник</b><span class="idNum">—</span></span>'+
+ '<span class="serial"><i></i><span></span><span class="foil">海</span></span></span>'+
  '<span class="face face-b" aria-hidden="'+!flipped+'">'+arc+'<span id="phraseArea">'+phrase()+'</span><span class="reverseFoot">ZHIDAO　 /　 旅行汉语 <i></i></span></span>'+
  '</span></button></div>'+
- '<div class="passnav"><button id="previous" aria-label="Предыдущая фраза" '+(!flipped?'hidden':'')+'>‹</button><button id="turn">'+turnIcon+'<span>'+(flipped?'К пропуску':'Перевернуть')+'</span></button><button id="next" aria-label="Следующая фраза" '+(!flipped?'hidden':'')+'>›</button></div>'+
- pinned16()+'<section class="personal">'+cn('徽章　 /　 МОЯ ЭМБЛЕМА')+
+ '<div class="passnav"><button id="previous" aria-label="Назад" '+(!flipped?'hidden':'')+'>‹</button><button id="turn">'+turnIcon+'<span>'+(flipped?'К пропуску':'Перевернуть')+'</span></button><button id="next" aria-label="Дальше" '+(!flipped?'hidden':'')+'>›</button></div>'+
+ '<div class="passButtons"><button id="openDiary">旅行　Мой паспорт</button><button id="looks">Мои обложки</button></div><div id="passNote" role="status"></div><section id="covers" hidden></section>'+pinned16()+'<section class="personal">'+cn('徽章　 /　 МОЯ ЭМБЛЕМА')+
  '<div class="selection">'+insignia.map((it,n)=>'<button class="choose" aria-label="'+it[2]+'" data-symbol="'+n+'" aria-pressed="'+(n===symbol)+'">'+badge(n)+'</button>').join('')+'</div>'+
  '<div id="description"><span lang="zh-Hans">'+item[0]+'</span> '+item[1]+'　·　'+item[2]+'</div></section>'+
- '<button class="line bezel" data-open="stock"><img alt="" src="nav-shop.png">Мои рамки<span>'+(catalog[equip().frame]?.name_ru||'Инвентарь')+' ›</span></button>'+action('prefs','Оформление и звук')
+ '<button class="line bezel" data-open="stock"><img alt="" src="nav-shop.png">Мои рамки<span>'+(catalog[equip().frame]?.name_ru||'Инвентарь')+' ›</span></button>'+action('prefs','Оформление и звук')+'<button id="myAccount">Аккаунт и смена сезона</button>'
+
 }
 function flip(){
- flipped=!flipped;if(flipped)readPhrase16(word)
+ flipped=!flipped;if(flipped)passportUI.reverse()
  const pass=$('pass')
  pass.classList.toggle('turned',flipped);pass.setAttribute('aria-pressed',flipped)
  q('.face-a').setAttribute('aria-hidden',flipped);q('.face-b').setAttribute('aria-hidden',!flipped)
@@ -354,11 +523,11 @@ function choose(n){
  if(flipped)flip()
  update()
 }
-function nextWord(delta){word=(word+expressions.length+delta)%expressions.length;readPhrase16(word);$('phraseArea').innerHTML=phrase()}
+
 $('content').addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el)return
  if(['pass','turn'].includes(el.id))flip()
- if(el.id==='previous'||el.id==='next')nextWord(el.id==='next'?1:-1)
+ if(el.id==='previous'||el.id==='next')passportUI.reverse(el.id==='next'?1:-1)
  if(el.dataset.symbol)choose(+el.dataset.symbol)
  if(el.dataset.dismiss){
    const k=el.dataset.dismiss
@@ -370,7 +539,7 @@ $('content').addEventListener('click',e=>{
 })
 $('content').addEventListener('pointermove',e=>{
  const p=e.target.closest('#pass')
- if(!p||reduced.matches||e.pointerType==='touch')return
+ if(!p||!cfg.move||reduced.matches||e.pointerType==='touch')return
  const r=p.getBoundingClientRect();let dx=(e.clientX-r.x)/r.width-.5,dy=(e.clientY-r.y)/r.height-.5
  p.style.setProperty('--ry',dx*13+'deg');p.style.setProperty('--rx',-dy*11+'deg');p.style.setProperty('--glow',50+dx*100+'%')
 })
@@ -381,12 +550,12 @@ function playerArt(){
  $('device').style.setProperty('--color', $('pilot').style.getPropertyValue('--rim'))
 }
 function windowList(){
- const labels={stereo:stereo18.title(),lounge:'Протокол 60',day:'Сегодня',prefs:'Оформление и звук',rating:'7-е место　·　845 REP',profile:flipped?'Разговорник　·　'+(word+1)+'/6':'Личный пропуск',events:'Каталог игр',files:'Обои, рамки и коллекция',inbox:'Сообщения системы',menu:'Программы',info:'ZHIDAO OS　1.9'}
+ const labels={stereo:stereo18.title(),lounge:'Протокол 60',day:'Сегодня',prefs:'Оформление и звук',rating:'7-е место　·　845 REP',profile:'Личный пропуск',events:'Каталог игр',files:'Обои, рамки и коллекция',inbox:'Сообщения системы',menu:'Программы',info:'ZHIDAO OS　1.9'}
  const all=fold?['fold',...minimized]:minimized
  return cn('窗口　 /　 СВЁРНУТО　'+all.length)+(all.length?all.map(k=>{
   let [title,img]=k==='fold'?['Сегодня',icons.day[1]]:icons[k]
   let text=k==='fold'?'Карточка события':labels[k]||''
-  let art=k==='profile'?'<span class="little">'+(flipped?'<b lang="zh">'+expressions[word][1]+'</b>':badge()+' 07')+'</span>':'<img src="'+img+'" alt="">'
+  let art=k==='profile'?'<span class="little">'+(flipped?'<b lang="zh">'+expressions[word][1]+'</b>':badge())+'</span>':'<img src="'+img+'" alt="">'
   return '<div class="winrow"><button data-open="'+k+'">'+art+'<span>'+title+'<small>'+text+'</small></span></button>'+(k==='fold'?'':'<button aria-label="Закрыть '+title+'" data-dismiss="'+k+'">×</button>')+'</div>'
  }).join(''):'<p>Здесь появятся окна, которые ты свернёшь стрелкой в заголовке.</p>')+action('menu','Все программы')
 }
@@ -2461,7 +2630,7 @@ function update(){$('device').classList.toggle('still19',!cfg.move);stereo18.syn
 }
 function hide(){if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
 function openPanel(k){
- if(k==='profile'){paintCup19();account19.show();return}
+ if(k==='profile'){paintCup19();flipped=false;word=0}
  if((k==='day'||k==='inbox')&&window.account19?.shop?.sid?.()&&!todayLive.fresh()){
   todayLive.sync().then(()=>openPanel(k),()=>toast('Сегодня не открылось: нет связи'))
   return
@@ -2478,7 +2647,7 @@ function openPanel(k){
   Promise.all([repLive.sync(),cupsLive.sync()]).then(()=>openPanel(k),()=>toast('Рейтинг не открылся: нет связи'))
   return
  }
- if(!['menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files','events','together'].includes(k)&&!/^base[0-3]$/.test(k))return
+ if(!['profile','menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files','events','together'].includes(k)&&!/^base[0-3]$/.test(k))return
  if(animating)return
  if(k==='sound'){cfg.sound=!cfg.sound;stereo18.sync();save('prefs',cfg);if(cfg.sound)tone(true);k='prefs'}
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
@@ -2497,6 +2666,7 @@ function openPanel(k){
  if(page==='day'){sheetDay=0;detail=-1}
  minimized=minimized.filter(id=>id!==k);page=k
  $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
+ if(k==='profile')passportUI.loadPass()
  if(k==='together')window.togetherHints19($('content').querySelector('.together19'))
 }
 $('min').onclick=minimize
@@ -2572,9 +2742,9 @@ document.addEventListener('click',e=>{
  const t19=e.target.closest('[data-together]');if(t19){openTogether(t19.dataset.together);return}
  let el=e.target.closest('[data-open]')
  if(el){openPanel(el.dataset.open);return}
- if(page&&!e.composedPath().some(v=>['sheet','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
+ if(page&&!e.composedPath().some(v=>['sheet','passport19','travel19','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#passport19[open],#travel19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
 function finish(){
   document.getElementById('appIntro')?.dispatchEvent(new Event('pointerdown'))
 }

@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Паспорт путешественника · ZHIDAO</title>
+<link rel="stylesheet" href="travel.css?v=d12b25e9"></head>
+<body><div id="app"><header><div><b>ZHIDAO</b><br><small id="caption">Паспорт путешественника</small></div>
+<button id="print" aria-label="Печать или PDF" title="Печать или PDF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v8H6zM16 11h2"/></svg></button><button id="exit" hidden aria-label="Закрыть паспорт">×</button></header>
+<main id="pages"></main>
+<footer><button id="prev" aria-label="Предыдущая страница">‹</button><strong id="position" aria-live="polite"></strong><button id="next" aria-label="Следующая страница">›</button></footer>
+<nav aria-label="Разделы паспорта"></nav></div>
+<div id="scrim" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="title"></section></div>
+<template id="graphic"><svg class="crest" viewBox="0 0 260 260" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="island"><circle cx="130" cy="130" r="105"/></clipPath>
+<path id="frond" d="M0 0Q-29-12-49 20L-37 11 -38 16 -27 8 -26 12 -18 5 -16 10 -10 3Z" fill="currentColor" stroke="none"/>
+<g id="palm"><path d="M0 0Q12-43 4-89Q18-51 8 0Z" fill="currentColor"/><g transform="translate(5 -88)"><use href="#frond"/><use href="#frond" transform="rotate(40)"/><use href="#frond" transform="rotate(76) scale(.76)"/><use href="#frond" transform="rotate(-40) scale(.9)"/><use href="#frond" transform="scale(-1 1)"/><use href="#frond" transform="scale(-1 1) rotate(43)"/><use href="#frond" transform="scale(-1 1) rotate(-39) scale(.75)"/></g></g></defs>
+<circle cx="130" cy="130" r="124"/><circle cx="130" cy="130" r="118" stroke-dasharray="1 5" stroke-width="5"/><circle cx="130" cy="130" r="110" stroke-width="2"/>
+<g clip-path="url(#island)"><circle cx="153" cy="87" r="30" fill="currentColor"/><g id="rays" stroke-width="1" opacity=".72"></g>
+<path d="M21 151L55 134 71 137 112 114 140 139 166 122 180 131 221 94 245 108M28 158L83 153 112 114 101 143 142 152 175 137 188 145 221 94 211 132 245 125M20 161H244M20 168H244"/>
+<g id="waves"></g><path fill="currentColor" d="M16 148Q64 173 115 184Q84 190 62 205L12 190Z"/><use href="#palm" transform="translate(46 175) rotate(9) scale(1.12)"/><use href="#palm" transform="translate(82 179) rotate(-12) scale(.68)"/>
+<g fill="currentColor"><path d="M122 183Q161 190 210 180L199 193H140Z"/><path d="M167 128L139 177L165 177Z M173 119Q201 147 191 175L174 178Z"/></g><path d="M170 117V186M182 151H195M173 159H195" />
+<path d="M111 71q7-7 14 1q5-10 13-9M183 60q6-6 12 0q4-8 11-8"/></g></svg></template>
+<template id="avatar"><svg viewBox="0 0 120 150"><rect width="120" height="150" fill="#bfdfd3"/><circle cx="60" cy="70" r="51" fill="#f9d587"/><g fill="#123847"><circle cx="29" cy="38" r="16"/><circle cx="91" cy="38" r="16"/><ellipse cx="60" cy="123" rx="45" ry="34"/></g><ellipse cx="60" cy="67" rx="45" ry="40" fill="#fffcef"/><g fill="#163b48"><ellipse cx="40" cy="67" rx="12" ry="16" transform="rotate(30 40 67)"/><ellipse cx="80" cy="67" rx="12" ry="16" transform="rotate(-30 80 67)"/><ellipse cx="60" cy="81" rx="6" ry="4"/></g><g fill="white"><circle cx="43" cy="64" r="3"/><circle cx="77" cy="64" r="3"/></g><path fill="#bc503e" d="M24 99Q60 118 96 99L58 133Z"/></svg></template>
+<script src="travel.js?v=e1b76bbb"></script></body></html>

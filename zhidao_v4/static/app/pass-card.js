@@ -66,37 +66,8 @@
   if (!card) return;
   const skins = document.getElementById("pskins19"), dialog = document.getElementById("passport19");
   const NAMES = { jade: "Нефритовый", lantern: "Фонари", orbit: "Орбита", wave: "Южное море" };
-  const PHRASES = [["很高兴认识你！", "Hěn gāoxìng rènshi nǐ!", "Рад знакомству!"], ["加油！", "Jiāyóu!", "Давай, у тебя получится!"],
-    ["这个多少钱？", "Zhège duōshao qián?", "Сколько это стоит?"], ["请再说一遍。", "Qǐng zài shuō yí biàn.", "Повторите, пожалуйста."],
-    ["我们一起去吧！", "Wǒmen yìqǐ qù ba!", "Пойдём вместе!"], ["太好吃了！", "Tài hǎochī le!", "Очень вкусно!"], ["明天见！", "Míngtiān jiàn!", "До завтра!"]];
-  let worn = "jade", data = null, turn = 0, down = null, busy = false, run = 0;
-
-  const progress = card.querySelector("progress");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const still = () => motion.matches || document.getElementById("device").classList.contains("still19");
-  // Имена уточняют только иллюстрацию у сотрудников. Права определяет сервер.
-  function portrait(roles, name) {
-    if (roles.includes("architect")) return "architect";
-    if (!roles.some(role => role === "operator" || role === "system_admin")) return "guest";
-    const label = name.trim().toLowerCase().replace(/\s+/g, " ");
-    if (label === "мю" || label === "михаил юрьевич") return "mu";
-    if (label === "архитектор" || label === "марк альбертович") return "architect";
-    if (/^(ася|анастасия дмитриевна)$/.test(label)) return "asya";
-    if (/^(сунь )?тянь ?хао$/.test(label)) return "tianhao";
-    return "staff";
-  }
-
-  function paint(code) { card.dataset.skin = code; card.querySelectorAll("canvas").forEach((c) => window.PassCards.art(c, code)); }
-  function pose(rx = 0, ry = 0) {
-    card.classList.toggle("pc19-still", still());
-    card.setAttribute("aria-pressed", String(turn % 360 !== 0));
-    card.style.transform = `rotateX(${rx}deg) rotateY(${turn + ry}deg)`;
-  }
-  function phrase() {
-    const p = PHRASES[Math.floor(Date.now() / 864e5) % PHRASES.length], say = card.querySelector(".pc19-say");
-    [say.children[0].textContent, say.children[1].textContent, say.children[2].textContent] = p;
-  }
-
+  let worn = "jade", data = null, busy = false, run = 0;
+  function paint(code) { window.PassCards.art(card.querySelector("canvas"), code); }
   function choices() {
     skins.replaceChildren();
     if (!data) return;
@@ -141,13 +112,8 @@
     await shop.equip("card", "card_" + code);
   });
 
-  function reset({roles = [], name = "", member = true} = {}) {
-    card.dataset.hero = portrait(roles, name);
-    document.getElementById("holder19").classList.toggle("pc19-long", name.length > 22);
-    card.classList.toggle("pc19-no-wallet", !member);
-    progress.hidden = true;
-    down = null;
-    run++; data = null; worn = "jade"; turn = 0; pose(); paint(worn); choices();
+  function reset() {
+    run++; data = null; worn = "jade"; paint(worn); choices();
     document.getElementById("rep19").textContent = document.getElementById("points19").textContent = "—";
     document.getElementById("pcups19").textContent = "—";
     card.querySelector(".pc19-cup").hidden = true;
@@ -162,31 +128,22 @@
       data = state;
       worn = state.equipped.card ? state.equipped.card.slice(5) : "jade";
       if (!(worn in NAMES)) worn = "jade";
-      progress.hidden = !cups;
+
       if (cups) {
         const pin = shop.pinnedCup(cups);
         const cup = card.querySelector(".pc19-cup");
         cup.hidden = !pin;
         if (pin) cup.src = pin;
-        progress.value = cups.earned.length;
-        document.getElementById("pcups19").textContent = cups.earned.length + "/" + progress.max;
+
+        document.getElementById("pcups19").textContent = cups.earned.length + "/20";
       }
       paint(worn); choices();
     } catch { if (mine === run) choices(); }
   }
 
-  card.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
-  card.addEventListener("pointermove", (e) => {
-    if (still()) return;
-    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    card.style.setProperty("--fx", x * 100 + "%"); card.style.setProperty("--fy", y * 100 + "%");
-    pose((0.5 - y) * 12, (x - 0.5) * 14);
+  dialog.addEventListener("close", () => {
+    paint(worn); choices();
+    window.dispatchEvent(new Event("passport-refresh"));
   });
-  card.addEventListener("pointerup", (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) turn += 180; down = null; pose(); });
-  card.addEventListener("pointerleave", () => pose());
-  card.addEventListener("pointercancel", () => { down = null; pose(); });
-  card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn += 180; pose(); } });
-  dialog.addEventListener("close", () => { turn = 0; pose(); paint(worn); choices(); });
-  phrase(); paint(worn);
   window.PassCard = { sync, reset };
 }());

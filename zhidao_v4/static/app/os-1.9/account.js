@@ -511,10 +511,7 @@ window.account19 = (() => {
       el('stars').textContent=stars
       el('wallet19').hidden=true
     }
-    window.PassCard?.reset({
-      roles:user.roles.filter(r=>r.season_id===null || r.season_id===current?.id).map(r=>r.code),
-      name:user.account.display_name, member:!!current?.is_member
-    })
+    window.PassCard?.reset()
     if(!current){message('state19','Нет доступных сезонов');return}
     if(!current.is_member){message('state19',current.can_manage?'Управление сезоном · личный баланс не открыт':'Нет участия в этом сезоне');return}
     message('state19','Обновляем данные…')
@@ -571,7 +568,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=c8dff9fd'
+      script.src='signed.js?v=e0281576'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -679,6 +676,67 @@ window.account19 = (() => {
   }
   return {
     shop:shopApi,
+    identity(){
+      if(!user)return {}
+      const grants=user.roles.filter(r=>r.season_id===null||r.season_id===current?.id).map(r=>r.code)
+      const name=user.account.display_name
+      const label=name.toLowerCase().trim().replace(/\s+/g,' ')
+      const architect=grants.includes('architect')||grants.includes('system_admin')
+      const operator=grants.includes('operator')
+      // The name only selects art within an existing staff role. It never grants access.
+      const personal=!operator&&!architect?null:
+        ['мю','михаил юрьевич'].includes(label)?32:
+        ['тяньхао','сунь тяньхао','сунь тянь хао','тянь хао'].includes(label)?33:
+        ['ася','анастасия дмитриевна'].includes(label)?34:null
+      const title=architect?'Архитектор':operator?'Вожатый':grants.includes('participant')?'Участник':'Аккаунт ZHIDAO'
+      return {name,title,operator,architect,personal,season:current?.name,member:!!current?.is_member,
+        id:el('serial19').textContent,key:'os19.cover.'+user.account.id+'.'+current?.id}
+    },
+    async snapshot(rules){
+      const who=this.identity(), season=current
+      const read=path=>api('seasons/'+season.id+'/'+path).catch(()=>null)
+      const [daily,medals,balance,shop]=who.member?await Promise.all([
+        read('daily-chinese'),read('medals'),read('balance'),season.status==='active'?read('shop'):null
+      ]):[]
+      if(!user||current?.id!==season.id||this.identity().key!==who.key)throw Error('Сезон изменился')
+      const count=daily?.stamps.length??null
+      const earned=medals?.items.filter(m=>m.earned)||[]
+      const stats={level:Math.min(10,1+Math.floor((count||0)/2)),daily:count,medals:medals?.earned,
+        secret:earned.filter(m=>m.secret).length,cases:earned.some(m=>m.symbol==='宝'),buys:earned.some(m=>m.symbol==='市'),
+        operator:who.operator,architect:who.architect,alpha:who.personal===32,tianhao:who.personal===33,asya:who.personal===34}
+      const unlocked=[]
+      rules.forEach(([key,goal],i)=>{if(stats[key]>=goal)unlocked.push(i)})
+      const fallback=who.personal??(who.architect?31:who.operator?30:0)
+      const shopId=shop?.equipped.card||null
+      let saved
+      try{saved=JSON.parse(localStorage.getItem(who.key))}catch{}
+      const valid=saved&&unlocked.includes(saved.index)&&saved.shopId===shopId
+      const active=valid?saved.index:fallback
+      const shopCover=!valid&&shopId&&['card_wave','card_lantern','card_orbit'].includes(shopId)?shopId.slice(5):null
+      return {daily,medals,balance,name:who.name,season:who.season,
+        note:who.member&&(!daily||!medals||!balance)?'Часть данных сезона недоступна. Открой пропуск позже.':'',
+        cards:{active,count,unlocked,key:who.key,shopId,shopCover,editable:season.status==='active'}}
+    },
+    restoreCover(state){
+      if(!state.editable||this.identity().key!==state.key)throw Error('Недоступно')
+      localStorage.removeItem(state.key)
+    },
+    wear(index,state){
+      if(!state.editable||this.identity().key!==state.key||!state.unlocked.includes(index))throw Error('Недоступно')
+      localStorage.setItem(state.key,JSON.stringify({index,shopId:state.shopId}))
+      return {...state,active:index,shopCover:null}
+    },
+    book(model){
+      const dialog=document.createElement('dialog'),frame=document.createElement('iframe')
+      dialog.id='travel19'
+      frame.title='Паспорт путешественника'
+      frame.onload=()=>{if(dialog.open)frame.contentWindow.render(model)}
+      frame.src='travel.html?v=f73f44cb'
+      dialog.onclose=()=>dialog.remove()
+      dialog.append(frame)
+      document.body.append(dialog)
+      dialog.showModal()
+    },
     meet:{
       get season(){return current},
       async request(sid,path,data,key){
