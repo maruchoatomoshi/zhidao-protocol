@@ -1747,6 +1747,7 @@ window.addEventListener('social19:cure',()=>{if(!game&&!page)openTogether('antiv
 let leaveTogether19
 function openTogether(k){
  const x=TOGETHER19.find(y=>y[0]===k);if(!x)return
+ if(window.account19?.locked?.('together',x[1]))return
  if(k!=='campus-map'){
   const fromTogether=page==='together'                    // «Штаб» открывают и прямо с рабочего стола
   $('home').textContent=fromTogether?'‹ Вместе':'‹ Домой'
@@ -2858,6 +2859,7 @@ function update(){$('device').classList.toggle('still19',!cfg.move);stereo18.syn
 }
 function hide(){if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
 function openPanel(k){
+ if(window.account19?.locked?.(k,icons[k]?.[0]))return
  if(k==='profile'){paintCup19();flipped=false;word=0}
  if((k==='day'||k==='inbox')&&window.account19?.shop?.sid?.()&&!todayLive.fresh()){
   todayLive.sync().then(()=>openPanel(k),()=>toast('Сегодня не открылось: нет связи'))
@@ -2973,7 +2975,7 @@ document.addEventListener('click',e=>{
  if(el){openPanel(el.dataset.open);return}
  if(page&&!e.composedPath().some(v=>['sheet','passport19','travel19','daily19','medals19','staff19','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#passport19[open],#travel19[open],#daily19[open],#medals19[open],#staff19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#departure19[open],#passport19[open],#travel19[open],#daily19[open],#medals19[open],#staff19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
 function finish(){
   document.getElementById('appIntro')?.dispatchEvent(new Event('pointerdown'))
 }

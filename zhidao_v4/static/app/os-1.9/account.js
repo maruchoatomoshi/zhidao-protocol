@@ -312,15 +312,25 @@ window.account19 = (() => {
   next.id='next19'
   next.hidden=true
   el('station17').append(next)
-  // До отъезда: отсчёт под часами и в окне «Сегодня» вместо демо. Считаем до
-  // полуночи первого дня поездки по часам самого телефона — дети ещё дома.
-  let trip=null
-  const departure=document.createElement('button')
+  // До отъезда: отсчёт поверх стола при каждом входе и при нажатии на закрытый
+  // раздел (как «запретный вход» первого сезона). Считаем до полуночи первого
+  // дня поездки по часам самого телефона — дети ещё дома.
+  let trip=null, greeted=false
+  // Участнику до запуска открыто только это; новые разделы закрыты по умолчанию.
+  const OPEN19=['menu','profile','stereo','prefs','windows','info','sound','motion','boot','fold']
+  const departure=document.createElement('dialog')
   departure.id='departure19'
-  departure.type='button'
-  departure.dataset.open='day'
-  departure.hidden=true
-  el('station17').append(departure)
+  departure.setAttribute('aria-label','До поездки')
+  departure.innerHTML='<button type="button" class="x19" aria-label="Закрыть">×</button><div class="departure19" data-countdown><section data-counting><small>出发　·　ДО ПОЕЗДКИ НА ХАЙНАНЬ</small><div class="cells19">'+
+    [['days','дней'],['hours','часов'],['minutes','минут'],['seconds','секунд']].map(([k,w])=>'<span><b data-left="'+k+'">00</b><small'+(k==='days'?' data-left="dayWord"':'')+'>'+w+'</small></span>').join('')+
+    '</div></section><section data-arrived hidden><strong>Летим на Хайнань!</strong></section><p><b></b><span></span></p><button type="button" class="ok19">Понятно</button></div>'
+  document.body.append(departure)
+  departure.addEventListener('click',e=>{
+    e.stopPropagation()
+    if(e.target===departure||e.target.closest('.x19,.ok19'))departure.close()
+  })
+  const closed=()=>trip?.status==='draft'&&!(trip.manage&&!asParticipant())
+  const markClosed=()=>document.body.classList.toggle('locked19',closed())
   const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>1&&n%10<5&&(n%100<10||n%100>20)?few:many
   function paintDeparture(){
     if(!trip)return
@@ -328,8 +338,6 @@ window.account19 = (() => {
     const days=Math.floor(left/86400)
     const text={days,dayWord:plural(days,'день','дня','дней'),hours:two(Math.floor(left/3600)%24),
       minutes:two(Math.floor(left/60)%60),seconds:two(left%60)}
-    text.clock=text.hours+':'+text.minutes+':'+text.seconds
-    text.title=days?days+' '+text.dayWord:'Меньше суток'
     for(const node of document.querySelectorAll('[data-left]'))node.textContent=text[node.dataset.left]
     for(const box of document.querySelectorAll('[data-countdown]')){
       box.querySelector('[data-counting]').hidden=!left
@@ -337,16 +345,28 @@ window.account19 = (() => {
     }
     if(!left&&trip.status==='active')setTrip(null)
   }
+  function showDeparture(section){
+    if(!trip)return
+    const [,month,day]=trip.from.split('-')
+    departure.querySelector('p b').textContent=+day+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][+month-1]
+    departure.querySelector('p span').textContent=section?'Раздел «'+section+'» откроется, когда начнётся поездка.':
+      closed()?'Пропуск, музыка и обои уже открыты. Остальное — когда начнётся поездка.':
+      trip.status==='draft'?'Так отсчёт видят дети. Вам все разделы открыты.':''
+    paintDeparture()
+    if(!departure.open)departure.showModal()
+  }
+  // Заставка идёт поверх всего: ждём, пока она уйдёт.
+  function greet(){
+    if(!trip)return
+    if(document.getElementById('appIntro'))return setTimeout(greet,300)
+    showDeparture()
+  }
   function setTrip(value){
     trip=value
-    departure.hidden=!trip
-    departure.replaceChildren()
-    if(trip){
-      departure.innerHTML='<span data-countdown><span data-counting><small>До поездки</small><strong data-left="title"></strong><em data-left="clock"></em></span><strong data-arrived hidden>Летим на Хайнань!</strong></span>'
-      next.hidden=true
-      el('weather17').hidden=true
-      paintDeparture()
-    }else if(next.hidden)el('weather17').hidden=false
+    markClosed()
+    el('weather17').hidden=trip?.status==='draft'||!next.hidden
+    if(!trip)departure.close()
+    else if(!greeted){greeted=true;greet()}
   }
   setInterval(paintDeparture,1000)
   async function loadTrip(key){
@@ -356,7 +376,7 @@ window.account19 = (() => {
       // черновик — ждём запуска хоть весь сезон; запущенный раньше срока — только до первого дня
       found=(await api('seasons')).items
         .filter(s=>mine.has(s.id)&&s.starts_on&&s.ends_on&&['draft','active'].includes(s.status))
-        .map(s=>({status:s.status,member:Boolean(mine.get(s.id).is_member),from:s.starts_on,
+        .map(s=>({status:s.status,member:Boolean(mine.get(s.id).is_member),manage:Boolean(mine.get(s.id).can_manage),from:s.starts_on,
           at:new Date(s.starts_on+'T00:00:00').getTime(),until:new Date(s.ends_on+'T23:59:59').getTime()}))
         .filter(t=>Date.now()<(t.status==='draft'?t.until:t.at))
         .sort((a,b)=>(b.member-a.member)||a.at-b.at)[0]||null
@@ -368,7 +388,7 @@ window.account19 = (() => {
     agenda.replaceChildren()
     next.hidden=true
     next.textContent=''
-    el('weather17').hidden=Boolean(trip)
+    el('weather17').hidden=trip?.status==='draft'
   }
   async function itinerary(key){
     if(!current?.is_member || current.status!=='active'){hideAgenda();return}
@@ -378,7 +398,7 @@ window.account19 = (() => {
         api('seasons/'+current.id+'/promotions').catch(()=>({events:[]}))
       ])
       if(key!==revision)return
-      if(trip||data.phase!=='active'||(!data.events.length&&!promo.events.length)){hideAgenda();return}
+      if(data.phase!=='active'||(!data.events.length&&!promo.events.length)){hideAgenda();return}
       const upcoming=data.events.find(e=>e.day>data.today||(e.day===data.today&&e.end>data.time))
       const dayText=d=>d===data.today?'Сегодня':new Date(d+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'})
       const ongoing=e=>e.day===data.today&&e.start<=data.time&&data.time<e.end
@@ -440,6 +460,7 @@ window.account19 = (() => {
     medalLink.hidden=true
     hideAgenda()
     revision++
+    greeted=false
     setTrip(null)
     user=null
     seasons=[]
@@ -479,6 +500,7 @@ window.account19 = (() => {
     const want=enabled&&!asParticipant(), was=deskStaff
     if(want===deskStaff&&box.dataset.set19)return
     deskStaff=want
+    markClosed()
     box.dataset.set19=want?'staff':'student'
     document.documentElement.dataset.desk19=want?'staff':'student'
     if(!want){
@@ -623,7 +645,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=60d5853d'
+      script.src='signed.js?v=3c91692c'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -820,6 +842,13 @@ window.account19 = (() => {
     // Пока сезон не запущен, «Сегодня» и входящие не показывают демо.
     get departure(){return trip?.status==='draft'?trip:null},
     paintDeparture,
+    // Закрытый раздел: показываем отсчёт и заодно смотрим, не запустили ли сезон.
+    locked(key,name){
+      if(!closed()||OPEN19.includes(key)||/^base[0-3]$/.test(key))return false
+      showDeparture(name)
+      refresh()
+      return true
+    },
     get stars(){return stars},
     // Частые кнопки профиля: пропуск показывает их сразу, не заставляя искать в «Аккаунте».
     actions(){
