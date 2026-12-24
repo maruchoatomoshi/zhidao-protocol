@@ -2844,7 +2844,7 @@ function render(k){
  case 'lounge':return roomView()
  case 'profile':return passView()
  case 'files':return foldersView()
- case 'info':return cn('海南　 /　 ZHIDAO OS　1.9')+action('boot','Повторить заставку')+line('prefs')
+ case 'info':return cn('海南　 /　 ZHIDAO OS　1.9')+action('boot','Повторить заставку')+(window.account19?.season?'<button class="line" data-welcome="novel">Знакомство с вожатыми<span>›</span></button><button class="line" data-welcome="quiz">Квиз о Хайнане<span>›</span></button>':'')+line('prefs')
  case 'prefs':return line('profile')+ studioLink17()+cn('壁纸　 /　 ОБОИ')+'<div class="swatch">'+landscapes.slice(0,3).map((l,i)=>'<button data-open="base'+i+'" aria-pressed="'+(!eq.wallpaper&&cfg.base===i)+'" data-os-paint="background-image:url('+l+')"><span>'+baseNames[i]+'</span></button>').join('')+'</div>'+action('sound','Звук оболочки',cfg.sound?'Вкл':'Выкл')+action('motion','Анимация обоев',reduced.matches?'Ограничено':cfg.move?'Вкл':'Выкл')+line('info')
  case 'windows':return windowList()
  }
@@ -2975,7 +2975,7 @@ document.addEventListener('click',e=>{
  if(el){openPanel(el.dataset.open);return}
  if(page&&!e.composedPath().some(v=>['sheet','passport19','travel19','daily19','medals19','staff19','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#departure19[open],#passport19[open],#travel19[open],#daily19[open],#medals19[open],#staff19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#welcome19[open],#departure19[open],#passport19[open],#travel19[open],#daily19[open],#medals19[open],#staff19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
 function finish(){
   document.getElementById('appIntro')?.dispatchEvent(new Event('pointerdown'))
 }

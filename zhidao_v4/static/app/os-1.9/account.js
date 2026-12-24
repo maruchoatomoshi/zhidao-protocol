@@ -323,12 +323,27 @@ window.account19 = (() => {
   departure.setAttribute('aria-label','До поездки')
   departure.innerHTML='<button type="button" class="x19" aria-label="Закрыть">×</button><div class="departure19" data-countdown><section data-counting><small>出发　·　ДО ПОЕЗДКИ НА ХАЙНАНЬ</small><div class="cells19">'+
     [['days','дней'],['hours','часов'],['minutes','минут'],['seconds','секунд']].map(([k,w])=>'<span><b data-left="'+k+'">00</b><small'+(k==='days'?' data-left="dayWord"':'')+'>'+w+'</small></span>').join('')+
-    '</div></section><section data-arrived hidden><strong>Летим на Хайнань!</strong></section><p><b></b><span></span></p><button type="button" class="ok19">Понятно</button></div>'
+    '</div></section><section data-arrived hidden><strong>Летим на Хайнань!</strong></section><p><b></b><span></span></p><button type="button" class="more19" data-welcome="quiz">Квиз о Хайнане</button><button type="button" class="more19" data-welcome="novel">Знакомство с вожатыми</button><button type="button" class="ok19">Понятно</button></div>'
   document.body.append(departure)
   departure.addEventListener('click',e=>{
     e.stopPropagation()
+    const more=e.target.closest('[data-welcome]')
+    if(more){departure.close();return openWelcome(more.dataset.welcome,showDeparture)}
     if(e.target===departure||e.target.closest('.x19,.ok19'))departure.close()
   })
+  // «О системе»: те же знакомство и квиз, когда отсчёта уже нет.
+  document.addEventListener('click',e=>{
+    const more=e.target.closest?.('[data-welcome]')
+    if(more&&!departure.contains(more))openWelcome(more.dataset.welcome)
+  })
+  function openWelcome(kind,back){
+    const sid=trip?.id||current?.id
+    if(!sid||!user)return
+    const path='seasons/'+sid+'/quiz'
+    window.Welcome19[kind]({user:user.account.id,quiz:()=>openWelcome('quiz',back),
+      load:()=>api(path),
+      send:async answers=>{const done=await api(path,{answers},csrfHeaders());refresh();return done}},back)
+  }
   const closed=()=>trip?.status==='draft'&&!(trip.manage&&!asParticipant())
   const markClosed=()=>document.body.classList.toggle('locked19',closed())
   const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>1&&n%10<5&&(n%100<10||n%100>20)?few:many
@@ -354,12 +369,18 @@ window.account19 = (() => {
       trip.status==='draft'?'Так отсчёт видят дети. Вам все разделы открыты.':''
     paintDeparture()
     if(!departure.open)departure.showModal()
+    const quiz=departure.querySelector('[data-welcome="quiz"]'), key=revision
+    api('seasons/'+trip.id+'/quiz').then(q=>{
+      if(key===revision)quiz.textContent=q.done?'Квиз пройден: '+q.done.score+' из '+q.done.total:'Квиз о Хайнане — получить ★'
+    }).catch(()=>{})
   }
   // Заставка идёт поверх всего: ждём, пока она уйдёт.
   function greet(){
     if(!trip)return
     if(document.getElementById('appIntro'))return setTimeout(greet,300)
-    showDeparture()
+    // Первый вход участника — сначала знакомство, потом отсчёт.
+    if(trip.member&&!trip.manage&&!window.Welcome19.seen(user.account.id))openWelcome('novel',showDeparture)
+    else showDeparture()
   }
   function setTrip(value){
     trip=value
@@ -376,7 +397,7 @@ window.account19 = (() => {
       // черновик — ждём запуска хоть весь сезон; запущенный раньше срока — только до первого дня
       found=(await api('seasons')).items
         .filter(s=>mine.has(s.id)&&s.starts_on&&s.ends_on&&['draft','active'].includes(s.status))
-        .map(s=>({status:s.status,member:Boolean(mine.get(s.id).is_member),manage:Boolean(mine.get(s.id).can_manage),from:s.starts_on,
+        .map(s=>({id:s.id,status:s.status,member:Boolean(mine.get(s.id).is_member),manage:Boolean(mine.get(s.id).can_manage),from:s.starts_on,
           at:new Date(s.starts_on+'T00:00:00').getTime(),until:new Date(s.ends_on+'T23:59:59').getTime()}))
         .filter(t=>Date.now()<(t.status==='draft'?t.until:t.at))
         .sort((a,b)=>(b.member-a.member)||a.at-b.at)[0]||null
@@ -461,6 +482,7 @@ window.account19 = (() => {
     hideAgenda()
     revision++
     greeted=false
+    window.Welcome19?.close()
     setTrip(null)
     user=null
     seasons=[]
@@ -645,7 +667,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=3c91692c'
+      script.src='signed.js?v=d396eb23'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)

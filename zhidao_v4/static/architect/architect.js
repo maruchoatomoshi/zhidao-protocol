@@ -458,7 +458,7 @@ function actionLabel(action) {
     "season.archive":"Сезон в архиве", "season.resume":"Сезон возобновлён",
     "season.save":"Расписание изменено", "season.remove":"Событие удалено",
     "rollcall.start":"Начата перекличка", "rollcall.mark":"Отметка присутствия", "rollcall.close":"Перекличка завершена",
-    "staff.grant":"Изменён баланс",
+    "staff.grant":"Изменён баланс","quiz.answer":"Пройден квиз",
     "season.availability":"Изменён доступ к функциям",
     "auth.password_reset": "Выдан новый пароль",
     "account.password_changed": "Пароль изменён на сервере",
