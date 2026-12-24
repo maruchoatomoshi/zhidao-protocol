@@ -26,6 +26,7 @@ from .analytics import register_analytics
 from .participant_cards import register_cards
 from .promotions import register_promotions
 from .daily_chinese import register_daily_chinese
+from .password_reset import register_password_reset
 from .stamps import register_stamps
 from .roster_api import register_roster
 from .cases_api import register_cases
@@ -829,6 +830,7 @@ def create_app(
     register_promotions(app, _architect_reader, _architect_writer, _current_principal)
     register_daily_chinese(app, _current_principal, _csrf_principal)
     register_stamps(app, _current_principal, _csrf_principal)
+    register_password_reset(app, _current_principal, _csrf_principal, _architect_writer)
     register_calendar(app, _architect_reader, _architect_writer, _current_principal)
     register_games(app, _current_principal, _csrf_principal, _architect_writer)
     return app

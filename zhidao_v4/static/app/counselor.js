@@ -8,6 +8,7 @@
   const signed=n=>n>0?"+"+n:String(n);
   const phases={active:"Активен",draft:"Черновик",paused:"На паузе",closed:"Завершён",archived:"Архив"};
   let data,student,filter="all",generation=0,historyId=0,pending=null,busy=false;
+  let logins=new Map();   // account_id → {login, locked}
   function add(host,tag,text=""){
     const e=document.createElement(tag);
     e.textContent=text;
@@ -53,23 +54,41 @@
     if(!list.children.length)add(list,"p",data.members.length?"Нет совпадений.":"В поездке пока нет участников.");
     for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.value===filter);
   }
+  // То, что не может ждать: открытый сбор и дети, которых приложение не пускает.
+  function showNow(){
+    const d=data, host=$("reports");
+    host.replaceChildren();
+    function rollcall(title,note,call){
+      const link=add(host,"a");
+      link.dataset.tool="rollcall";
+      link.href=$("calls").href+(call?"&call="+call:"");
+      link.className="primary";
+      add(link,"b",title+" ›");
+      if(note)add(link,"small",note);
+      return link;
+    }
+    for(const c of d.calls.filter(c=>!c.closed)){
+      const link=rollcall(c.title+(c.pending?" · отметить "+c.pending:" · все отмечены, завершить"),
+        "На месте "+c.present+" · отпущено "+c.excused,c.id);
+      if(c.absent)add(link,"strong","Нет на месте · "+c.absent);
+    }
+    if(d.status==="active"&&!d.calls.length)rollcall("Начать перекличку","Сегодня сборов ещё не было");
+    for(const m of d.members){
+      if(!logins.get(m.id)?.locked)continue;
+      const button=add(host,"button","Не может войти: "+m.name+" ›");
+      button.type="button";
+      button.onclick=()=>openCard(m);
+    }
+  }
   function draw(){
     const d=data, open=d.calls.filter(c=>!c.closed);
-    put("stamp",d.today.split("-").reverse().join(".")+" · "+d.timezone+" · "+(phases[d.status]||d.status));
-    put("attendance",d.calls.length?"Открыто "+open.length+" из "+d.calls.length:"Сегодня сборов нет");
-    put("graded","Проверено "+d.members.filter(m=>m.grade!==null).length+" из "+d.members.length);
+    put("stamp",d.today.split("-").reverse().join(".")+" · "+(phases[d.status]||d.status));
+    put("attendance",!d.calls.length?"сегодня нет":open.length?"открыто "+open.length:"все завершены");
+    put("graded",d.members.filter(m=>m.grade!==null).length+" из "+d.members.length);
     $("calls").href="./rollcall.html?season="+d.season;
     $("diaries").href="./diaries.html?season="+d.season;
     $("stamps").href="./stamps.html?season="+d.season;
-    $("reports").replaceChildren();
-    for(const c of open){
-      const link=add($("reports"),"a");
-      link.dataset.tool="rollcall";
-      link.href=$("calls").href+"&call="+c.id;
-      add(link,"b",c.title+" ›");
-      add(link,"small","На месте "+c.present+" · без отметки "+c.pending+" · отпущено "+c.excused);
-      if(c.absent)add(link,"strong","Нет на месте · "+c.absent);
-    }
+    showNow();
     const squad=$("squad"), previous=squad.value;
     squad.replaceChildren(new Option("Все отряды",""));
     for(const g of new Set(d.members.map(group)))squad.add(new Option(g,g,false,g===previous));
@@ -82,9 +101,11 @@
     put("notice","Обновляю данные…");
     put("stamp","");
     try{
-      const d=await api(scope()+"counselor");
+      const [d,access]=await Promise.all([api(scope()+"counselor"),
+        api(scope()+"passwords").catch(()=>({people:[]}))]);
       if(id!==generation)return;
       data=d;
+      logins=new Map(access.people.map(p=>[p.account_id,p]));
       draw();
       put("notice",data.status==="active"?"":"Только просмотр. Награды доступны в активном сезоне.");
       return true;
@@ -138,8 +159,48 @@
     put("submit","Проверить");
     preview();
   }
+  function showAccess(){
+    const entry=logins.get(student.id), button=$("reset");
+    $("access").hidden=!entry;
+    $("fresh").hidden=true;
+    put("password","");
+    delete button.dataset.sure;
+    button.textContent="Новый пароль";
+    button.disabled=false;
+    if(!entry)return;
+    put("login",entry.login);
+    $("locked").hidden=!entry.locked;
+  }
+  $("reset").onclick=async()=>{
+    const button=$("reset"), who=student;
+    if(!button.dataset.sure){
+      button.dataset.sure="1";
+      button.textContent="Точно? Старый перестанет работать";
+      setTimeout(()=>{if(button.dataset.sure&&!button.disabled){delete button.dataset.sure;button.textContent="Новый пароль";}},4000);
+      return;
+    }
+    button.disabled=true;
+    button.textContent="Меняю…";
+    try{
+      const result=await api(scope()+"passwords/"+who.id,{},crypto.randomUUID());
+      const entry=logins.get(who.id);
+      if(entry)entry.locked=false;
+      showNow();
+      if(student!==who||!$("card").open)return;
+      showAccess();
+      put("password",result.password);
+      $("fresh").hidden=false;
+      put("status","");
+    }catch(e){
+      if(student!==who)return;
+      showAccess();
+      put("status",e.status&&e.status<500?e.message:"Ответ не получен. Нажмите «Новый пароль» ещё раз.");
+    }
+  };
+  $("card").addEventListener("close",()=>put("password",""));
   function openCard(m){
     student=m;
+    showAccess();
     put("meta",group(m)+" · № "+m.id);
     put("student",m.name);
     put("wallet",m.stars+" ★ · "+m.rep+" REP · попытки "+m.scans+" / "+data.caps.scans);
@@ -200,6 +261,7 @@
     const current=options.find(s=>String(s.id)===sid)||options.find(s=>s.status==="active")||options[0];
     for(const s of options)$("season").add(new Option(s.name,s.id,false,s===current));
     $("picker").hidden=false;
+    $("season").hidden=options.length<2;
     await load();
   }
   window.addEventListener("pageshow",e=>{if(e.persisted)location.reload();});

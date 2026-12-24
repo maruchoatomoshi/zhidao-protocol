@@ -28,6 +28,11 @@ class Mark(Command):
     revision: int = Field(ge=0)
 
 
+class Present(Command):
+    """«Все на месте»: только тем, у кого отметки ещё нет."""
+    account_ids: list[int] = Field(min_length=1, max_length=120)
+
+
 class Close(Command):
     revision: int = Field(gt=0)
 
@@ -131,6 +136,7 @@ def register_rollcall(app, database, current, csrf):
                 return old
             cases.authorize(db, actor, sid, manage=True, write=True)
             day = diary.check_date(season, day if call_id is not None else diary.season_today(season).isoformat())
+            action_name = action
             calls = sheets(db, sid, day)
             if isinstance(cmd, Start):
                 data = start(db, sid, actor, day, calls, cmd)
@@ -138,7 +144,12 @@ def register_rollcall(app, database, current, csrf):
                 sheet = calls.get(call_id)
                 if not sheet or sheet["closed"]:
                     raise cases.CaseError("Перекличка закрыта или недоступна.", 409)
-                if isinstance(cmd, Mark):
+                if isinstance(cmd, Present):
+                    data = [dict(id=call_id, account_id=aid, status="present")
+                            for aid in sorted(set(cmd.account_ids))
+                            if sheet["members"].get(str(aid), {}).get("status") == "pending"]
+                    action_name = "rollcall.mark"      # история читает это как обычные отметки
+                elif isinstance(cmd, Mark):
                     member = sheet["members"].get(str(cmd.account_id))
                     if not member:
                         raise cases.CaseError("Участника нет в списке.", 404)
@@ -147,11 +158,16 @@ def register_rollcall(app, database, current, csrf):
                     data = dict(id=call_id, account_id=cmd.account_id, status=cmd.status)
                 else:
                     data = complete(db, actor, sid, day, sheet, cmd)
-            event = db.execute("""INSERT INTO v4_audit_log
-                (actor_account_id,season_id,action,entity_type,entity_id,request_id,after_json)
-                VALUES (?,?,?,'rollcall',?,?,?)""",
-                (actor, sid, action, f"{sid}:{day}", request.state.request_id, cases.encoded(data)))
-            result = dict(id=call_id or event.lastrowid, revision=event.lastrowid, day=day)
+            revision = sheet["revision"] if isinstance(cmd, Present) else 0
+            for item in data if isinstance(data, list) else [data]:
+                revision = db.execute("""INSERT INTO v4_audit_log
+                    (actor_account_id,season_id,action,entity_type,entity_id,request_id,after_json)
+                    VALUES (?,?,?,'rollcall',?,?,?)""",
+                    (actor, sid, action_name, f"{sid}:{day}", request.state.request_id,
+                     cases.encoded(item))).lastrowid
+            result = dict(id=call_id or revision, revision=revision, day=day)
+            if isinstance(cmd, Present):
+                result["marked"] = len(data)
             db.execute("""INSERT INTO v4_idempotency_keys(account_id,operation,idempotency_key,
                 request_hash,response_status,response_json) VALUES (?,?,?,?,200,?)""",
                 (actor, action, key, digest, cases.encoded(result)))
@@ -163,6 +179,10 @@ def register_rollcall(app, database, current, csrf):
 
     @app.post(root + "/{day}/{call_id}/mark")
     def mark(season_id: int, day: str, call_id: int, cmd: Mark, request: Request, user=Depends(csrf)):
+        return write(season_id, user.account_id, request, cmd, call_id, day)
+
+    @app.post(root + "/{day}/{call_id}/present")
+    def present(season_id: int, day: str, call_id: int, cmd: Present, request: Request, user=Depends(csrf)):
         return write(season_id, user.account_id, request, cmd, call_id, day)
 
     @app.post(root + "/{day}/{call_id}/close")

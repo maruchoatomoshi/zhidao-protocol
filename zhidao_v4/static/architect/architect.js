@@ -486,6 +486,44 @@ function showToast(message, error = false) {
 const byId = id => document.getElementById(id);
 let people = [], selected = null, limit = 25, directoryVersion = 0, expiry, searchTimer;
 let truncated = false;
+// Новый пароль: показывается один раз, после закрытия окна из страницы стирается.
+function openPassword(person) {
+  selected = person;
+  byId("passwordTitle").textContent = person.display_name;
+  byId("passwordLogin").textContent = identity(person);
+  byId("passwordNotice").textContent = "Старый пароль перестанет работать, и человек выйдет из приложения на всех устройствах.";
+  byId("passwordCode").textContent = "";
+  byId("passwordCode").hidden = true;
+  byId("issuePassword").hidden = false;
+  byId("issuePassword").disabled = false;
+  byId("passwordDialog").showModal();
+  byId("closePassword").focus();
+}
+function clearPassword() {
+  byId("passwordDialog").close();
+  for (const id of ["passwordTitle", "passwordLogin", "passwordNotice", "passwordCode"]) byId(id).textContent = "";
+  byId("passwordCode").hidden = true;
+}
+async function issuePassword() {
+  const person = selected;
+  if (!person || byId("issuePassword").disabled) return;
+  byId("issuePassword").disabled = true;
+  byId("passwordNotice").textContent = "Меняем пароль…";
+  try {
+    const data = await api("/api/v4/admin/accounts/" + person.id + "/password", {method:"POST"});
+    if (selected !== person || !byId("passwordDialog").open) return;
+    byId("issuePassword").hidden = true;
+    byId("passwordCode").textContent = data.password;
+    byId("passwordCode").hidden = false;
+    byId("passwordNotice").textContent = "Покажите только владельцу. Закроете окно, и пароль больше не увидеть.";
+  } catch (error) {
+    if (selected !== person) return;
+    if (error.status === 401) { resetState(); showLogin(); return; }
+    byId("issuePassword").disabled = false;
+    byId("passwordNotice").textContent = error.status && error.status < 500 && error.message
+      ? error.message : "Ответ не получен. Нажмите ещё раз.";
+  }
+}
 function clearPair() {
   clearTimeout(expiry);
   selected = null;
@@ -497,6 +535,7 @@ function clearDirectory() {
   directoryVersion++;
   clearTimeout(searchTimer);
   clearPair();
+  clearPassword();
   people = [];
   truncated = false;
   byId("lookup").reset();
@@ -522,6 +561,9 @@ function bindDirectory() {
   byId("morePeople").onclick = () => { limit += 25; renderPeople(); };
   byId("closePair").onclick = clearPair;
   byId("pairDialog").oncancel = clearPair;
+  byId("closePassword").onclick = clearPassword;
+  byId("passwordDialog").oncancel = clearPassword;
+  byId("issuePassword").onclick = issuePassword;
   byId("issueCode").onclick = issueCode;
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && selected) clearPair();
@@ -578,8 +620,9 @@ function renderPeople() {
     const active = person.status === "active";
     const badge = add("span", !active ? "Неактивен" : person.max_linked ? "MAX подключён" : "Без привязки");
     if (active && person.max_linked) badge.className = "paired";
+    const tools = add("p", "");
     if (active && !person.max_linked) {
-      const button = add("button", "Код MAX");
+      const button = add("button", "Код MAX", tools);
       button.type = "button";
       button.className = "ghost-button";
       button.onclick = () => {
@@ -592,6 +635,12 @@ function renderPeople() {
         byId("pairDialog").showModal();
         byId("closePair").focus();
       };
+    }
+    if (active && person.login) {
+      const reset = add("button", "Новый пароль", tools);
+      reset.type = "button";
+      reset.className = "ghost-button";
+      reset.onclick = () => openPassword(person);
     }
     return li;
   }));

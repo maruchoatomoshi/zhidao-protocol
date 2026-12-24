@@ -6,7 +6,7 @@
   <title>Вожатый · ZHIDAO</title>
   <link rel="stylesheet" href="./diaries.css">
   <link rel="stylesheet" href="./counselor.css">
-  <link rel="stylesheet" href="./staff-os.css?v=3055aba4">
+  <link rel="stylesheet" href="./staff-os.css?v=ee071355">
   <script defer src="./counselor.js"></script>
 </head>
 <body>
@@ -16,21 +16,21 @@
   <h1>Панель вожатого</h1>
   <div class="line" id="picker" hidden>
     <select id="season" aria-label="Поездка"></select>
+    <div id="stamp"></div>
     <button id="refresh">Обновить</button>
   </div>
-  <div id="stamp"></div>
 </header>
 <section class="paper">
   <p id="notice" role="status">Загружаю поездки…</p>
   <div id="desk" hidden>
+    <div id="reports" aria-label="Сейчас"></div>
     <div class="tiles">
       <a data-tool="rollcall" id="calls"><img src="./os-1.9/desktop-shield.svg" alt=""><b>Переклички</b><span id="attendance"></span></a>
-      <a data-tool="stamps" id="stamps"><img src="./os-1.9/desktop-collection.svg" alt=""><b>Печати</b><span>Прилёт, разговор, экскурсия, покупка</span></a>
+      <a data-tool="stamps" id="stamps"><img src="./os-1.9/desktop-collection.svg" alt=""><b>Печати</b></a>
       <a data-tool="diaries" id="diaries"><img src="./os-1.9/nav-schedule.png" alt=""><b>Дневники</b><span id="graded"></span></a>
-      <a data-tool="season" id="season-tool"><img src="./os-1.9/desktop-archive.svg" alt=""><b>Сезон</b><span>Даты и календарь</span></a>
-      <a data-tool="zero-staff" id="zero-tool"><img src="./os-1.9/desktop-info.svg" alt=""><b>ZERO</b><span>Вопросы и метки</span></a>
+      <a data-tool="season" id="season-tool"><img src="./os-1.9/desktop-archive.svg" alt=""><b>Сезон</b></a>
+      <a data-tool="zero-staff" id="zero-tool"><img src="./os-1.9/desktop-info.svg" alt=""><b>ZERO</b></a>
     </div>
-    <div id="reports"></div>
     <div class="line"><h2>Участники</h2><strong id="size"></strong></div>
     <div class="filters">
       <select id="squad" aria-label="Отряд"></select>
@@ -41,7 +41,7 @@
       <button value="unread" aria-pressed="false">Без оценки</button>
       <button value="coupon" aria-pressed="false">С купоном</button>
     </div>
-    <small>Выберите участника, чтобы посмотреть историю и выдать награду.</small>
+    <small>Нажмите на участника: награда, история, новый пароль.</small>
     <div id="members"></div>
   </div>
 </section>
@@ -51,6 +51,11 @@
   <h2 id="student"></h2>
   <div id="wallet"></div>
   <p id="grade"></p>
+  <div id="access" hidden>
+    <div class="line"><span>Логин <b id="login"></b></span><button type="button" id="reset">Новый пароль</button></div>
+    <strong id="locked" hidden>Приложение не пускает: несколько раз ввели неверный пароль.</strong>
+    <div id="fresh" hidden><code id="password"></code><small>Покажите только этому участнику. Закроете карточку, и пароль больше не увидеть.</small></div>
+  </div>
   <p id="status" role="status"></p>
   <form id="grant">
     <fieldset id="fields">

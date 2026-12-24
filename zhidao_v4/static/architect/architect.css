@@ -516,3 +516,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .tripBar h2 { font-size:21px; }
   .tripBar button { padding:0 12px; }
 }
+#people p { grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px; }
+#people p:empty { display:none; }
+#passwordDialog { width:min(410px,94vw);padding:clamp(18px,3vw,36px);border-radius:26px;overflow-wrap:anywhere; }
+#passwordDialog::backdrop { background:#032742a6;backdrop-filter:blur(6px); }
+#passwordDialog h2 { margin:8px 0 0;font-size:clamp(23px,3vw,34px); }
+#passwordDialog button { width:100%;min-height:44px;margin-top:10px; }
+#passwordCode { display:block;margin:10px 0;padding:12px;border-radius:12px;background:#033d60;color:#fff;font:700 20px monospace;text-align:center;user-select:all; }
+#passwordCode[hidden],#issuePassword[hidden] { display:none; }

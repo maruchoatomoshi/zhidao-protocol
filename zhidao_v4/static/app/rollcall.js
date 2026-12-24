@@ -65,11 +65,9 @@
     put("left","Осталось "+n.pending);
     $("bar").max=members.length||1;
     $("bar").value=members.length-n.pending;
-    $("summary").replaceChildren();
-    for(const [k,text] of Object.entries(labels))add(add($("summary"),"div",text,k),"b",n[k]);
     $("tags").replaceChildren();
     for(const [k,text] of Object.entries({all:"Все",...labels})){
-      button($("tags"),text,k===filter,()=>{filter=k;draw();});
+      button($("tags"),text+" · "+(k==="all"?members.length:n[k]),k===filter,()=>{filter=k;draw();},k);
     }
     const list=$("list"),editable=data.active&&!call.closed;
     list.replaceChildren();
@@ -91,6 +89,19 @@
         }
       }
     }
+    // Всем без отметки из того, что сейчас на экране; «нет на месте» и «отпущен» не трогаются.
+    const waiting=members.filter(([id,m])=>m.status==="pending"&&(filter==="all"||filter==="pending")&&
+      (m.name+" №"+id).toLowerCase().includes(term)).map(([id])=>Number(id));
+    const every=$("all");
+    delete every.dataset.sure;
+    every.hidden=!editable||waiting.length<2;
+    every.textContent="Все на месте · "+waiting.length;
+    every.onclick=()=>{
+      if(every.dataset.sure){send("present",{account_ids:waiting});return;}
+      every.dataset.sure="1";
+      every.textContent="Точно? На месте · "+waiting.length;
+      setTimeout(()=>{if(every.dataset.sure){delete every.dataset.sure;every.textContent="Все на месте · "+waiting.length;}},4000);
+    };
     if(!list.children.length)add(list,"p","Нет участников по выбранному фильтру.");
     $("finish").hidden=!editable;
     $("finish").disabled=!!all.pending;
@@ -147,8 +158,9 @@
       if(retry?.payload!==payload)retry={payload,key:crypto.randomUUID()};
       const r=await api(path,body,retry.key);
       retry=null;
-      if(action!=="mark"){filter="all";$("search").value="";$("group").value="";}
+      if(action==="start"||action==="close"){filter="all";$("search").value="";$("group").value="";}
       if(await load(r.day,r.id)){
+        if(action==="present")notice("Отмечено на месте · "+r.marked);
         if(action==="close"){
           const granted=Object.values(call.awards).filter(x=>x==="granted").length;
           notice("Перекличка завершена. Выдано попыток · "+granted);

@@ -53,7 +53,7 @@ main output{background:#0c5d5a99 !important;border:1px solid #58f8bf66 !importan
 .camp-row{background:#05306199 !important;color:var(--ink) !important}
 
 /* Окна консоли: в architect.css они белые по id, а цвет текста здесь светлый. */
-#enroll,#pairDialog,#tripDialog{background:var(--os-panel);color:var(--ink);border:1px solid var(--line)}
+#enroll,#pairDialog,#passwordDialog,#tripDialog{background:var(--os-panel);color:var(--ink);border:1px solid var(--line)}
 #enroll p:not(.eyebrow),#tripEvents small{color:var(--ink)}
 #tripEvents time{color:#7bf7d2}
 #tripError{color:#ffb08a}
