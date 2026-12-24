@@ -51,3 +51,23 @@ main details>summary{color:var(--ink) !important}
 main output{background:#0c5d5a99 !important;border:1px solid #58f8bf66 !important}
 .hero-card small,.hero-card p:not(.eyebrow){color:inherit}
 .camp-row{background:#05306199 !important;color:var(--ink) !important}
+
+/* Окна консоли: в architect.css они белые по id, а цвет текста здесь светлый. */
+#enroll,#pairDialog,#tripDialog{background:var(--os-panel);color:var(--ink);border:1px solid var(--line)}
+#enroll p:not(.eyebrow),#tripEvents small{color:var(--ink)}
+#tripEvents time{color:#7bf7d2}
+#tripError{color:#ffb08a}
+#tripEvents button:last-child{background:#05306199;color:#ffb08a}
+
+/* Листки с логинами: на экране их нет, на бумаге нет ничего другого. */
+#slips{display:none}
+#printSlips{margin-bottom:12px}
+@media print{
+  body{background:#fff !important;color:#000 !important}
+  body>*:not(#slips){display:none !important}
+  #slips{display:grid;grid-template-columns:1fr 1fr;gap:0;font:12pt/1.35 system-ui,sans-serif;color:#000}
+  #slips section{border:1px dashed #555;padding:5mm;break-inside:avoid;overflow-wrap:anywhere}
+  #slips h3{margin:1mm 0;font-size:15pt;color:#000}
+  #slips p,#slips small,#slips code{display:block;margin:1mm 0;color:#000;background:none}
+  #slips code{font:700 13pt ui-monospace,monospace}
+}

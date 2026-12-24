@@ -11,6 +11,7 @@ from fastapi import Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import provision_local_account, utc_text
+from .passphrase import passphrase
 from .db import connect_database, immediate_transaction
 from .security import normalize_local_username
 
@@ -146,12 +147,12 @@ def apply_plan(db, season, actor, plan):
                 VALUES (?,?,?,?)""", (season, "team-"+secrets.token_hex(8), group, actor)).lastrowid
             created[group] = gid
         if not old:
-            password = secrets.token_urlsafe(15)
+            password = passphrase()
             aid = provision_local_account(
                 db, username=item["login"], password=password, display_name=item["name"],
                 role_code="operator" if item["staff"] else "participant", season_id=season,
                 actor_account_id=actor)["id"]
-            passwords.append(dict(login=item["login"], password=password))
+            passwords.append(dict(login=item["login"], password=password, name=item["name"], group=group))
         else:
             aid = old["id"]
             if item["grant"]:

@@ -1013,13 +1013,9 @@ window.capsuleStore={
  getItem(){return JSON.stringify(capsule)},
  setItem(key,value){capsule=JSON.parse(value);syncCups();try{localStorage.setItem(capKey,value)}catch{}}
 }
-let implantArt
 function chipArt(code){
- if(!implantArt){
-  const src=atob(apps.cases)
-  implantArt=Object.fromEntries([...src.matchAll(/(\w+):"(data:image\/webp;base64,[^"]+)"/g)].map(m=>[m[1],m[2]]))
- }
- return implantArt[code.slice(8).replace('red_dragon','honglong')]
+ const name={red_dragon:'honglong',netwatch:'wangluoshouwei'}[code.slice(8)]||code.slice(8)
+ return '../assets/implants/'+name+'.webp'
 }
 const implants={qilin:'Цилинь 麒麟',caishen:'Цайшэнь 财神',guanxi:'Гуаньси 关系',panda:'Панда 熊猫',shaolin:'Шаолинь 少林',linguasoft:'Linguasoft 口才',red_dragon:'Красный Дракон 红龙',terracota:'Терракота 兵马俑'}
 const entryNames={empty:'Пустая миска риса',small:'+30 ★',medium:'+60 ★',jackpot:'+100 ★',scan:'+1 сканирование',fate_guard:'Гарант судьбы',walk:'+30 минут свободы'}
@@ -1936,7 +1932,7 @@ function standingsLive(){
   body+=`<div class="rank16 ${r.is_you?'mine16':''}"><i>${pad(r.rank)}</i>${crestLive(r)}<span>${esc16(r.display_name)} ${r.is_you?'<small>ЭТО ТЫ</small>':''}</span><b>${rep16(r.rep)}</b></div>`
  })
  if(!rows.length)body='<div class="rank16 gap19"><i></i><span>Пока никто не набрал REP</span><b></b></div>'
- const foot=me?btn16('me',crestLive({is_you:1,rank:me.rank})+`<span>${me.rank}-е место из ${repLive.total()}<small>${me.next_rep?'До следующего места ещё '+Math.max(0,me.next_rep-me.rep)+' REP':'Ты впереди всех'}</small></span><b>${rep16(me.rep)} <small>REP</small></b>`,'mySpot16','Показать моё место в таблице'):''
+ const foot=me?btn16('me',crestLive({is_you:1,rank:me.rank})+`<span>${me.rank}-е место из ${repLive.total()}<small>${me.next_rep?'До следующего места ещё '+Math.max(0,me.next_rep-me.rep)+' REP':me.rep?'Ты впереди всех':'Первые REP ещё ни у кого'}</small></span><b>${rep16(me.rep)} <small>REP</small></b>`,'mySpot16','Показать моё место в таблице'):''
  return `<div class="standings16">${platform16()}
  <div class="table16"><div class="trhead16"><span>Место</span><b>Участник</b><span>REP</span></div><div id="teams16">${body}</div></div>${foot}</div>`
 }

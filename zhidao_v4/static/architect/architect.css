@@ -440,8 +440,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .lookup input { grid-column:1/-1; }
 }
 @media(max-width:780px) {
-  .mobile-nav { grid-template-columns:repeat(4,minmax(0,1fr));background:linear-gradient(#046481,#00365a); }
-  .mobile-nav button { color:white;padding:0;font-size:11px; }
+  .mobile-nav { grid-template-columns:repeat(5,minmax(0,1fr));background:linear-gradient(#046481,#00365a); }
+  .mobile-nav button { color:white;padding:0;font-size:11px;letter-spacing:0; }
   .hero-card { padding:28px 18px 32px;min-height:310px; }
   .hero-card::before { background:linear-gradient(160deg,#fffffffa,#e5faffdc 55%,#16749924); }
   .hero-orbit { opacity:.32; }

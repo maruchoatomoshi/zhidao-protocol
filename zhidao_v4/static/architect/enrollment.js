@@ -2,7 +2,11 @@
 (() => {
   const el = byId, dialog = el("enroll"), form = el("rosterForm");
   const submit = el("commitRoster"), note = el("rosterNote"), person = el("accountChoice");
-  let mode, pending, generation = 0, busy = false, accounts = [], saved = false;
+  let mode, pending, generation = 0, busy = false, accounts = [], saved = false, unprinted = false;
+  // Листки лежат прямо в body: при печати скрывается всё остальное.
+  const slips = document.createElement("div");
+  slips.id = "slips";
+  document.body.append(slips);
   function line(parent, text, tag = "p") {
     const node = document.createElement(tag);
     node.textContent = text;
@@ -23,6 +27,8 @@
     form.reset();
     edit();
     accounts = [];
+    slips.replaceChildren();
+    unprinted = false;
     for (const id of ["secrets", "squads", "accountChoice", "teamNames", "trip"]) el(id).replaceChildren();
     if (saved && state.account && state.view === "accounts") {
       loadPeople();
@@ -119,7 +125,19 @@
     el("enrollTitle").textContent = result.passwords.length ? "Создано аккаунтов · "+result.count : "Назначение сохранено";
     el("credentials").hidden = false;
     el("credentials").querySelector("p").hidden = !result.passwords.length;
+    el("printSlips").hidden = !result.passwords.length;
+    el("doneEnroll").textContent = "Готово";
+    unprinted = result.passwords.length > 0;
     for (const item of result.passwords) {
+      const slip = document.createElement("section");
+      line(slip,"ZHIDAO · Хайнань","small");
+      line(slip,item.name,"h3");
+      line(slip,item.group,"small");
+      line(slip,"Открой: " + location.host + "/app/os-1.9/");
+      line(slip,"Логин: " + item.login,"code");
+      line(slip,"Пароль: " + item.password,"code");
+      line(slip,"Это только твоё. Никому не показывай.","small");
+      slips.append(slip);
       const row = document.createElement("details");
       line(row,item.login+" · показать пароль","summary");
       line(row,item.password,"code");
@@ -172,8 +190,16 @@
   el("trip").onchange = refresh;
   person.onchange = selectedPerson;
   el("revise").onclick = edit;
-  el("exitEnroll").onclick = el("doneEnroll").onclick = close;
-  dialog.oncancel = e => { e.preventDefault(); if (!busy) close(); };
+  // Закрыть без печати — пароли пропадут навсегда, поэтому со второго нажатия.
+  function leave() {
+    if (!unprinted) return close();
+    unprinted = false;
+    el("doneEnroll").textContent = "Листки не напечатаны. Закрыть всё равно?";
+    el("doneEnroll").scrollIntoView({block:"nearest"});
+  }
+  el("printSlips").onclick = () => { unprinted = false; el("doneEnroll").textContent = "Готово"; window.print(); };
+  el("exitEnroll").onclick = el("doneEnroll").onclick = leave;
+  dialog.oncancel = e => { e.preventDefault(); if (!busy) leave(); };
   document.querySelectorAll("[data-enroll]").forEach(b=>b.onclick=()=>open(b.dataset.enroll));
   document.addEventListener("visibilitychange",()=>{
     if (document.hidden) el("secrets").querySelectorAll("details").forEach(d=>d.open=false);
