@@ -757,6 +757,7 @@ const msgNames={boss:'Марк Альбертович',desk:'Штаб поезд
 const quick=[['Как играть?','Увидишь слово и четыре перевода. Выбери верный. Для победы нужно шесть правильных ответов подряд.'],['Где встречаемся?','На этот раз играем с телефона. Оставайся на месте. Приглашение появится здесь.']]
 function notes(){
  if(todayLive.active())return todayLive.notes()
+ if(window.account19?.departure)return {}
  return {boss:[inviteAt?'Лобби «Протокола 60» открыто':'Скоро начнётся «Протокол 60»',inviteAt||anchor-120000],desk:['Расписание на сегодня готово',anchor-900000],agent:['Есть личное сообщение',anchor-1800000],market:['На витрине новые обои',anchor-2700000]}
 }
 function syncNotes(){
@@ -905,7 +906,14 @@ function invitation(){
 function navTabs(inbox){
  return `<div class="tabs14"><button data-plan="today" aria-pressed="${!inbox}"><img src="${icons.day[1]}" alt="">Мой день</button><button data-plan="mail" aria-pressed="${inbox}">${envelope} Входящие ${read?'':'<i>'+Object.keys(notes()).filter(k=>!seen.has(k)).length+'</i>'}</button></div>`
 }
-function organizer(){return `<div class="agenda14"><div class="left14">${sky()}<div class="flipSlot">${flipPage()}</div></div><div class="right14">${invitation()}${navTabs(false)}</div></div>`}
+function departureView(){
+ const from=window.account19.departure.from, cell=(key,word)=>`<span><b data-left="${key}">00</b><small ${key==='days'?'data-left="dayWord"':''}>${word}</small></span>`
+ return `<div class="departure19" data-countdown><section data-counting><small>出发　·　ДО ПОЕЗДКИ НА ХАЙНАНЬ</small><div class="cells19">${cell('days','дней')}${cell('hours','часов')}${cell('minutes','минут')}${cell('seconds','секунд')}</div></section>
+ <section data-arrived hidden><strong>Летим на Хайнань!</strong></section>
+ <p><b>${+from.slice(8,10)} ${monthRU[+from.slice(5,7)-1]}</b><br>Когда поездка начнётся, здесь появится расписание на каждый день.</p></div>`
+}
+function organizer(){if(!todayLive.active()&&window.account19?.departure)return departureView()
+ return `<div class="agenda14"><div class="left14">${sky()}<div class="flipSlot">${flipPage()}</div></div><div class="right14">${invitation()}${navTabs(false)}</div></div>`}
 function remaining(){let n=Math.max(0,Math.ceil((startAt-Date.now())/1000));return pad(Math.floor(n/60))+':'+pad(n%60)}
 function tickDay(){return;
  if(!inviteAt&&Date.now()>=startAt)announce()
@@ -930,6 +938,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickDay()}
 function portrait(k){return `<span class="photo14 ${k}"><img src="${mailArt[k]}" alt=""></span>`}
 function messenger(){
  if(todayLive.active())return todayLive.mail()
+ if(window.account19?.departure)return `<div class="departure19"><p><b>Писем пока нет</b><br>Они появятся, когда начнётся поездка.</p></div>`
  let msgs=notes(),n=Object.keys(msgs).filter(k=>!seen.has(k)).length
  if(chat)return conversation()
  return `<div class="mail14"><div class="id14">${badge()}<span>Игрок 07<small><i></i> На связи　·　海南</small></span><b>ДЕМО</b></div><div class="mailFolder"><div class="mailHead">${envelope} Сообщения <button data-plan="readAll" ${n?'':'disabled'}>${n?'Прочитать все':'Все прочитаны'}</button></div>
@@ -2886,6 +2895,7 @@ function openPanel(k){
  minimized=minimized.filter(id=>id!==k);page=k
  $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
  if(k==='profile')passportUI.loadPass()
+ if(k==='day')window.account19?.paintDeparture?.()
  if(k==='together')window.togetherHints19($('content').querySelector('.together19'))
 }
 $('min').onclick=minimize

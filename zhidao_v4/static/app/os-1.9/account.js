@@ -312,12 +312,63 @@ window.account19 = (() => {
   next.id='next19'
   next.hidden=true
   el('station17').append(next)
+  // До отъезда: отсчёт под часами и в окне «Сегодня» вместо демо. Считаем до
+  // полуночи первого дня поездки по часам самого телефона — дети ещё дома.
+  let trip=null
+  const departure=document.createElement('button')
+  departure.id='departure19'
+  departure.type='button'
+  departure.dataset.open='day'
+  departure.hidden=true
+  el('station17').append(departure)
+  const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>1&&n%10<5&&(n%100<10||n%100>20)?few:many
+  function paintDeparture(){
+    if(!trip)return
+    const left=Math.max(0,Math.floor((trip.at-Date.now())/1000)), two=n=>String(n).padStart(2,'0')
+    const days=Math.floor(left/86400)
+    const text={days,dayWord:plural(days,'день','дня','дней'),hours:two(Math.floor(left/3600)%24),
+      minutes:two(Math.floor(left/60)%60),seconds:two(left%60)}
+    text.clock=text.hours+':'+text.minutes+':'+text.seconds
+    text.title=days?days+' '+text.dayWord:'Меньше суток'
+    for(const node of document.querySelectorAll('[data-left]'))node.textContent=text[node.dataset.left]
+    for(const box of document.querySelectorAll('[data-countdown]')){
+      box.querySelector('[data-counting]').hidden=!left
+      box.querySelector('[data-arrived]').hidden=Boolean(left)
+    }
+    if(!left&&trip.status==='active')setTrip(null)
+  }
+  function setTrip(value){
+    trip=value
+    departure.hidden=!trip
+    departure.replaceChildren()
+    if(trip){
+      departure.innerHTML='<span data-countdown><span data-counting><small>До поездки</small><strong data-left="title"></strong><em data-left="clock"></em></span><strong data-arrived hidden>Летим на Хайнань!</strong></span>'
+      next.hidden=true
+      el('weather17').hidden=true
+      paintDeparture()
+    }else if(next.hidden)el('weather17').hidden=false
+  }
+  setInterval(paintDeparture,1000)
+  async function loadTrip(key){
+    let found=null
+    try{
+      const mine=new Map(seasons.map(s=>[s.id,s]))
+      // черновик — ждём запуска хоть весь сезон; запущенный раньше срока — только до первого дня
+      found=(await api('seasons')).items
+        .filter(s=>mine.has(s.id)&&s.starts_on&&s.ends_on&&['draft','active'].includes(s.status))
+        .map(s=>({status:s.status,member:Boolean(mine.get(s.id).is_member),from:s.starts_on,
+          at:new Date(s.starts_on+'T00:00:00').getTime(),until:new Date(s.ends_on+'T23:59:59').getTime()}))
+        .filter(t=>Date.now()<(t.status==='draft'?t.until:t.at))
+        .sort((a,b)=>(b.member-a.member)||a.at-b.at)[0]||null
+    }catch{}
+    if(key===revision)setTrip(found)
+  }
   function hideAgenda(){
     agenda.close()
     agenda.replaceChildren()
     next.hidden=true
     next.textContent=''
-    el('weather17').hidden=false
+    el('weather17').hidden=Boolean(trip)
   }
   async function itinerary(key){
     if(!current?.is_member || current.status!=='active'){hideAgenda();return}
@@ -327,7 +378,7 @@ window.account19 = (() => {
         api('seasons/'+current.id+'/promotions').catch(()=>({events:[]}))
       ])
       if(key!==revision)return
-      if(data.phase!=='active'||(!data.events.length&&!promo.events.length)){hideAgenda();return}
+      if(trip||data.phase!=='active'||(!data.events.length&&!promo.events.length)){hideAgenda();return}
       const upcoming=data.events.find(e=>e.day>data.today||(e.day===data.today&&e.end>data.time))
       const dayText=d=>d===data.today?'Сегодня':new Date(d+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'})
       const ongoing=e=>e.day===data.today&&e.start<=data.time&&data.time<e.end
@@ -389,6 +440,7 @@ window.account19 = (() => {
     medalLink.hidden=true
     hideAgenda()
     revision++
+    setTrip(null)
     user=null
     seasons=[]
     window.mountInbox?.(null)
@@ -550,7 +602,9 @@ window.account19 = (() => {
       seasons=ctx.seasons
       picker.replaceChildren(...seasons.map(s=>new Option(s.name,String(s.id))))
       picker.hidden=!seasons.length
-      picker.value=String((seasons.find(s=>s.id===current?.id)||seasons.find(s=>s.status==='active')||seasons[0])?.id)
+      picker.value=String((seasons.find(s=>s.id===current?.id)||seasons.find(s=>s.status==='active')||seasons.find(s=>s.status==='draft')||seasons[0])?.id)
+      await loadTrip(key)
+      if(key!==revision)return
       await wallet()
     }catch(e){
       if(key!==revision)return
@@ -569,7 +623,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=abfdbdd7'
+      script.src='signed.js?v=60d5853d'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -763,6 +817,9 @@ window.account19 = (() => {
     rep:{board:()=>api('seasons/'+shopApi.sid()+'/rep/board')},
     today:{itinerary:()=>api('itinerary/'+shopApi.sid()),snapshot:()=>api('today'),seasons:()=>api('seasons')},
     get season(){return current},
+    // Пока сезон не запущен, «Сегодня» и входящие не показывают демо.
+    get departure(){return trip?.status==='draft'?trip:null},
+    paintDeparture,
     get stars(){return stars},
     // Частые кнопки профиля: пропуск показывает их сразу, не заставляя искать в «Аккаунте».
     actions(){

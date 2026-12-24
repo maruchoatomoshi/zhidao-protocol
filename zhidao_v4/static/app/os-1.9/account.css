@@ -70,3 +70,21 @@ body.live19 #ribbon span:last-child{visibility:hidden}
 .together19 img{width:48px;height:48px}
 .together19 b{font-size:16px}
 .together19 small{font-size:12px;opacity:.85;text-align:center}
+/* Отсчёт до отъезда: плашка под часами и крупный счётчик в «Сегодня» */
+#departure19 { width:clamp(110px,calc(100vw - 206px),186px);padding:7px 8px 8px;border-radius:18px;color:white;background:linear-gradient(#187e95,#022950);border:1px solid #98f6ff;box-shadow:0 3px 8px #00173e80; }
+#departure19[hidden] { display:none; }
+#departure19 small,#departure19 strong,#departure19 em { display:block;font-style:normal;font-family:Arial,sans-serif;line-height:1.3; }
+#departure19 [hidden],.departure19 [hidden] { display:none; }
+#departure19 small { font-size:11px;font-weight:700;color:#a5fff2; }
+#departure19 strong { font-size:19px; }
+#departure19 em { font-size:13px;font-variant-numeric:tabular-nums;color:#ffdc76; }
+.departure19 { padding:14px 12px;text-align:center;color:white; }
+.departure19 section { padding:18px 10px;border-radius:24px;background:linear-gradient(#0d5f8a,#031a40);border:1px solid #98f6ff;box-shadow:0 6px 18px #00102e80; }
+.departure19 section>small { display:block;font:700 12px/1.4 Arial,sans-serif;letter-spacing:.08em;color:#a5fff2; }
+.departure19 section>strong { display:block;font:700 26px/1.3 Arial,sans-serif; }
+.cells19 { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px; }
+.cells19 span { padding:10px 2px;border-radius:14px;background:#00183ccc;border:1px solid #ffffff38; }
+.cells19 b { display:block;font:700 clamp(26px,9vw,40px)/1.1 Arial,sans-serif;font-variant-numeric:tabular-nums;color:#ffdc76; }
+.cells19 small { display:block;font:700 11px/1.3 Arial,sans-serif;color:#d5f8ff; }
+#content .departure19 p { margin:14px 0 0;padding:14px;border-radius:18px;background:#00234cd9;color:white;font-size:14px;line-height:1.5; }
+#content .departure19 p b { font-size:18px;color:#ffdc76; }
