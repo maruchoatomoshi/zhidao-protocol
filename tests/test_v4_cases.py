@@ -107,7 +107,7 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(self.sql('SELECT COUNT(*) FROM v4_economy_operations')[0][0], 3)
 
     def test_all_prizes_and_weights(self):
-        expected = {'gold': {'empty':40,'small':24,'medium':12,'fate_guard':10,'walk':8,'scan':5,'jackpot':1},
+        expected = {'gold': {'empty':40,'small':24,'medium':12,'fate_guard':10,'walk':4,'scan':5,'jackpot':1},
                     'purple': {'implant_qilin':85,'implant_caishen':75,'implant_guanxi':68,'implant_panda':64,'implant_shaolin':62,'implant_linguasoft':60},
                     'black': {'implant_red_dragon':1,'implant_terracota':1}}
         self.assertEqual([t['weight'] for t in cases.rules()['tiers']], [848,150,2])

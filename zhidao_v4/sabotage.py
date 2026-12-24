@@ -66,7 +66,7 @@ def config() -> dict:
     data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     for key in ("min_players", "max_players", "round_minutes", "saboteur_per", "captain_per", "captain_meetings",
                 "tasks_per_player", "kill_cooldown_seconds", "meeting_seconds", "question_seconds",
-                "wrong_cooldown_seconds", "keep_minutes", "prize_min_players"):
+                "wrong_cooldown_seconds", "keep_minutes", "prize_min_players", "prize_min_minutes"):
         if type(data.get(key)) is not int or data[key] <= 0:
             raise ValueError(f"sabotage.json: {key} должно быть положительным целым")
     if data["min_players"] < 4 or data["saboteur_per"] < 3:
@@ -236,6 +236,9 @@ def _finish(conn, game, now: datetime, side: str, reason: str) -> None:
     rules = config()
     players = _players(conn, game["id"])
     prizes_on = int(state.get("starters") or 0) >= rules["prize_min_players"]
+    # Время самой игры: собрания сдвигают ends_at и в счёт не идут.
+    played = timedelta(minutes=rules["round_minutes"]) - (rooms.parse(game["ends_at"]) - now)
+    short = prizes_on and played < timedelta(minutes=rules["prize_min_minutes"])
     day = shop.shop_day(season, now)
     role = "crew" if side == "crew" else "saboteur"
     winners = []
@@ -243,7 +246,7 @@ def _finish(conn, game, now: datetime, side: str, reason: str) -> None:
         if p["role"] != role:
             continue
         stars, limited = 0, False
-        if prizes_on and rules["prize"]["winner_stars"] > 0 and not cases.can_manage(conn, int(p["account_id"]), season["id"]):
+        if prizes_on and not short and rules["prize"]["winner_stars"] > 0 and not cases.can_manage(conn, int(p["account_id"]), season["id"]):
             if conn.execute("INSERT OR IGNORE INTO v4_sabotage_prize_days(season_id, account_id, prize_day) VALUES (?,?,?)",
                             (season["id"], int(p["account_id"]), day)).rowcount:
                 stars = rules["prize"]["winner_stars"]
@@ -251,7 +254,7 @@ def _finish(conn, game, now: datetime, side: str, reason: str) -> None:
             else:
                 limited = True
         winners.append({"account_id": int(p["account_id"]), "name": p["display_name"], "prize": stars, "limited": limited})
-    results = {"winner": side, "reason": reason, "prizes": prizes_on, "bar": _percent(players),
+    results = {"winner": side, "reason": reason, "prizes": prizes_on, "short": short, "bar": _percent(players),
                "saboteurs": [p["display_name"] for p in players if p["role"] == "saboteur"],
                "winners": winners, "history": state.get("history", [])}
     conn.execute("UPDATE v4_sabotage_games SET status='over', state_json=?, results_json=?, updated_at=?, finished_at=? WHERE id=?",
@@ -357,7 +360,7 @@ def current(conn, actor: int, season_id: int, *, allow_write: bool) -> dict:
     return {"game": _view(conn, game, actor, staff, now) if game else None, "can_host": staff, "can_play": member,
             "stations": len(capture._point_rows(conn, season_id)),
             "rules": {k: rules[k] for k in ("min_players", "round_minutes", "captain_meetings", "meeting_seconds",
-                                            "prize_min_players", "prize")}}
+                                            "prize_min_players", "prize_min_minutes", "prize")}}
 
 
 # --- вопросы у станций ---------------------------------------------------------------------------

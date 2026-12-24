@@ -61,8 +61,13 @@ def pulse(db, account_id: int, season_id: int) -> dict:
     season, member, manage = load(db, account_id, season_id)
     kid = member and not manage and season["status"] == "active"
     now = now_in(season)
+    night = curfew(season, now) if kid else None
+    # Запас капсул полон: следующая попытка сгорит. Ночью не тревожим — пора спать.
+    wallet = db.execute("SELECT scans FROM v4_case_wallets WHERE season_id=? AND account_id=?",
+                        (season_id, account_id)).fetchone()
+    full = now.date().isoformat() if kid and not night and wallet and wallet["scans"] >= cases.rules()["scan_cap"] else None
     return dict(gift=gift.active(db, account_id, season_id) if kid else None,
-                curfew=curfew(season, now) if kid else None,
+                curfew=night, capsules_full=full,
                 recap=member and not manage and recap_ready(season, now))
 
 

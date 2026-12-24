@@ -140,6 +140,14 @@ class SmuggleTests(unittest.TestCase):
     def stall(self, who):
         return [item["code"] for item in self.state()["players"][self.pid(who)]["stall"]]
 
+    def sql(self, query, values=()):
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                return conn.execute(query, values).fetchall()
+        finally:
+            conn.close()
+
     def wallet(self, who):
         conn = connect_database(self.db_path)
         try:
@@ -321,6 +329,21 @@ class SmuggleTests(unittest.TestCase):
         self.assertEqual(again["game"], 2)
         self.assertEqual(again["result"]["prizes"], {self.pid("kid2"): "limited"})
         self.assertEqual(self.wallet("kid2"), 10)
+
+    def test_no_more_than_three_prizes_in_seven_days(self):
+        self.table()
+        game = self.finish_with_kid2_ahead()
+        day = self.sql("SELECT prize_day FROM v4_smuggle_prize_days")[0]["prize_day"]
+        for back in (1, 3, 6):
+            self.sql("INSERT INTO v4_smuggle_prize_days VALUES (1,?,date(?, ?))", (self.ids["kid2"], day, f"-{back} days"))
+        self.sql("DELETE FROM v4_smuggle_prize_days WHERE prize_day=?", (day,))
+        self.ok(self.act("kid1", "start"))
+        game = self.finish_with_kid2_ahead()
+        self.assertEqual(game["result"]["prizes"], {self.pid("kid2"): "weekly"})
+        self.assertEqual(self.wallet("kid2"), 10)
+        self.sql("UPDATE v4_smuggle_prize_days SET prize_day=date(prize_day, '-1 days')")     # самый старый ушёл из недели
+        self.ok(self.act("kid1", "start"))
+        self.assertEqual(self.finish_with_kid2_ahead()["result"]["prizes"], {self.pid("kid2"): "granted"})
 
     def test_a_counselor_who_wins_leaves_the_prize_to_the_best_child(self):
         self.table()

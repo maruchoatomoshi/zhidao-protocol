@@ -67,6 +67,14 @@ window.Gift19 = (() => {
     NIGHT[Math.floor(Math.random() * NIGHT.length)]);
   }
 
+  // Запас капсул полон: следующая попытка сгорела бы молча.
+  function full() {
+    window.Welcome19.popup({ label: "Запас капсул полон", who: "xiaozhi", nodes: [
+      button("w19-btn primary", "ОТКРЫТЬ КАПСУЛЫ", () => { window.Welcome19.close(); window.openPanel?.("cases"); }),
+      button("w19-btn", "ПОТОМ", () => window.Welcome19.close())] },
+    "Внимание: запас капсул полон, 7 из 7. Открой хотя бы одну — иначе новые попытки пропадут.");
+  }
+
   // ── Окно вожатого ──
   const dialog = document.createElement("dialog");
   dialog.id = "gift19";
@@ -173,5 +181,5 @@ window.Gift19 = (() => {
     if (dialog.open) dialog.close();
   }
 
-  return { enter, ask, curfew, panel, close };
+  return { enter, ask, curfew, full, panel, close };
 })();

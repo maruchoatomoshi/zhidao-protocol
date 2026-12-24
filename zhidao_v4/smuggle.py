@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import json
 import random
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
@@ -55,6 +55,7 @@ ROLES = ("informant", "virtuoso", "inspector", "hacker")
 MERCHANT_TRICKS = {"compartment": "virtuoso", "hack": "hacker"}
 OFFICER_TRICKS = {"peek": "informant", "double": "inspector"}
 PRIZE_OPERATION = "smuggle.prize"
+PRIZES_PER_WEEK = 3       # за любые семь дней подряд (решение владельца 2026-12-24)
 WIN_POINTS = 1
 
 _rng = random.SystemRandom()
@@ -472,6 +473,13 @@ def award(conn, state: dict, now: datetime, season_id: int) -> None:
             result["prizes"][pid] = "no_season"
             continue
         day = shop.shop_day(season, now)
+        week_ago = (date.fromisoformat(day) - timedelta(days=7)).isoformat()
+        won = conn.execute("""SELECT COUNT(*) FROM v4_smuggle_prize_days
+            WHERE season_id=? AND account_id=? AND prize_day>? AND prize_day<?""",
+                           (season["id"], int(pid), week_ago, day)).fetchone()[0]
+        if won >= PRIZES_PER_WEEK:
+            result["prizes"][pid] = "weekly"
+            continue
         taken = conn.execute("INSERT OR IGNORE INTO v4_smuggle_prize_days(season_id, account_id, prize_day) VALUES (?,?,?)",
                              (season["id"], int(pid), day)).rowcount
         if not taken:

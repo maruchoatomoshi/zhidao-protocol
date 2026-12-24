@@ -379,6 +379,7 @@ window.account19 = (() => {
       if(busyScreen())return
       if(now.gift&&!now.gift.claimed&&once('zhidao.gift19.'+uid,now.gift.id))window.Gift19.ask(giftContext(sid),now.gift)
       else if(now.curfew&&once('zhidao.curfew19.'+uid,now.curfew))window.Gift19.curfew()
+      else if(now.capsules_full&&document.getElementById('sheet')?.hidden&&once('zhidao.full19.'+uid,now.capsules_full))window.Gift19.full()
       else if(now.recap&&once('zhidao.recap19.'+uid,sid))openRecap()
     }catch{}finally{beating=false}
   }
@@ -721,7 +722,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=693fa2b0'
+      script.src='signed.js?v=9fd3442c'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)

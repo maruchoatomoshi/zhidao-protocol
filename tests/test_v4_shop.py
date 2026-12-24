@@ -147,12 +147,26 @@ class ShopTests(unittest.TestCase):
         ops = self.sql("SELECT operation, stars_delta FROM v4_economy_operations")
         self.assertEqual([tuple(r) for r in ops], [(shop.BUY_OPERATION, -item["price"])])
 
+    def test_one_coupon_a_day_and_staff_purchases_leave_the_stock(self):
+        self.assertEqual(self.buy("walk").status_code, 200)
+        second = self.buy("walk")
+        self.assertEqual(second.status_code, 409)
+        self.assertIn("один в день", second.json()["detail"])
+        mine = next(v for v in self.state()["vitrine"] if v["code"] == "walk")
+        self.assertEqual((mine["remaining"], mine["limit_reached"]), (0, True))
+        other = next(v for v in self.state("boris")["vitrine"] if v["code"] == "walk")
+        self.assertEqual(other["remaining"], other["stock"] - 1)
+        self.sql("INSERT INTO v4_role_assignments(account_id, role_code, season_id) VALUES (?,'operator',1)",
+                 (self.ids["boris"],))
+        self.assertEqual(self.buy("walk", who="boris").status_code, 200)
+        self.assertEqual(self.sql("SELECT sold FROM v4_shop_stock WHERE item_code='walk'")[0]["sold"], 1)
+
     def test_a_cosmetic_is_bought_once_but_coupons_stack(self):
         item = self.cosmetic_on_vitrine()
         self.assertEqual(self.buy(item["code"]).status_code, 200)
         self.assertEqual(self.buy(item["code"]).status_code, 409)
         self.assertEqual(self.buy("walk").status_code, 200)
-        self.assertEqual(self.buy("walk").status_code, 200)
+        self.sql("UPDATE v4_case_inventory SET quantity=2 WHERE item_code='walk'")
         self.assertEqual(self.state()["walk_coupons"], 2)
 
     def test_not_enough_stars_is_refused(self):

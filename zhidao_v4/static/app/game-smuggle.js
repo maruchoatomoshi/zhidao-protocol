@@ -212,6 +212,7 @@
         node("small", null, `юани ${s.money} · товары ${s.goods} · короли рынка ${s.king} · наборы ${s.sets} · запрещёнки ${s.contraband}`));
       if (result.prizes[pid] === "granted") item.append(node("span", "smuggle-prize", "+" + (result.stars ?? 10) + "★"));
       else if (result.prizes[pid] === "limited") item.append(node("span", "spy-hint", "приз сегодня уже был"));
+      else if (result.prizes[pid] === "weekly") item.append(node("span", "spy-hint", "уже три приза за неделю"));
       list.append(item);
     });
     box.append(list);

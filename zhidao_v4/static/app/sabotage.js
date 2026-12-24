@@ -274,6 +274,7 @@
     });
     parts.push(node("span", "capture-label", "Победители"), list);
     if (!r.prizes) parts.push(node("p", "sabotage-meta", "Игра была меньше, чем нужно для наград"));
+    else if (r.short) parts.push(node("p", "sabotage-meta", `Игра кончилась быстрее ${data.rules.prize_min_minutes} минут — наград нет`));
     if (game.me && game.me.won) parts.push(node("p", "sabotage-meta is-ok", "Вы победили!"));
     drawHistory(game, parts);
   }
@@ -318,7 +319,7 @@
     if (!game || game.status === "lobby") {
       if (rules.prize) {
         parts.push(node("p", "sabotage-meta",
-          `Игра до ${rules.round_minutes} мин. Победители — по ${rules.prize.winner_stars}★ (в играх от ${rules.prize_min_players} человек, одна награда в день)`));
+          `Игра до ${rules.round_minutes} мин. Победители — по ${rules.prize.winner_stars}★ (в играх от ${rules.prize_min_players} человек, если игра длилась хотя бы ${rules.prize_min_minutes} минут; одна награда в день)`));
       }
     }
     if (!game) {

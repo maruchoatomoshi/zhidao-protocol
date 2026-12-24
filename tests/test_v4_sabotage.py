@@ -213,6 +213,7 @@ class SabotageTests(unittest.TestCase):
         s = self.saboteurs()[0]
         cap = self.captains()[0]
         plain = self.crew(captains=False)[0]
+        self.now += timedelta(minutes=6)                 # короткая игра наград не даёт
         self.assertEqual(self.post(plain, "/api/v4/sabotage/meeting").status_code, 409)
         self.assertEqual(self.post(s, "/api/v4/sabotage/meeting").status_code, 409)
         self.ok(self.post(cap, "/api/v4/sabotage/meeting"))
@@ -249,6 +250,16 @@ class SabotageTests(unittest.TestCase):
         self.assertEqual(self.post(cap, "/api/v4/sabotage/meeting").status_code, 409)
 
     # --- победы --------------------------------------------------------------------------------
+
+    def test_a_game_shorter_than_five_minutes_pays_nothing(self):
+        self.game()                                      # наград хватает по числу игроков
+        self.now += timedelta(minutes=4, seconds=59)
+        for who in self.crew():
+            for task in self.me(who)["tasks"]:
+                self.do_task(who, task["code"])
+        results = self.view(KIDS[0])["game"]["results"]
+        self.assertEqual((results["winner"], results["short"]), ("crew", True))
+        self.assertEqual(self.sql("SELECT 1 FROM v4_economy_operations WHERE operation='sabotage.prize'"), [])
 
     def test_saboteurs_win_when_they_match_the_crew(self):
         self.game(KIDS[:5])

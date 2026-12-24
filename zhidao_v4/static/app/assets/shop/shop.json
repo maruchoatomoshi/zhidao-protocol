@@ -9,7 +9,7 @@
   "cosmetic_price_max": 60,
   "standing": ["card_lantern", "card_orbit", "card_wave", "wp_live_market", "wp_live_karst", "wp_live_city", "wp_live_reef", "wp_live_beach", "wp_live_terraces", "wp_live_rocket", "wp_live_forest", "snd_xiaozhi"],
   "items": [
-    {"code": "walk", "kind": "coupon", "slot": null, "price": 120, "name_ru": "+30 минут свободы", "note_ru": "Гасит вожатый, когда вы отпрашиваетесь."},
+    {"code": "walk", "kind": "coupon", "slot": null, "price": 120, "name_ru": "+30 минут свободы", "note_ru": "Гасит вожатый, когда вы отпрашиваетесь. Не больше одного в день."},
 
     {"code": "card_lantern", "kind": "cosmetic", "slot": "card", "price": 40, "name_ru": "Карточка «Праздник фонарей»", "note_ru": "Красный шёлк, фонари и цветущая слива."},
     {"code": "card_orbit", "kind": "cosmetic", "slot": "card", "price": 40, "name_ru": "Карточка «Орбита»", "note_ru": "Туманности, орбиты и планета с кольцом."},

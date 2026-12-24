@@ -24,13 +24,16 @@ from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from .cases import CaseError, authorize, encoded, ensure_wallet, replay
+from .cases import CaseError, authorize, encoded, ensure_wallet, replay, can_manage
 from .diary import full_wallet
 
 CATALOGUE_PATH = Path(__file__).parent / "static/app/assets/shop/shop.json"
 BUY_OPERATION = "shop.buy"
 SLOTS = ("wallpaper", "frame", "sounds", "card")
 WALK_CODE = "walk"
+# Решения владельца 2026-12-24: купон из магазина — один в день в одни руки;
+# покупки вожатых общий запас дня не уменьшают.
+COUPONS_PER_DAY = 1
 
 
 def utcnow() -> datetime:
@@ -243,6 +246,10 @@ def state(conn, account_id: int, season_id: int) -> dict:
             "remaining": int(row["stock"]) - int(row["sold"]),
             "owned": owned.get(item["code"], 0),
         })
+    # Взявший купон сегодня видит его разобранным: для него второго до завтра нет.
+    for entry in vitrine:
+        if entry["code"] == WALK_CODE and _coupon_taken(conn, season_id, account_id, day):
+            entry.update(remaining=0, limit_reached=True, note_ru="Сегодня купон уже у тебя. Следующий завтра после 07:00.")
     vitrine.sort(key=lambda item: (item["kind"] != "coupon", item["price"], item["code"]))
     return {
         "season_id": season_id,
@@ -262,6 +269,13 @@ def state(conn, account_id: int, season_id: int) -> dict:
         "walk_coupons": owned.get(WALK_CODE, 0),
         "equipped": _equipped(conn, account_id, season_id),
     }
+
+
+def _coupon_taken(conn, season_id: int, account_id: int, day: str) -> bool:
+    return conn.execute(
+        """SELECT COUNT(*) FROM v4_economy_operations WHERE season_id=? AND account_id=? AND operation=?
+           AND json_extract(details_json, '$.item_code')=? AND json_extract(details_json, '$.shop_day')=?""",
+        (season_id, account_id, BUY_OPERATION, WALK_CODE, day)).fetchone()[0] >= COUPONS_PER_DAY
 
 
 def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, request_id=None, expected_price=None):
@@ -300,12 +314,15 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     owned = street.inventory(conn, season_id, actor) if special else _owned(conn, actor, season_id)
     if item["kind"] == "cosmetic" and owned.get(item_code):
         raise CaseError("Это у вас уже есть.", 409)
+    if item_code == WALK_CODE and _coupon_taken(conn, season_id, actor, today):
+        raise CaseError("Купон «+30 минут» — один в день. Следующий завтра после 07:00.", 409)
     ensure_wallet(conn, actor, season_id)
     before = full_wallet(conn, actor, season_id)
     if before["stars"] < item["price"]:
         raise CaseError(f"Не хватает звёзд: нужно {item['price']}★, у вас {before['stars']}★.", 409)
     # Условное списание запаса: последнюю штуку получает один покупатель.
-    taken = conn.execute(
+    staff = can_manage(conn, actor, season_id)
+    taken = 1 if staff else conn.execute(
         """UPDATE v4_shop_stock SET sold = sold + 1
            WHERE season_id=? AND shop_day=? AND item_code=? AND sold < stock""",
         (season_id, today, item_code),
@@ -340,7 +357,8 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
         (season_id, today, item_code),
     ).fetchone()[0]
     response = {"season_id": season_id, "item_code": item_code, "price": item["price"], "shop_day": today,
-                "stars": stars_after, "remaining": int(remaining), "operation_id": cursor.lastrowid}
+                "stars": stars_after, "remaining": 0 if item_code == WALK_CODE else int(remaining),
+                "operation_id": cursor.lastrowid}
     serialized = encoded(response)
     conn.execute(
         """INSERT INTO v4_idempotency_keys(account_id, operation, idempotency_key,
