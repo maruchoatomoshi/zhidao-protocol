@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0041**. Таблиц: **91**, явных индексов: **38**, триггеров: **15**.
+Последняя миграция: **0042**. Таблиц: **93**, явных индексов: **38**, триггеров: **15**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -54,6 +54,7 @@
 | 0039 | `0039_card_skin.sql` | Надетая карточка участника. Отдельная таблица: у v4_cosmetics_equipped набор слотов зашит в CHECK. |
 | 0040 | `0040_street.sql` | Permanent collectibles and consumables have independent slots from the original cabinet. |
 | 0041 | `0041_event_stamps.sql` | Печати вожатого в «Паспорте путешественника»: прилёт, первый разговор, экскурсия, покупка. |
+| 0042 | `0042_laundry.sql` | Запись на стирку: время и число мест задаёт вожатый, участник занимает одно место. |
 
 ## Таблицы
 
@@ -1788,3 +1789,40 @@ _создана в 0041_
 - (granted_by_account_id) → `v4_accounts`(id) ON DELETE RESTRICT
 - (account_id) → `v4_accounts`(id) ON DELETE CASCADE
 - (season_id) → `v4_seasons`(id) ON DELETE CASCADE
+
+### Созданы в 0042 — `0042_laundry.sql`
+
+#### `v4_laundry_bookings`
+
+_создана в 0042_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `slot_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `created_at` | TEXT | да | `strftime('%Y-%m-%dT%H:%M:%fZ','now')` |  |
+
+Внешние ключи:
+- (account_id) → `v4_accounts`(id) ON DELETE CASCADE
+- (slot_id) → `v4_laundry_slots`(id) ON DELETE CASCADE
+
+#### `v4_laundry_slots`
+
+_создана в 0042_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  |  | 1 |
+| `season_id` | INTEGER | да |  |  |
+| `day` | TEXT | да |  |  |
+| `starts` | TEXT | да |  |  |
+| `places` | INTEGER | да |  |  |
+| `created_by_account_id` | INTEGER | да |  |  |
+| `created_at` | TEXT | да | `strftime('%Y-%m-%dT%H:%M:%fZ','now')` |  |
+
+Внешние ключи:
+- (created_by_account_id) → `v4_accounts`(id) ON DELETE RESTRICT
+- (season_id) → `v4_seasons`(id) ON DELETE CASCADE
+
+Индексы и уникальность:
+- из определения таблицы: UNIQUE-ограничение — (season_id, day, starts)

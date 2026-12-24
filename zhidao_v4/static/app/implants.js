@@ -21,7 +21,7 @@
    узнаёт каталог оттуда, второго запроса к серверу нет. */
 
 (function () {
-  const SOURCE = "./assets/implants/implants.json?v=52ec4476a6";
+  const SOURCE = "./assets/implants/implants.json?v=4da949b872";
   const ART_BASE = "./assets/implants/";
   const ORDER = ["legendary", "upgraded", "rare"];
   const TAB_NAMES = { legendary: "Легендарные", upgraded: "Улучшенные", rare: "Редкие" };

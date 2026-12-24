@@ -20,7 +20,7 @@
   const who = () => { const n = $("#name19"); return n ? n.textContent.trim() : ""; };
   const seen = () => { try { return localStorage.getItem(`${KEY}:${who()}`) === "1"; } catch (e) { return true; } };
   const remember = () => { try { localStorage.setItem(`${KEY}:${who()}`, "1"); } catch (e) { /* приватный режим */ } };
-  const ready = () => { const d = $("#device"); return Boolean(d && !d.hidden && !d.inert && who() && !$("#appIntro") && !$("#departure19[open], #welcome19[open]") && $("#icons") && $("#icons").children.length); };
+  const ready = () => { const d = $("#device"); return Boolean(d && !d.hidden && !d.inert && who() && !$("#appIntro") && !$("#departure19[open], #welcome19[open], #laundry19[open]") && $("#icons") && $("#icons").children.length); };
   const shown = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
 
   function h(tag, cls, text) {

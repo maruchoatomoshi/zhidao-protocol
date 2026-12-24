@@ -336,6 +336,17 @@ window.account19 = (() => {
     const more=e.target.closest?.('[data-welcome]')
     if(more&&!departure.contains(more))openWelcome(more.dataset.welcome)
   })
+  function openLaundry(){
+    const sid=current?.id||trip?.id
+    if(!sid||!user||window.account19.locked('laundry','Стирка'))return
+    const path='seasons/'+sid+'/laundry', post=(tail,body)=>api(path+tail,body,csrfHeaders(),'POST')
+    window.Laundry19.open({asParticipant:asParticipant(),load:()=>api(path),add:slot=>post('/slots',slot),
+      book:id=>post('/slots/'+id+'/book'),remove:id=>post('/slots/'+id+'/remove'),
+      cancel:(id,who)=>post('/slots/'+id+'/cancel',who?{account_id:who}:{})})
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest?.('[data-laundry19]'))openLaundry()
+  })
   function openWelcome(kind,back){
     const sid=trip?.id||current?.id
     if(!sid||!user)return
@@ -453,7 +464,7 @@ window.account19 = (() => {
           const box=add(agenda,'article','')
           add(box,'b',(e.start<=promo.now?'Сейчас · ':'')+e.title)
           add(box,'p',stamp(e.start)+' – '+stamp(e.end))
-          if(e.kind==='double')add(box,'p','Звёзды из кейсов ×2')
+          if(e.kind==='double')add(box,'p','Звёзды из капсул ×2')
           if(e.kind==='sale')add(box,'p','−'+e.percent+'% · '+(e.product||'вся витрина')+(e.product?' · при наличии на витрине':''))
           if(e.text)add(box,'small',e.text)
         }
@@ -483,6 +494,7 @@ window.account19 = (() => {
     revision++
     greeted=false
     window.Welcome19?.close()
+    window.Laundry19?.close()
     setTrip(null)
     user=null
     seasons=[]
@@ -508,6 +520,7 @@ window.account19 = (() => {
     ['rollcall','Переклички','desktop-shield.svg'],
     ['diaries','Дневники','nav-schedule.png'],
     ['stamps','Печати','desktop-collection.svg'],
+    ['laundry','Стирка','desktop-laundry.svg'],
     ['season','Сезон','desktop-archive.svg'],
     ['zero-staff','ZERO','desktop-info.svg'],
     ['open:inbox','Входящие','desktop-bell.svg'],
@@ -531,7 +544,7 @@ window.account19 = (() => {
       return
     }
     box.innerHTML=staffDesk.map(([k,label,img])=>{
-      const attr=k==='mode'?'data-mode19="student"':k.startsWith('open:')?'data-open="'+k.slice(5)+'"':'data-staff19="'+k+'"'
+      const attr=k==='mode'?'data-mode19="student"':k==='laundry'?'data-laundry19':k.startsWith('open:')?'data-open="'+k.slice(5)+'"':'data-staff19="'+k+'"'
       return '<button class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></button>'
     }).join('')
   }
@@ -667,7 +680,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=d396eb23'
+      script.src='signed.js?v=d28263b5'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -886,12 +899,12 @@ window.account19 = (() => {
         ['data-open="profile"','desktop-person.svg','Пропуск'],
         ['data-open="mart"','nav-shop.png','Магазин'],
         ['data-open="stereo"','desktop-music.svg','Музыка'],
-        ['data-open="cases"','nav-cases.png','Кейсы'],
+        ['data-open="cases"','nav-cases.png','Капсулы'],
         ['data-open="day"','nav-schedule.png','Сегодня'],
         ['data-climate="open"','desktop-weather.svg','Обои'],
         ['data-open="together"','../assets/icons/desktop-group.svg','Вместе'],
         ['data-together="hq"','../assets/icons/desktop-megaphone.svg','Штаб'],
-        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','desktop-spy.svg','Ивенты']]:[])
+        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','desktop-spy.svg','Ивенты'],['data-laundry19','desktop-laundry.svg','Стирка']]:[])
       ].map(([attr,img,label])=>{
         const tag=attr.startsWith('href')?'a':'button'
         return '<'+tag+' class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></'+tag+'>'

@@ -34,7 +34,7 @@ const treasury = (() => {
       add(entry,"b",r.display_name+" #"+r.account_id);
       const delta=add(entry,"strong",change(r));
       delta.classList.toggle("debit",r.stars_delta<0||r.rep_delta<0);
-      add(entry,"div",r.reason||({"case.open":"Открытие кейса","shop.buy":"Покупка","diary.rate":"Дневник"}[r.operation]||r.operation));
+      add(entry,"div",r.reason||({"case.open":"Открытие капсулы","shop.buy":"Покупка","diary.rate":"Дневник"}[r.operation]||r.operation));
       if(r.staff)add(entry,"small","Организатор · "+r.staff);
       add(entry,"small","После операции · "+balance(r.stars_after,r.rep_after));
     }

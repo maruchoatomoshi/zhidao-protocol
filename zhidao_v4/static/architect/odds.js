@@ -52,7 +52,7 @@ const casePanel = (() => {
       guards=next;
     }
     return "За 18 открытий в среднем "+fmt(coins,1)+" ★ · "+fmt(empty,1)+" пустых · "+
-      fmt(scans,1)+" доп. попыток · шанс хотя бы одного легендарного кейса "+fmt(100*(1-(1-legend)**18),1)+"%";
+      fmt(scans,1)+" доп. попыток · шанс хотя бы одной легендарной капсулы "+fmt(100*(1-(1-legend)**18),1)+"%";
   }
   function draw(){
     const w=weights(), tiers=data.catalogue.tiers;
@@ -62,7 +62,7 @@ const casePanel = (() => {
     el("Save").disabled=!valid || Object.keys(w).every(k=>w[k]===data.weights[k]);
     if(!valid){
       for(const c of Object.values(captions))c.textContent="—";
-      el("Estimate").textContent="Проверьте веса от 0 до 1000. Оставьте каждому кейсу положительный вес и награду.";
+      el("Estimate").textContent="Проверьте веса от 0 до 1000. Оставьте каждой капсуле положительный вес и награду.";
       return;
     }
     const p={};
@@ -76,7 +76,7 @@ const casePanel = (() => {
         if(code==="empty")p.emptyInside=inside;
         if(code==="fate_guard")p.guardInside=inside;
         if(prize.reward.kind==="stars")stars+=prize.reward.amount*p[code];
-        captions[code].textContent=inside ? percent(inside)+" внутри · "+percent(p[code])+" за попытку" : "Убран из кейса";
+        captions[code].textContent=inside ? percent(inside)+" внутри · "+percent(p[code])+" за попытку" : "Убран из капсулы";
       }
     }
     el("Estimate").textContent=forecast(p,stars,w.black/total(tiers));
@@ -107,7 +107,7 @@ const casePanel = (() => {
       el("Grant").hidden=data.status!=="active";
       el("Grant").href="/app/?grantSeason="+sid;
       set(data.weights);
-    }catch(error){if(id===version)note.textContent=friendlyError(error,"Не удалось загрузить кейсы");}
+    }catch(error){if(id===version)note.textContent=friendlyError(error,"Не удалось загрузить капсулы");}
   }
   el("Reload").onclick=load;
   el("Undo").onclick=()=>set(data.weights);

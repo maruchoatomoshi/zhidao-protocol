@@ -400,7 +400,7 @@ class Bot:
         # иначе человек будет думать, что у него что-то сломалось.
         if all(season.get("status") == "draft" for season in items):
             lines += ["", "Черновик значит, что сезон ещё не запущен: "
-                          "попытки не выдаются и кейсы не открываются."]
+                          "попытки не выдаются и капсулы не открываются."]
         self.reply(incoming, "\n\n".join(lines) if len(lines) > 2 else "\n".join(lines))
 
     def cmd_chances(self, incoming: Incoming, argument: str) -> None:
@@ -413,7 +413,7 @@ class Bot:
             return
         tiers = rules.get("tiers") or []
         if not tiers:
-            self.reply(incoming, "Правила кейсов пока не заданы.")
+            self.reply(incoming, "Правила капсул пока не заданы.")
             return
         # Проценты считаются из весов здесь же, а не берутся готовыми: ровно
         # по той причине, по которой их считает приложение — записанное число
@@ -434,7 +434,7 @@ class Bot:
                     f"· {prize.get('name_ru')} — {self.percent(part)} "
                     f"({self.percent(part * share)} за попытку)"
                 )
-        lines += ["", "Полная таблица — в приложении, раздел «Кейсы»."]
+        lines += ["", "Полная таблица — в приложении, раздел «Капсулы»."]
         self.reply(incoming, "\n".join(lines), with_app_button=True)
 
     @staticmethod

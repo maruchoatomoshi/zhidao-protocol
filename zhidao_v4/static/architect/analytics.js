@@ -46,12 +46,12 @@ const tripAnalytics = (() => {
     const tiles=add(report,"div");
     tiles.className="anTiles";
     for(const [label,value] of [["Активные",d.active+" / "+d.size],["Изменение REP",signed(d.rep)],
-      ["Открыто кейсов",d.cases],["Покупателей",d.buyers],["Покупок",d.purchases],["Потрачено",d.spent+" ★"]]){
+      ["Открыто капсул",d.cases],["Покупателей",d.buyers],["Покупок",d.purchases],["Потрачено",d.spent+" ★"]]){
       const tile=add(tiles,"div");
       add(tile,"strong",value);add(tile,"span",label);
     }
-    add(report,"small","Активность учитывает участие в играх, открытие кейсов и покупки. Каждый участник считается один раз за период. Организаторы исключены.");
-    table("По дням",["Дата","Активные","Δ REP","Кейсы"],
+    add(report,"small","Активность учитывает участие в играх, открытие капсул и покупки. Каждый участник считается один раз за период. Организаторы исключены.");
+    table("По дням",["Дата","Активные","Δ REP","Капсулы"],
       d.days.map(r=>[r.day.split("-").reverse().join("."),[r.active,r.active,d.size],signed(r.rep),r.cases]),"Нет данных за период.");
     table("Отряды",["Отряд","Активные","Доля","Δ REP","Δ REP на чел.","Расход ★"],
       d.groups.map(g=>[g.name,g.active+" / "+g.size,[Math.round(100*g.active/g.size)+"%",g.active,g.size],

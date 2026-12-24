@@ -65,7 +65,7 @@ const participantCards=(()=>{
         for(const m of d.medals.items)entry(body,m.symbol+" · "+m.title+(m.secret?" · секретная":""),
           m.hint,m.earned?"Получена":m.progress+" из "+m.goal);
       }],
-      ["Награды и кейсы",d.rewards,()=>{
+      ["Награды и капсулы",d.rewards,()=>{
         for(const r of d.rewards)entry(body,r.name+(r.detail?" · "+r.detail:""),delta(r),r.time);
         if(!d.rewards.length&&d.titles.length)add(body,"p","Титулы указаны в карточке. Начислений нет.");
       }],

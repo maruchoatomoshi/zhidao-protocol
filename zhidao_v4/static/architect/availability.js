@@ -1,6 +1,6 @@
 "use strict";
 const accessPanelView = (() => {
-  const names={night:"Ночной режим",shop:"Магазин",cases:"Кейсы",rating:"Рейтинг",games:"Игры",diary:"Дневник"};
+  const names={night:"Ночной режим",shop:"Магазин",cases:"Капсулы",rating:"Рейтинг",games:"Игры",diary:"Дневник"};
   const form=byId("accessForm"), fields=byId("accessFields"), note=byId("accessNote"), host=byId("hoursRows");
   const controls={};
   let generation=0, snapshot=null, changed=false, clockOffset=0;

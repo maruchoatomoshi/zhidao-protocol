@@ -14,7 +14,7 @@ from . import games_admin
 from .db import connect_database, immediate_transaction
 
 
-FEATURES = {"shop": "Магазин", "cases": "Кейсы", "rating": "Рейтинг",
+FEATURES = {"shop": "Магазин", "cases": "Капсулы", "rating": "Рейтинг",
             "games": "Игры", "diary": "Дневник"}
 CLOCK = Annotated[str, Field(pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")]
 

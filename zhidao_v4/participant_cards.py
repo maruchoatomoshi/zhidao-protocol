@@ -75,7 +75,7 @@ def card(db, sid, aid):
             revisions.append(dict(entry, day=r["day"], grade=r["grade"], bonus=bool(r["bonus"])))
         else:
             title = {"staff.grant": "Решение организатора", "awards.grant": "Итоги поездки",
-                     "case.open": "Кейс", "case.grant": "Попытки кейса", "capture.daily": "Захват кампуса",
+                     "case.open": "Капсула", "case.grant": "Попытки капсул", "capture.daily": "Захват кампуса",
                      "agent.mission": "Тайный агент", "capture.refund": "Возврат за способность"}.get(op)
             if op.endswith(".prize"):
                 title = GAMES.get(op.split(".")[0], "Игровой приз")

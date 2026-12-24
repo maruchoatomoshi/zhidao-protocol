@@ -1,36 +1,42 @@
 "use strict";
 
-// Ожидание поездки: знакомство с вожатыми (короткая визуальная новелла) и квиз
-// о Хайнане с одной попыткой. Верные ответы и звёзды — только на сервере
+// Ожидание поездки: знакомство с вожатыми (визуальная новелла в стиле первого
+// сезона, js/intro-novel.js) и квиз о Хайнане с одной попыткой. Верные ответы и звёзды — только на сервере
 // (trip_quiz.py); здесь показ. Оба окна живут в одном диалоге #welcome19.
 
 window.Welcome19 = (() => {
   const WHO = {
-    xiaozhi: { name: "Сяочжи", art: "../assets/zero/contacts/xiaozhi.svg", tone: "mint" },
-    architect: { name: "Марк Альбертович", art: "../assets/zero/portraits/architect-", tone: "gold" },
-    mu: { name: "Михаил Юрьевич", art: "../assets/zero/portraits/mu-", tone: "red" },
-    asya: { name: "Анастасия Дмитриевна", art: "../assets/zero/portraits/asya-", tone: "rose" },
-    tianhao: { name: "Сунь Тяньхао · 孙天昊", art: "../assets/zero/portraits/tianhao-", tone: "jade" },
+    system: { name: "СИСТЕМА", art: "zhidao-dragon-logo-256.png" },
+    xiaozhi: { name: "СЯОЧЖИ", art: "../assets/zero/contacts/xiaozhi.svg" },
+    architect: { name: "МАРК АЛЬБЕРТОВИЧ", art: "../assets/zero/portraits/architect-" },
+    mu: { name: "МИХАИЛ ЮРЬЕВИЧ", art: "../assets/zero/portraits/mu-" },
+    asya: { name: "АНАСТАСИЯ ДМИТРИЕВНА", art: "../assets/zero/portraits/asya-" },
+    tianhao: { name: "孙天昊 СУНЬ ТЯНЬХАО", art: "../assets/zero/portraits/tianhao-" },
   };
   // [кто, поза, реплика] или { ask: [[кнопка, кто, поза, ответ], ...] }
   const STORY = [
-    ["xiaozhi", "", "Привет! Я Сяочжи, помощник ZHIDAO. Пока идёт отсчёт, познакомлю тебя с теми, кого ты встретишь в поездке."],
-    ["architect", "happy", "Здравствуй! Я Марк Альбертович. Это приложение придумал я."],
+    ["system", "", "Соединение установлено... Добро пожаловать в ZHIDAO Protocol."],
+    ["xiaozhi", "", "Привет! Я Сяочжи, помощник. Сейчас на связь выйдут те, кого ты встретишь в поездке."],
+    ["architect", "happy", "Здравствуй! Я Марк Альбертович. Этот протокол придумал я."],
     ["architect", "explain", "Здесь будут звёзды, призы, игры и немного тайны. Открыто пока не всё — так и задумано."],
     { ask: [["А что за тайна?", "architect", "serious", "Увидишь на Хайнане. Честно говоря, я и сам знаю не всё."],
       ["Здравствуйте!", "architect", "happy", "Рад, что ты с нами."]] },
+    ["system", "", "Узел дисциплины подключён."],
     ["mu", "calm", "А я Михаил Юрьевич. Слежу, чтобы все были на месте и в порядке."],
     ["mu", "code", "Правило простое: позвали — отметься. Не знаешь, куда идти, — спроси."],
     { ask: [["Есть, быть на связи!", "mu", "happy", "Вот это разговор."],
       ["А если я потеряюсь?", "mu", "calm", "Оставайся на месте и позвони вожатому. Мы придём."]] },
+    ["system", "", "Узел поддержки подключён."],
     ["asya", "smile", "Я Анастасия Дмитриевна. Если грустно, непонятно или что-то болит — подходи."],
     ["asya", "calm", "Скучать по дому нормально. И говорить об этом тоже."],
     { ask: [["А глупые вопросы можно?", "asya", "smile", "Нужно. Молчать намного хуже."],
       ["Хорошо, запомню.", "asya", "smile", "Договорились."]] },
+    ["system", "", "Языковой узел подключён."],
     ["tianhao", "smile", "大家好！Я Сунь Тяньхао. На Хайнане вокруг говорят по-китайски."],
     ["tianhao", "explain", "Начнём с двух слов. 你好 nǐ hǎo — «привет». 谢谢 xièxie — «спасибо»."],
     { ask: [["谢谢!", "tianhao", "smile", "Отлично! 很好 hěn hǎo — очень хорошо."],
       ["А это сложно?", "tianhao", "idea", "Первые слова — нет. Проверим на месте."]] },
+    ["system", "", "Все узлы на месте. Считаем дни до отправления."],
     ["xiaozhi", "", "Вот и познакомились! А пока ждём, можно пройти квиз о Хайнане — за верные ответы дают звёзды."],
   ];
 
@@ -78,46 +84,87 @@ window.Welcome19 = (() => {
   function novel({ user, quiz }, onclose) {
     open("Знакомство", onclose);
     try { localStorage.setItem(seenKey(user), "1"); } catch {}
-    let step = 0;
-    const art = node("img", "w19-art"), name = node("b", "w19-name"), text = node("p", "w19-text"),
-      choices = node("div", "w19-choices"), stage = node("div", "w19-stage"), box = node("div", "w19-box");
+    const mine = ticket;
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    let step = 0, typing = 0, full = "", speaker = "";
+    const stage = node("div", "w19-stage"), art = node("img", "w19-art"), box = node("div", "w19-box"),
+      name = node("b", "w19-name"), text = node("p", "w19-text"), typed = node("span"), cursor = node("i", "w19-cursor", "▌"),
+      choices = node("div", "w19-choices"), foot = node("div", "w19-foot"), head = node("div", "w19-head");
     art.alt = "";
+    cursor.setAttribute("aria-hidden", "true");
     stage.append(art);
-    box.append(name, text, choices);
-    box.setAttribute("aria-live", "polite");
+    const cross = button("w19-cross", "✕", () => dialog.close());
+    cross.setAttribute("aria-label", "Закрыть");
+    head.append(name, cross);
+    text.append(typed, cursor);
+    text.addEventListener("click", () => finish());
+    const skip = button("w19-btn", "ПРОПУСТИТЬ БРИФИНГ", () => dialog.close());
+    const forward = button("w19-btn primary", "ПРОДОЛЖИТЬ ПОДКЛЮЧЕНИЕ ▸", () => {
+      if (typed.textContent !== full) return finish();
+      step += 1;
+      show();
+    });
+    foot.append(skip, forward);
+    box.append(head, text, choices, foot);
     dialog.className = "novel";
-    dialog.replaceChildren(button("w19-skip", "Пропустить", () => dialog.close()), stage, box);
+    dialog.replaceChildren(stage, box);
 
+    function finish() {
+      clearInterval(typing);
+      typed.textContent = full;
+    }
+    function type(line) {
+      clearInterval(typing);
+      full = line;
+      typed.textContent = "";
+      text.setAttribute("aria-label", line);
+      if (calm) return finish();
+      let i = 0;
+      typing = setInterval(() => {
+        if (mine !== ticket) return clearInterval(typing);
+        typed.textContent = line.slice(0, ++i);
+        if (i >= line.length) clearInterval(typing);
+      }, 18);
+    }
+    // Новый собеседник выезжает заново: персонаж справа, окно слева.
     function say(who, pose, line) {
       const hero = WHO[who];
-      box.dataset.tone = hero.tone;
-      art.className = `w19-art${who === "xiaozhi" ? " small" : ""}`;
-      art.src = who === "xiaozhi" ? hero.art : `${hero.art}${pose}.webp`;
+      dialog.dataset.who = who;
       name.textContent = hero.name;
-      text.textContent = line;
+      art.src = pose ? `${hero.art}${pose}.webp` : hero.art;
+      if (speaker !== who) {
+        speaker = who;
+        for (const part of [stage, box]) {
+          part.classList.remove("enter");
+          void part.offsetWidth;
+          part.classList.add("enter");
+        }
+      }
+      type(line);
     }
     function show() {
       const item = STORY[step];
       choices.replaceChildren();
+      forward.hidden = false;
       if (!item) return dialog.close();
       if (item.ask) {
+        forward.hidden = true;
         for (const [label, who, pose, reply] of item.ask) {
-          choices.append(button("w19-choice", label, () => {
+          choices.append(button("w19-btn", label, () => {
             say(who, pose, reply);
-            choices.replaceChildren(button("w19-next", "Дальше", forward));
+            choices.replaceChildren();
+            forward.hidden = false;
           }));
         }
         return;
       }
       say(...item);
       if (step === STORY.length - 1) {
-        choices.append(button("w19-next", "Пройти квиз", () => { after = null; quiz(); }),
-          button("w19-choice", "Потом", () => dialog.close()));
-      } else {
-        choices.append(button("w19-next", "Дальше", forward));
+        forward.hidden = true;
+        skip.textContent = "ПОТОМ";
+        choices.append(button("w19-btn primary", "ПРОЙТИ КВИЗ ▸", () => { after = null; quiz(); }));
       }
     }
-    function forward() { step += 1; show(); }
     show();
   }
 

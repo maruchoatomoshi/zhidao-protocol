@@ -1,0 +1,27 @@
+/* Стирка (laundry19.js) */
+#laundry19 { width:min(460px,calc(100vw - 16px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #98f6ff;border-radius:24px;color:white;background:linear-gradient(#0a4a78,#021331 60%);font:400 15px/1.45 Arial,sans-serif;overflow:auto; }
+#laundry19::backdrop { background:#010b1fd9; }
+#laundry19 header { position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#0a4a78; }
+#laundry19 header small { color:#a5fff2;font-weight:700;font-size:14px;letter-spacing:.06em; }
+.l19-close { width:34px;height:34px;border-radius:50%;border:1px solid #98f6ff80;color:white;background:#00183c;font:400 22px/1 Arial,sans-serif; }
+.l19-body { padding:0 12px 14px; }
+.l19-note { margin:10px 0;padding:10px 12px;border-radius:14px;background:#00234cd9; }
+.l19-note.said { border:1px solid #ffdc76;color:#ffdc76; }
+.l19-body h3 { margin:16px 0 8px;font-size:15px;color:#ffdc76; }
+.l19-body h3::first-letter { text-transform:uppercase; }
+.l19-body ul { margin:0;padding:0;list-style:none; }
+.l19-body li { margin-bottom:8px;padding:10px 12px;border-radius:16px;background:#00183ccc;border:1px solid #ffffff30; }
+.l19-body li.mine { border-color:#7ff0a0;background:#063a2ccc; }
+.l19-slot { display:flex;justify-content:space-between;align-items:baseline;gap:8px; }
+.l19-slot strong { font-size:24px;font-variant-numeric:tabular-nums; }
+.l19-go,.l19-cancel,.l19-x { min-height:42px;border-radius:21px;font:700 14px/1.2 Arial,sans-serif; }
+.l19-go,.l19-cancel { width:100%;margin-top:8px; }
+.l19-go { border:1px solid #fff3a8;color:#4a2500;background:linear-gradient(#ffe680,#ffad1f); }
+.l19-cancel { border:1px solid #98f6ff;color:white;background:linear-gradient(#0d5f8a,#062a55); }
+.l19-who { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid #ffffff20; }
+.l19-x { min-height:36px;margin-top:6px;padding:0 14px;border:1px solid #ff9b9b;color:#ffd0d0;background:#3a0f1acc; }
+.l19-who .l19-x { margin-top:0; }
+.l19-form { display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:16px;background:#00183ccc;border:1px solid #98f6ff80; }
+.l19-form b,.l19-form .l19-go { grid-column:1/-1; }
+.l19-form label { display:grid;gap:4px;font-size:12px;color:#bfe0f5; }
+.l19-form input { min-width:0;width:100%;box-sizing:border-box;min-height:40px;padding:6px 10px;border-radius:12px;border:1px solid #98f6ff80;color:white;background:#021331;font:400 16px/1.2 Arial,sans-serif;color-scheme:dark; }

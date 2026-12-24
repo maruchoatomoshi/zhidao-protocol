@@ -22,7 +22,7 @@ const promotionCenter=(()=>{
   }
   function effect(e){
     if(e.kind==="holiday")return "Праздничное объявление в расписании";
-    if(e.kind==="double")return "Звёздные призы из кейсов ×2. Шансы и остальные награды сохраняются.";
+    if(e.kind==="double")return "Звёздные призы из капсул ×2. Шансы и остальные награды сохраняются.";
     const product=data.items.find(p=>p.code===e.item);
     return "−"+e.percent+"% · "+(e.product||product?.name||"вся витрина")+
       (e.item?" · только когда товар на витрине":"");

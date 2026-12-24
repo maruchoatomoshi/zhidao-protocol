@@ -188,7 +188,7 @@ def season_rules(season):
             if reward['kind'] == 'stars':
                 reward['amount'] *= 2
                 prize['name_ru'] = ('Джекпот · ' if prize['code'] == 'jackpot' else '') + f"+{reward['amount']}★ · ×2"
-    data['status_note'] = 'Двойные звёзды из кейсов'
+    data['status_note'] = 'Двойные звёзды из капсул'
     data['rules_version'] = hashlib.sha256(encoded(data).encode()).hexdigest()[:16]
     return data
 
@@ -204,7 +204,7 @@ def apply_weights(values):
         share = values[tier['code']]
         prizes = [dict(p, weight=values[p['code']]) for p in tier['prizes'] if values[p['code']]]
         if not share or not any(p['code'] not in ('empty', 'scan') for p in prizes):
-            raise CaseError('Каждому кейсу нужен положительный вес и хотя бы одна награда.', 422)
+            raise CaseError('Каждой капсуле нужен положительный вес и хотя бы одна награда.', 422)
         tiers.append(dict(tier, weight=share, prizes=prizes))
     data = dict(base, tiers=tiers, status_note='Правила сезона',
                 source_note='Шансы рассчитаны для выбранного сезона до применения Гаранта судьбы.')
@@ -265,7 +265,7 @@ def open_case(conn, actor, season_id, key, request_id=None, expected_version=Non
         return old, True
     current = season_rules(authorize(conn, actor, season_id, write=True))
     if (expected_version or rules()['rules_version']) != current['rules_version']:
-        raise CaseError('Шансы изменились. Обновите кейсы и проверьте шансы. Попытка сохранена.', 409)
+        raise CaseError('Шансы изменились. Обновите капсулы и проверьте шансы. Попытка сохранена.', 409)
     before = wallet(conn, actor, season_id)
     if before['scans'] < current['scan_cost']:
         raise CaseError('Нет попыток. Их выдаёт организатор.', 409)

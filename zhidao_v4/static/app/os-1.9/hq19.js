@@ -136,7 +136,7 @@ window.mountHq19 = (host, account, tone, go) => {
   }
 
   function lotRow(lot, f) {
-    const row = node('li'), kind = {frame: 'рамка', scans: 'кейсы', real: 'в жизни'}[lot.kind] || ''
+    const row = node('li'), kind = {frame: 'рамка', scans: 'капсулы', real: 'в жизни'}[lot.kind] || ''
     row.append(node('small', 'hq-kind', `${kind} · ${lot.copies} ${plural(lot.copies, 'приз', 'приза', 'призов')}`), node('b', null, lot.name_ru), node('small', null, lot.note_ru))
     if (f.results) {
       const winners = f.results.lots.find(x => x.code === lot.code)?.winners || []

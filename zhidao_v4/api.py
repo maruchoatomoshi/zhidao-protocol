@@ -28,6 +28,7 @@ from .promotions import register_promotions
 from .daily_chinese import register_daily_chinese
 from .password_reset import register_password_reset
 from .trip_quiz import register_trip_quiz
+from .laundry import register_laundry
 from .stamps import register_stamps
 from .roster_api import register_roster
 from .cases_api import register_cases
@@ -806,6 +807,7 @@ def create_app(
     register_diary(app, _current_principal, _csrf_principal)
     register_economy(app, _current_principal, _csrf_principal)
     register_trip_quiz(app, _current_principal, _csrf_principal)
+    register_laundry(app, _current_principal, _csrf_principal)
     register_shop(app, _current_principal, _csrf_principal)
     register_meet(app, _current_principal, _csrf_principal)
     register_trade(app, _current_principal, _csrf_principal)
