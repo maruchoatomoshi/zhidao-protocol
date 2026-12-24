@@ -347,6 +347,44 @@ window.account19 = (() => {
   document.addEventListener('click',e=>{
     if(e.target.closest?.('[data-laundry19]'))openLaundry()
   })
+  // Подарочный код: участник вводит, вожатый (не в режиме «Игрок») запускает.
+  const giftContext=sid=>{
+    const path='seasons/'+sid+'/gift', post=(tail,body)=>api(path+tail,body,csrfHeaders(),'POST')
+    return {load:()=>api(path),start:body=>post('',body),stop:()=>post('/stop'),
+      claim:async code=>{const got=await post('/claim',{code});refresh();return got}}
+  }
+  function openGift(){
+    const sid=current?.id
+    if(!sid||!user||window.account19.locked('gift','Код'))return
+    if(current.can_manage&&!asParticipant())window.Gift19.panel(giftContext(sid))
+    else window.Gift19.enter(giftContext(sid))
+  }
+  const openRecap=()=>{const sid=current?.id;if(sid&&user)window.Recap19.open({load:()=>api('seasons/'+sid+'/recap')})}
+  document.addEventListener('click',e=>{
+    if(e.target.closest?.('[data-gift19]'))openGift()
+    if(e.target.closest?.('[data-recap19]'))openRecap()
+  })
+  // Раз в полминуты: не объявлен ли код, не пора ли спать, не готовы ли итоги.
+  let recapReady=false, beating=false
+  const busyScreen=()=>document.hidden||document.querySelector('dialog[open],#appIntro,.xg')
+  const once=(key,value)=>{try{if(localStorage.getItem(key)===String(value))return false;localStorage.setItem(key,value)}catch{}return true}
+  async function beat(){
+    const sid=current?.id, uid=user?.account.id, key=revision
+    if(beating||!sid||!uid||!current.is_member||!['active','closed','archived'].includes(current.status)||document.hidden)return
+    beating=true
+    try{
+      const now=await api('seasons/'+sid+'/pulse')
+      if(key!==revision)return
+      recapReady=now.recap
+      if(busyScreen())return
+      if(now.gift&&!now.gift.claimed&&once('zhidao.gift19.'+uid,now.gift.id))window.Gift19.ask(giftContext(sid),now.gift)
+      else if(now.curfew&&once('zhidao.curfew19.'+uid,now.curfew))window.Gift19.curfew()
+      else if(now.recap&&once('zhidao.recap19.'+uid,sid))openRecap()
+    }catch{}finally{beating=false}
+  }
+  setInterval(beat,30000)
+  setTimeout(beat,9000)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()})
   function openWelcome(kind,back){
     const sid=trip?.id||current?.id
     if(!sid||!user)return
@@ -495,6 +533,9 @@ window.account19 = (() => {
     greeted=false
     window.Welcome19?.close()
     window.Laundry19?.close()
+    window.Gift19?.close()
+    window.Recap19?.close()
+    recapReady=false
     setTrip(null)
     user=null
     seasons=[]
@@ -523,7 +564,7 @@ window.account19 = (() => {
     ['laundry','Стирка','desktop-laundry.svg'],
     ['season','Сезон','desktop-archive.svg'],
     ['zero-staff','ZERO','desktop-info.svg'],
-    ['open:inbox','Входящие','desktop-bell.svg'],
+    ['gift','Код','desktop-gift.svg'],
     ['open:rating','Рейтинг','nav-rating.png'],
     ['mode','Игрок','desktop-spy.svg']
   ]
@@ -544,7 +585,7 @@ window.account19 = (() => {
       return
     }
     box.innerHTML=staffDesk.map(([k,label,img])=>{
-      const attr=k==='mode'?'data-mode19="student"':k==='laundry'?'data-laundry19':k.startsWith('open:')?'data-open="'+k.slice(5)+'"':'data-staff19="'+k+'"'
+      const attr=k==='mode'?'data-mode19="student"':k==='laundry'?'data-laundry19':k==='gift'?'data-gift19':k.startsWith('open:')?'data-open="'+k.slice(5)+'"':'data-staff19="'+k+'"'
       return '<button class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></button>'
     }).join('')
   }
@@ -680,7 +721,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=d28263b5'
+      script.src='signed.js?v=9a487bbe'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -904,7 +945,7 @@ window.account19 = (() => {
         ['data-climate="open"','desktop-weather.svg','Обои'],
         ['data-open="together"','../assets/icons/desktop-group.svg','Вместе'],
         ['data-together="hq"','../assets/icons/desktop-megaphone.svg','Штаб'],
-        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','desktop-spy.svg','Ивенты'],['data-laundry19','desktop-laundry.svg','Стирка']]:[])
+        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','desktop-spy.svg','Ивенты'],['data-laundry19','desktop-laundry.svg','Стирка'],['data-gift19','desktop-gift.svg','Код'],...(recapReady?[['data-recap19','desktop-collection.svg','Итоги']]:[])]:[])
       ].map(([attr,img,label])=>{
         const tag=attr.startsWith('href')?'a':'button'
         return '<'+tag+' class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></'+tag+'>'

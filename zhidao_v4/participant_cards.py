@@ -76,7 +76,8 @@ def card(db, sid, aid):
         else:
             title = {"staff.grant": "Решение организатора", "awards.grant": "Итоги поездки",
                      "case.open": "Капсула", "case.grant": "Попытки капсул", "capture.daily": "Захват кампуса",
-                     "agent.mission": "Тайный агент", "capture.refund": "Возврат за способность"}.get(op)
+                     "agent.mission": "Тайный агент", "capture.refund": "Возврат за способность",
+                     "quiz.reward": "Квиз о Хайнане", "gift.code": "Подарочный код"}.get(op)
             if op.endswith(".prize"):
                 title = GAMES.get(op.split(".")[0], "Игровой приз")
             if not title and not (entry["stars"] > 0 or entry["rep"] > 0 or entry["scans"] > 0):

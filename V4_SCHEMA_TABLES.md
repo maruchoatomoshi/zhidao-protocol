@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0042**. Таблиц: **93**, явных индексов: **38**, триггеров: **15**.
+Последняя миграция: **0043**. Таблиц: **95**, явных индексов: **39**, триггеров: **15**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -55,6 +55,7 @@
 | 0040 | `0040_street.sql` | Permanent collectibles and consumables have independent slots from the original cabinet. |
 | 0041 | `0041_event_stamps.sql` | Печати вожатого в «Паспорте путешественника»: прилёт, первый разговор, экскурсия, покупка. |
 | 0042 | `0042_laundry.sql` | Запись на стирку: время и число мест задаёт вожатый, участник занимает одно место. |
+| 0043 | `0043_gift_codes.sql` | Подарочный код вожатого: объявляется вслух, звёзды получают первые успевшие. |
 
 ## Таблицы
 
@@ -1826,3 +1827,42 @@ _создана в 0042_
 
 Индексы и уникальность:
 - из определения таблицы: UNIQUE-ограничение — (season_id, day, starts)
+
+### Созданы в 0043 — `0043_gift_codes.sql`
+
+#### `v4_gift_claims`
+
+_создана в 0043_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `code_id` | INTEGER | да |  | 1 |
+| `account_id` | INTEGER | да |  | 2 |
+| `created_at` | TEXT | да | `strftime('%Y-%m-%dT%H:%M:%fZ','now')` |  |
+
+Внешние ключи:
+- (account_id) → `v4_accounts`(id) ON DELETE CASCADE
+- (code_id) → `v4_gift_codes`(id) ON DELETE CASCADE
+
+#### `v4_gift_codes`
+
+_создана в 0043_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  |  | 1 |
+| `season_id` | INTEGER | да |  |  |
+| `code` | TEXT | да |  |  |
+| `reward` | INTEGER | да |  |  |
+| `places` | INTEGER | да |  |  |
+| `expires_at` | TEXT | да |  |  |
+| `stopped_at` | TEXT |  |  |  |
+| `created_by_account_id` | INTEGER | да |  |  |
+| `created_at` | TEXT | да | `strftime('%Y-%m-%dT%H:%M:%fZ','now')` |  |
+
+Внешние ключи:
+- (created_by_account_id) → `v4_accounts`(id) ON DELETE RESTRICT
+- (season_id) → `v4_seasons`(id) ON DELETE CASCADE
+
+Индексы и уникальность:
+- `v4_gift_codes_season`: индекс — (season_id, id)

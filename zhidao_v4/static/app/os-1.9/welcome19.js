@@ -232,5 +232,43 @@ window.Welcome19 = (() => {
     start();
   }
 
-  return { novel, quiz, seen, close };
+  // Одно сообщение тем же «брифингом»: подарочный код и отбой.
+  function popup({ label, who, pose = "", nodes = [] }, line) {
+    open(label, null);
+    const mine = ticket, hero = WHO[who];
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const stage = node("div", "w19-stage enter"), art = node("img", "w19-art"), box = node("div", "w19-box enter"),
+      head = node("div", "w19-head"), text = node("p", "w19-text"), typed = node("span"),
+      cursor = node("i", "w19-cursor", "▌"), extra = node("div", "w19-choices");
+    art.alt = "";
+    art.src = pose ? `${hero.art}${pose}.webp` : hero.art;
+    stage.append(art);
+    const cross = button("w19-cross", "✕", () => dialog.close());
+    cross.setAttribute("aria-label", "Закрыть");
+    head.append(node("b", "w19-name", hero.name), cross);
+    cursor.setAttribute("aria-hidden", "true");
+    text.append(typed, cursor);
+    extra.append(...nodes);
+    box.append(head, text, extra);
+    dialog.dataset.who = who;
+    dialog.className = "novel";
+    dialog.replaceChildren(stage, box);
+    let typing = 0;
+    function say(words) {
+      clearInterval(typing);
+      text.setAttribute("aria-label", words);
+      if (calm) { typed.textContent = words; return; }
+      let i = 0;
+      typed.textContent = "";
+      typing = setInterval(() => {
+        if (mine !== ticket) return clearInterval(typing);
+        typed.textContent = words.slice(0, ++i);
+        if (i >= words.length) clearInterval(typing);
+      }, 18);
+    }
+    say(line);
+    return { say, set: (...next) => extra.replaceChildren(...next), alive: () => mine === ticket && dialog.open };
+  }
+
+  return { novel, quiz, popup, seen, close };
 })();

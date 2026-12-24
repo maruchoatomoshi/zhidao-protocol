@@ -85,7 +85,7 @@ window.Laundry19 = (() => {
     const head = node("div", "l19-slot");
     head.append(node("strong", "", slot.starts),
       node("span", "", staff ? `занято ${slot.taken} из ${slot.places}` :
-        slot.mine ? "ты записан" : free > 0 ? `свободно ${free} из ${slot.places}` : "мест нет"));
+        slot.mine ? "твоё место" : free > 0 ? `свободно ${free} из ${slot.places}` : "мест нет"));
     row.append(head);
     if (staff) {
       for (const who of slot.names) {
@@ -103,7 +103,7 @@ window.Laundry19 = (() => {
     } else if (slot.mine) {
       row.append(button("l19-cancel", "Отменить запись", () => act(() => context.cancel(slot.id), "Запись отменена.")));
     } else if (free > 0 && !booked && data.open) {
-      row.append(button("l19-go", "Записаться", () => act(() => context.book(slot.id), "Готово, ты записан.")));
+      row.append(button("l19-go", "Записаться", () => act(() => context.book(slot.id), "Готово, место за тобой.")));
     }
     return row;
   }

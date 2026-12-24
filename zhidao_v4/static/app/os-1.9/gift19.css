@@ -1,0 +1,34 @@
+/* Подарочный код (gift19.js) и итоги поездки (recap19.js) */
+.g19-enter { display:grid;gap:8px; }
+.g19-enter input { min-height:48px;box-sizing:border-box;width:100%;padding:6px 12px;border-radius:8px;border:1px solid var(--tone);color:white;background:#000a;font:800 22px/1.2 ui-monospace,Menlo,Consolas,monospace;text-align:center;text-transform:uppercase;letter-spacing:.12em; }
+
+#gift19 { width:min(460px,calc(100vw - 16px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #98f6ff;border-radius:24px;color:white;background:linear-gradient(#0a4a78,#021331 60%);font:400 15px/1.45 Arial,sans-serif;overflow:auto; }
+#gift19::backdrop { background:#010b1fd9; }
+#gift19 header { position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#0a4a78; }
+#gift19 header small { color:#a5fff2;font-weight:700;font-size:14px;letter-spacing:.06em; }
+.g19-now { display:grid;justify-items:center;gap:6px;margin:10px 0;padding:14px;border-radius:18px;border:2px solid #ffdc76;background:#00183ccc;text-align:center; }
+.g19-now strong { font:800 46px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#ffdc76;overflow-wrap:anywhere; }
+
+#recap19 { width:100%;max-width:520px;height:100dvh;max-height:100dvh;margin:auto;padding:0;border:0;color:white;background:linear-gradient(160deg,#0b6fae,#062a55 55%,#021026); }
+#recap19[open] { display:flex;flex-direction:column; }
+#recap19[data-tone="1"] { background:linear-gradient(160deg,#c2571b,#6b1f4d 55%,#1d0b2e); }
+#recap19[data-tone="2"] { background:linear-gradient(160deg,#0f8f7a,#0a4a55 55%,#03202a); }
+#recap19[data-tone="3"] { background:linear-gradient(160deg,#6a3fc4,#2b2275 55%,#0d0a33); }
+.r19-bar { display:flex;gap:4px;padding:10px 12px 0; }
+.r19-bar i { flex:1;height:4px;border-radius:2px;background:#ffffff33; }
+.r19-bar i.on { background:white; }
+.r19-close { align-self:flex-end;margin:8px 12px 0;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff80;color:white;background:#0005;font:400 22px/1 Arial,sans-serif; }
+.r19-card { flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center; }
+.r19-card small { font:700 13px/1.4 Arial,sans-serif;letter-spacing:.14em;color:#ffffffc0; }
+.r19-card strong { font:800 clamp(56px,20vw,96px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;animation:r19pop .5s ease both; }
+.r19-card strong.long { font-size:clamp(32px,10vw,48px);line-height:1.15; }
+.r19-card b { font:700 20px/1.35 Arial,sans-serif; }
+.r19-card span { font:400 15px/1.45 Arial,sans-serif;color:#ffffffd0; }
+.r19-foot { display:flex;gap:10px;padding:0 12px max(16px,env(safe-area-inset-bottom)); }
+.r19-foot button { flex:1;min-height:48px;border-radius:24px;font:700 15px/1 Arial,sans-serif; }
+.r19-back { border:1px solid #ffffff80;color:white;background:#0004; }
+.r19-back:disabled { visibility:hidden; }
+.r19-next { border:1px solid #fff3a8;color:#4a2500;background:linear-gradient(#ffe680,#ffad1f); }
+.r19-wait { margin:auto;font:700 18px/1.4 Arial,sans-serif;text-align:center;padding:16px; }
+@keyframes r19pop { from { opacity:0;transform:scale(.6); } }
+@media (prefers-reduced-motion:reduce) { .r19-card strong { animation:none; } }
