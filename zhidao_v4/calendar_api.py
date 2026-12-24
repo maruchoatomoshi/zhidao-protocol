@@ -97,6 +97,13 @@ def change(db, sid, cmd, actor):
             check(row["starts_on"] and row["ends_on"], "Сначала укажите даты поездки")
             check(not db.execute("SELECT 1 FROM v4_seasons WHERE status='active' AND id<>?", (sid,)).fetchone(),
                   "Другой сезон уже активен. Приостановите или завершите его.")
+        if action == "close" and current == "active":
+            # Итоги, которые игры подводят «при первом заглянувшем», после закрытия уже не подвести.
+            from . import capture, finale, market, shop
+            season, moment = db.execute("SELECT * FROM v4_seasons WHERE id=?", (sid,)).fetchone(), shop.utcnow()
+            capture.close_season(db, season, moment)
+            market.close_season(db, season, moment)
+            finale.close_season(db, actor, season, moment)
         meta["trip_paused"] = action == "pause"
     db.execute("""UPDATE v4_seasons SET status=?, metadata_json=?, revision=revision+1, updated_at=?,
         activated_at=CASE WHEN ?='start' THEN ? ELSE activated_at END,

@@ -522,13 +522,13 @@ def _finish(conn, game, state: dict, now: datetime) -> None:
             entry.update(score=int(player["weighted"]), raw=int(player["score"]), level=int(player["level"]))
         staff = cases.can_manage(conn, pid, season["id"])
         children += not staff
-        if not staff and children <= len(prizes):
+        if not staff and children <= len(prizes) and (not scored or player["weighted"] > 0):
             prize = prizes[children - 1]
             taken = conn.execute("INSERT OR IGNORE INTO v4_royale_prize_days(season_id, account_id, prize_day) VALUES (?,?,?)",
                                  (season["id"], pid, day)).rowcount
             if taken:
                 _credit(conn, season["id"], pid, stars=prize["stars"], rep=prize["rep"], operation=PRIZE_OPERATION,
-                        details={"game": int(game["id"]), "place": place})
+                        details={"game": int(game["id"]), "place": place, "child_place": children})
                 entry["prize"] = prize
             else:
                 entry["limited"] = True

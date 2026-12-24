@@ -286,6 +286,14 @@ def _settle(conn, season, day: str, now: datetime) -> None:
     conn.execute("DELETE FROM v4_market_players WHERE season_id=? AND day=?", (season["id"], day))
 
 
+def close_season(conn, season, now: datetime) -> None:
+    """Сезон закрывают: подводим все дни рынка, включая сегодняшний."""
+    for day in sorted({*_pending_days(conn, season, now), *(r["day"] for r in conn.execute(
+            "SELECT DISTINCT day FROM v4_market_players WHERE season_id=? AND day=?", (season["id"], today(season, now))))}):
+        if not conn.execute("SELECT 1 FROM v4_market_days WHERE season_id=? AND day=?", (season["id"], day)).fetchone():
+            _settle(conn, season, day, now)
+
+
 def _catch_up(conn, season, now: datetime, allow_write: bool) -> None:
     if season["status"] != "active":
         return

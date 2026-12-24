@@ -158,6 +158,7 @@ function renderCampAuction() {
     }
     return;
   }
+  if (f.state !== "open") return;
   const close = campNode("button", "ghost-button camp-btn camp-danger", "Закрыть аукцион сейчас");
   close.type = "button";
   close.addEventListener("click", async () => {

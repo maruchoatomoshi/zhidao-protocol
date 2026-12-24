@@ -58,9 +58,10 @@ def access(db, account_id: int, season_id: int) -> bool:
         raise cases.CaseError("Квиз уже закрыт.", 409)
     member = db.execute("""SELECT 1 FROM v4_season_memberships
         WHERE season_id=? AND account_id=? AND status='active'""", (season_id, account_id)).fetchone()
-    if not member and not cases.can_manage(db, account_id, season_id):
+    staff = cases.can_manage(db, account_id, season_id)
+    if not member and not staff:
         raise cases.CaseError("Вы не участник этой поездки.", 403)
-    return bool(member)
+    return bool(member) and not staff        # штат проходит квиз без звёзд
 
 
 def saved(db, account_id: int, season_id: int):

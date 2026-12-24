@@ -279,8 +279,8 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     from . import street
     special = item_code in street.PRODUCTS
     item = street.PRODUCTS.get(item_code) or items_by_code().get(item_code)
-    if item is None:
-        raise CaseError("Такого товара нет.", 404)
+    if item is None or item.get("kind") == "award":
+        raise CaseError("Такого товара нет.", 404)          # награды не продаются
     _, group = rotation(conn, season, today)
     quoted = item["price"] if expected_price is None else expected_price
     if special:

@@ -29,7 +29,7 @@ from datetime import datetime, timezone
 from statistics import median
 from zoneinfo import ZoneInfo
 
-from .cases import CaseError, authorize, encoded, ensure_wallet, replay
+from .cases import CaseError, authorize, can_manage, encoded, ensure_wallet, replay
 from .diary import full_wallet
 
 WALK_CODE = "walk"
@@ -62,28 +62,38 @@ def overview(conn, actor: int, season_id: int) -> dict:
            WHERE m.season_id = ? AND m.status IN ('active', 'completed')""",
         (season_id,),
     ).fetchall()
+    # Панель — про детей: вожатые играют со своими звёздами и сдвигали бы среднее.
+    staff = {int(r["account_id"]) for r in conn.execute(
+        "SELECT DISTINCT account_id FROM v4_economy_operations WHERE season_id=?", (season_id,))
+        if can_manage(conn, int(r["account_id"]), season_id)}
+    members = [row for row in members if not can_manage(conn, int(row["id"]), season_id)]
     balances = sorted((int(row["stars"]) for row in members), reverse=True)
     total = sum(balances)
 
     def bucket():
-        return {"minted": 0, "burned": 0, "operations": 0}
+        return {"minted": 0, "burned": 0, "returned": 0, "operations": 0}
 
     days = defaultdict(bucket)
     sources = defaultdict(bucket)
     for row in conn.execute(
-        "SELECT created_at, operation, stars_delta FROM v4_economy_operations WHERE season_id = ?",
+        "SELECT created_at, account_id, operation, stars_delta FROM v4_economy_operations WHERE season_id = ?",
         (season_id,),
     ):
+        if int(row["account_id"]) in staff:
+            continue
         delta = int(row["stars_delta"])
+        returned = str(row["operation"]).endswith(".refund")      # возврат ставки — не заработок
         for target in (days[_local_day(row["created_at"], tz)], sources[row["operation"]]):
             target["operations"] += 1
-            if delta > 0:
+            if returned:
+                target["returned"] += delta
+            elif delta > 0:
                 target["minted"] += delta
             elif delta < 0:
                 target["burned"] -= delta
 
     earned = sum(day["minted"] for day in days.values())
-    spent = sum(day["burned"] for day in days.values())
+    spent = sum(day["burned"] - day["returned"] for day in days.values())
     ratio = round(spent / earned, 3) if earned else None
     coupons = conn.execute(
         """SELECT a.id AS account_id, a.display_name, i.quantity
@@ -108,7 +118,7 @@ def overview(conn, actor: int, season_id: int) -> dict:
         "spent": spent,
         "spent_ratio": ratio,
         "hoarding": len(days) >= HOARDING_DAYS and ratio is not None and ratio < HOARDING_RATIO,
-        "days": [{"date": day, **values, "net": values["minted"] - values["burned"]}
+        "days": [{"date": day, **values, "net": values["minted"] - values["burned"] + values["returned"]}
                  for day, values in sorted(days.items(), reverse=True)[:14]],
         "sources": [{"operation": name, **values} for name, values in sorted(sources.items())],
         "coupons": [dict(row) for row in coupons],

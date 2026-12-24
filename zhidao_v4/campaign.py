@@ -97,6 +97,12 @@ def players(conn, season_id: int) -> dict[int, str]:
            WHERE f.season_id=?""", (season_id,)) if int(r["account_id"]) not in staff}
 
 
+def member_names(conn, season_id: int) -> dict[int, str]:
+    return {int(r["account_id"]): r["profile_name"] or r["display_name"] for r in conn.execute(
+        """SELECT m.account_id, m.profile_name, a.display_name FROM v4_season_memberships m
+           JOIN v4_accounts a ON a.id=m.account_id WHERE m.season_id=?""", (season_id,))}
+
+
 def is_player(conn, season_id: int, account_id: int) -> bool:
     member = conn.execute("SELECT 1 FROM v4_season_memberships WHERE season_id=? AND account_id=? AND status='active'",
                           (season_id, account_id)).fetchone()
@@ -107,7 +113,9 @@ def is_player(conn, season_id: int, account_id: int) -> bool:
 
 def note_table_game(conn, room_id: int, state: dict, now: datetime) -> None:
     """Партия за столом доиграна (зовёт rooms.save): след для приказа и очков Дома."""
-    if not state.get("result"):
+    result = state.get("result")
+    # Партия, которая оборвалась («не хватает игроков»), сыгранной не считается.
+    if not result or (isinstance(result, dict) and result.get("reason") == "too_few"):
         return
     room = conn.execute("SELECT season_id, game FROM v4_game_rooms WHERE id=?", (room_id,)).fetchone()
     if not room or room["game"] not in TABLE_GAMES:
@@ -120,6 +128,17 @@ def note_table_game(conn, room_id: int, state: dict, now: datetime) -> None:
         conn.execute("""INSERT OR IGNORE INTO v4_campaign_events(season_id, account_id, day, kind, ref, created_at)
                         VALUES (?,?,?,?,?,?)""",
                      (season["id"], int(row["account_id"]), day, "table", str(room_id), rooms.iso(now)))
+
+
+def note_deed(conn, season, account_ids, kind: str, now: datetime) -> None:
+    """След сделанного для приказа. Строки встреч, дуэлей и дня Захвата игры стирают сами,
+    иногда раньше, чем приказ засчитан. Пишем только «сделано, по счёту N» — без напарника."""
+    day = today(season, now)
+    for account_id in account_ids:
+        done = conn.execute("SELECT COUNT(*) FROM v4_campaign_events WHERE season_id=? AND account_id=? AND day=? AND kind=?",
+                            (season["id"], int(account_id), day, kind)).fetchone()[0]
+        conn.execute("""INSERT INTO v4_campaign_events(season_id, account_id, day, kind, ref, created_at)
+                        VALUES (?,?,?,?,?,?)""", (season["id"], int(account_id), day, kind, str(done + 1), rooms.iso(now)))
 
 
 def _ops(conn, season, account_id: int, day: str, operation: str) -> int:
@@ -151,14 +170,34 @@ def evidence(conn, season, account_id: int, day: str) -> dict[str, int]:
         "mark": conn.execute("SELECT COALESCE(SUM(used),0) FROM v4_map_mark_quota WHERE season_id=? AND account_id=? AND mark_day=?",
                              (sid, account_id, day)).fetchone()[0],
     }
-    return {k: int(v) for k, v in counts.items()}
+    noted = {r["kind"]: int(r["n"]) for r in conn.execute(
+        """SELECT kind, COUNT(*) AS n FROM v4_campaign_events WHERE season_id=? AND account_id=? AND day=?
+           AND kind IN ('meet','duel','capture') GROUP BY kind""", (sid, account_id, day))}
+    noted["capture"] = min(1, noted.get("capture", 0))      # для приказа Дома Захват — один раз в день
+    return {k: max(int(v), noted.get(k, 0)) for k, v in counts.items()}
 
 
 # --- выдача приказов ----------------------------------------------------------------------
 
-def _available(conn, season, account_id: int, kind: str) -> bool:
+def in_trip(season, day: str) -> bool:
+    """Приказы — только в дни кампании; у сезона без дат ограничивать нечем."""
+    number = day_number(season, day)
+    return number is None or 1 <= number <= config()["days_total"]
+
+
+def _available(conn, season, account_id: int, kind: str, now: datetime | None = None) -> bool:
     if kind in ("duel", "capture"):
+        if now and now >= max(end for _, end in capture.windows_on(season, date.fromisoformat(today(season, now)))):
+            return False
         return capture.enabled(conn, season["id"]) and not capture.war_finished(conn, season["id"])
+    if kind == "market" and now:
+        from . import market                 # здесь: market сам импортирует campaign
+        return market.phase(season, now) != "closed"
+    if kind == "trade":
+        # Меняют только дубликаты и за сбор: без них приказ невыполним.
+        from . import trade
+        return (bool(trade.tradeable(conn, account_id, season["id"]))
+                and int(full_wallet(conn, account_id, season["id"])["stars"]) >= trade.FEE)
     if kind == "case":
         row = conn.execute("SELECT scans FROM v4_case_wallets WHERE season_id=? AND account_id=?",
                            (season["id"], account_id)).fetchone()
@@ -172,15 +211,15 @@ def orders_of(conn, season_id: int, account_id: int, day: str) -> list[dict]:
         (season_id, account_id, day))]
 
 
-def issue(conn, season, account_id: int, day: str) -> bool:
+def issue(conn, season, account_id: int, day: str, now: datetime | None = None) -> bool:
     """Три приказа на день — по одному из корзин. True, если выдали сейчас."""
-    if orders_of(conn, season["id"], account_id, day):
+    if not in_trip(season, day) or orders_of(conn, season["id"], account_id, day):
         return False
     yesterday = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
     before = {o["kind"] for o in orders_of(conn, season["id"], account_id, yesterday)}
     rng = random.Random(f"{season['id']}:{account_id}:{day}")
     for slot, bucket in enumerate(("social", "game", "self")):
-        kinds = [k for k in config()["buckets"][bucket]["kinds"] if _available(conn, season, account_id, k)]
+        kinds = [k for k in config()["buckets"][bucket]["kinds"] if _available(conn, season, account_id, k, now)]
         if not kinds:
             kinds = ["meet"] if bucket == "self" else ["table"]
         fresh = [k for k in kinds if k not in before] or kinds
@@ -198,7 +237,7 @@ def _skip_days(conn, season_id: int) -> set[str]:
 def pending_work(conn, season, account_id: int, now: datetime) -> bool:
     """Есть ли что записать: приказы не выданы, или выполнено то, что ещё не отмечено."""
     day = today(season, now)
-    if not orders_of(conn, season["id"], account_id, day):
+    if in_trip(season, day) and not orders_of(conn, season["id"], account_id, day):
         return True
     for row in conn.execute(
             """SELECT DISTINCT day FROM v4_campaign_orders WHERE season_id=? AND account_id=?
@@ -407,7 +446,7 @@ def houses(conn, season, now: datetime) -> dict:
 def ensure(conn, season, account_id: int, now: datetime) -> list[dict]:
     """Записи, которые нужны перед показом: Дом, приказы на сегодня, засчитать сделанное."""
     capture.assign_faction(conn, season["id"], account_id)
-    issue(conn, season, account_id, today(season, now))
+    issue(conn, season, account_id, today(season, now), now)
     return settle(conn, season, account_id, now)
 
 
@@ -450,7 +489,7 @@ def view(conn, season, account_id: int, now: datetime, news: list[dict] | None =
             "orders": None, "news": news or []}
     if mine:
         body["house_order"] = _house_order(conn, season, mine, day, players(conn, sid))
-    if is_player(conn, sid, account_id):
+    if is_player(conn, sid, account_id) and in_trip(season, day):
         orders = orders_of(conn, sid, account_id, day)
         texts = data["orders"]
         bucket_of = {k: b for b, spec in data["buckets"].items() for k in spec["kinds"]}
@@ -496,8 +535,7 @@ def staff_summary(conn, actor: int, season, now: datetime) -> dict:
     done = {int(r["account_id"]): int(r["n"]) for r in conn.execute(
         """SELECT account_id, COUNT(done_at) AS n FROM v4_campaign_orders WHERE season_id=? AND day=? GROUP BY account_id""",
         (season["id"], yesterday))}
-    names = {int(r["account_id"]): r["profile_name"] for r in conn.execute(
-        "SELECT account_id, profile_name FROM v4_season_memberships WHERE season_id=?", (season["id"],))}
+    names = member_names(conn, season["id"])
     quiet = sorted((names.get(a) or f"#{a}") for a in members if done.get(a, 0) == 0)
     return {"day": yesterday, "houses": houses(conn, season, now)["houses"], "quiet": quiet,
             "skip_days": sorted(_skip_days(conn, season["id"]))}

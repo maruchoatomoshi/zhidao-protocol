@@ -210,8 +210,8 @@ def reward_everyone(conn, season_id: int) -> int:
            WHERE m.season_id=? AND m.status='active' AND a.status='active' ORDER BY m.account_id""", (season_id,))]
     given = 0
     for account_id in members:
-        if rewarded(conn, season_id, account_id):
-            continue
+        if can_manage(conn, account_id, season_id) or rewarded(conn, season_id, account_id):
+            continue                         # награда — участникам: штат сюжет только читает
         cases.ensure_wallet(conn, account_id, season_id)
         before = cases.wallet(conn, account_id, season_id)
         conn.execute("UPDATE v4_case_wallets SET stars = stars + ? WHERE season_id=? AND account_id=?",

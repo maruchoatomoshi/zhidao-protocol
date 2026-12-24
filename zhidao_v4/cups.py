@@ -99,7 +99,7 @@ def _derived(conn, account_id: int, season_id: int) -> set[str]:
     if conn.execute("SELECT count(*) FROM v4_zero_answers WHERE season_id=? AND account_id=?",
                     who).fetchone()[0] >= ZERO_ANSWERS_NEEDED:
         earned.add("zerotalk")
-    if has(operation + " AND json_extract(details_json, '$.place')=1", royale.PRIZE_OPERATION):
+    if has(operation + " AND COALESCE(json_extract(details_json, '$.child_place'), json_extract(details_json, '$.place'))=1", royale.PRIZE_OPERATION):
         earned.add("champion")
     legends = [p["code"] for tier in case_rules()["tiers"] if tier["code"] == "black" for p in tier["prizes"]]
     if any(has("SELECT 1 FROM v4_case_inventory WHERE season_id=? AND account_id=? AND item_code=? AND quantity>0", code)

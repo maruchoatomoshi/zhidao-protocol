@@ -21,7 +21,7 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-from . import agent
+from . import agent, shop
 from .cases import CaseError, authorize
 from .shop import shop_day
 from .virus import spread
@@ -196,7 +196,8 @@ def meet(conn, season_id: int, offerer: int, acceptor: int) -> dict:
                  (season_id, today, low, high))
     names = {row["id"]: row["display_name"] for row in conn.execute(
         "SELECT id, display_name FROM v4_accounts WHERE id IN (?, ?)", (offerer, acceptor))}
-    from . import cups                       # здесь: cups сам импортирует meet
+    from . import campaign, cups             # здесь: они сами импортируют meet
+    campaign.note_deed(conn, season, (offerer, acceptor), "meet", shop.utcnow())
     for person in (offerer, acceptor):
         cups.note_meeting(conn, season_id, person, today)
     # Вирус Протокола передаётся и при встрече (V4_GAMES.md §4.7).

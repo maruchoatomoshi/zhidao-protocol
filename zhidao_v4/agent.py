@@ -552,12 +552,14 @@ def finish(conn, actor: int, season_id: int) -> dict:
            JOIN v4_accounts a ON a.id = p.account_id
            WHERE p.season_id=? AND p.excluded=0 ORDER BY p.points DESC, p.missions DESC, a.display_name""",
         (season_id,)).fetchall()
-    top = max((int(row["points"]) for row in rows), default=0)
+    # Приз за место — только детям: если лучший агент вожатый, рамка у лучшего из детей.
+    kids = {int(row["account_id"]) for row in rows if not cases.can_manage(conn, int(row["account_id"]), season_id)}
+    top = max((int(row["points"]) for row in rows if int(row["account_id"]) in kids), default=0)
     frame = config()["award_frame"]
     results = []
     awarded = 0
     for place, row in enumerate(rows, start=1):
-        best = top > 0 and int(row["points"]) == top
+        best = top > 0 and int(row["account_id"]) in kids and int(row["points"]) == top
         if best:
             awarded += conn.execute(
                 """INSERT OR IGNORE INTO v4_case_inventory(season_id, account_id, item_code, quantity, effect_state)

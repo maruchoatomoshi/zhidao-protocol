@@ -105,7 +105,7 @@ const shopLive=(()=>{
     order=cat.sets.map((g,i)=>[...g.codes].filter(known).sort(rank).concat(walls.length?[walls[2*i%walls.length],walls[(2*i+1)%walls.length]]:[],'walk'))
     const n=state.collection?state.collection.number-1:0
     const bag={}
-    for(const it of state.cosmetics)if(it.kind==='cosmetic'&&it.slot!=='card')bag[it.code]=1
+    for(const it of state.cosmetics)if((it.kind==='cosmetic'&&it.slot!=='card')||(it.kind==='award'&&it.slot==='frame'))bag[it.code]=1
     if(state.walk_coupons)bag.walk=state.walk_coupons
     const equipped={}
     for(const sl of SLOTS19)if(state.equipped[sl])equipped[sl]=state.equipped[sl]
@@ -246,6 +246,15 @@ const shopLive=(()=>{
       for(const v of state.vitrine)if(ni[v.code])ni[v.code].price=v.price
       ih.splice(0,ih.length,...order)
       return true
+    },
+    // «Мои вещи»: надеть или снять, в том числе награду, — автомат о наградах не знает.
+    wear(slot,code){
+      const equipped={...shop.equipped};if(code)equipped[slot]=code;else delete equipped[slot]
+      shop={...shop,equipped};save('shop',shop);syncCups();this.paintUi()
+      chain=chain.then(async()=>{
+        try{await account19.shop.equip(slot,code||null)}
+        catch{try{await this.sync()}catch{};update();toast('Не получилось: нет связи с сервером')}
+      })
     },
     // Вызов из автомата при каждом сохранении: что поменялось, то уходит на сервер.
     store(next){
@@ -1028,7 +1037,7 @@ function chipArt(code){
 }
 const implants={qilin:'Цилинь 麒麟',caishen:'Цайшэнь 财神',guanxi:'Гуаньси 关系',panda:'Панда 熊猫',shaolin:'Шаолинь 少林',linguasoft:'Linguasoft 口才',red_dragon:'Красный Дракон 红龙',terracota:'Терракота 兵马俑'}
 const entryNames={empty:'Пустая миска риса',small:'+30 ★',medium:'+60 ★',jackpot:'+100 ★',scan:'+1 сканирование',fate_guard:'Гарант судьбы',walk:'+30 минут свободы'}
-const gems={chrome:'#d8f2ff',gold:'#ffb52d',jade:'#20ffc1',neon:'#ff34c9',pixel:'#a0ff32',aqua:'#18dfff'}
+const gems={chrome:'#d8f2ff',gold:'#ffb52d',jade:'#20ffc1',neon:'#ff34c9',pixel:'#a0ff32',aqua:'#18dfff',shell:'#ffb6d9',fern:'#7be08a',sunset:'#ff8f5a',saturn:'#8fb4ff',lantern:'#ff5964',sun:'#ffd23f',cup:'#ffd54a',agent:'#c9a227',architect:'#b86a00',veteran:'#c9a54b',trip_cup:'#ffe066',aurora:'#b48cff'}
 const folders={
  wallpaper:['Обои','壁纸','#11aaff'],frame:['Рамки','相框','#00b592'],sounds:['Звуки','声音','#a267ed'],
  coupons:['Купоны','优惠券','#ff8531'],chips:['Импланты','芯片','#397bf0'],discs:['Диски','光盘','#ff4e73']
@@ -1050,13 +1059,13 @@ function fileItems(k){
  if(k==='discs')return shelf.map(g=>({id:'cd'+g.i,title:g.name,k,qty:1,g}))
  if(k==='chips')return Object.entries(implants).map(([id,title],i)=>({id:'implant_'+id,title,k,qty:capsule.items['implant_'+id]||0,legend:i>5}))
  if(k==='coupons')return [{id:'walk',title:'+30 минут свободы',k,qty:(shop?.bag?.walk||0)+(capsule.items.walk||0)}]
- let items=Object.values(catalog).filter(a=>a.slot===k&&a.price>0).map(a=>({k,id:a.code,title:a.name_ru.replace('Звуки ','').replace(/[«»]/g,''),qty:shop?.bag?.[a.code]||0,price:a.price,cn:a.note_ru}))
+ let items=Object.values(catalog).filter(a=>a.slot===k&&(a.price>0||a.kind==='award')).map(a=>({k,award:a.kind==='award',id:a.code,title:a.name_ru.replace('Звуки ','').replace(/[«»]/g,''),qty:shop?.bag?.[a.code]||0,price:a.price,cn:a.note_ru}))
  if(k==='wallpaper')items.unshift(...baseNames.map((title,n)=>({id:'base'+n,k,title,qty:1,base:n})))
  return items
 }
 function findFile(id){for(let k of Object.keys(folders)){let a=fileItems(k).find(x=>x.id===id);if(a)return a}}
 function equipped15(a){return a.base!=null?!equip().wallpaper&&a.base===cfg.base:equip()[a.k]===a.id}
-function state15(a){return equipped15(a)?'Применено':a.k==='discs'?(a.g.play?'Демо':'Обзор'):a.k==='chips'?(a.qty?'В коллекции × '+a.qty:a.legend?'Легендарный':'Редкий'):a.k==='coupons'?'Получено × '+a.qty:a.base!=null?'Системные':a.qty?'Куплено':a.price+' ★'}
+function state15(a){return equipped15(a)?'Применено':a.k==='discs'?(a.g.play?'Демо':'Обзор'):a.k==='chips'?(a.qty?'В коллекции × '+a.qty:a.legend?'Легендарный':'Редкий'):a.k==='coupons'?'Получено × '+a.qty:a.base!=null?'Системные':a.award?'Награда':a.qty?'Куплено':a.price+' ★'}
 function art15(a){
  let k=a.k,id=a.id
  if(k==='wallpaper'){
@@ -1132,7 +1141,8 @@ function detail15(a){
   act='mart';text='В магазин · 120 ★'
  }else{
   msg=a.base===3?'Освещение, погоду и цвет панелей можно менять в «Системе».':a.base!=null?'Стандартный фон рабочего стола.':a.cn.replace(/^.*?: /,'').replace(/^./,s=>s.toUpperCase())
-  if(a.qty){act=on&&a.base!=null?'exit':'equip';text=on?(a.base!=null?'На рабочий стол':'Снять'):'Применить'}
+  if(a.award&&!a.qty){act='back';text='К списку'}
+  else if(a.qty){act=on&&a.base!=null?'exit':'equip';text=on?(a.base!=null?'На рабочий стол':'Снять'):'Применить'}
   else{act='mart';text=(shop?.day||firstStock).includes(a.id)?'На витрину · '+a.price+' ★':'Открыть магазин';if(!(shop?.day||firstStock).includes(a.id))msg+=' Сегодня вне витрины.'}
  }
  return `<div class="detail15"><section class="show15 ${k}"><div class="turn15">${display15(a)}</div>${btn15('pin',fileIcons.star,fav?'pin15 starred':'pin15',fav?'Убрать из избранного':'Добавить в избранное')}
@@ -1210,13 +1220,13 @@ function filesClick(e){
  }
  else if(k==='equip'&&a.qty){
   const live=shopLive.active()&&shop
-  const next=live?{...shop,equipped:{...shop.equipped}}:shop
+  const next=live?{...shop,equipped:{...shop.equipped}}:shop, wornBefore=live&&shop.equipped[a.k]
   if(a.base!=null){cfg.base=a.base;save('prefs',cfg);if(next)delete next.equipped.wallpaper}
   else if(next&&next.bag[a.id]){
    if(equipped15(a))delete next.equipped[a.k]
    else next.equipped[a.k]=a.id
   }
-  if(live)shopLive.store(next)
+  if(live){if((next.equipped[a.k]||'')!==(wornBefore||''))shopLive.wear(a.k,next.equipped[a.k])}
   else if(shop)save('shop',shop)
   syncCups();update();refresh15();toast(equipped15(a)?'Применено · '+a.title:'Снято · '+a.title)
  }
@@ -1916,7 +1926,7 @@ const keys16=[0,1,2].map(i=>{
 function stadium16(){
  return `<div class="stadium16" aria-hidden="true"><div class="stands16"></div><div class="lamps16"></div><div class="lamps16 right16"></div><i></i><i></i><i></i><i></i><u></u></div>`
 }
-const crestLive=r=>r.is_you?badge(symbol):badge(r.rank%5)
+const crestLive=r=>{const b=badge(r.is_you?symbol:r.rank%5),c=gems[r.frame?.slice(3)];return c?`<span class="rim19" data-os-paint="--gem:${c}">${b}</span>`:b}
 function podiumLive(){
  const rows=repLive.rows()
  return [0,1,2].map(i=>{
@@ -2850,7 +2860,7 @@ function render(k){
  }
 }
 function update(){$('device').classList.toggle('still19',!cfg.move);stereo18.sync(); $('now').hidden=fold;$('windows').classList.toggle('saved',fold||minimized.length>0);$('ring').classList.toggle('unread',!read);$('stars').textContent=account19.stars
- let eq=equip();$('pilot').style.setProperty('--rim',({fr_shell:'#ffb6d9',fr_fern:'#7be08a',fr_sunset:'#ff8f5a',fr_saturn:'#8fb4ff',fr_lantern:'#ff5964',fr_sun:'#ffd23f',fr_jade:'#54ffb1',fr_gold:'#ffc02c',fr_neon:'#fb5bdd',fr_chrome:'#e5eef9',fr_pixel:'#a9ff48',fr_aqua:'#09edff'})[eq.frame]||'#a1e3ff')
+ let eq=equip();$('pilot').style.setProperty('--rim',({fr_shell:'#ffb6d9',fr_fern:'#7be08a',fr_sunset:'#ff8f5a',fr_saturn:'#8fb4ff',fr_lantern:'#ff5964',fr_sun:'#ffd23f',fr_jade:'#54ffb1',fr_gold:'#ffc02c',fr_neon:'#fb5bdd',fr_chrome:'#e5eef9',fr_pixel:'#a9ff48',fr_aqua:'#09edff'})[eq.frame]||gems[eq.frame?.slice(3)]||'#a1e3ff')
  $('device').dataset.frame=eq.frame||'';playerArt()
  const wp=eq.wallpaper||'';scene=wp;syncClimate17();$('device').classList.toggle('liveWall19',isLive(wp))
  $('scape').style.backgroundImage='url('+landscapes[cfg.base]+')'

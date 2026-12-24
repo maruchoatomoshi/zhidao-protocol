@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import json
+import math
 from datetime import date, datetime, timedelta
 
 from . import campaign, cases, rooms, shop
@@ -129,11 +130,6 @@ def bid(conn, season, account_id: int, lot_code: str, amount: int, now: datetime
 
 # --- итоги --------------------------------------------------------------------------------
 
-def _names(conn, season_id: int) -> dict[int, str]:
-    return {int(r["account_id"]): r["profile_name"] for r in conn.execute(
-        "SELECT account_id, profile_name FROM v4_season_memberships WHERE season_id=?", (season_id,))}
-
-
 def _give_frame(conn, season_id: int, account_id: int, code: str) -> None:
     conn.execute("""INSERT OR IGNORE INTO v4_case_inventory(season_id, account_id, item_code, quantity, effect_state)
                     VALUES (?,?,?,1,'active')""", (season_id, account_id, code))
@@ -147,13 +143,16 @@ def settle(conn, season, now: datetime, *, forced_by: int | None = None) -> dict
     if forced_by is None and now < closes_at(season):
         return None
     members = campaign.players(conn, sid)
-    names = _names(conn, sid)
+    names = campaign.member_names(conn, sid)
+    # Кто выбыл из поездки, лот не занимает: ставка вернётся, приз достанется следующему.
+    here = {int(r["account_id"]) for r in conn.execute(
+        "SELECT account_id FROM v4_season_memberships WHERE season_id=? AND status='active'", (sid,))}
     lots_out = []
     for lot in cfg()["lots"]:
         rows = conn.execute(
             """SELECT account_id, amount FROM v4_auction_bids WHERE season_id=? AND lot_code=?
                ORDER BY amount DESC, placed_at ASC, account_id ASC""", (sid, lot["code"])).fetchall()
-        winners = rows[: int(lot["copies"])]
+        winners = [r for r in rows if int(r["account_id"]) in here][: int(lot["copies"])]
         winner_ids = {int(r["account_id"]) for r in winners}
         for row in rows:
             account = int(row["account_id"])
@@ -163,8 +162,15 @@ def settle(conn, season, now: datetime, *, forced_by: int | None = None) -> dict
                 if lot["kind"] == "frame":
                     _give_frame(conn, sid, account, lot["frame"])
                 elif lot["kind"] == "scans":
-                    campaign._credit(conn, sid, account, stars=0, scans=int(lot["amount"]), operation=PRIZE_OPERATION,
+                    # Больше семи попыток кошелёк не держит: за не поместившиеся возвращаем их долю ставки.
+                    amount, had = int(lot["amount"]), int(full_wallet(conn, account, sid)["scans"])
+                    lost = max(0, had + amount - int(cases.rules()["scan_cap"]))
+                    campaign._credit(conn, sid, account, stars=0, scans=amount, operation=PRIZE_OPERATION,
                                      details={"lot": lot["code"]})
+                    if lost:
+                        campaign._credit(conn, sid, account, stars=math.ceil(int(row["amount"]) * lost / amount), scans=0,
+                                         operation=REFUND_OPERATION,
+                                         details={"lot": lot["code"], "reason": "scan_cap", "scans": lost})
             else:
                 campaign._credit(conn, sid, account, stars=int(row["amount"]), scans=0, operation=REFUND_OPERATION,
                                  details={"lot": lot["code"], "reason": "lost"})
@@ -198,7 +204,15 @@ def force_close(conn, actor: int, season, now: datetime) -> dict:
         raise CaseError("У сезона нет дат.", 409)
     if results_row(conn, season["id"]):
         raise CaseError("Аукцион уже закрыт.", 409)
+    if state_of(conn, season, now) == "before":
+        raise CaseError("Ставки ещё не открывались — закрывать нечего.", 409)
     return settle(conn, season, now, forced_by=actor)
+
+
+def close_season(conn, actor: int, season, now: datetime) -> None:
+    """Сезон закрывают до итогов аукциона: подводим их здесь, иначе ставки остались бы замороженными."""
+    if season["starts_on"] and now >= opens_at(season):
+        settle(conn, season, now, forced_by=None if now >= closes_at(season) else actor)
 
 
 # --- снимок для экрана --------------------------------------------------------------------

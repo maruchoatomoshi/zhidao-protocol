@@ -136,7 +136,7 @@ window.Gift19 = (() => {
           button("l19-x", "Остановить", () => act(() => context.stop(), "Код остановлен.")));
         body.append(card);
       }
-      body.append(form());
+      if (!now) body.append(form());          // второй код поверх первого обрывал бы первый
       if (data.history.length) {
         const list = node("ul");
         for (const item of data.history) {

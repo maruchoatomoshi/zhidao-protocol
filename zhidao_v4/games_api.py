@@ -120,6 +120,9 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
             state = json.loads(fresh["state_json"])
             now = rooms.utcnow()
             points = module.tick(state, seated_ids(conn, int(fresh["id"])), now)
+            if fresh["game"] == smuggle.GAME:
+                # Партию может закончить и время, и чей-то уход — приз тот же, что после хода.
+                smuggle.award(conn, state, now, fresh["season_id"])
             rooms.add_points(conn, int(fresh["id"]), points)
             rooms.save(conn, int(fresh["id"]), status=fresh["status"], state=state, now=now)
 

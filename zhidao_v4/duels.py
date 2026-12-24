@@ -268,6 +268,8 @@ def _finish(conn, row, state: dict, now: datetime) -> None:
         capture.count_move(conn, season, row["point_code"], now)
     # Миссия Тайного агента «сразитесь с целью в дуэли» — чем бы дуэль ни кончилась.
     agent.note(conn, season["id"], int(state["players"][0]), int(state["players"][1]), "duel")
+    from . import campaign
+    campaign.note_deed(conn, season, state["players"], "duel", now)
     if winner:
         faction = state["factions"][winner]
         if row["point_code"]:

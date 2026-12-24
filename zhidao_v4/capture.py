@@ -345,6 +345,8 @@ def note_stat(conn, season_id: int, account_id: int, *, takes: int = 0, duels_wo
 
 def record_activity(conn, season, account_id: int, now: datetime) -> None:
     """Человек сегодня играл — нужно, чтобы награда лидера дня не была пассивной."""
+    from . import campaign                   # здесь: campaign сам импортирует capture
+    campaign.note_deed(conn, season, [account_id], "capture", now)
     conn.execute("INSERT OR IGNORE INTO v4_capture_activity(season_id, account_id, activity_day) VALUES (?,?,?)",
                  (season["id"], account_id, local_day(season, now).isoformat()))
 
@@ -395,13 +397,23 @@ def _settle_day(conn, season, day: date, war: int, now: datetime) -> None:
            JOIN v4_season_memberships m ON m.season_id = a.season_id AND m.account_id = a.account_id AND m.status='active'
            WHERE a.season_id=? AND a.activity_day=?""", (season["id"], day.isoformat())).fetchall():
         if (row["faction"] in winners and (reward["stars"] or reward["rep"])
-                and not cases.can_manage(conn, int(row["account_id"]), season["id"])):
+                and not cases.can_manage(conn, int(row["account_id"]), season["id"])
+                # Новая война в тот же день второй награды за день не даёт.
+                and not conn.execute("""SELECT 1 FROM v4_economy_operations WHERE season_id=? AND account_id=? AND operation=?
+                                        AND json_extract(details_json, '$.day')=?""",
+                                     (season["id"], int(row["account_id"]), DAILY_OPERATION, day.isoformat())).fetchone()):
             _credit(conn, season["id"], int(row["account_id"]), stars=reward["stars"], rep=reward["rep"],
                     operation=DAILY_OPERATION, details={"day": day.isoformat(), "faction": row["faction"], "war": war})
             rewarded += 1
     conn.execute("INSERT INTO v4_capture_days(season_id, war, day, winners_json, rewarded, settled_at) VALUES (?,?,?,?,?,?)",
                  (season["id"], war, day.isoformat(), encoded(winners), rewarded, rooms.iso(now)))
     conn.execute("DELETE FROM v4_capture_activity WHERE season_id=? AND activity_day=?", (season["id"], day.isoformat()))
+
+
+def close_season(conn, season, now: datetime) -> None:
+    """Сезон закрывают: награды за сыгранные дни и несобранные копилки не должны пропасть."""
+    settle_days(conn, season, now, force_today=True)
+    _refund_pools(conn, season, now)
 
 
 def _refund_pools(conn, season, now: datetime) -> int:
@@ -870,6 +882,8 @@ def finish_war(conn, actor: int, season_id: int) -> dict:
             """SELECT f.account_id FROM v4_capture_factions f
                JOIN v4_season_memberships m ON m.season_id = f.season_id AND m.account_id = f.account_id AND m.status='active'
                WHERE f.season_id=? AND f.faction=?""", (season_id, code)).fetchall():
+            if cases.can_manage(conn, int(row["account_id"]), season_id):
+                continue                     # призы за победу — только детям
             awarded += conn.execute(
                 """INSERT OR IGNORE INTO v4_case_inventory(season_id, account_id, item_code, quantity, effect_state)
                    VALUES (?,?,?,1,'active')""", (season_id, int(row["account_id"]), frame)).rowcount

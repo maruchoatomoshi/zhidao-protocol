@@ -189,7 +189,12 @@ def rate(conn, actor: int, season_id: int, key: str, account_id: int, entry_date
     new_reward = reward(stars, bool(bonus))
     ensure_wallet(conn, account_id, season_id)
     before = full_wallet(conn, account_id, season_id)
-    wanted_stars = before["stars"] + new_reward["stars"] - old_reward["stars"]
+    # Считаем от того, что за этот день уже на руках, а не от прошлой оценки: если снижение упёрлось
+    # в ноль, повторное повышение не должно выплатить потраченные звёзды ещё раз.
+    paid = conn.execute("""SELECT COALESCE(SUM(stars_delta), 0) FROM v4_economy_operations
+        WHERE season_id=? AND account_id=? AND operation=? AND json_extract(details_json, '$.entry_date')=?""",
+                        (season_id, account_id, OPERATION, entry_date)).fetchone()[0]
+    wanted_stars = before["stars"] + new_reward["stars"] - paid
     already_scanned = bool(current and current["scan_granted"])
     grant_scan = stars == 3 and not already_scanned and rules()["scan_for_three_stars"] == 1
     after = {
