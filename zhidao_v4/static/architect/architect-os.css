@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.nav-item:focus-vi
 .toast{background:var(--os-panel);border:1px solid var(--line);color:var(--ink)}
 .form-error{background:#6a2b1099;border-color:#ffb08a66;color:#ffe1d2}
 hr,.activity li,.boundary-list li{border-color:var(--line)}
-#people span,.enrollActions .ghost-button,#enroll .ghost-button,.tripTools button,#tripEvents button,#tripDays button,#tripDialog .ghost-button{background:#05306199;color:var(--ink);border:1px solid var(--line)}
+.enrollActions .ghost-button,#enroll .ghost-button,.tripTools button,#tripEvents button,#tripDays button,#tripDialog .ghost-button{background:#05306199;color:var(--ink);border:1px solid var(--line)}
 #rosterNote{background:#6b4f0f99;color:#ffeeb8}
 @media (max-width:900px){.hero-card::before{background:linear-gradient(180deg,#021a3cf2,#02386acc)}.mobile-nav{background:#03163bf2;border:1px solid var(--line)}}
 .metric-icon.mint,.metric-icon.blue,.metric-icon.lilac,.metric-icon.pearl{background:#05306199;color:var(--aqua)}
@@ -71,3 +71,10 @@ main output{background:#0c5d5a99 !important;border:1px solid #58f8bf66 !importan
   #slips p,#slips small,#slips code{display:block;margin:1mm 0;color:#000;background:none}
   #slips code{font:700 13pt ui-monospace,monospace}
 }
+
+/* Белые плашки из старой темы: на тёмной консоли текст в них не читался. */
+#pcList button,#pcCard button{background:#05306199;color:var(--ink);border-color:var(--line)}
+#hoursRows strong{background:#6b4f0f99;color:#ffeeb8}
+#hoursRows strong.available{background:#0c5d5a99;color:#d6fff1}
+#anReport .anTiles div,#anReport .anScroll{background:#05306199}
+#anReport th{background:#04214b;color:var(--ink)}

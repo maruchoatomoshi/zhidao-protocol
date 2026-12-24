@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark">
   <title>ZHIDAO V4 · Консоль штаба</title>
   <link rel="stylesheet" href="./availability.css?v=20261213f">
-  <link rel="stylesheet" href="./architect.css?v=b321b3981">
+  <link rel="stylesheet" href="./architect.css?v=a8eef86e7">
   <link rel="stylesheet" href="/app/cosmetics.css">
   <link rel="stylesheet" href="/app/drops.css?v=20261213i">
   <link rel="stylesheet" href="./promotions.css?v=1">
@@ -22,7 +22,8 @@
   <link rel="stylesheet" href="./games.css?v=1">
   <link rel="stylesheet" href="./odds.css?v=1">
   <link rel="stylesheet" href="./treasury.css?v=20261213g">
-  <link rel="stylesheet" href="./architect-os.css?v=7b68efdf">
+  <link rel="stylesheet" href="./console.css?v=2bd988c2">
+  <link rel="stylesheet" href="./architect-os.css?v=8458f6a4">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -154,11 +155,7 @@
             <p class="eyebrow">СЕЗОН ПОЕЗДКИ</p>
             <h2 id="heroSeasonName">ZHIDAO Protocol V4.0 Hainan</h2>
             <p id="heroSeasonMeta">Конфигурация сезона загружается…</p>
-            <div class="hero-actions">
-              <button id="editSeasonButton" class="primary-button" type="button">Настроить сезон</button>
-              <button class="accounts-link" type="button" data-view="accounts">Аккаунты и MAX <b id="accountCount">—</b></button>
-              <span id="heroRevision" class="revision-label">REV —</span>
-            </div>
+            <strong id="heroDay"></strong>
           </div>
           <div class="hero-orbit" aria-hidden="true">
             <span class="orbit orbit-one"></span>
@@ -172,38 +169,28 @@
         <button type="button" class="glass-panel" id="readyJump" hidden>
           <strong>Готовность поездки</strong><span id="readyBrief"></span><b>Проверить →</b>
         </button>
-        <div class="metric-grid" aria-label="Состояние системы">
-          <article class="metric-card"><span class="metric-icon mint">◌</span><div><strong id="metricSeasons">—</strong><span>Сезоны</span></div></article>
-          <article class="metric-card"><span class="metric-icon blue">◇</span><div><strong id="metricDrafts">—</strong><span>Черновики</span></div></article>
-          <article class="metric-card"><span class="metric-icon lilac">⌁</span><div><strong id="metricSessions">—</strong><span>Активные сессии</span></div></article>
-          <article class="metric-card"><span class="metric-icon pearl">≋</span><div><strong id="metricAudit">—</strong><span>Записи журнала</span></div></article>
+        <div class="quick" aria-label="Быстрые действия">
+          <button type="button" id="quickCalls"><img alt="" src="/app/os-1.9/desktop-shield.svg"><span>Переклички</span></button>
+          <button type="button" data-open="announcementsPanel"><img alt="" src="/app/os-1.9/desktop-bell.svg"><span>Объявление</span></button>
+          <button type="button" data-open="calendarPanel"><img alt="" src="/app/os-1.9/nav-schedule.png"><span>Календарь</span></button>
+          <button type="button" data-view="accounts"><img alt="" src="/app/os-1.9/desktop-person.svg"><span>Аккаунты <b id="accountCount">—</b></span></button>
+          <button type="button" data-open="cardsPanel"><img alt="" src="/app/os-1.9/desktop-collection.svg"><span>Участники</span></button>
+          <button type="button" data-open="gamePanel"><img alt="" src="/app/os-1.9/desktop-spy.svg"><span>Игры</span></button>
+          <button type="button" data-open="store"><img alt="" src="/app/os-1.9/nav-shop.png"><span>Магазин</span></button>
+          <button type="button" data-open="treasury"><img alt="" src="/app/os-1.9/nav-rating.png"><span>Экономика</span></button>
+          <button type="button" data-open="settingsPanel"><img alt="" src="/app/os-1.9/desktop-archive.svg"><span>Сезон</span></button>
         </div>
-
-        <div class="content-grid">
-          <article class="glass-panel activity-panel">
-            <div class="panel-heading">
-              <div><p class="eyebrow">AUDIT STREAM</p><h3>Последние действия</h3></div>
-              <span class="live-badge"><i></i> V4</span>
-            </div>
-            <div id="activityList" class="activity-list" aria-live="polite"></div>
-          </article>
-
-          <article class="glass-panel boundaries-panel">
-            <p class="eyebrow">MAX / 接入</p>
-            <h3>Подключение к MAX</h3>
-            <p>Найдите участника по имени и выдайте ему личный код для первого входа.</p>
-            <button class="primary-button" data-view="accounts" type="button">Открыть аккаунты →</button>
-          </article>
-        </div>
+        <details class="glass-panel sec" id="journalPanel">
+          <summary>Последние действия</summary>
+          <div id="activityList" class="activity-list" aria-live="polite"></div>
+        </details>
       </section>
 
       <section class="view-panel" data-panel="accounts" hidden>
         <article class="glass-panel directory">
-          <p class="eyebrow">ZHIDAO / MAX</p>
-          <h2>Привязка MAX</h2>
-          <p>Все аккаунты V4, включая организаторов. Перед выдачей кода сверьте имя и логин.</p>
+          <p>Нажмите на человека: новый пароль или код MAX.</p>
           <div class="enrollActions">
-            <button type="button" class="primary-button" data-enroll="create">+ Новый аккаунт</button>
+            <button type="button" class="primary-button" data-enroll="create">+ Новый</button>
             <button type="button" class="ghost-button" data-enroll="import">Импорт списка</button>
             <button type="button" class="ghost-button" data-enroll="assign">Распределить</button>
           </div>
@@ -226,20 +213,20 @@
       <section id="seasonPanel" class="view-panel" data-panel="season" hidden>
         <div class="tripTools glass-panel">
           <select aria-label="Выбрать поездку" id="tripSelect"></select>
-          <button class="ghost-button" id="newTrip">＋ Новый сезон</button>
-          <button type="button" id="openCalls">Переклички</button>
-          <div id="tripActions"></div>
           <strong id="tripCountdown"></strong>
         </div>
-        <details class="glass-panel" id="readyPanel">
-          <summary>Готовность поездки · <span id="readySummary"></span></summary>
-          <div class="ecoLine"><strong id="readyName"></strong><button type="button" class="ghost-button" id="readyReload">Проверить снова</button></div>
-          <p id="readyStatus" role="status"></p>
-          <div id="readyStats"></div>
-          <div id="readyIssues"></div>
-          <div id="readyGroups"></div>
+        <h2 class="group-title">Каждый день</h2>
+        <button type="button" class="glass-panel row-button" id="openCalls">Переклички</button>
+        <details class="glass-panel sec" id="calendarPanel">
+          <summary>Календарь поездки</summary>
+        <article class="tripAgenda">
+          <p class="eyebrow" id="tripZone">ВРЕМЯ ПОЕЗДКИ</p>
+          <div class="tripBar"><h2>Календарь</h2><button class="primary-button" id="newActivity" disabled>＋ Событие</button></div>
+          <div id="tripDays" aria-label="Дни поездки"></div>
+          <div id="tripEvents" aria-live="polite"></div>
+        </article>
         </details>
-        <details class="glass-panel" id="announcementsPanel">
+        <details class="glass-panel sec" id="announcementsPanel">
           <summary>Объявления и испытания</summary>
           <div class="ecoLine"><strong id="cpZone"></strong><button class="ghost-button" type="button" id="cpSync">Обновить</button></div>
           <p>После публикации событие появится в уведомлениях у всего сезона. В конце срока оно исчезнет. Для скидок и двойных звёзд используй центр событий.</p>
@@ -254,7 +241,7 @@
           </form>
           <p id="cpNote" role="status"></p><div id="cpList"></div>
         </details>
-        <details class="glass-panel" id="cardsPanel">
+        <details class="glass-panel sec" id="cardsPanel">
           <summary>Участники · карточки и достижения</summary>
           <div class="ecoLine"><strong id="pcSeason"></strong><button type="button" class="ghost-button" id="pcRefresh">Обновить</button></div>
           <details><summary>Медали сезона · сколько участников получили</summary>
@@ -270,42 +257,7 @@
             <article id="pcCard" aria-label="Карточка участника" tabindex="-1"></article>
           </div>
         </details>
-        <details class="glass-panel" id="analyticsPanel">
-          <summary>Аналитика поездки · активность, REP и покупки</summary>
-          <form id="anForm">
-            <label>С даты<input id="anFrom" type="date"></label>
-            <label>По дату<input id="anTo" type="date"></label>
-            <button type="submit" class="primary-button">Показать</button>
-            <button type="button" class="ghost-button" id="anAll">Весь сезон</button>
-          </form>
-          <p role="status" id="anStatus"></p>
-          <div id="anReport"></div>
-        </details>
-        <details class="glass-panel" id="promoPanel">
-          <summary>Центр событий · праздники и акции</summary>
-          <div class="ecoLine"><strong id="pmSeason"></strong><button type="button" class="ghost-button" id="pmReload">Обновить</button></div>
-          <p role="status" id="pmStatus"></p>
-          <form id="pmForm">
-            <fieldset id="pmFields" disabled>
-              <label>Событие<select id="pmKind">
-                <option value="holiday">Праздник</option>
-                <option value="double">Двойные звёзды из кейсов</option>
-                <option value="sale">Скидка в магазине</option>
-              </select></label>
-              <label>Название<input id="pmTitle" required maxlength="80" placeholder="Например, День Хайнаня"></label>
-              <label>Начало<input type="datetime-local" id="pmStart" required></label>
-              <label>Окончание<input type="datetime-local" id="pmEnd" required></label>
-              <div class="pmWide"><button type="button" class="ghost-button" id="pmHour">На час с текущей минуты</button></div>
-              <label id="pmOffer" hidden>Предложение<select id="pmItem"></select></label>
-              <label id="pmRate" hidden>Скидка, %<input type="number" id="pmPercent" min="1" max="90" value="10" required></label>
-              <label class="pmWide">Описание для участников<textarea id="pmText" maxlength="300" rows="2"></textarea></label>
-              <div class="pmWide" id="pmPreview" aria-live="polite"></div>
-              <button type="submit" class="primary-button">Запланировать</button>
-            </fieldset>
-          </form>
-          <div id="pmEvents"></div>
-        </details>
-        <details class="glass-panel" id="accessPanel">
+        <details class="glass-panel sec" id="accessPanel">
           <summary>Доступность функций <small id="accessSummary"></small></summary>
           <p>Настройки действуют ежедневно для участников выбранного сезона. У организаторов сохраняется доступ. Расписание поездки и личный баланс доступны всегда.</p>
           <form id="accessForm">
@@ -318,48 +270,7 @@
             <p id="accessNote" role="status"></p>
           </form>
         </details>
-        <details class="glass-panel" id="musicPanel">
-          <summary>Музыка · плейлисты сезона</summary>
-          <div class="ecoLine"><strong id="muSeason"></strong><button class="ghost-button" id="muReload">Обновить</button></div>
-          <p role="status" id="muNote"></p>
-          <fieldset id="muFields" disabled>
-            <label>MP3 до 20 МБ · до 40 треков<input type="file" id="muFile" accept=".mp3,audio/mpeg"></label>
-            <label>Название трека<input id="muTitle" maxlength="64"></label>
-            <button type="button" class="ghost-button" id="muUpload">Загрузить в коллекцию</button>
-            <audio id="muAudio" controls preload="none" hidden></audio>
-            <h3>Коллекция</h3>
-            <div id="muCatalog"></div>
-            <div class="ecoLine"><label>Редактировать<select id="muSelect"></select></label>
-              <button class="ghost-button" id="muNew">+ Плейлист</button>
-              <button class="ghost-button" id="muDrop">Убрать плейлист</button>
-            </div>
-            <label>Название плейлиста<input id="muName" maxlength="64"></label>
-            <div id="muOrder"></div>
-            <label>В плеере участников<select id="muActive"></select></label>
-            <p>Плейлист появится после шести встроенных дисков. Изменения вступят в силу после сохранения.</p>
-            <button class="primary-button" id="muSave">Сохранить плейлисты и выбор</button>
-          </fieldset>
-        </details>
-
-        <details class="glass-panel" id="awardPanel">
-          <summary>Итоги поездки · рейтинг и награды</summary>
-          <div class="ecoLine"><strong id="awSeason"></strong><button class="ghost-button" id="awReload">Обновить рейтинг</button></div>
-          <p id="awNote" role="status"></p>
-          <details id="awRanks" hidden>
-            <summary>Рейтинг участников · только для Марка Альбертовича</summary>
-            <div id="awRows"></div>
-          </details>
-          <form id="awForm" hidden>
-            <p>При равном REP места идут по имени. В дневниках учитываются звёзды, затем дни с оценкой, бонусы и имя. Нулевые результаты пропускаются.</p>
-            <p>Выбери награды и укажи от 0 до 50 ★ за каждую. С нулём участник получит только титул. Награды суммируются.</p>
-            <fieldset id="awFields"></fieldset>
-            <button class="ghost-button" id="awCheck">Проверить выдачу</button>
-          </form>
-          <div id="awResult" aria-live="polite"></div>
-          <button type="button" class="primary-button" id="awSend" hidden>Подтвердить выдачу</button>
-        </details>
-
-        <details class="glass-panel" id="noticePanel">
+        <details class="glass-panel sec" id="noticePanel">
           <summary>Уведомления · приложение и MAX</summary>
           <div class="ecoLine"><strong id="ntSeason"></strong><button class="ghost-button" id="ntSync">Обновить историю</button></div>
           <form id="ntForm">
@@ -381,7 +292,8 @@
           <h3>Последние 50 объявлений</h3>
           <div id="ntHistory"></div>
         </details>
-        <details class="glass-panel" id="gamePanel">
+        <h2 class="group-title">Игры и магазин</h2>
+        <details class="glass-panel sec" id="gamePanel">
           <summary>Игры · доступ и награды</summary>
           <div class="ecoLine">
             <strong id="gpSummary"></strong>
@@ -402,7 +314,7 @@
           </form>
           <p id="gpNote" role="status"></p>
         </details>
-        <details class="glass-panel" id="odds">
+        <details class="glass-panel sec" id="odds">
           <summary>Кейсы · шансы и попытки</summary>
           <div class="ecoLine">
             <button type="button" class="ghost-button" id="oddsReload">Обновить</button>
@@ -424,7 +336,7 @@
           </form>
           <p role="status" id="oddsNote"></p>
         </details>
-        <details class="glass-panel" id="store">
+        <details class="glass-panel sec" id="store">
           <summary>Магазин · 6 коллекций</summary>
           <p id="storeInfo"></p>
           <div class="ecoLine">
@@ -434,7 +346,7 @@
           <p id="storeNote" role="status"></p>
           <div id="storeCards"></div>
         </details>
-        <details class="glass-panel" id="treasury">
+        <details class="glass-panel sec" id="treasury">
           <summary>Экономика сезона <small id="ecoTotal"></small></summary>
           <div class="ecoLine"><strong id="ecoTitle"></strong><button class="ghost-button" id="ecoSync">Обновить</button></div>
           <p role="status" id="ecoNote"></p>
@@ -466,12 +378,95 @@
             </div>
           </div>
         </details>
-        <article class="glass-panel tripAgenda">
-          <p class="eyebrow" id="tripZone">ВРЕМЯ ПОЕЗДКИ</p>
-          <div class="tripBar"><h2>Календарь</h2><button class="primary-button" id="newActivity" disabled>＋ Событие</button></div>
-          <div id="tripDays" aria-label="Дни поездки"></div>
-          <div id="tripEvents" aria-live="polite"></div>
-        </article>
+        <details class="glass-panel sec" id="promoPanel">
+          <summary>Центр событий · праздники и акции</summary>
+          <div class="ecoLine"><strong id="pmSeason"></strong><button type="button" class="ghost-button" id="pmReload">Обновить</button></div>
+          <p role="status" id="pmStatus"></p>
+          <form id="pmForm">
+            <fieldset id="pmFields" disabled>
+              <label>Событие<select id="pmKind">
+                <option value="holiday">Праздник</option>
+                <option value="double">Двойные звёзды из кейсов</option>
+                <option value="sale">Скидка в магазине</option>
+              </select></label>
+              <label>Название<input id="pmTitle" required maxlength="80" placeholder="Например, День Хайнаня"></label>
+              <label>Начало<input type="datetime-local" id="pmStart" required></label>
+              <label>Окончание<input type="datetime-local" id="pmEnd" required></label>
+              <div class="pmWide"><button type="button" class="ghost-button" id="pmHour">На час с текущей минуты</button></div>
+              <label id="pmOffer" hidden>Предложение<select id="pmItem"></select></label>
+              <label id="pmRate" hidden>Скидка, %<input type="number" id="pmPercent" min="1" max="90" value="10" required></label>
+              <label class="pmWide">Описание для участников<textarea id="pmText" maxlength="300" rows="2"></textarea></label>
+              <div class="pmWide" id="pmPreview" aria-live="polite"></div>
+              <button type="submit" class="primary-button">Запланировать</button>
+            </fieldset>
+          </form>
+          <div id="pmEvents"></div>
+        </details>
+        <details class="glass-panel sec" id="musicPanel">
+          <summary>Музыка · плейлисты сезона</summary>
+          <div class="ecoLine"><strong id="muSeason"></strong><button class="ghost-button" id="muReload">Обновить</button></div>
+          <p role="status" id="muNote"></p>
+          <fieldset id="muFields" disabled>
+            <label>MP3 до 20 МБ · до 40 треков<input type="file" id="muFile" accept=".mp3,audio/mpeg"></label>
+            <label>Название трека<input id="muTitle" maxlength="64"></label>
+            <button type="button" class="ghost-button" id="muUpload">Загрузить в коллекцию</button>
+            <audio id="muAudio" controls preload="none" hidden></audio>
+            <h3>Коллекция</h3>
+            <div id="muCatalog"></div>
+            <div class="ecoLine"><label>Редактировать<select id="muSelect"></select></label>
+              <button class="ghost-button" id="muNew">+ Плейлист</button>
+              <button class="ghost-button" id="muDrop">Убрать плейлист</button>
+            </div>
+            <label>Название плейлиста<input id="muName" maxlength="64"></label>
+            <div id="muOrder"></div>
+            <label>В плеере участников<select id="muActive"></select></label>
+            <p>Плейлист появится после шести встроенных дисков. Изменения вступят в силу после сохранения.</p>
+            <button class="primary-button" id="muSave">Сохранить плейлисты и выбор</button>
+          </fieldset>
+        </details>
+        <h2 class="group-title">Поездка</h2>
+        <details class="glass-panel sec" id="readyPanel">
+          <summary>Готовность поездки · <span id="readySummary"></span></summary>
+          <div class="ecoLine"><strong id="readyName"></strong><button type="button" class="ghost-button" id="readyReload">Проверить снова</button></div>
+          <p id="readyStatus" role="status"></p>
+          <div id="readyStats"></div>
+          <div id="readyIssues"></div>
+          <div id="readyGroups"></div>
+        </details>
+        <details class="glass-panel sec" id="analyticsPanel">
+          <summary>Аналитика поездки · активность, REP и покупки</summary>
+          <form id="anForm">
+            <label>С даты<input id="anFrom" type="date"></label>
+            <label>По дату<input id="anTo" type="date"></label>
+            <button type="submit" class="primary-button">Показать</button>
+            <button type="button" class="ghost-button" id="anAll">Весь сезон</button>
+          </form>
+          <p role="status" id="anStatus"></p>
+          <div id="anReport"></div>
+        </details>
+        <details class="glass-panel sec" id="awardPanel">
+          <summary>Итоги поездки · рейтинг и награды</summary>
+          <div class="ecoLine"><strong id="awSeason"></strong><button class="ghost-button" id="awReload">Обновить рейтинг</button></div>
+          <p id="awNote" role="status"></p>
+          <details id="awRanks" hidden>
+            <summary>Рейтинг участников · только для Марка Альбертовича</summary>
+            <div id="awRows"></div>
+          </details>
+          <form id="awForm" hidden>
+            <p>При равном REP места идут по имени. В дневниках учитываются звёзды, затем дни с оценкой, бонусы и имя. Нулевые результаты пропускаются.</p>
+            <p>Выбери награды и укажи от 0 до 50 ★ за каждую. С нулём участник получит только титул. Награды суммируются.</p>
+            <fieldset id="awFields"></fieldset>
+            <button class="ghost-button" id="awCheck">Проверить выдачу</button>
+          </form>
+          <div id="awResult" aria-live="polite"></div>
+          <button type="button" class="primary-button" id="awSend" hidden>Подтвердить выдачу</button>
+        </details>
+        <details class="glass-panel sec" id="settingsPanel">
+          <summary>Настройки сезона · даты, пауза, новый сезон</summary>
+          <div class="tripTools">
+            <button class="ghost-button" id="newTrip">＋ Новый сезон</button>
+            <div id="tripActions"></div>
+          </div>
         <div class="season-layout">
           <article class="glass-panel season-form-card">
             <div class="panel-heading">
@@ -525,16 +520,35 @@
             <div class="preview-footer"><span id="previewTheme">hainan-aqua</span><strong>V4</strong></div>
           </aside>
         </div>
+        </details>
       </section>
 
       <section id="campaignPanel" class="view-panel" data-panel="campaign" hidden>
         <div class="camp-grid">
-          <article class="glass-panel camp-card" id="campHouses"></article>
-          <article class="glass-panel camp-card" id="campQuiet"></article>
-          <article class="glass-panel camp-card" id="campSkip"></article>
-          <article class="glass-panel camp-card" id="campAuction"></article>
-          <article class="glass-panel camp-card" id="zeroDirector" hidden></article>
-          <article class="glass-panel camp-card" id="zeroMarks" hidden></article>
+          <details class="glass-panel sec camp-fold" open>
+            <summary>Счёт Домов</summary>
+            <article class="camp-card" id="campHouses"></article>
+          </details>
+          <details class="glass-panel sec camp-fold">
+            <summary>Вчера без приказов</summary>
+            <article class="camp-card" id="campQuiet"></article>
+          </details>
+          <details class="glass-panel sec camp-fold">
+            <summary>День без приказов</summary>
+            <article class="camp-card" id="campSkip"></article>
+          </details>
+          <details class="glass-panel sec camp-fold">
+            <summary>Аукцион Марка Альбертовича</summary>
+            <article class="camp-card" id="campAuction"></article>
+          </details>
+          <details class="glass-panel sec camp-fold">
+            <summary>ZERO · решения героев</summary>
+            <article class="camp-card" id="zeroDirector" hidden></article>
+          </details>
+          <details class="glass-panel sec camp-fold">
+            <summary>ZERO · метки и пары</summary>
+            <article class="camp-card" id="zeroMarks" hidden></article>
+          </details>
         </div>
       </section>
 
@@ -548,10 +562,6 @@
             <span class="system-glyph">◇</span><p class="eyebrow">IDENTITY</p><h3 id="systemIdentity">Марк Альбертович</h3>
             <dl><div><dt>Аккаунт</dt><dd>V4</dd></div><div><dt>Роль</dt><dd id="actualRole">—</dd></div><div><dt>Сессия</dt><dd class="ok-text">ACTIVE</dd></div></dl>
             <button id="systemLogoutButton" class="ghost-button system-logout" type="button">Завершить сессию</button>
-          </article>
-          <article class="glass-panel system-card muted-card">
-            <span class="system-glyph">◎</span><p class="eyebrow">PARTICIPANTS</p><h3>Аккаунты и MAX</h3>
-            <p>Статус привязки и одноразовые коды доступны в разделе «Аккаунты».</p>
           </article>
         </div>
       </section>
@@ -642,16 +652,17 @@
     <p id="passwordNotice" role="status"></p>
     <output id="passwordCode" hidden></output>
     <button type="button" class="primary-button" id="issuePassword">Новый пароль</button>
+    <button type="button" class="ghost-button" id="passwordPair">Код MAX</button>
     <button type="button" class="ghost-button" id="closePassword">Закрыть</button>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script src="./architect.js?v=a0e51b04" defer></script>
+  <script src="./architect.js?v=69ec766c" defer></script>
   <script src="./enrollment.js?v=70c97c9c2" defer></script>
-  <script src="./calendar.js?v=20261213e" defer></script>
+  <script src="./calendar.js?v=86f8db0a5" defer></script>
   <script src="./availability.js?v=20261213f" defer></script>
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
   <script src="./promotions.js?v=1" defer></script>
-  <script src="./architect-campaign.js?v=8f7d1868" defer></script>
+  <script src="./architect-campaign.js?v=5f225cb8" defer></script>
   <script src="./campaigns.js?v=1" defer></script>
   <script src="./cards.js?v=2" defer></script>
   <script src="./analytics.js?v=1" defer></script>

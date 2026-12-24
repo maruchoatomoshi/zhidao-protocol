@@ -20,7 +20,7 @@ const tripCalendar = (() => {
     el("tripDays").replaceChildren();
     el("tripActions").replaceChildren();
     el("tripSelect").replaceChildren();
-    el("tripCountdown").textContent="";
+    el("tripCountdown").textContent=el("heroDay").textContent="";
     el("newActivity").disabled=true;
     modal.close();
     form.reset();
@@ -63,10 +63,10 @@ const tripCalendar = (() => {
       el("tripZone").textContent="ВРЕМЯ ПОЕЗДКИ / "+data.timezone;
       const actions={active:["pause","close"],draft:["start"],paused:["resume","close"],closed:["archive"],archived:[]};
       for(const action of actions[phase])add(el("tripActions"),"button",titles[action],()=>open(action)).disabled=action==="start"&&!(s.starts_on&&s.ends_on);
-      if(!s.starts_on||!s.ends_on){list.textContent="Укажите даты поездки в параметрах ниже и сохраните их.";return;}
+      if(!s.starts_on||!s.ends_on){list.textContent="Укажите даты поездки в «Настройках сезона» и сохраните их.";return;}
       const delta=(Date.parse(s.starts_on)-Date.parse(data.today))/86400000;
       const total=1+(Date.parse(s.ends_on)-Date.parse(s.starts_on))/86400000;
-      el("tripCountdown").textContent=["closed","archived"].includes(phase)?labels[phase]:delta>0?"До начала · "+delta+" дн.":-delta<total?"День "+(1-delta)+" из "+total:"Даты поездки прошли";
+      el("tripCountdown").textContent=el("heroDay").textContent=["closed","archived"].includes(phase)?labels[phase]:delta>0?"До начала · "+delta+" дн.":-delta<total?"День "+(1-delta)+" из "+total:"Даты поездки прошли";
       el("newActivity").disabled=["closed","archived"].includes(phase);
       if(!day||day<s.starts_on||day>s.ends_on)day=data.today>=s.starts_on&&data.today<=s.ends_on?data.today:s.starts_on;
       const counts=new Map();

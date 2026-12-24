@@ -22,6 +22,7 @@ const readiness = (() => {
   function go(target) {
     if(target==="accounts") return switchView("accounts");
     const node=byId(target);
+    for(let fold=node.closest("details");fold;fold=fold.parentElement.closest("details"))fold.open=true;
     node.scrollIntoView({block:"center"});
     if(target==="tripSelect")node.focus();
     if(target==="tripDays")node.querySelector("button,input")?.focus({preventScroll:true});

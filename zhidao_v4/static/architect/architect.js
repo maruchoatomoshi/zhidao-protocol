@@ -25,9 +25,7 @@ function collectElements() {
     "loginView", "consoleView", "loginForm", "usernameInput", "passwordInput",
     "passwordToggle", "loginButton", "loginError", "logoutButton", "refreshButton",
     "identityInitial", "identityName", "identityRole", "viewKicker", "viewTitle",
-    "heroSeasonStatus", "heroSeasonName", "heroSeasonMeta", "heroRevision",
-    "editSeasonButton", "metricSeasons", "metricDrafts", "metricSessions",
-    "metricAudit", "activityList", "seasonForm", "seasonCode", "seasonRevision",
+    "heroSeasonStatus", "heroSeasonName", "heroSeasonMeta", "activityList", "seasonForm", "seasonCode", "seasonRevision",
     "seasonName", "seasonStart", "seasonEnd", "seasonTimezone", "seasonTheme",
     "seasonStatusBadge", "seasonSaveButton", "seasonSaveState", "previewName",
     "previewDates", "previewTheme", "systemSchema", "systemIdentity", "toast",
@@ -41,7 +39,6 @@ function bindEvents() {
   elements.logoutButton.addEventListener("click", handleLogout);
   elements.systemLogoutButton.addEventListener("click", handleLogout);
   elements.refreshButton.addEventListener("click", () => state.view === "accounts" ? loadPeople() : loadConsole(true));
-  elements.editSeasonButton.addEventListener("click", () => switchView("season"));
   elements.seasonForm.addEventListener("submit", handleSeasonSave);
   elements.passwordToggle.addEventListener("click", togglePassword);
   [elements.seasonName, elements.seasonStart, elements.seasonEnd, elements.seasonTimezone, elements.seasonTheme]
@@ -49,6 +46,23 @@ function bindEvents() {
   document.querySelectorAll("[data-view]").forEach((button) => {
     button.addEventListener("click", () => switchView(button.dataset.view));
   });
+  document.querySelectorAll("[data-open]").forEach((button) => {
+    button.addEventListener("click", () => openSection(button.dataset.open));
+  });
+  byId("quickCalls").addEventListener("click", () => byId("openCalls").click());
+  // Лента дней считает положение только когда видна: докручиваем при раскрытии.
+  byId("calendarPanel").addEventListener("toggle", () => {
+    const strip = byId("tripDays"), active = strip.querySelector("[aria-pressed=true]");
+    if (active) strip.scrollLeft = active.offsetLeft - strip.offsetLeft - 15;
+  });
+}
+
+// Кнопка на «Обзоре» сразу открывает нужный блок в «Сезонах».
+function openSection(id) {
+  switchView("season");
+  const panel = byId(id);
+  panel.open = true;
+  panel.scrollIntoView({ block: "start" });
 }
 
 async function api(path, options = {}) {
@@ -214,21 +228,13 @@ function renderOverview() {
   const counts = state.overview?.counts || {};
   byId("accountCount").textContent = counts.accounts ?? "—";
   byId("actualRole").textContent = roleLabel();
-  elements.metricSeasons.textContent = counts.seasons ?? "—";
-  elements.metricDrafts.textContent = counts.draft_seasons ?? "—";
-  elements.metricSessions.textContent = counts.active_sessions ?? "—";
-  elements.metricAudit.textContent = counts.audit_entries ?? "—";
   if (season) {
     elements.heroSeasonName.textContent = season.name;
     elements.heroSeasonStatus.textContent = season.status.toUpperCase();
     elements.heroSeasonMeta.textContent = `${formatDateRange(season)} · ${season.timezone}`;
-    elements.heroRevision.textContent = `REV ${season.revision}`;
-    elements.editSeasonButton.disabled = false;
-    elements.editSeasonButton.textContent = "Сезон и календарь";
   } else {
     elements.heroSeasonName.textContent = "Сезон не создан";
     elements.heroSeasonMeta.textContent = "Заведите учётную запись Марка Альбертовича";
-    elements.editSeasonButton.disabled = true;
   }
   renderActivity(state.overview?.recent_activity || []);
 }
@@ -253,7 +259,7 @@ function renderActivity(items) {
     const title = document.createElement("strong");
     title.textContent = actionLabel(item.action);
     const detail = document.createElement("small");
-    detail.textContent = `${item.actor || "SYSTEM"} · ${item.entity_type} ${item.entity_id || ""}`.trim();
+    detail.textContent = item.actor || "Система";
     copy.append(title, detail);
     const time = document.createElement("time");
     time.className = "activity-time";
@@ -445,15 +451,26 @@ function actionLabel(action) {
     "account.created": "Создан локальный аккаунт",
     "link_code.issued": "Выдан код привязки",
     "role.assigned": "Назначена роль",
-    "auth.login_succeeded": "Вход в консоль",
+    "auth.login_succeeded": "Вход в приложение",
     "auth.login_failed": "Неудачная попытка входа",
-    "auth.logout": "Выход из консоли",
+    "auth.logout": "Выход",
     "season.pause":"Сезон на паузе", "season.start":"Сезон запущен", "season.close":"Сезон завершён",
     "season.archive":"Сезон в архиве", "season.resume":"Сезон возобновлён",
     "season.save":"Расписание изменено", "season.remove":"Событие удалено",
     "rollcall.start":"Начата перекличка", "rollcall.mark":"Отметка присутствия", "rollcall.close":"Перекличка завершена",
     "staff.grant":"Изменён баланс",
     "season.availability":"Изменён доступ к функциям",
+    "auth.password_reset": "Выдан новый пароль",
+    "account.password_changed": "Пароль изменён на сервере",
+    "account.renamed": "Имя изменено",
+    "season.enrolled": "Участник записан в поездку",
+    "code.issued": "Выдан код",
+    "diary.rate": "Оценка дневника",
+    "case.grant": "Выданы попытки кейса",
+    "case.open": "Открыт кейс",
+    "shop.buy": "Покупка в магазине",
+    "shop.edit": "Изменён магазин",
+    "awards.publish": "Опубликованы награды",
     "season.created": "Создан черновик сезона",
     "season.updated": "Обновлена конфигурация сезона",
   };
@@ -486,16 +503,30 @@ function showToast(message, error = false) {
 const byId = id => document.getElementById(id);
 let people = [], selected = null, limit = 25, directoryVersion = 0, expiry, searchTimer;
 let truncated = false;
-// Новый пароль: показывается один раз, после закрытия окна из страницы стирается.
+// Окно входа: новый пароль или код MAX. Пароль показывается один раз,
+// после закрытия окна из страницы стирается.
+function openPair(person) {
+  selected = person;
+  byId("pairTitle").textContent = person.display_name;
+  byId("pairLogin").textContent = identity(person);
+  byId("pairNotice").textContent = "Новый код отменит предыдущий. Передайте его только владельцу аккаунта.";
+  byId("issueCode").hidden = false;
+  byId("issueCode").disabled = false;
+  byId("pairDialog").showModal();
+  byId("closePair").focus();
+}
 function openPassword(person) {
   selected = person;
   byId("passwordTitle").textContent = person.display_name;
   byId("passwordLogin").textContent = identity(person);
-  byId("passwordNotice").textContent = "Старый пароль перестанет работать, и человек выйдет из приложения на всех устройствах.";
+  byId("passwordNotice").textContent = person.login
+    ? "Новый пароль отменит старый, и человек выйдет из приложения на всех устройствах."
+    : "У этой учётной записи нет входа по логину.";
   byId("passwordCode").textContent = "";
   byId("passwordCode").hidden = true;
-  byId("issuePassword").hidden = false;
+  byId("issuePassword").hidden = !person.login;
   byId("issuePassword").disabled = false;
+  byId("passwordPair").hidden = person.max_linked;
   byId("passwordDialog").showModal();
   byId("closePassword").focus();
 }
@@ -513,6 +544,7 @@ async function issuePassword() {
     const data = await api("/api/v4/admin/accounts/" + person.id + "/password", {method:"POST"});
     if (selected !== person || !byId("passwordDialog").open) return;
     byId("issuePassword").hidden = true;
+    byId("passwordPair").hidden = true;
     byId("passwordCode").textContent = data.password;
     byId("passwordCode").hidden = false;
     byId("passwordNotice").textContent = "Покажите только владельцу. Закроете окно, и пароль больше не увидеть.";
@@ -564,6 +596,7 @@ function bindDirectory() {
   byId("closePassword").onclick = clearPassword;
   byId("passwordDialog").oncancel = clearPassword;
   byId("issuePassword").onclick = issuePassword;
+  byId("passwordPair").onclick = () => { const person = selected; clearPassword(); openPair(person); };
   byId("issueCode").onclick = issueCode;
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && selected) clearPair();
@@ -614,34 +647,17 @@ function renderPeople() {
       parent.append(node);
       return node;
     }
-    add("i", firstGrapheme(person.display_name));
-    const name = add("div", person.display_name);
-    add("small", identity(person), name);
     const active = person.status === "active";
-    const badge = add("span", !active ? "Неактивен" : person.max_linked ? "MAX подключён" : "Без привязки");
+    const row = add("button", "");
+    row.type = "button";
+    row.className = "person";
+    row.disabled = !active;
+    add("i", firstGrapheme(person.display_name), row);
+    const name = add("b", person.display_name, row);
+    add("small", identity(person), name);
+    const badge = add("span", !active ? "Неактивен" : person.max_linked ? "MAX ✓" : "›", row);
     if (active && person.max_linked) badge.className = "paired";
-    const tools = add("p", "");
-    if (active && !person.max_linked) {
-      const button = add("button", "Код MAX", tools);
-      button.type = "button";
-      button.className = "ghost-button";
-      button.onclick = () => {
-        selected = person;
-        byId("pairTitle").textContent = person.display_name;
-        byId("pairLogin").textContent = identity(person);
-        byId("pairNotice").textContent = "Новый код отменит предыдущий. Передайте его только владельцу аккаунта.";
-        byId("issueCode").hidden = false;
-        byId("issueCode").disabled = false;
-        byId("pairDialog").showModal();
-        byId("closePair").focus();
-      };
-    }
-    if (active && person.login) {
-      const reset = add("button", "Новый пароль", tools);
-      reset.type = "button";
-      reset.className = "ghost-button";
-      reset.onclick = () => openPassword(person);
-    }
+    row.onclick = () => openPassword(person);
     return li;
   }));
 }

@@ -419,23 +419,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .lookup { display:grid;grid-template-columns:1fr auto auto;gap:10px;margin:22px 0; }
 .lookup input,.lookup select,.directory button,#pairDialog button { min-height:44px;font-size:14px;border-radius:16px;padding:0 16px; }
 .lookup input,.lookup select { min-width:0;border:1px solid #91bfd1;background:white;color:var(--ink);font-size:16px; }
-#people { list-style:none;margin:0;padding:0; }
-#people li { display:grid;grid-template-columns:42px minmax(0,1fr) 154px 116px;align-items:center;gap:16px;border-top:1px solid var(--line);padding:15px 0; }
-#people i { background:linear-gradient(#ccf8ff,#8adce9);color:#025575;border:2px solid white;box-shadow:0 2px 6px #00508029;border-radius:50%;height:42px;display:grid;place-items:center;font:700 20px sans-serif; }
-#people div { font-weight:700;overflow-wrap:anywhere; }
-#people small { display:block;margin-top:4px;color:#416786;font-weight:400; }
-#people span { font-size:12px;background:#e0ebf4;padding:6px 11px;width:max-content;border-radius:14px;font-weight:650; }
-#people .paired { background:#cbf7e7;color:#005941; }
-#people button,.directory button:hover { background:#096095;color:white; }
+.directory button:hover { background:#096095;color:white; }
 #pairDialog { width:min(410px,94vw);background:linear-gradient(160deg,#fff,#dcf8ff);border:2px solid white;color:var(--ink);overflow-wrap:anywhere; }
 #pairDialog::backdrop { background:#032742a6;backdrop-filter:blur(6px); }
 #pairDialog button { width:100%;margin-top:10px; }
 #pairCode { display:block;font:700 clamp(24px,7vw,36px) monospace;text-align:center;letter-spacing:.06em;background:#053964;color:white;padding:14px;border-radius:18px;user-select:all; }
 @media(max-width:1000px) {
-  #people li { grid-template-columns:42px minmax(0,1fr) auto;gap:6px 10px; }
-  #people i,#people button { grid-row:1/3; }
-  #people button { grid-column:3;padding:0 10px; }
-  #people span { grid-column:2;font-size:11px;padding:4px 6px; }
   .lookup { grid-template-columns:1fr auto; }
   .lookup input { grid-column:1/-1; }
 }
@@ -452,10 +441,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .hero-copy>p:not(.eyebrow) { max-width:100%; }
 }
 @media(max-width:450px) {
-  #people i,.identity-chip { display:none; }
-  #people li { grid-template-columns:minmax(0,1fr) auto; }
-  #people button { grid-column:2; }
-  #people span { grid-column:1; }
+  .identity-chip { display:none; }
   .lookup select { padding:0 5px; }
 }
 .sidebar .nav-glyph { color:#bdffff;background:#96f9ff1f; }
@@ -516,8 +502,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .tripBar h2 { font-size:21px; }
   .tripBar button { padding:0 12px; }
 }
-#people p { grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px; }
-#people p:empty { display:none; }
 #passwordDialog { width:min(410px,94vw);padding:clamp(18px,3vw,36px);border-radius:26px;overflow-wrap:anywhere; }
 #passwordDialog::backdrop { background:#032742a6;backdrop-filter:blur(6px); }
 #passwordDialog h2 { margin:8px 0 0;font-size:clamp(23px,3vw,34px); }

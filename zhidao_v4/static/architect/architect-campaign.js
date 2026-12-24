@@ -31,6 +31,8 @@ async function loadCampaign() {
 function campHead(card, eyebrow, title) {
   card.replaceChildren();
   card.append(campNode("p", "eyebrow", eyebrow), campNode("h3", "", title));
+  const summary = card.parentElement.querySelector(":scope > summary");
+  if (summary) summary.textContent = title;
 }
 
 function renderCampaign() {
@@ -222,7 +224,7 @@ function zeroDecision(d) {
     `Совет смены: ${d.advice ? label(d.advice) : "ещё нет"} · срок ${d.deadline_hour}:00, потом сработает «${label(d.default)}»`));
   const row = campNode("div", "camp-form");
   d.values.forEach((value) => {
-    const btn = campNode("button", "primary-button camp-btn", label(value));
+    const btn = campNode("button", "ghost-button camp-btn", label(value));
     btn.type = "button";
     btn.addEventListener("click", () => {
       if (!window.confirm(`${d.title_ru}: «${label(value)}». Решение необратимо. Принять?`)) return;

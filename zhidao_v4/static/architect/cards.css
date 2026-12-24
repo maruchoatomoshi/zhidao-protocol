@@ -3,7 +3,7 @@
 #cardsPanel .pcFilters {grid-template-columns:repeat(2,minmax(0,1fr))}
 .pcFilters label {display:grid;gap:.4rem;font-weight:600;min-width:0}
 .pcFilters :is(input,select) {border:1px solid #65cace;border-radius:12px;background:#f7ffff;color:#073550;font-size:16px;padding:.7rem;min-width:0;width:100%}
-#pcList {display:grid;align-content:start;max-height:34rem;overflow:auto;gap:.45rem}
+#pcList {display:grid;grid-auto-rows:max-content;align-content:start;max-height:34rem;overflow:auto;gap:.45rem}
 #pcList button,#pcCard button {border-radius:14px;border:1px solid #56b5ce80;color:#064870;background:linear-gradient(#fff,#e3f6ff);padding:.65rem;min-height:44px;font:inherit;cursor:pointer}
 #pcList button {display:grid;text-align:left;gap:.25rem;overflow-wrap:anywhere}
 #cardsPanel button[aria-pressed=true] {background:linear-gradient(#067fa5,#035369);color:white;border-color:#037396}
