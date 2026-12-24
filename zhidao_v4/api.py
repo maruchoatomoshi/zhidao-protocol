@@ -257,6 +257,8 @@ def create_app(
     )
     configured_hours = session_hours or int(os.getenv("ZHIDAO_V4_SESSION_HOURS", "12"))
     app.state.session_hours = max(1, min(configured_hours, 168))
+    participant_hours = int(os.getenv("ZHIDAO_V4_PARTICIPANT_SESSION_HOURS", "168"))
+    app.state.participant_session_hours = max(1, min(participant_hours, 168))
     configured_login_limit = login_attempts_per_minute or int(
         os.getenv("ZHIDAO_V4_LOGIN_ATTEMPTS_PER_MINUTE", "120")
     )
@@ -371,6 +373,7 @@ def create_app(
                 username=payload.username,
                 password=payload.password,
                 session_hours=app.state.session_hours,
+                participant_session_hours=app.state.participant_session_hours,
             )
         except AuthenticationError:
             raise HTTPException(
@@ -476,6 +479,7 @@ def create_app(
                 max_username=max_user.username,
                 link_code=payload.link_code,
                 session_hours=app.state.session_hours,
+                participant_session_hours=app.state.participant_session_hours,
             )
         except IdentityAlreadyLinkedError:
             # Тоже 409 и тоже экран сопряжения, но причина другая, и человеку

@@ -79,6 +79,21 @@ def utc_text(value: datetime | None = None) -> str:
     return actual.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+STAFF_ROLE_CODES = frozenset({"operator", "architect", "system_admin"})
+
+
+def _hours_for(roles, session_hours: int, participant_session_hours: int | None) -> int:
+    """Организатору — короткий вход, участнику — долгий.
+
+    У части детей нет MAX, и пароль из трёх слов они вводили бы каждый день.
+    С аккаунта организатора меняют пароли и начисляют звёзды, поэтому
+    потерянный телефон не должен держать такой доступ неделю.
+    """
+    if participant_session_hours is None or any(r.code in STAFF_ROLE_CODES for r in roles):
+        return session_hours
+    return participant_session_hours
+
+
 def _load_roles(conn: sqlite3.Connection, account_id: int) -> tuple[RoleGrant, ...]:
     return tuple(
         RoleGrant(code=str(row[0]), season_id=row[1])
@@ -251,6 +266,7 @@ def authenticate_local(
     username: str,
     password: str,
     session_hours: int = 12,
+    participant_session_hours: int | None = None,
 ) -> LoginResult:
     try:
         normalized_username = normalize_local_username(username)
@@ -334,7 +350,9 @@ def authenticate_local(
                     account_id = int(row["account_id"])
                     session_token = new_token()
                     csrf_token = new_token()
-                    expires = now + timedelta(hours=session_hours)
+                    roles = _load_roles(conn, account_id)
+                    hours = _hours_for(roles, session_hours, participant_session_hours)
+                    expires = now + timedelta(hours=hours)
                     expires_value = utc_text(expires)
                     session_token_hash = token_hash(session_token)
                     csrf_hash = token_hash(csrf_token)
@@ -374,7 +392,6 @@ def authenticate_local(
                         """,
                         (account_id, str(row["public_id"])),
                     )
-                    roles = _load_roles(conn, account_id)
                     principal = Principal(
                         account_id=account_id,
                         public_id=str(row["public_id"]),
@@ -388,7 +405,7 @@ def authenticate_local(
                         principal=principal,
                         session_token=session_token,
                         csrf_token=csrf_token,
-                        max_age_seconds=session_hours * 60 * 60,
+                        max_age_seconds=hours * 60 * 60,
                     )
     finally:
         conn.close()
@@ -421,8 +438,11 @@ class LinkRequiredError(AuthenticationError):
 
 
 def _issue_session(
-    conn: sqlite3.Connection, *, account_id: int, session_hours: int
+    conn: sqlite3.Connection, *, account_id: int, session_hours: int,
+    participant_session_hours: int | None = None,
 ) -> LoginResult:
+    roles = _load_roles(conn, account_id)
+    session_hours = _hours_for(roles, session_hours, participant_session_hours)
     now = utc_now()
     now_value = utc_text(now)
     session_token = new_token()
@@ -442,7 +462,6 @@ def _issue_session(
     account_row = conn.execute(
         "SELECT public_id, display_name FROM v4_accounts WHERE id = ?", (account_id,)
     ).fetchone()
-    roles = _load_roles(conn, account_id)
     principal = Principal(
         account_id=account_id,
         public_id=str(account_row["public_id"]),
@@ -538,6 +557,7 @@ def authenticate_max(
     max_username: str | None,
     link_code: str | None = None,
     session_hours: int = 12,
+    participant_session_hours: int | None = None,
 ) -> LoginResult:
     """Logs in a MAX Mini App user already verified by max_auth.verify_launch_params.
 
@@ -587,7 +607,8 @@ def authenticate_max(
                     (int(row["account_id"]), str(row["public_id"])),
                 )
                 return _issue_session(
-                    conn, account_id=int(row["account_id"]), session_hours=session_hours
+                    conn, account_id=int(row["account_id"]), session_hours=session_hours,
+                    participant_session_hours=participant_session_hours,
                 )
 
             # No identity yet. A code is the only way in from here.
@@ -671,7 +692,10 @@ def authenticate_max(
                 """,
                 (account_id, str(account_row["public_id"])),
             )
-            return _issue_session(conn, account_id=account_id, session_hours=session_hours)
+            return _issue_session(
+                conn, account_id=account_id, session_hours=session_hours,
+                participant_session_hours=participant_session_hours,
+            )
     finally:
         conn.close()
 
