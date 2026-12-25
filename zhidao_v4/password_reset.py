@@ -14,7 +14,7 @@ from fastapi import Depends, HTTPException, Request
 from .auth import utc_text
 from .cases import CaseError, authorize
 from .db import connect_database, immediate_transaction
-from .passphrase import passphrase
+from .passphrase import PIN_LENGTH, passphrase, pin
 from .security import hash_password
 from .stamps import PARTICIPANTS
 
@@ -31,13 +31,18 @@ def staff_roles(db, account_id: int) -> set[str]:
 
 def register_password_reset(app, current, csrf, architect_writer):
     def replace(request: Request, actor: int, target: int, check) -> dict:
+        # Участнику — цифры, штату — прежние три слова.
+        with closing(connect_database(app.state.db_path)) as db:
+            staff = bool(staff_roles(db, target))
         # scrypt медленный нарочно: считаем до того, как занять запись в базу.
-        password = passphrase()
-        encoded = hash_password(password)
+        password = passphrase() if staff else pin()
+        encoded = hash_password(password, min_length=12 if staff else PIN_LENGTH)
         with closing(connect_database(app.state.db_path)) as db:
             try:
                 with immediate_transaction(db):
                     season_id = check(db)
+                    if bool(staff_roles(db, target)) != staff:
+                        raise CaseError("Права этой учётной записи только что изменились. Повторите.", 409)
                     person = db.execute(
                         "SELECT display_name FROM v4_accounts WHERE id=? AND status='active'", (target,)).fetchone()
                     local = db.execute(LOGIN, (target,)).fetchone()

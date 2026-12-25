@@ -28,3 +28,15 @@ def passphrase() -> str:
     words = [secrets.choice(WORDS) for _ in range(3)]
     digits = "".join(secrets.choice("23456789") for _ in range(2))
     return "-".join([*words, digits])
+
+
+PIN_LENGTH = 8
+
+
+def pin() -> str:
+    """Пароль участника поездки: восемь цифр (решение владельца 2026-12-25).
+
+    Ребёнок копирует его из переписки или набирает на цифровой клавиатуре.
+    Перебор останавливают блокировка после пяти ошибок и лимит входа по адресу.
+    """
+    return str(secrets.choice("123456789")) + "".join(secrets.choice("0123456789") for _ in range(PIN_LENGTH - 1))

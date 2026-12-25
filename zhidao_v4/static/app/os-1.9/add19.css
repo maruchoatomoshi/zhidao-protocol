@@ -1,0 +1,27 @@
+/* «Добавить ребёнка» (add19.js) */
+#add19 { width:min(460px,calc(100vw - 16px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #98f6ff;border-radius:24px;color:white;background:linear-gradient(#0a4a78,#021331 60%);font:400 15px/1.45 Arial,sans-serif;overflow:auto; }
+#add19::backdrop { background:#010b1fd9; }
+#add19 header { position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#0a4a78; }
+#add19 header small { color:#a5fff2;font-weight:700;font-size:14px;letter-spacing:.06em; }
+.a19-close { width:34px;height:34px;border-radius:50%;border:1px solid #98f6ff80;color:white;background:#00183c;font:400 22px/1 Arial,sans-serif; }
+.a19-body { padding:0 12px 14px; }
+.a19-season { margin:10px 0 0;color:#bfe0f5;font-size:13px; }
+.a19-note { margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid #ffdc76;color:#ffdc76;background:#00234cd9; }
+.a19-form,.a19-card { display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:16px;background:#00183ccc;border:1px solid #98f6ff80; }
+.a19-form label { display:grid;gap:4px;font-size:12px;color:#bfe0f5; }
+.a19-form input { min-width:0;width:100%;box-sizing:border-box;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid #98f6ff80;color:white;background:#021331;font:400 18px/1.2 Arial,sans-serif; }
+.a19-card b { font-size:18px; }
+.a19-message { margin:0;padding:10px 12px;border-radius:12px;background:#021331;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text; }
+.a19-said { margin:0;color:#7ff0a0; }
+.a19-said:empty { display:none; }
+.a19-card small { color:#bfe0f5;font-size:12px; }
+.a19-go,.a19-blue,.a19-x { min-height:44px;border-radius:22px;font:700 14px/1.2 Arial,sans-serif; }
+.a19-go { border:1px solid #fff3a8;color:#4a2500;background:linear-gradient(#ffe680,#ffad1f); }
+.a19-blue { border:1px solid #98f6ff;color:white;background:linear-gradient(#0d5f8a,#062a55); }
+.a19-body h3 { margin:16px 0 8px;font-size:15px;color:#ffdc76; }
+.a19-body ul { margin:0;padding:0;list-style:none; }
+.a19-body li { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;padding:8px 8px 8px 12px;border-radius:16px;background:#00183ccc;border:1px solid #ffffff30; }
+.a19-body li div { display:grid;min-width:0;overflow-wrap:anywhere; }
+.a19-body li small { color:#bfe0f5;font-size:12px; }
+.a19-x { max-width:46%;flex:none;padding:6px 12px;border:1px solid #98f6ff80;color:white;background:#00234c; }
+.a19-hidden { position:fixed;left:-200vw;top:0; }

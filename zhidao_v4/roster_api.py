@@ -11,7 +11,7 @@ from fastapi import Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import provision_local_account, utc_text
-from .passphrase import passphrase
+from .passphrase import PIN_LENGTH, passphrase, pin
 from .db import connect_database, immediate_transaction
 from .security import normalize_local_username
 
@@ -147,11 +147,11 @@ def apply_plan(db, season, actor, plan):
                 VALUES (?,?,?,?)""", (season, "team-"+secrets.token_hex(8), group, actor)).lastrowid
             created[group] = gid
         if not old:
-            password = passphrase()
+            password = passphrase() if item["staff"] else pin()
             aid = provision_local_account(
                 db, username=item["login"], password=password, display_name=item["name"],
                 role_code="operator" if item["staff"] else "participant", season_id=season,
-                actor_account_id=actor)["id"]
+                actor_account_id=actor, password_min_length=12 if item["staff"] else PIN_LENGTH)["id"]
             passwords.append(dict(login=item["login"], password=password, name=item["name"], group=group))
         else:
             aid = old["id"]
@@ -177,7 +177,74 @@ def apply_plan(db, season, actor, plan):
     return passwords
 
 
+# «Добавить ребёнка»: списка заранее нет, дети пишут по одному — вводится только имя.
+TRANSLIT = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+                    ("a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "y", "k", "l", "m", "n", "o", "p", "r", "s",
+                     "t", "u", "f", "h", "ts", "ch", "sh", "sch", "", "y", "", "e", "yu", "ya")))
+
+
+class NewKid(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=100)
+    again: bool = False          # тёзка: добавить, хотя такое имя уже есть
+
+
+def login_for(name: str, taken: set[str]) -> str:
+    """Короткий логин из имени: «Саша Иванов» → sasha.i."""
+    words = ["".join(c for c in "".join(TRANSLIT.get(c, c) for c in word) if c.isascii() and c.isalnum())
+             for word in name.lower().split()]
+    words = [w[:30] for w in words if w] or ["kid"]
+    first, rest = words[0], words[1] if len(words) > 1 else ""
+    base = f"{first}.{rest[0]}" if rest else first
+    if len(base) < 3:
+        base = f"kid.{base}"
+    candidates = [base] + [f"{first}.{rest[:size]}" for size in range(2, len(rest) + 1)]
+    for login in candidates:
+        if len(login) >= 3 and login not in taken:
+            return login
+    number = 2
+    while f"{base}{number}" in taken:
+        number += 1
+    return f"{base}{number}"
+
+
+def same_person(name: str) -> tuple:
+    """«Саша Иванов» и «иванов  саша» — один человек; ё равна е."""
+    return tuple(sorted(name.casefold().replace("ё", "е").split()))
+
+
+def add_kid(db, season_id: int, actor: int, data: NewKid) -> dict:
+    season = db.execute("SELECT status FROM v4_seasons WHERE id=?", (season_id,)).fetchone()
+    require(season and season["status"] in ("draft", "active"), "Сезон недоступен.")
+    name = clean(data.name)
+    require(any(c.isalpha() for c in name), "Напишите имя участника.")
+    if not data.again:
+        known = db.execute("""SELECT a.display_name, e.provider_subject AS login FROM v4_season_memberships m
+            JOIN v4_accounts a ON a.id=m.account_id LEFT JOIN v4_external_identities e
+              ON e.account_id=a.id AND e.provider_code='local' WHERE m.season_id=?""", (season_id,))
+        for row in known:
+            require(same_person(row["display_name"]) != same_person(name),
+                    f"{row['display_name']} уже в списке, логин {row['login']}. Нужен новый пароль — выдайте в списке ниже.", 409)
+    taken = {r[0] for r in db.execute(
+        "SELECT provider_subject FROM v4_external_identities WHERE provider_code='local'")}
+    login, password = login_for(name, taken), pin()
+    aid = provision_local_account(db, username=login, password=password, display_name=name,
+                                  role_code="participant", season_id=season_id, actor_account_id=actor,
+                                  password_min_length=PIN_LENGTH)["id"]
+    db.execute("""INSERT INTO v4_season_memberships(season_id,account_id,status,joined_at)
+        VALUES (?,?,'active',?)""", (season_id, aid, utc_text()))
+    db.execute("""INSERT INTO v4_audit_log(actor_account_id,season_id,action,entity_type,entity_id,after_json)
+        VALUES (?,?,'season.enrolled','account',?,?)""",
+               (actor, season_id, str(aid), json.dumps(dict(role="member", quick=True))))
+    return {"account_id": aid, "name": name, "login": login, "password": password}
+
+
 def register_roster(app, reader, writer):
+    @app.post("/api/v4/seasons/{season_id}/participants")
+    def participant(season_id: int, data: NewKid, principal=Depends(writer)):
+        with closing(connect_database(app.state.db_path)) as db, immediate_transaction(db):
+            return add_kid(db, season_id, principal.account_id, data)
+
     @app.get("/api/v4/admin/roster/{season}")
     def roster(season: int, principal=Depends(reader)):
         with closing(connect_database(app.state.db_path)) as db:

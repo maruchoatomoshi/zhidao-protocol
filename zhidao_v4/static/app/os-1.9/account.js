@@ -535,6 +535,7 @@ window.account19 = (() => {
     window.Welcome19?.close()
     window.Laundry19?.close()
     window.Gift19?.close()
+    window.Add19?.close()
     window.Recap19?.close()
     recapReady=false
     setTrip(null)
@@ -558,6 +559,7 @@ window.account19 = (() => {
   // Counsellor desktop: same OS, other set of icons. «Участник» flips back
   // to the participant set for the rest of the tab session.
   const staffDesk=[
+    ['add','Добавить ребёнка','desktop-add.svg'],
     ['counselor','Участники','desktop-person.svg'],
     ['rollcall','Переклички','desktop-shield.svg'],
     ['diaries','Дневники','nav-schedule.png'],
@@ -570,6 +572,18 @@ window.account19 = (() => {
     ['mode','Игрок','desktop-spy.svg']
   ]
   let deskStaff=false
+  // Заводить учётные записи может только Марк Альбертович (и системный администратор).
+  const canEnroll=()=>Boolean(user?.roles.some(r=>r.season_id===null&&['architect','system_admin'].includes(r.code)))
+  function openAdd(){
+    const sid=current?.id
+    if(!sid||!user||!canEnroll())return
+    const post=(tail,body)=>api('seasons/'+sid+tail,body,csrfHeaders(),'POST')
+    window.Add19.open({season:current.name+(current.status==='draft'?' · ещё не запущен':''),add:(name,again)=>post('/participants',{name,again}),
+      list:()=>api('seasons/'+sid+'/passwords'),reset:id=>post('/passwords/'+id)})
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest?.('[data-add19]'))openAdd()
+  })
   const asParticipant=()=>sessionStorage.getItem('zhidao.asParticipant')==='1'
   function deskSet(enabled){
     const box=el('icons')
@@ -585,8 +599,8 @@ window.account19 = (() => {
       if(was)box.innerHTML=window.account19.shortcuts()
       return
     }
-    box.innerHTML=staffDesk.map(([k,label,img])=>{
-      const attr=k==='mode'?'data-mode19="student"':k==='laundry'?'data-laundry19':k==='gift'?'data-gift19':k.startsWith('open:')?'data-open="'+k.slice(5)+'"':'data-staff19="'+k+'"'
+    box.innerHTML=staffDesk.filter(([k])=>k!=='add'||canEnroll()).map(([k,label,img])=>{
+      const attr=k==='add'?'data-add19':k==='mode'?'data-mode19="student"':k==='laundry'?'data-laundry19':k==='gift'?'data-gift19':k.startsWith('open:')?'data-open="'+k.slice(5)+'"':'data-staff19="'+k+'"'
       return '<button class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></button>'
     }).join('')
   }

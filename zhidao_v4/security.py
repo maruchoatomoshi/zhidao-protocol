@@ -28,9 +28,9 @@ def normalize_local_username(username: str) -> str:
     return normalized
 
 
-def validate_password(password: str) -> None:
-    if not isinstance(password, str) or len(password) < 12:
-        raise CredentialValidationError("Password must contain at least 12 characters")
+def validate_password(password: str, min_length: int = 12) -> None:
+    if not isinstance(password, str) or len(password) < min_length:
+        raise CredentialValidationError(f"Password must contain at least {min_length} characters")
     if len(password) > 128:
         raise CredentialValidationError("Password must not exceed 128 characters")
 
@@ -56,8 +56,9 @@ def _derive(password: str, salt: bytes, n: int, r: int, p: int) -> bytes:
     )
 
 
-def hash_password(password: str, *, salt: bytes | None = None) -> str:
-    validate_password(password)
+def hash_password(password: str, *, salt: bytes | None = None, min_length: int = 12) -> str:
+    # min_length меньше двенадцати — только для цифрового пароля участника (passphrase.pin).
+    validate_password(password, min_length)
     actual_salt = salt or secrets.token_bytes(16)
     digest = _derive(password, actual_salt, SCRYPT_N, SCRYPT_R, SCRYPT_P)
     return "$".join(

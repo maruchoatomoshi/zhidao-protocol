@@ -119,12 +119,13 @@ def provision_local_account(
     actor_account_id: int | None = None,
     season_id: int | None = None,
     must_change_password: bool = False,
+    password_min_length: int = 12,
 ) -> dict:
     normalized_username = normalize_local_username(username)
     clean_display_name = str(display_name or "").strip()
     if not clean_display_name:
         raise ProvisioningError("Display name is required")
-    encoded_password = hash_password(password)
+    encoded_password = hash_password(password, min_length=password_min_length)
     now = utc_text()
     public_id = f"acct_{uuid.uuid4().hex}"
 
