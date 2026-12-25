@@ -1875,8 +1875,8 @@ function openLiveFrame(title,go,homeLabel){
   const w=f.contentWindow,d=f.contentDocument
   const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=3521edb2';d.head.append(css);d.documentElement.dataset.theme='dark'
   // Рынок, Захват и Саботаж: вид OS 1.9 и 3D-витрина.
-  const look=d.createElement('link');look.rel='stylesheet';look.href='os-1.9/campus19.css?v=f2867c69';d.head.append(look)
-  const hero=d.createElement('script');hero.src='os-1.9/campus19.js?v=f09d6d82';d.head.append(hero)
+  const look=d.createElement('link');look.rel='stylesheet';look.href='os-1.9/campus19.css?v=96babd5f';d.head.append(look)
+  const hero=d.createElement('script');hero.src='os-1.9/campus19.js?v=f4731dda';d.head.append(hero)
   const step=()=>{
    if(!f.isConnected)return
    const gate=d.getElementById('authGate')

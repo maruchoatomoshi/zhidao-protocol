@@ -370,11 +370,21 @@
   // --- данные ------------------------------------------------------------------------------------
 
   let quietRefresh = true;
+  let offline = false;
+
+  // Последний ответ сервера -- для 3D-витрины OS 1.9: своих запросов она не делает.
+  function share(offline) {
+    const all = window.ZhidaoGameData = window.ZhidaoGameData || {};
+    if (!offline) all.sabotage = { data, at: Date.now(), offline: false };
+    else if (all.sabotage) all.sabotage.offline = true;
+    window.dispatchEvent(new CustomEvent("zhidao:game-data", { detail: "sabotage" }));
+  }
   let refreshing = false;
   function accept(body) {
     const before = !quietRefresh && !document.hidden && onGames() ? (data && data.game) : null;
     quietRefresh = false;
     data = body;
+    share(false);
     const after = data.game;
     if (before && after && before.me && before.status !== "over" && after.status === "over" && !after.cancelled) {
       const r = after.results || {};
@@ -409,7 +419,9 @@
     }
     if (!after || after.status !== "running") question = null;
     const next = JSON.stringify(body);
-    if (next !== signature) {
+    // После обрыва перерисовываем и без изменений: иначе «Нет связи» остаётся внизу.
+    if (next !== signature || offline) {
+      offline = false;
       signature = next;
       draw();
       if (before && after && (before.status !== after.status || before.me?.alive !== after.me?.alive)) window.ZhidaoRetro?.reveal(document.getElementById("sabotageBody"));
@@ -433,6 +445,8 @@
       accept(response);
     } catch (_) {
       quietRefresh = true;
+      offline = true;
+      share(true);
       const status = document.getElementById("sabotageStatus");
       if (status) status.textContent = "Нет связи · повторяем автоматически";
     } finally {
@@ -511,7 +525,9 @@
 
   function schedule() {
     const status = data && data.game ? data.game.status : null;
-    const want = status === "running" || status === "meeting" ? 3000 : 5000;
+    // Пока окно игры закрыто (виден каталог), лобби ждём по-прежнему раз в 20 секунд.
+    const open = document.documentElement.dataset.gameFull === "sabotage";
+    const want = status === "running" || status === "meeting" ? 3000 : status === "lobby" || open ? 5000 : 20000;
     if (!signedIn() || !onGames() || document.hidden) {
       clearInterval(poll);
       clearInterval(ticker);
@@ -537,6 +553,7 @@
 
   window.addEventListener("zhidao:auth", (event) => {
     quietRefresh = true;
+    delete window.ZhidaoGameData?.sabotage;
     session = event.detail;
     data = null;
     signature = "";
@@ -547,6 +564,9 @@
     doneTasks = new Set();
     draw();
     if (onGames()) refresh();
+  });
+  window.addEventListener("zhidao:game-open", (event) => {
+    if (event.detail === "sabotage" && onGames() && !busy) refresh();
   });
   window.addEventListener("zhidao:screen", (event) => {
     quietRefresh = true;

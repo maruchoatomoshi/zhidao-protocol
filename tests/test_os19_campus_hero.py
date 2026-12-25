@@ -20,6 +20,20 @@ class CampusHeroTests(unittest.TestCase):
         self.assertIn("vendor/three.min.js", js)
         self.assertTrue((APP / "vendor" / "three.min.js").is_file())
 
+    def test_the_scenes_show_what_the_game_itself_received(self):
+        hero = (APP / "os-1.9" / "campus19.js").read_text(encoding="utf-8")
+        # Свой запрос -- только за картой: ответы игр приходят от самих игр.
+        self.assertNotIn("/api/v4/", hero)
+        self.assertIn("zhidao:game-data", hero)
+        for name in ("market.js", "sabotage.js", "capture-intro.js"):
+            js = (APP / name).read_text(encoding="utf-8")
+            self.assertIn("zhidao:game-data", js, name)
+            self.assertIn("share(true)", js, name)
+
+    def test_a_closed_game_window_does_not_poll_faster_than_before(self):
+        for name, idle in (("sabotage.js", "open ? 5000 : 20000"), ("royale.js", "open ? 5000 : 15000")):
+            self.assertIn(idle, (APP / name).read_text(encoding="utf-8"), name)
+
     def test_no_type_smaller_than_11px(self):
         css = (APP / "os-1.9" / "campus19.css").read_text(encoding="utf-8")
         sizes = [float(x) for x in re.findall(r"font(?:-size)?\s*:\s*(?:[a-z0-9]+\s+)?([\d.]+)px", css)]

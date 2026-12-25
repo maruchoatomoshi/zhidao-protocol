@@ -1112,7 +1112,9 @@
 
   function schedule() {
     const status = data && data.game ? data.game.status : null;
-    const want = status === "question" || status === "reveal" ? 1000 : status === "lobby" ? 3000 : 5000;
+    // Пока окно игры закрыто (виден каталог), без матча спрашиваем раз в 15 секунд.
+    const open = stageOpen || document.documentElement.dataset.gameFull === "royale";
+    const want = status === "question" || status === "reveal" ? 1000 : status === "lobby" ? 3000 : open ? 5000 : 15000;
     if (!signedIn() || !(onGames() || stageOpen) || document.hidden) {
       clearTimeout(introTimer);
       clearInterval(poll);
@@ -1142,6 +1144,9 @@
     renderPanel(false, false);
     projectStudio();
     if (onGames()) refresh();
+  });
+  window.addEventListener("zhidao:game-open", (event) => {
+    if (event.detail === "royale" && onGames() && !busy) refresh();
   });
   window.addEventListener("zhidao:screen", (event) => {
     quietRefresh = true;

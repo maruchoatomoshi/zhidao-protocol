@@ -20,6 +20,7 @@
   let signature = "";
   let busy = false;
   let note = "";
+  let netNote = "";
   let armed = null;
   let poll = null;
   let builder = { give: { goods: {}, money: 0 }, want: { goods: {}, money: 0 } };
@@ -330,9 +331,24 @@
 
   // --- данные ------------------------------------------------------------------------------------
 
+  // Последний ответ сервера -- для 3D-витрины OS 1.9: своих запросов она не делает.
+  function share(offline) {
+    const all = window.ZhidaoGameData = window.ZhidaoGameData || {};
+    if (!offline) all.market = { data, at: Date.now(), offline: false };
+    else if (all.market) all.market.offline = true;
+    window.dispatchEvent(new CustomEvent("zhidao:game-data", { detail: "market" }));
+  }
+
   function accept(body) {
     const before = data && data.me && data.me.news;
     data = body;
+    // Связь вернулась: убрать предупреждение, даже если на рынке ничего не изменилось.
+    if (netNote) {
+      if (note === netNote) note = "";
+      netNote = "";
+      signature = "";
+    }
+    share(false);
     const after = data.me && data.me.news;
     if (before && after && before.at !== after.at && !document.hidden) {
       window.ZhidaoSounds?.play(after.kind === "trade" ? "buy" : "join");
@@ -366,7 +382,8 @@
       accept(result);
     } catch (error) {
       if (requestEpoch !== epoch) return;
-      note = `${error.message} Сохранённые данные остаются на экране.`;
+      note = netNote = `${error.message} Сохранённые данные остаются на экране.`;
+      share(true);
       draw();
     } finally {
       if (requestEpoch === epoch) schedule();
@@ -464,7 +481,8 @@
     data = null;
     signature = "";
     armed = null;
-    note = "";
+    note = netNote = "";
+    delete window.ZhidaoGameData?.market;
     codeDraft = "";
     bagDraft = "";
     peeked = null;

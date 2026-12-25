@@ -41,6 +41,8 @@
 }
 :root .hero19-market{background:radial-gradient(ellipse at 50% 105%,#ff9a4ab3,transparent 60%),linear-gradient(#10143a,#3a1d55 62%,#7a3455)}
 :root .hero19-sabotage{background:radial-gradient(ellipse at 50% 108%,#2a86d8aa,transparent 62%),linear-gradient(#020818,#0a2347 70%,#0d3a68)}
+:root .hero19 .hero19-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (max-height:640px){:root .hero19{height:150px}}
 :root .hero19 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 :root .hero19 figcaption{position:absolute;left:0;right:0;bottom:0;display:grid;gap:1px;padding:14px 12px 8px;background:linear-gradient(transparent,#001631e6);text-align:center;pointer-events:none}
 :root .hero19 figcaption b{font:bold 14px/1.25 deskPT,Arial;color:#fff}

@@ -3,8 +3,9 @@
 /* 3D-витрины OS 1.9 для «Рынка», «Саботажа» и «Захвата кампуса».
 
    Подключается только внутри окна игры, которое открывает OS 1.9 (signed.js,
-   openLiveFrame), и ничего не меняет в играх: читает то же, что и сами игры
-   (GET /api/v4/market, sabotage, capture), и рисует это объёмом. Ящики на
+   openLiveFrame). Своих запросов об игре не делает: берёт последний ответ,
+   который получила сама игра (window.ZhidaoGameData, событие
+   zhidao:game-data), поэтому сцена и экран под ней не расходятся. Ящики на
    прилавке -- товары этого ребёнка, реактор -- полоса заданий экипажа, кампус --
    контуры из campus.geojson с флагами фракций. Высоты зданий условные.
 
@@ -16,11 +17,12 @@
 
   const root = document.documentElement;
   const GAMES = {
-    market: { window: "marketWindow", url: "/api/v4/market" },
-    sabotage: { window: "sabotageWindow", url: "/api/v4/sabotage" },
-    capture: { window: "captureIntro", url: "/api/v4/capture" },
+    market: { window: "marketWindow" },
+    sabotage: { window: "sabotageWindow" },
+    // Вводный экран «Захвата» сам данные не повторяет -- просим его обновиться.
+    capture: { window: "captureIntro", again: () => window.ZhidaoCaptureIntro?.refresh() },
   };
-  const POLL_MS = 8000;
+  const AGAIN_MS = 15000;
   const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
     || Boolean(window.ZhidaoMotion && !window.ZhidaoMotion.enabled());
 
@@ -183,7 +185,7 @@
         catalog.forEach((g) => {
           for (let i = 0; i < (me.goods[g.code] || 0); i += 1) crates.push(g);
         });
-      } else {
+      } else if (data && data.phase !== "closed") {
         catalog.slice(0, 5).forEach((g) => crates.push(g));
       }
       // Ряд на прилавке, потом на земле перед ним и второй ярус сверху.
@@ -205,7 +207,9 @@
         const stack = Math.floor(i / 8);
         wares.add(cyl(0.16, 0.16, 0.06, 14, paint(0xffcf3f, { emissive: 0x3a2a00 }), 2.45 + stack * 0.02 - (stack % 2) * 0.36, 0.05 + (i % 8) * 0.065, 0.95 + stack * 0.22));
       }
-      if (!me) return "Выйдите на рынок: получите 元 и товары";
+      const phase = data && data.phase;
+      if (phase === "closed") return me ? "Торг окончен · лавка закрыта до утра" : "Рынок закрыт до утра";
+      if (!me) return phase === "before" ? `Рынок откроется в ${data.open} · набор можно получить уже сейчас` : "Выйдите на рынок: получите 元 и товары";
       const total = crates.length;
       return `${patrol ? "Патруль NetWatch" : "Ваша лавка"} · ящиков ${total} · ${me.money} 元`;
     }
@@ -321,7 +325,7 @@
   const HEIGHTS = { dorm: 0.5, academic: 0.62, library: 0.55, food: 0.32, building: 0.4, civic: 0.4, sport: 0.07, park: 0.06, grounds: 0.04, "living-zone": 0.03 };
   const TINTS = { dorm: 0xd9e7f4, academic: 0xf2f6fb, library: 0xbfe0ff, food: 0xffd9a0, building: 0xe4ecf5, civic: 0xf5d0d0, sport: 0x3f9e68, park: 0x2f8a55, grounds: 0x2b6f86, "living-zone": 0x2a5f8a };
 
-  function capture(scene, camera, redraw) {
+  function capture(scene, camera, ready) {
     const T = window.THREE;
     camera.position.set(0, 7.0, 7.4);
     camera.lookAt(0, -0.5, 0.6);
@@ -329,7 +333,6 @@
     const flags = new T.Group();
     scene.add(board, flags);
     let project = null;
-    let pending = null;
     let fingerprint = "";
     const waving = [];
 
@@ -372,16 +375,15 @@
       });
       board.add(cyl(4.9, 5.05, 0.16, 48, paint(0x0f3a63), 0, -0.1, 0));
       fingerprint = "";
-      if (pending) pending();
-      redraw();   // без анимации новый кадр сам не появится
+      ready();   // карта пришла позже данных: поставить флаги и переписать подпись
     }
     build();
 
     function update(data) {
       if (!data) return null;
       const factions = data.factions || [];
-      const caption = factions.map((f) => `${f.ru} ${f.points}`).join(" · ");
-      if (!project) { pending = () => update(data); return caption; }
+      const caption = `Точки: ${factions.map((f) => `${f.ru} ${f.points}`).join(" · ")}`;
+      if (!project) return null;
       const colors = Object.fromEntries(factions.map((f) => [f.code, f.color]));
       const points = (data.points || []).filter((p) => p.coordinates);
       const key = JSON.stringify(points.map((p) => [p.code, p.owner, p.level])) + (data.you && data.you.faction);
@@ -417,17 +419,31 @@
 
   // --- окно со сценой ------------------------------------------------------------------------
 
-  function mount(key, host) {
-    const T = window.THREE;
+  /* Рамка ставится сразу, с обложкой игры внутри: пока грузится three.js, правила
+     под ней не прыгают; не загрузится -- так и останется обложка. */
+  function frameFor(key, host) {
     const figure = document.createElement("figure");
     figure.className = `hero19 hero19-${key}`;
-    const canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-hidden", "true");
+    const banner = host.querySelector(":scope > .game-banner");
+    const cover = banner?.cloneNode();
+    if (cover) { cover.className = "hero19-cover"; cover.alt = ""; }
     const caption = document.createElement("figcaption");
     const main = document.createElement("b");
     const note = document.createElement("small");
     caption.append(main, note);
-    figure.append(canvas, caption);
+    if (cover) figure.append(cover);
+    figure.append(caption);
+    host.querySelector(".case-titlebar").after(figure);
+    host.classList.add("has-hero19");
+    return { figure, cover, main, note };
+  }
+
+  const clock = (at) => new Date(at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Shanghai" });
+
+  function mount(key, { figure, cover, main, note }) {
+    const T = window.THREE;
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
 
     let renderer;
     try {
@@ -441,15 +457,15 @@
     sun.position.set(4, 8, 6);
     scene.add(sun);
 
-    const built = BUILDERS[key](scene, camera, () => { if (built) draw(performance.now()); });
-    note.textContent = built.note || "";
+    let built = null;
+    built = BUILDERS[key](scene, camera, () => { if (built) apply(); });
     const home = camera.position.clone();
     const aim = new T.Vector3();
     camera.getWorldDirection(aim);
     const target = home.clone().add(aim.multiplyScalar(home.length()));
 
-    host.querySelector(".case-titlebar").after(figure);
-    host.classList.add("has-hero19");
+    cover?.remove();
+    figure.prepend(canvas);
 
     let turn = 0;
     let drag = null;
@@ -490,40 +506,46 @@
       renderer.render(scene, camera);
     }
 
+    /* Ответ игры: при обрыве связи сцена остаётся с последним кадром и его временем. */
+    function apply() {
+      const entry = window.ZhidaoGameData?.[key];
+      if (entry) {
+        const text = built.update(entry.data);
+        if (text !== null) main.textContent = text;
+        note.textContent = entry.offline ? `Нет связи · показано на ${clock(entry.at)}` : built.note || "";
+      }
+      draw(performance.now());
+    }
+
     let raf = 0;
     let last = 0;
-    let poll = 0;
+    let again = 0;
     let seen = true;
+    let open = false;
     function loop(ms) {
       raf = requestAnimationFrame(loop);
       if (ms - last < 33) return;   // 30 кадров: телефону хватает, батарея цела
       last = ms;
       draw(ms);
     }
-    async function refresh() {
-      const data = await getJson(GAMES[key].url);
-      const text = built.update(data);
-      if (text !== null) main.textContent = text;
-      draw(performance.now());
-    }
-    function run(on) {
-      const active = on && seen && !document.hidden;
+    function run() {
       cancelAnimationFrame(raf);
-      clearInterval(poll);
-      raf = poll = 0;
-      if (!active) return;
-      refresh();
-      poll = setInterval(refresh, POLL_MS);
+      clearInterval(again);
+      raf = again = 0;
+      if (!open || !seen || document.hidden) return;
+      apply();
+      if (GAMES[key].again) again = setInterval(GAMES[key].again, AGAIN_MS);
       if (!calm()) raf = requestAnimationFrame(loop);
     }
-    let open = false;
-    const hero = { show(on) { if (on !== open) { open = on; run(open); } } };
     new IntersectionObserver((entries) => {
       seen = entries[entries.length - 1].isIntersecting;
-      run(open);
+      run();
     }).observe(figure);
-    document.addEventListener("visibilitychange", () => run(open));
-    return hero;
+    document.addEventListener("visibilitychange", run);
+    return {
+      apply() { if (open) apply(); },
+      show(on) { if (on !== open) { open = on; run(); } },
+    };
   }
 
   async function sync() {
@@ -534,17 +556,18 @@
       const host = document.getElementById(GAMES[key].window);
       if (!host || !canDraw()) return;
       heroes.set(key, null);
+      const parts = frameFor(key, host);
       try {
         await loadThree();
-        heroes.set(key, mount(key, host));
+        heroes.set(key, mount(key, parts));
       } catch (_) {
-        heroes.delete(key);
-        return;
+        return;   // остаётся рамка с обложкой
       }
     }
     if (heroes.get(key) && root.dataset.gameFull === key) heroes.get(key).show(true);
   }
 
+  window.addEventListener("zhidao:game-data", (event) => heroes.get(event.detail)?.apply());
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-game-full"] });
   sync();
 })();

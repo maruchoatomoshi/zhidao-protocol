@@ -38,7 +38,9 @@
     const left = node("div");
     left.append(node("b", null, mine.ru), node("small", null, `выдан автоматически · ${place}-е место`));
     const pts = node("div", "ci-pt");
-    pts.append(node("b", null, String(mine.score)), node("small", null, "очков"));
+    const [tens, one] = [mine.score % 100, mine.score % 10];
+    const word = one === 1 && tens !== 11 ? "очко" : one >= 2 && one <= 4 && (tens < 12 || tens > 14) ? "очка" : "очков";
+    pts.append(node("b", null, String(mine.score)), node("small", null, word));
     house.replaceChildren(node("span", "ci-capline", "Ваш Дом"), crest(mine), left, pts);
     house.hidden = false;
   }
@@ -77,6 +79,14 @@
     windows.hidden = false;
   }
 
+  // Последний ответ сервера -- для 3D-витрины OS 1.9: своих запросов она не делает.
+  function share(offline, data) {
+    const all = window.ZhidaoGameData = window.ZhidaoGameData || {};
+    if (!offline) all.capture = { data, at: Date.now(), offline: false };
+    else if (all.capture) all.capture.offline = true;
+    window.dispatchEvent(new CustomEvent("zhidao:game-data", { detail: "capture" }));
+  }
+
   async function refresh() {
     if (busy || !signedIn()) { house.hidden = true; windows.hidden = true; return; }
     busy = true;
@@ -85,14 +95,16 @@
     const abort = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
       const response = await fetch("/api/v4/capture", { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" }, signal: controller.signal });
-      if (account !== (session && session.account && session.account.id) || !response.ok) return;
+      if (account !== (session && session.account && session.account.id)) return;
+      if (!response.ok) { share(true); return; }
       const data = await response.json();
       if (!data.season_id) return;
+      share(false, data);
       drawHouse(data);
       drawWindows(data);
       if (duels && data.duel_limit) duels.textContent = `${data.duel_limit} дуэлей в день`;
     } catch (_) {
-      /* без сети остаются статичные шаги */
+      share(true);   // без сети остаётся то, что уже показано
     } finally {
       clearTimeout(abort);
       busy = false;
@@ -100,5 +112,11 @@
   }
 
   window.addEventListener("zhidao:game-open", (event) => { if (event.detail === "capture") refresh(); });
-  window.addEventListener("zhidao:auth", (event) => { session = event.detail; house.hidden = true; windows.hidden = true; });
+  window.addEventListener("zhidao:auth", (event) => {
+    session = event.detail;
+    house.hidden = true;
+    windows.hidden = true;
+    delete window.ZhidaoGameData?.capture;
+  });
+  window.ZhidaoCaptureIntro = { refresh };
 }());
