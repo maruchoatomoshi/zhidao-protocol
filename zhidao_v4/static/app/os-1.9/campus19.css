@@ -1,0 +1,147 @@
+/* OS 1.9: «Рынок», «Саботаж» и «Захват кампуса» -- голубые стеклянные панели и
+   золотая главная кнопка, как у «Протокола 60» и «Агента». Подключается только
+   внутри окна игры (signed.js), старую версию приложения не меняет. */
+
+:root{
+  --blue19:linear-gradient(#418fcb,#1c5791 47%,#092c5d 51%,#154e86);
+  --gold19:linear-gradient(#fffed6,#fff28d 12%,#ffda53 44%,#ffb700 48%,#fa8704 90%,#ffd12e);
+  --pane19:linear-gradient(155deg,#1d7dbeee,#053566f5 35%,#021b42f5 78%,#08416df5);
+}
+
+/* --- окно и шапка ----------------------------------------------------------------- */
+:root :is(#marketWindow,#sabotageWindow,#captureIntro){
+  background:linear-gradient(#06264b88,#001e43dc 65%,#001631),url(coast0.jpg) center/cover!important;
+  color:#fff;font:bold 15px/1.3 deskPT,Arial,sans-serif;text-shadow:0 1px 2px #002249;
+  --cy-bg1:#06264b;--cy-bg2:#001631;--cy-ink:#effaff;--cy-mute:#c1e7ff;--cy-cyan:#8ef2ff;--cy-mag:#ffa6ec;--cy-yel:#ffe992;
+  --cy-line:#a8deff;--cy-panel:#14649f;--cy-panel2:#06294f;--cy-pass:#9dffd0;--cy-pass-bg:#0c4a45;--cy-bad:#ffb1a6;--cy-bad-bg:#5a1f30;
+  --cy-grid:transparent;--cy-scan:transparent;--cy-bloom:transparent;--cy-halo:0 3px 8px #00142c80;--cy-halo-mag:0 3px 8px #00142c80;
+  --cy-text-glow:0 1px 2px #002249;--cy-btn-1:#ffda53;--cy-btn-2:#fa8704;--cy-btn-ink:#492300;
+  --case-ink:#fff;--case-muted:#c1e7ff;--text-faint:#c1e7ff
+}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro)>.case-titlebar{
+  padding:6px 68px 6px 14px;min-height:56px;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(#105d98,#052451);border:0;box-shadow:0 1px #8bd4ff66
+}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro)>.case-titlebar h2{font:600 21px deskCond,Arial;color:#fff;letter-spacing:normal;text-transform:none}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro)>.case-titlebar span{color:#b0ecff;font:15px sans-serif}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro)>.case-statusbar{
+  min-height:28px;padding:5px 12px;background:var(--blue19);border:none;color:#dcf6ff;font:bold 13px deskPT,Arial;letter-spacing:.5px
+}
+:root #gamesBack .game-sound-toggle{border-radius:50%;background:var(--blue19);border:1px solid #99daff;width:44px;min-height:44px}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro)>.game-banner{width:calc(100% - 24px);height:clamp(90px,18vh,150px);margin:10px auto 0;object-fit:cover;border:1px solid #9bd6ff;border-radius:16px}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro).has-hero19>.game-banner{display:none}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro)>.game-help-row{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px 0;background:none;position:static}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro)>.spy-body{padding:10px 12px;gap:10px;background:none;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+
+/* --- 3D-витрина ------------------------------------------------------------------- */
+:root .hero19{
+  position:relative;flex:none;height:clamp(196px,31vh,270px);margin:10px 12px 0;border:1px solid #9bd6ff;border-radius:18px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 108%,#2aa7d8aa,transparent 62%),linear-gradient(#051a3a,#0a3d6b 70%,#0d5a86);
+  box-shadow:inset 0 2px 2px #fff5,0 4px 10px #00142c80
+}
+:root .hero19-market{background:radial-gradient(ellipse at 50% 105%,#ff9a4ab3,transparent 60%),linear-gradient(#10143a,#3a1d55 62%,#7a3455)}
+:root .hero19-sabotage{background:radial-gradient(ellipse at 50% 108%,#2a86d8aa,transparent 62%),linear-gradient(#020818,#0a2347 70%,#0d3a68)}
+:root .hero19 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+:root .hero19 figcaption{position:absolute;left:0;right:0;bottom:0;display:grid;gap:1px;padding:14px 12px 8px;background:linear-gradient(transparent,#001631e6);text-align:center;pointer-events:none}
+:root .hero19 figcaption b{font:bold 14px/1.25 deskPT,Arial;color:#fff}
+:root .hero19 figcaption small{font:bold 11px/1.2 deskPT,Arial;color:#c1e7ff}
+:root .hero19 figcaption small:empty{display:none}
+
+/* --- кнопки и панели ---------------------------------------------------------------- */
+:root :is(#marketWindow,#sabotageWindow,#captureIntro) .btn{
+  min-width:0;min-height:46px;padding:7px 10px;border:1px solid #a1ddff;border-radius:13px;font:bold 16px/1.15 deskPT,Arial;color:#fff;
+  background:var(--blue19);text-shadow:0 1px 2px #00234c;box-shadow:inset 0 1px 2px #fffa,0 2px 4px #00142c99;
+  overflow-wrap:anywhere;white-space:normal;text-transform:none;letter-spacing:normal;clip-path:none
+}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro) .btn:is(.btn-primary,[aria-pressed=true]){color:#492300;background:var(--gold19);border-color:#fff79d;box-shadow:inset 0 -2px #ae5600;text-shadow:0 1px #fff9}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro) .btn:disabled{opacity:.65;filter:saturate(.3)}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro) .btn:active:enabled{filter:brightness(.84)}
+:root :is(#marketWindow,#sabotageWindow,#captureIntro) .game-help-row .btn{font-size:14px;padding:5px 12px;min-height:44px}
+:root :is(#marketWindow,#sabotageWindow) .capture-label{color:#ffe992;font:600 18px/1.25 deskCond,Arial;letter-spacing:normal;text-transform:none}
+:root :is(#marketWindow,#sabotageWindow) .capture-label::before{color:#8ef2ff}
+:root :is(#marketWindow,#sabotageWindow) :is(.spy-lead,.case-message,.market-meta,.sabotage-meta,.sabotage-headline,.sabotage-count,.sabotage-done){
+  margin:0;font:bold 15px/1.32 deskPT,Arial;color:#effaff;letter-spacing:normal;overflow-wrap:anywhere
+}
+:root :is(#marketWindow,#sabotageWindow) .case-message{color:#ffe59b;background:#00162de6;padding:10px;border-radius:12px}
+:root :is(#marketWindow,#sabotageWindow) .case-message:empty{display:none}
+:root :is(#marketWindow,#sabotageWindow) :is(.market-card,.sabotage-card){
+  padding:12px;margin:0;background:var(--pane19);border:1px solid #a8deff;border-radius:16px;color:#fff;box-shadow:inset 0 2px 2px #fff6,0 3px 8px #00142c80;animation:none
+}
+:root :is(#marketWindow,#sabotageWindow) .game-actionbar{background:linear-gradient(#0b426ffa,#001937);border-top:1px solid #70bff2;box-shadow:0 -5px 14px #01163777}
+
+/* --- Рынок ------------------------------------------------------------------------- */
+:root #marketWindow .market-role{font:600 22px/1.2 deskCond,Arial;color:#fff2ae}
+:root #marketWindow .market-card.is-patrol{--pane19:linear-gradient(155deg,#8a3a55ee,#3a1540f5 45%,#1b1038f5)}
+:root #marketWindow .market-card.is-patrol .market-role{color:#ffc2b8}
+:root #marketWindow .market-card.is-offer{border-style:dashed;border-color:#ffd86a}
+:root #marketWindow .market-stats{font:bold 15px deskPT,Arial;color:#ffe992}
+:root #marketWindow .market-news{border:1px solid #ffd86a;border-radius:12px;background:#5a3f00e6;color:#fff2b0;padding:10px}
+:root #marketWindow .market-news::before{color:#ffd86a}
+:root #marketWindow .market-code,:root #marketWindow .market-input{border:1px solid #9bd6ff;border-radius:14px;background:#001b3d;color:#fff0a0;font-family:deskCond,Arial;letter-spacing:5px;box-shadow:inset 0 2px 6px #0009}
+:root #marketWindow .market-input{color-scheme:dark}
+:root #marketWindow .market-input:focus{outline:3px solid #fff391}
+:root #marketWindow .market-chip{border-radius:10px;border:1px solid #9dffd0;background:#0c4a45;color:#c7ffe6}
+:root #marketWindow .market-chip.is-contraband{border-color:#ffa6ec;background:#4a1650;color:#ffd0f4}
+:root #marketWindow .market-head{color:#8ef2ff;font:600 14px deskCond,Arial}
+:root #marketWindow .market-name{font:bold 14px/1.25 deskPT,Arial;color:#fff}
+:root #marketWindow .market-name.is-contraband{color:#ffc4ee}
+:root #marketWindow .market-stepper{grid-template-columns:40px 28px 40px}
+:root #marketWindow .market-stepper .btn{min-height:40px;padding:0;font-size:20px}
+:root #marketWindow .market-stepper b{color:#fff0a0;font:600 18px deskCond,Arial}
+:root #marketWindow .market-results li{color:#fff;font:bold 15px deskPT,Arial}
+
+/* --- Саботаж ------------------------------------------------------------------------ */
+:root #sabotageWindow .sabotage-safety{margin:0;padding:10px 12px;border:1px solid #ffb0a0;border-radius:14px;background:linear-gradient(#8a2c40,#4a1430);color:#fff;font:bold 14px/1.35 deskPT,Arial}
+:root #sabotageWindow .sabotage-headline{color:#fff2ae;font:600 20px/1.25 deskCond,Arial}
+:root #sabotageWindow .sabotage-count{color:#ffe992;font:600 22px deskCond,Arial}
+:root #sabotageWindow .sabotage-meta.is-ok{color:#9dffd0}
+:root #sabotageWindow .sabotage-bar{height:18px;border:1px solid #9bd6ff;border-radius:10px;background:#001b3d;box-shadow:inset 0 2px 5px #0009}
+:root #sabotageWindow .sabotage-bar span{background:linear-gradient(#c7ffdd,#3fd58a 45%,#159560 55%,#5fe6a4)}
+:root #sabotageWindow .sabotage-role{font:600 22px/1.2 deskCond,Arial;color:#fff2ae}
+:root #sabotageWindow .sabotage-card.is-saboteur{--pane19:linear-gradient(155deg,#a0304aee,#4a0f30f5 45%,#220a28f5);border-color:#ffb0a0}
+:root #sabotageWindow .sabotage-card.is-ghost{--pane19:linear-gradient(155deg,#5d6b7dee,#252f3ef5 55%,#141a24f5);border-color:#c3ccd8}
+:root #sabotageWindow .sabotage-card.is-meeting{--pane19:linear-gradient(155deg,#b07a10ee,#5a3000f5 45%,#2a1600f5);border-color:#ffe27a}
+:root #sabotageWindow .sabotage-card.is-meeting .sabotage-role{color:#fff;font-size:19px}
+:root[data-motion="full"] #sabotageWindow .sabotage-card.is-meeting{animation:sabotage-meeting-pulse 1.6s ease-in-out infinite}
+:root #sabotageWindow .sabotage-card.is-tasks{border-color:#8effbf}
+:root #sabotageWindow .sabotage-code{font:600 40px/1.15 deskCond,Arial;color:#fff0a0;letter-spacing:6px;border:1px solid #9bd6ff;border-radius:14px;background:#001b3d}
+:root #sabotageWindow .sabotage-input{border:1px solid #ffb0a0;border-radius:13px;background:#001b3d;color:#fff;color-scheme:dark;font-family:deskCond,Arial}
+:root #sabotageWindow .sabotage-question{border:1px solid #8effbf;border-radius:14px;background:#f3fbff;color:#0b2a4a;text-shadow:none}
+:root #sabotageWindow .sabotage-question :is(.sabotage-hanzi,.sabotage-meta){color:#0b2a4a;text-shadow:none}
+:root #sabotageWindow .sabotage-question .btn{background:#fff;color:#0b2a4a;border-color:#3a8fd0;text-shadow:none;box-shadow:0 2px 0 #3a8fd0}
+:root #sabotageWindow .sabotage-chip{background:#e3f2ff;color:#0b3d6a;text-shadow:none;font:bold 13px/1.5 deskPT,Arial}
+:root #sabotageWindow .sabotage-chip.is-saboteur{background:#ffdfe0;color:#8a1530}
+:root #sabotageWindow .sabotage-history li{color:#effaff}
+
+/* --- Захват: вводный экран ------------------------------------------------------------ */
+:root #captureIntro .ci-p{background:var(--pane19);border:1px solid #a8deff;border-radius:16px;box-shadow:inset 0 2px 2px #fff6,0 3px 8px #00142c80}
+:root #captureIntro :is(.ci-cap,.ci-capline){color:#ffe992;font:600 17px/1.25 deskCond,Arial;letter-spacing:normal;text-transform:none}
+:root #captureIntro :is(.ci-house small,.ci-pt small,.ci-status,.ci-ticks,.ci-note,.ci-steps small,.ci-rules em){color:#c1e7ff;font-family:deskPT,Arial}
+:root #captureIntro :is(.ci-house b,.ci-steps b,.ci-rules b){font-family:deskPT,Arial}
+:root #captureIntro .ci-pt b{font-family:deskCond,Arial;color:#ffe992}
+:root #captureIntro .ci-status.is-open{color:#9dffd0}
+:root #captureIntro .ci-line i{background:linear-gradient(#7fd0ff,#2c7ac0)}
+:root #captureIntro .ci-line i.is-now{background:linear-gradient(#b8ffd8,#2fbf7a)}
+:root #captureIntro :is(.ci-steps li,.ci-rules div,.ci-facts li){background:#001b3d99;box-shadow:inset 0 0 0 1px #9bd6ff55}
+:root #captureIntro .ci-hex{background:linear-gradient(#fff6b0,#ffb21e);color:#3a1f00;text-shadow:none}
+:root #captureIntro .ci .btn.ci-go,:root #captureIntro .btn.ci-go{color:#492300;background:var(--gold19);border:1px solid #fff79d;box-shadow:inset 0 -2px #ae5600;font:bold 17px deskPT,Arial;text-shadow:0 1px #fff9}
+:root #captureIntro .btn.ci-train{background:var(--blue19);color:#fff;border:1px solid #a1ddff;box-shadow:inset 0 1px 2px #fffa;font:bold 15px deskPT,Arial}
+
+/* --- Захват: штаб над картой кампуса ---------------------------------------------------- */
+:root [data-screen="campus-map"][data-map-mode="capture"]{
+  background:linear-gradient(#06264baa,#001e43e6 65%,#001631),url(coast0.jpg) center/cover fixed;color:#fff;font-family:deskPT,Arial,sans-serif
+}
+:root [data-screen="campus-map"][data-map-mode="capture"] #campusMapTitle{color:#fff;font:600 24px deskCond,Arial;letter-spacing:normal}
+:root [data-screen="campus-map"][data-map-mode="capture"] .screen-sub{color:#c1e7ff;font-family:deskPT,Arial}
+:root [data-screen="campus-map"][data-map-mode="capture"] :is(.map-game.is-hq,.capture-hud.capture-hud,.capture-card.capture-card,.capture-duel.capture-duel,.beacon-panel.beacon-panel){
+  --hq-bg:#06294f;--hq-deep:#001b3d;--hq-line:#a8deff;--hq-gold:#ffe992;--hq-ok:#9dffd0;--case-ink:#fff;--case-muted:#c1e7ff;
+  background:var(--pane19);border-color:#a8deff;border-radius:16px;box-shadow:inset 0 2px 2px #fff6,0 3px 8px #00142c80
+}
+:root [data-screen="campus-map"][data-map-mode="capture"] :is(.hq-era-who b,#mapGameTitle,.capture-title,.hq-res b,.hq-r-mid b){font-family:deskCond,Arial}
+:root [data-screen="campus-map"][data-map-mode="capture"] :is(.capture-label){color:#ffe992;font:600 16px deskCond,Arial;letter-spacing:normal;text-transform:none}
+:root [data-screen="campus-map"][data-map-mode="capture"] :is(.hq-era-who small,.capture-meta,.hq-res small,.capture-owner,.capture-zh){color:#c1e7ff;font-family:deskPT,Arial}
+:root [data-screen="campus-map"][data-map-mode="capture"] .hq-res>div{background:#001b3d99;box-shadow:inset 0 0 0 1px #9bd6ff55}
+:root [data-screen="campus-map"][data-map-mode="capture"] .hq-r{background:#001b3d8c}
+:root [data-screen="campus-map"][data-map-mode="capture"] :is(.capture-hud,.capture-card,.capture-duel) .btn.btn.btn-secondary{background:var(--blue19);color:#fff;border:1px solid #a1ddff;box-shadow:inset 0 1px 2px #fffa;font-family:deskPT,Arial}
+:root [data-screen="campus-map"][data-map-mode="capture"] :is(.capture-hud,.capture-card,.capture-duel) .btn.btn.btn-primary{background:var(--gold19);color:#492300;border:1px solid #fff79d;box-shadow:inset 0 -2px #ae5600;font-family:deskPT,Arial;text-shadow:0 1px #fff9}
+:root [data-screen="campus-map"][data-map-mode="capture"] .campus-map{border-color:#9bd6ff}

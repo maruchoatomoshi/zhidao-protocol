@@ -511,7 +511,7 @@
 
   function schedule() {
     const status = data && data.game ? data.game.status : null;
-    const want = status === "running" || status === "meeting" ? 3000 : status === "lobby" ? 5000 : 20000;
+    const want = status === "running" || status === "meeting" ? 3000 : 5000;
     if (!signedIn() || !onGames() || document.hidden) {
       clearInterval(poll);
       clearInterval(ticker);
