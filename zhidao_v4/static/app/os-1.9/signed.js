@@ -618,7 +618,6 @@ const shelf=[
  ['spy','Шпион Протокола','间谍','ШПИОН|ПРОТОКОЛА','cover-spy.webp','48%','#57efff','За столом','Задавай вопросы и найди того, кто не знает место.','Один игрок создаёт комнату и передаёт код остальным. Всем, кроме шпиона, открывается одно место. Слушайте ответы и решайте, кого подозревать.','4–8 игроков · 5–12 минут'],
  ['cipher','Шифровальщики','密码','ШИФРОВАЛЬЩИКИ','cover-cipher.webp','49%','#ff92ee','За столом','Найди слова своей команды по подсказке капитана.','Две команды видят 25 китайских слов. Капитан называет одно слово и число. Его команда открывает подходящие клетки, стараясь обойти вирус.','4–8 игроков · две команды'],
  ['capture','Захват кампуса','占领校园','ЗАХВАТ|КАМПУСА','cover-capture.webp','47%','#6effc3','Фракции','Возьми под контроль точки кампуса вместе с командой.','В игровое окно подойди к точке на карте и ответь на вопрос по китайскому. Участник другой фракции может вызвать тебя на дуэль. Демоверсия не запрашивает геолокацию.','Три фракции · нужен GPS'],
- ['market','Рынок Контрабанды','黑市','РЫНОК|КОНТРАБАНДЫ','cover-market.webp','41%','#ffcc58','Обмен','Договорись о сделке и собери полный набор.','Участники получают товары и игровые юани. Предлагай свой обмен, проверяй, что отдаёшь и получаешь. Патруль меняет ход торгов.','По времени Хайнаня · 09–21 ч'],
  ['sabotage','Саботаж','破坏行动','САБОТАЖ','cover-sabotage.webp','15%','#ff9077','Общий раунд','Выполни задания и вычисли саботажника.','Команда выполняет задания кампуса. На собрании сравните версии и решите, кого подозревать. Свою роль держи в секрете.','Ведёт вожатый · 30 минут']
 ].map(([key,name,hz,title,img,x,color,tag,about,info,button],i)=>({key,name,hz,title,img,x,color,tag,about,info,button,i,play:false,num:String(i+1).padStart(2,'0')}))
 let picked=Math.max(0,shelf.findIndex(g=>g.key===load('shelf','agent'))),stars=new Set(load('favs',[])),musicOn=load('tune',true),prevScreen=false,spinTimer=0,gridMode='all',drag=null,noClick=0,onStage=false
@@ -635,7 +634,7 @@ function leaveShelf(){joining=false;clearTimeout(spinTimer);spinTimer=0;drag=nul
 function eventView(){
  return '<div id="hall"><div id="tools"><button id="catalog">'+ico.list+' Каталог</button><button id="flagGame" aria-label="Избранное">'+ico.star+'</button><button id="tune">'+ico.music+'<i></i></button></div><div id="deck"><div class="rails"></div><div class="spot"></div><div id="ringBase"></div><div id="rack">'+shelf.map(pack).join('')+'</div><div id="track"><button id="prevGame" aria-label="Предыдущая игра">'+ico.left+'</button><div id="points"></div><button id="nextGame" aria-label="Следующая игра">'+ico.right+'</button></div></div><div id="sleeve" class="trim"><div id="liner"></div></div><div id="extra" hidden></div><button id="skipIntro" hidden>Пропустить　›</button></div>'
 }
-const editionArt=['label-agent.webp','label-fault.webp','label-customs.webp','label-royale.webp','label-spy.webp','label-cipher.webp','label-capture.webp','label-market.webp','label-sabotage.webp']
+const editionArt=['label-agent.webp','label-fault.webp','label-customs.webp','label-royale.webp','label-spy.webp','label-cipher.webp','label-capture.webp','label-sabotage.webp']
 const titles=[
  ['Миссия под прикрытием','ТАЙНЫЙ|АГЕНТ','Досье','Личная цель'],
  ['Четыре модуля. Одна команда.','СБОЙ|СИСТЕМЫ','2–8 игроков','4–5 минут'],
@@ -644,7 +643,6 @@ const titles=[
  ['Чужой за вашим столом','ШПИОН|ПРОТОКОЛА','4–8 игроков','5–12 минут'],
  ['Одно слово. Две команды.','ШИФРОВАЛЬЩИКИ','4–8 игроков','25 слов'],
  ['Битва за точки кампуса','ЗАХВАТ|КАМПУСА','Фракции','Геолокация'],
- ['У каждой сделки своя цена','РЫНОК|КОНТРАБАНДЫ','Обмен','Торговля'],
  ['Кому можно доверять?','САБОТАЖ','Командная игра','30 минут']
 ]
 shelf.forEach(g=>{g.paint=editionArt[g.i];g.ed=titles[g.i]})
@@ -1777,7 +1775,7 @@ const cups16=[
 ]
 const SECRET19=[39]                                  // пока не получена, не видно ни названия, ни фигуры
 const DRAGONS19=[32,33,34]
-const SHELF19=[['Особые',[0,1,2,3,4,5,6,7]],['Игры',[8,10,11,12,13,14,20,21,22,35]],['Общение',[9,23,24,25,37,38]],['Учёба',[15,16,17,26,27,36]],['События и коллекции',[18,19,28,29,30,31,39]],['Драконы',[32,33,34]]]
+const SHELF19=[['Особые',[0,1,2,3,4,5,6,7]],['Игры',[8,10,11,12,13,14,21,22,35]],['Общение',[9,23,24,25,37,38]],['Учёба',[15,16,17,26,27,36]],['События и коллекции',[18,19,28,29,30,31,39]],['Драконы',[32,33,34]]]
 const cupPictures=Array.from({length:40},(_,i)=>'award'+i+'.webp')
 const podiumTrack=new Audio('podium.mp3')
 podiumTrack.volume=.67
@@ -1786,7 +1784,6 @@ const GAMES19=[
  ['capture','Захват кампуса','占领','Фракции · нужен GPS'],
  ['agent','Тайный агент','特工','Тайная цель на весь день'],
  ['sabotage','Саботаж','破坏','Кампус · 30 минут · запускает вожатый'],
- ['market','Рынок Контрабанды','黑市','Обмен · с 09:00 до 21:00'],
  ['table','Игры за столом','游戏','Шпион, Шифровальщики, Сбой, Контрабанда · по коду комнаты']]
 const LIVEKEY={fault:'table',customs:'table',spy:'table',cipher:'table'}
 const eventsLive=(()=>{
@@ -1983,9 +1980,10 @@ function pinned16(){
 const rep16=n=>n.toString().replace(/(\d)(\d{3})$/,'$1 $2')
 const crest16=i=>badge(i===self16?symbol:players16[i][2])
 const player16=i=>'Игрок '+pad(players16[i][0])
-const cupAwarded=()=>collection16.won.filter(i=>i<cups16.length).length
+const shown19=i=>i!==20   // 20 -- «Торговец»: Рынок в эту смену скрыт
+const cupAwarded=()=>collection16.won.filter(i=>i<cups16.length&&shown19(i)).length
 function arenaTabs(){
- return `<div class="aTabs16">${btn16('table','Рейтинг',arenaMode==='table'?'chosen16':'')}${btn16('shelf','Награды　'+cupAwarded()+'/'+cups16.length,arenaMode!=='table'?'chosen16':'')}</div>`
+ return `<div class="aTabs16">${btn16('table','Рейтинг',arenaMode==='table'?'chosen16':'')}${btn16('shelf','Награды　'+cupAwarded()+'/'+cups16.filter((c,i)=>shown19(i)).length,arenaMode!=='table'?'chosen16':'')}</div>`
 }
 const keys16=[0,1,2].map(i=>{
  let petals=''
@@ -2140,7 +2138,7 @@ function arenaClick(e){
  }else if(k==='toggle'){onlyMine=!onlyMine;goto16('shelf')}
  else if(k.startsWith('cup')){cupId=+k.slice(3);goto16('prize')}
  else if(k==='next'||k==='prev'){
-  do{cupId=(cupId+(k==='next'?1:cups16.length-1))%cups16.length}while(onlyMine&&!owns16(cupId))
+  do{cupId=(cupId+(k==='next'?1:cups16.length-1))%cups16.length}while(!shown19(cupId)||onlyMine&&!owns16(cupId))
   goto16('prize')
  }else if(k==='attach'&&owns16(cupId)){
   collection16.pin=collection16.pin===cupId?null:cupId;save('collection16',collection16)
@@ -2627,7 +2625,7 @@ const stereo18=(()=>{
  const discs=[
   ['Остров грёз','梦之岛','Mèng zhī dǎo','island.mp3',editionArt[5],'#62efff',49.50,120],
   ['Скорость','极速','Jísù','speed.mp3',editionArt[0],'#9eff65',46.786,168],
-  ['Ночной рынок','夜市','Yèshì','market.mp3',editionArt[7],'#ffb45c',51.875,96],
+  ['Ночной рынок','夜市','Yèshì','market.mp3','label-market.webp','#ffb45c',51.875,96],
   ['Лунный свет','月光','Yuèguāng','moon.mp3',editionArt[4],'#b3a5ff',52.895,76],
   ['Голубая бухта','蓝色海湾','Lánsè hǎiwān',song.src,landscapes[2],'#43ffe6',17.143,112],
   ['Чемпион','冠军','Guànjūn',podiumTrack.src,editionArt[3],'#ffe85e',8.60,150]

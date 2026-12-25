@@ -71,6 +71,11 @@ def config() -> dict:
     return data
 
 
+def hidden() -> bool:
+    """Рынок убран из сезона (market.json, «hidden»): нет входа, приказа и карточки дня."""
+    return bool(config().get("hidden"))
+
+
 # --- день ---------------------------------------------------------------------------------------
 
 def today(season, now: datetime) -> str:
@@ -360,6 +365,8 @@ def current(conn, actor: int, season_id: int, *, allow_write: bool) -> dict:
 
 def join(conn, actor: int, season_id: int) -> dict:
     season = authorize(conn, actor, season_id, write=True, staff_may_play=True)
+    if hidden():
+        raise CaseError("Рынок в эту смену не работает.", 409)
     now = utcnow()
     _catch_up(conn, season, now, True)
     if phase(season, now) == "closed":

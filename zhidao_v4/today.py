@@ -78,7 +78,7 @@ def snapshot(conn, actor: int, season_id: int) -> dict:
         items.append({"key": "sabotage", "state": "lobby" if game["status"] == "lobby" else "running"})
 
     market_phase = market.phase(season, now)
-    if market_phase != "closed":
+    if market_phase != "closed" and not market.hidden():
         rules = market.config()
         joined = market._row(conn, season_id, market.today(season, now), actor) is not None
         items.append({"key": "market", "state": market_phase, "open": rules["open"], "close": rules["close"],

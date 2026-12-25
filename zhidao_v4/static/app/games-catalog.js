@@ -31,7 +31,6 @@
 
   const GAMES = [
     { key: "royale", title: "Протокол 60", zh: "大逃杀", cover: "cover-royale", note: "вся смена · ведёт вожатый" },
-    { key: "market", title: "Рынок Контрабанды", zh: "黑市", cover: "cover-market", note: "обмен с 09:00 до 21:00" },
     { key: "agent", title: "Тайный агент", zh: "特工", cover: "cover-agent", note: "весь день · тайная цель" },
     { key: "sabotage", title: "Саботаж", zh: "破坏", cover: "cover-sabotage", note: "кампус · 30 минут · запускает вожатый" },
     { key: "capture", title: "Захват кампуса", zh: "占领", cover: "cover-capture", note: "фракции · нужен GPS" },
@@ -44,7 +43,7 @@
     { key: "later", title: "Позже", zh: "稍后" },
   ];
   // Какая игра становится главным блоком, если идёт несколько сразу.
-  const PRIORITY = ["royale", "sabotage", "capture", "market", "agent"];
+  const PRIORITY = ["royale", "sabotage", "capture", "agent"];
   const RING_MS = 3 * 3600 * 1000;       // кольцо полное, когда до события три часа и больше
   const RING_LEN = 264;                  // длина окружности r=42
   const HAINAN_MS = 8 * 3600 * 1000;
@@ -127,7 +126,7 @@
 
   /* ——— приказы штаба: отметка на плитке игры, в которой есть невыполненный приказ ——— */
   // Какие игры каталога закрывают приказ этого вида (см. campaign.json, «orders»).
-  const ORDER_GAME = { table: "table", market: "market", capture: "capture", duel: "capture", mark: "capture" };
+  const ORDER_GAME = { table: "table", capture: "capture", duel: "capture", mark: "capture" };
   let orderTags = new Map();
   function applyOrders(data) {
     const tags = new Map();

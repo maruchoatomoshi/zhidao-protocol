@@ -190,9 +190,9 @@ def _available(conn, season, account_id: int, kind: str, now: datetime | None = 
         if now and now >= max(end for _, end in capture.windows_on(season, date.fromisoformat(today(season, now)))):
             return False
         return capture.enabled(conn, season["id"]) and not capture.war_finished(conn, season["id"])
-    if kind == "market" and now:
+    if kind == "market":
         from . import market                 # здесь: market сам импортирует campaign
-        return market.phase(season, now) != "closed"
+        return not market.hidden() and (not now or market.phase(season, now) != "closed")
     if kind == "trade":
         # Меняют только дубликаты и за сбор: без них приказ невыполним.
         from . import trade
@@ -411,7 +411,9 @@ def _war_points(conn, season, now: datetime) -> dict[str, int]:
 
 
 def _house_order(conn, season, faction: str, day: str, members: dict[int, str]) -> dict:
+    from . import market                     # здесь: market сам импортирует campaign
     kinds = [k for k in config()["house_orders"] if k != "capture" or capture.enabled(conn, season["id"])]
+    kinds = [k for k in kinds if k != "market" or not market.hidden()]
     kind = random.Random(f"house:{season['id']}:{faction}:{day}").choice(kinds)
     team = [a for a, f in members.items() if f == faction]
     target = max(5, math.ceil(len(team) * 0.75))

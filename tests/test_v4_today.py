@@ -54,6 +54,8 @@ class TodayTests(unittest.TestCase):
         self.now = MORNING
         self.clock = mock.patch("zhidao_v4.shop.utcnow", side_effect=lambda: self.now)
         self.clock.start()
+        self.shown = mock.patch("zhidao_v4.market.hidden", return_value=False)   # в этой смене рынок скрыт
+        self.shown.start()
         self.app = create_app(self.db_path, cookie_secure=False, session_hours=1)
         self.clients, self.tokens = {}, {}
         for name, password in (("architect", ADMIN_PASSWORD), ("kid1", USER_PASSWORD), ("kid2", USER_PASSWORD),
@@ -64,6 +66,7 @@ class TodayTests(unittest.TestCase):
             self.clients[name], self.tokens[name] = client, response.json()["csrf_token"]
 
     def tearDown(self):
+        self.shown.stop()
         self.clock.stop()
         for client in self.clients.values():
             client.close()

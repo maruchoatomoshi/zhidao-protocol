@@ -11,7 +11,7 @@ from unittest import mock
 
 from fastapi.testclient import TestClient
 
-from zhidao_v4 import market
+from zhidao_v4 import campaign, market
 from zhidao_v4.api import create_app
 from zhidao_v4.auth import provision_local_account
 from zhidao_v4.bootstrap import bootstrap_system_admin
@@ -59,6 +59,9 @@ class MarketTests(unittest.TestCase):
         self.now = MORNING
         self.clock = mock.patch("zhidao_v4.market.utcnow", side_effect=lambda: self.now)
         self.clock.start()
+        # Механика проверяется при открытом рынке: в этой смене он скрыт (market.json).
+        self.shown = mock.patch("zhidao_v4.market.hidden", return_value=False)
+        self.shown.start()
         market.offers = market.Offers()
         self.app = create_app(self.db_path, cookie_secure=False, session_hours=1)
         self.clients, self.tokens = {}, {}
@@ -69,6 +72,7 @@ class MarketTests(unittest.TestCase):
             self.clients[name], self.tokens[name] = client, response.json()["csrf_token"]
 
     def tearDown(self):
+        self.shown.stop()
         self.clock.stop()
         for client in self.clients.values():
             client.close()
@@ -115,6 +119,32 @@ class MarketTests(unittest.TestCase):
         return int(rows[0]["stars"]) if rows else 0
 
     # --- набор и приватность ------------------------------------------------------------------
+
+    def test_the_hidden_market_lets_nobody_in_and_offers_nothing(self):
+        kid = KIDS[0]
+        with mock.patch("zhidao_v4.market.hidden", return_value=True):
+            response = self.clients[kid].post("/api/v4/market/join", json={}, headers={
+                "X-CSRF-Token": self.tokens[kid], "X-Idempotency-Key": str(uuid.uuid4())})
+            self.assertEqual(response.status_code, 409, response.text)
+            today = self.clients[kid].get("/api/v4/today").json()["items"]
+            self.assertNotIn("market", [item["key"] for item in today])
+            conn = connect_database(self.db_path)
+            try:
+                season = conn.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()
+                self.assertFalse(campaign._available(conn, season, self.ids[kid], "market", self.now))
+                self.assertFalse(campaign._available(conn, season, self.ids[kid], "market"))
+                for day in range(1, 29):   # приказ Дома тоже не выпадает на рынок
+                    order = campaign._house_order(conn, season, "azure", f"2026-09-{day:02d}", {})
+                    self.assertNotEqual(order["kind"], "market")
+            finally:
+                conn.close()
+
+    def test_a_hidden_market_is_not_listed_on_the_screens(self):
+        if not market.config().get("hidden"):
+            self.skipTest("рынок вернули: полку и каталог тоже нужно вернуть")
+        app = Path(__file__).resolve().parents[1] / "zhidao_v4" / "static" / "app"
+        self.assertNotIn("['market','Рынок Контрабанды'", (app / "os-1.9/signed.js").read_text(encoding="utf-8"))
+        self.assertNotIn('key: "market"', (app / "games-catalog.js").read_text(encoding="utf-8"))
 
     def test_joining_gives_a_morning_kit_and_the_bag_stays_private(self):
         me = self.ok(self.post("kid1", "/join"))["me"]
