@@ -249,7 +249,7 @@ window.account19 = (() => {
       })
       doc?.addEventListener('click',event=>{
         const link=event.target.closest('a[data-tool]')
-        if(link){event.preventDefault();openStaff(link.dataset.tool,staffSeason,new URL(link.href).searchParams.get('call'))}
+        if(link){event.preventDefault();openStaff(link.dataset.tool,staffSeason,new URLSearchParams(link.search).get('call'))}
       })
       doc?.addEventListener('keydown',event=>{
         if(event.key!=='Escape'||doc.querySelector('dialog[open]'))return
@@ -657,6 +657,12 @@ window.account19 = (() => {
       box.hidden=false
     }catch(e){}
   }
+  // Сколько попыток капсулы ждёт: кружок на значке «Капсулы».
+  function scansBadge(n){
+    n=current?.is_member&&current.status==='active'?Number(n)||0:0
+    document.body.classList.toggle('scans19',n>0)
+    document.body.style.setProperty('--scans19','"'+n+'"')
+  }
   async function wallet(){
     const key=++revision
     const previous=current
@@ -683,6 +689,7 @@ window.account19 = (() => {
       stars='—'
       el('stars').textContent=stars
       el('wallet19').hidden=true
+      scansBadge(0)
     }
     window.PassCard?.reset()
     if(!current){message('state19','Нет доступных сезонов');return}
@@ -696,6 +703,7 @@ window.account19 = (() => {
       el('stars').textContent=el('points19').textContent=stars
       el('rep19').textContent=money.rep
       el('scans19').textContent=money.scans
+      scansBadge(money.scans)
       el('wallet19').hidden=false
       zeroBadge(key,current.id)
       window.PassCard?.sync()
@@ -744,7 +752,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=a521b0d6'
+      script.src='signed.js?v=52eabdef'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -960,6 +968,7 @@ window.account19 = (() => {
       return true
     },
     get stars(){return stars},
+    scansBadge,
     // Частые кнопки профиля: пропуск показывает их сразу, не заставляя искать в «Аккаунте».
     actions(){
       return [['staff','Панель вожатого',launcher],['console','Панель Марка Альбертовича',el('admin19')],

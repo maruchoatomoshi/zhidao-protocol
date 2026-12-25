@@ -5,6 +5,7 @@
   const params=new URLSearchParams(location.search);
   const phases={draft:"Черновик",active:"В поездке",paused:"На паузе",closed:"Завершён",archived:"Архив"};
   const actionText={start:"Запустить",pause:"Приостановить",resume:"Возобновить",close:"Завершить",archive:"В архив"};
+  const actionDone={start:"Сезон запущен.",pause:"Сезон на паузе.",resume:"Сезон снова идёт.",close:"Сезон завершён.",archive:"Сезон в архиве."};
   const actionAsk={
     start:"Участникам откроются расписание и сезонные активности.",
     pause:"Расписание скроется. Таймеры уже начатых игр продолжат отсчёт.",
@@ -122,7 +123,7 @@
       if(open){
         const acts=add(row,"div","","acts");
         const edit=add(acts,"button","Изменить");edit.type="button";edit.onclick=()=>openForm(e);
-        const del=add(acts,"button","Удалить");del.type="button";del.onclick=()=>removeEvent(e);
+        const del=add(acts,"button","Удалить");del.type="button";del.onclick=()=>removeEvent(e,del);
       }
     }
   }
@@ -174,11 +175,20 @@
     }finally{busy=false;}
   }
   function runAction(action){
-    if(!cal||!confirm(actionText[action]+" сезон «"+season.name+"»? "+actionAsk[action]))return;
-    run(()=>api("/api/v4/admin/calendar/"+season.id,{method:"POST",body:{action,revision:cal.revision}}),"Готово: "+actionText[action].toLowerCase()+".");
+    if(!cal||busy)return;
+    // Спрашиваем на странице: системное окно confirm внутри MAX может не показаться.
+    const box=$("actions");
+    box.replaceChildren();
+    const left=action==="start"&&season.starts_on?(Date.parse(season.starts_on)-Date.parse(cal.today))/86400000:0;
+    add(box,"p",actionText[action]+" сезон «"+season.name+"»? "+actionAsk[action]+(left>0?" До начала поездки ещё "+left+" дн.":""));
+    const yes=add(box,"button","Да, "+actionText[action].toLowerCase(),"primary"),no=add(box,"button","Отмена");
+    yes.type=no.type="button";
+    no.onclick=drawSeason;
+    yes.scrollIntoView({block:"center"});
+    yes.onclick=()=>run(()=>api("/api/v4/admin/calendar/"+season.id,{method:"POST",body:{action,revision:cal.revision}}),actionDone[action]);
   }
-  function removeEvent(e){
-    if(!confirm("Удалить событие «"+e.title+"»? Оно исчезнет из расписания."))return;
+  function removeEvent(e,button){
+    if(button.dataset.sure===undefined){button.dataset.sure="";button.textContent="Точно удалить?";return;}
     run(()=>api("/api/v4/admin/calendar/"+season.id,{method:"POST",body:{action:"remove",event_id:e.id,revision:cal.revision}}),"Событие удалено.");
   }
 

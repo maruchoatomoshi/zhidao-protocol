@@ -185,7 +185,10 @@
     put("confirm","Начать");
     $("creation").hidden=false;
     for(const o of $("kind").options)o.disabled=o.value!=="extra"&&data.calls.some(c=>c.kind===o.value);
-    $("kind").value=Array.from($("kind").options).find(o=>!o.disabled).value;
+    // После 14:00 по времени поездки сначала предлагаем «Вечер».
+    const hour=Number(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:data.timezone}).format(new Date()));
+    const free=Array.from($("kind").options).filter(o=>!o.disabled);
+    $("kind").value=(hour>=14&&free.find(o=>o.value==="evening")||free[0]).value;
     $("reason").value="";
     describe();
     $("modal").showModal();

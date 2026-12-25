@@ -67,6 +67,7 @@ const casesLive=(()=>{
       st=await window.account19.cases.state()
       document.body.classList.add('live19')
       stars(st.stars)
+      window.account19.scansBadge(st.scans)
     },
     rules:()=>st.rules,
     initial(cap){
@@ -82,6 +83,7 @@ const casesLive=(()=>{
       const r=await window.account19.cases.open(st.rules_version)
       st.scans=r.scans;st.stars=r.stars
       stars(r.stars)
+      window.account19.scansBadge(r.scans)
       // Подсказки после того, как капсула раскроется на экране.
       const chip=r.prize?.code?.startsWith('implant_')
       if(r.chip_bonus)setTimeout(()=>toast('Имплант не отпустил с пустыми руками: +'+r.chip_bonus+'★'),3500)
@@ -340,7 +342,7 @@ function tone(boot=false,sample=''){
  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(type==='snd_modem'?.012:.045,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+(boot?.78:.19));a.connect(v);v.connect(context.destination);a.start(t);a.stop(t+1)})
  }catch{}
 }
-function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(delay);delay=setTimeout(()=>$('toast').hidden=true,2100)}
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(delay);delay=setTimeout(()=>$('toast').hidden=true,Math.max(2100,s.length*65))}
 function time(){let t=new Date(Date.now()+8*3600000).toISOString();$('time').textContent=t.slice(11,16);stamp=t.slice(8,10)+'.'+t.slice(5,7)}
 time();setInterval(time,5000)
 function shortcut(k){let [label,img]=icons[k];return '<button class="short" data-open="'+k+'"><img src="'+img+'" alt=""><span>'+label+'</span></button>'}
@@ -1099,12 +1101,14 @@ function fileItems(k){
   return Object.entries(implants).map(([id,title],i)=>({id:'implant_'+id,title,k,qty:have(id),legend:i>5}))
    .concat(Object.entries(upgradedChips).filter(([id])=>have(id)).map(([id,title])=>({id:'implant_'+id,title,k,qty:have(id),upgraded:true})))
  }
- if(k==='coupons')return [{id:'walk',title:'+30 минут свободы',k,qty:(shop?.bag?.walk||0)+(capsule.items.walk||0)}]
+ if(k==='coupons')return [{id:'walk',title:'+30 минут свободы',k,qty:coupons19()}]
  let items=Object.values(catalog).filter(a=>a.slot===k&&(a.price>0||a.kind==='award')).map(a=>({k,award:a.kind==='award',id:a.code,title:a.name_ru.replace('Звуки ','').replace(/[«»]/g,''),qty:shop?.bag?.[a.code]||0,price:a.price,cn:a.note_ru}))
  if(k==='wallpaper')items.unshift(...baseNames.map((title,n)=>({id:'base'+n,k,title,qty:1,base:n})))
  return items
 }
 function findFile(id){for(let k of Object.keys(folders)){let a=fileItems(k).find(x=>x.id===id);if(a)return a}}
+// В поездке сервер отдаёт все купоны сразу: и купленные, и из капсул. Складывать второй раз нельзя.
+function coupons19(){return (shop?.bag?.walk||0)+(shopLive.active()?0:capsule.items.walk||0)}
 function equipped15(a){if(a.k==='chips')return chipsLive.worn(a.id)
  return a.base!=null?!equip().wallpaper&&a.base===cfg.base:equip()[a.k]===a.id}
 function state15(a){return equipped15(a)?(a.k==='chips'?'Вставлен':'Применено'):a.k==='discs'?(a.g.play?'Демо':'Обзор'):a.k==='chips'?(chipsLive.worn(a.id)?'Вставлен':a.qty?'В коллекции × '+a.qty:a.legend?'Легендарный':'Редкий'):a.k==='coupons'?'Получено × '+a.qty:a.base!=null?'Системные':a.award?'Награда':a.qty?'Куплено':a.price+' ★'}
@@ -1185,7 +1189,7 @@ function detail15(a){
   else if(chipsLive.locked(a.legend))msg+='<br>Сегодня имплант уже меняли. Другой — завтра.'
   else if(chipsLive.text(a.id)){act='wear';text=askChip===a.id?'Точно вставить':'Вставить';if(askChip===a.id)msg+='<br>Поменять можно будет только завтра.'}
  }else if(k==='coupons'){
-  msg='Из магазина — '+(shop?.bag?.walk||0)+', из капсул — '+(capsule.items.walk||0)+'. В магазине — один в день. В поездке купон погашает вожатый.'+(shopLive.active()?'':' В демо списания нет.')
+  msg='У тебя '+coupons19()+'. Покажи вожатому, когда хочешь погулять: он погасит один купон. В магазине — не больше одного в день.'
   act='mart';text='В магазин · 120 ★'
  }else{
   msg=a.base===3?'Освещение, погоду и цвет панелей можно менять в «Системе».':a.base!=null?'Стандартный фон рабочего стола.':a.cn.replace(/^.*?: /,'').replace(/^./,s=>s.toUpperCase())
