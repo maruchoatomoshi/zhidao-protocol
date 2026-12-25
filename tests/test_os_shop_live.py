@@ -121,6 +121,13 @@ class OsShopLiveTests(unittest.TestCase):
         for needle in ("board(){return api('seasons/'+this.sid()+'/rep/board')}", "data-open=\"rating\""):
             self.assertIn(needle, account)
 
+    def test_bought_wallpaper_is_worn_from_login_and_kept_by_the_studio(self):
+        signed, account = self.read("signed.js"), self.read("account.js")
+        self.assertIn("window.dressUp19?.()", account)
+        for needle in ("if(draft17&&isLive(scene)){", "Object.assign(cfg,settings,bought?{}:{base:3})",
+                       "if(!bought&&shop?.equipped)", "shopLive.wear('wallpaper',null)", "Вернуть Живую бухту", "data-card19"):
+            self.assertIn(needle, signed)
+
     def test_no_demo_leaks_into_a_real_trip(self):
         """Ни завершённый сезон, ни вожатый-«Игрок», ни погода не показывают выдуманного."""
         signed, account = self.read("signed.js"), self.read("account.js")

@@ -726,6 +726,7 @@ window.account19 = (() => {
       await loadTrip(key)
       if(key!==revision)return
       await wallet()
+      window.dressUp19?.()
     }catch(e){
       if(key!==revision)return
       if(e.status===401)return reset('Сессия завершилась.')
@@ -743,7 +744,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=3d9a3e19'
+      script.src='signed.js?v=e85a3c3f'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)

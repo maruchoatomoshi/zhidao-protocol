@@ -285,6 +285,11 @@ const shopLive=(()=>{
   }
 })()
 window.shopLive=shopLive
+// Надетые обои, рамка и звук приходят с сервера сразу после входа, а не с первого захода в магазин.
+window.dressUp19=()=>{
+  if(shopLive.active())return
+  shopLive.sync().then(ok=>{if(ok&&!game&&!draft17)update()},()=>{})
+}
 window.casesLive=casesLive
 window.shopStore={
  getItem(){return JSON.stringify(shopLive.active()?view19(shop):shop)},
@@ -2290,6 +2295,7 @@ function makeBay17(canvas,thumb=false){
  }
  return (ratio,hour,weather,t)=>{
   const id=[ratio,hour,weather].join(':')
+  if(canvas.width!==w)key=''                 // холст занимали живые обои
   if(id!==key){
    if(!key||w!==Math.round(h*ratio)){
     h=canvas.height=thumb?Math.min(canvas.height,480):Math.round(Math.min(1480,1200/ratio))
@@ -2376,8 +2382,10 @@ const minute17=()=>{
 const isNight17=()=>minute17()<336||minute17()>=1160
 const time17=m=>pad(Math.floor(m/60))+':'+pad(m%60)
 const sym17=n=>'<span class="symbol17 type'+n+'"><i></i><b></b><u></u></span>'
+const wallName17=()=>isLive(equip().wallpaper)?catalog[equip().wallpaper]?.name_ru||'Живые обои':'Живая бухта'
 function studioLink17(){
- return '<button class="open17" data-climate="open"><span>Живая бухта<small>'+(!equip().wallpaper&&cfg.base===3?'На рабочем столе':'Живые обои')+' · '+themes17[cfg.theme||0]+'</small></span><i>Настроить ›</i></button>'
+ const own=isLive(equip().wallpaper)
+ return '<button class="open17'+(own?' own19':'')+'" data-climate="open">'+(own?'<canvas data-card19 width="360" height="110"></canvas>':'')+'<span>'+wallName17()+'<small>'+(isLive(equip().wallpaper)||(!equip().wallpaper&&cfg.base===3)?'На рабочем столе':'Живые обои')+' · '+themes17[cfg.theme||0]+'</small></span><i>Настроить ›</i></button>'+(own?'<button class="line bezel" data-open="base3">Вернуть Живую бухту<span>›</span></button>':'')
 }
 function syncClimate17(){
  const d=draft17||cfg,show=!!draft17||(!scene&&cfg.base===3)
@@ -2400,7 +2408,7 @@ function open17(){
  let box=$('studio17')
  box.innerHTML=`
  <div id="look17">
- <div class="top17 glass"><b>Живая бухта</b><span>海南　/　陵水</span>
+ <div class="top17 glass"><b>${wallName17()}</b><span>海南　/　陵水</span>
  <button data-climate="zoom" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button></div>
  <button id="enlarge17" data-climate="zoom" aria-label="Посмотреть обои на весь экран"></button>
  <div class="foot17"><button id="return17" class="glass" data-climate="zoom">‹　Назад</button><button id="film17" class="glass" data-climate="film">▶　Сутки за 12 с</button></div></div>
@@ -2483,8 +2491,9 @@ function zoom17(){
 function exit17(apply){
  if(apply){
   const {weather:chosen,pick,...settings}=draft17
-  weather=chosen;sky18=pick;save('sky18',pick);Object.assign(cfg,settings,{base:3});save('prefs',cfg)
-  if(shop?.equipped){delete shop.equipped.wallpaper;save('shop',shop)}
+  const bought=isLive(equip().wallpaper)          // купленные обои остаются на столе
+  weather=chosen;sky18=pick;save('sky18',pick);Object.assign(cfg,settings,bought?{}:{base:3});save('prefs',cfg)
+  if(!bought&&shop?.equipped){delete shop.equipped.wallpaper;save('shop',shop)}
   if(page)hide()
  }
  stop17();size17.disconnect();$('bay17').removeAttribute('style');draft17=null;$('device').classList.remove('editing17','full17')
@@ -2914,7 +2923,7 @@ function openPanel(k){
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
  if(k==='fold'){fold=!fold;hide();update();return}
  if(k==='boot'){hide();boot();return}
- if(k.startsWith('base')){cfg.base=+k.at(-1);save('prefs',cfg);if(shop){delete shop.equipped.wallpaper;save('shop',shop)}hide();update();return}
+ if(k.startsWith('base')){cfg.base=+k.at(-1);save('prefs',cfg);if(shopLive.active()&&shop?.equipped.wallpaper)shopLive.wear('wallpaper',null);else if(shop){delete shop.equipped.wallpaper;save('shop',shop)}hide();update();return}
  if(apps[k]||k==='stock'||k==='album'){launch(k);return}
  if(page===k){hide();return}
  if(k==='day'||k==='inbox'||k==='lounge')dismissPop()
@@ -2926,7 +2935,7 @@ function openPanel(k){
  if(page==='inbox')chat=''
  if(page==='day'){sheetDay=0;detail=-1}
  minimized=minimized.filter(id=>id!==k);page=k
- $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
+ $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;for(const c of $('content').querySelectorAll('[data-card19]'))liveWall(c,equip().wallpaper,6);$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
  if(k==='profile')passportUI.loadPass()
  if(k==='day')window.account19?.paintDeparture?.()
  if(k==='together')window.togetherHints19($('content').querySelector('.together19'))
@@ -3036,6 +3045,12 @@ function paint(t=0,tile=null){
  if(motion)raf=requestAnimationFrame(paint)
  if(t&&t-last<49)return
  last=t
+ if(draft17&&isLive(scene)){                       // студия показывает то, что стоит на столе
+   const b=$('bay17'),W=360,H=Math.round(W*b.clientHeight/Math.max(1,b.clientWidth))
+   if(b.width!==W||b.height!==H){b.width=W;b.height=H}
+   liveWall(b,scene,motion?(t||performance.now())*.001:6)
+   return
+ }
  if(draft17||(!scene&&base===3)){
    const layer=$('bay17')
    draw17(layer.clientWidth/Math.max(1,layer.clientHeight),minute17()/60,draft17?.weather??weather,motion?(t||performance.now())*.001:0)

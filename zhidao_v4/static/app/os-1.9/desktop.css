@@ -829,7 +829,8 @@ button:is(:hover,:focus-visible) .flap15{transform:skew(-14deg,-3deg) rotateX(-1
 #panel17{flex:none;display:flex;flex-direction:column;max-height:min(65%,calc(449px + var(--bot)));border-radius:23px 23px 0 0;overflow:hidden;padding:4px 0 0;background:var(--edge);box-shadow:0 -1px 1px #001c37,0 -5px 16px #01163673}
 #controls17{border-radius:21px 21px 0 0;overflow:auto;background:radial-gradient(ellipse at 32% -30%,var(--mid17),transparent 70%),repeating-linear-gradient(#ffffff04 0 1px,transparent 1px 3px),var(--ink17);padding:10px 17px 4px}
 .meter17,.label17,.motion17,.end17,.wx17,.palette17,.times17{display:flex;align-items:center;justify-content:space-between;gap:7px}
-.label17{font:600 18px cond;margin:9px 0 6px}.label17 .switch17{margin-left:auto}.src17{margin-top:5px;font:12px pt;color:var(--aqua);text-align:center}.label17 small{font:13px pt,cn;letter-spacing:1px;color:var(--aqua)}
+.label17{font:600 18px cond;margin:9px 0 6px}.label17 .switch17{margin-left:auto}.open17.own19{position:relative;overflow:hidden;background:#021633}.open17.own19 canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.75}.open17.own19 span,.open17.own19 i{position:relative}
+.liveWall19 #bay17{image-rendering:pixelated}.src17{margin-top:5px;font:12px pt;color:var(--aqua);text-align:center}.label17 small{font:13px pt,cn;letter-spacing:1px;color:var(--aqua)}
 .meter17{height:39px;font:600 19px cond}.meter17 strong{font:600 27px cond;letter-spacing:.5px;margin-right:auto;font-variant-numeric:tabular-nums;color:#fff4ab}
 .switch17{display:flex;min-height:38px;align-items:center;font:15px pt;gap:6px}
 .switch17 i{display:block;width:40px;height:23px;background:#011025b0;border-radius:19px;padding:2px;border:1px solid #c2edff85;box-shadow:0 1px 1px #fff4,inset 0 2px 3px #011430a8}
