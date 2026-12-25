@@ -442,14 +442,14 @@ window.mountTogether19 = (() => {
       }
     }
 
-    let test
+    let test, warned=false
     async function antivirus(){
       stop()
       const s=await api('virus')
       if(!alive())return
       wallet(s)
       infection(s)
-      if(!s.infected)test=null
+      if(!s.infected){test=null;warned=false}
       const badge=s.infected?node('span','','!'):image('../assets/icons/desktop-shield.svg')
       badge.className=s.infected?'infection19':'shield19'
       badge.setAttribute('aria-hidden','true')
@@ -471,6 +471,7 @@ window.mountTogether19 = (() => {
         }
       }
       if(s.infected){
+        if(!warned){warned=true;window.Sound19?.play('critical')}
         status.append(remaining,small('Это игровой эффект внутри ZHIDAO.'))
         if(!test)details.append(button('Бесплатный тест',()=>run(async()=>{
           window.Sound19?.play('scanning')
@@ -586,6 +587,7 @@ window.mountTogether19 = (() => {
     }
 
     function readFile(f){
+      window.Sound19?.play('document')
       const close=button('Закрыть',()=>dialog.close())
       dialog.replaceChildren(close,title(f.title))
       if(f.sender)dialog.append(small('От: '+f.sender))

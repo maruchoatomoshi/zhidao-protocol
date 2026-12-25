@@ -445,7 +445,9 @@ window.account19 = (() => {
     else showDeparture()
   }
   function setTrip(value){
+    const unlocked=closed()&&value?.status==='active'&&trip.id!=null&&trip.id===value.id
     trip=value
+    if(unlocked)window.Sound19?.play('unlock')
     markClosed()
     el('weather17').hidden=trip?.status==='draft'||(!next.hidden&&!window.liveWeather19)
     if(!trip)departure.close()
@@ -608,7 +610,7 @@ window.account19 = (() => {
     box.dataset.set19=want?'staff':'student'
     document.documentElement.dataset.desk19=want?'staff':'student'
     if(!want){
-      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=0d70d81297 и был пустым.
+      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=1a711c1052 и был пустым.
       if(was)box.innerHTML=window.account19.shortcuts()
       return
     }
@@ -662,6 +664,10 @@ window.account19 = (() => {
       }
       box.querySelector('b').textContent=badge.title_ru
       box.querySelector('small').textContent=badge.text_ru
+      if(pass.open && box.dataset.soundSeason!==String(sid)){
+        box.dataset.soundSeason=String(sid)
+        window.Sound19?.play('access')
+      }
       box.hidden=false
     }catch(e){}
   }
@@ -760,7 +766,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=0d70d81297'
+      script.src='signed.js?v=1a711c1052'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -813,10 +819,11 @@ window.account19 = (() => {
   el('max19').onclick=()=>login('max')
   el('other19').onclick=()=>screen('local')
   el('close19').onclick=()=>pass.close()
-  el('refresh19').onclick=()=>refresh()
+  el('refresh19').onclick=()=>{window.Sound19?.play('update');return refresh()}
   picker.onchange=wallet
   el('logout19').onclick=async()=>{
     el('logout19').disabled=true
+    window.Sound19?.play('logout')
     try{
       const token=document.cookie.split('; ').find(x=>x.startsWith('zhidao_v4_csrf='))?.split('=')[1]
       if(!token)throw Error('csrf')
@@ -824,6 +831,7 @@ window.account19 = (() => {
       reset()
     }catch(e){
       if(e.status===401)return reset()
+      window.Sound19?.play('error')
       message('problem19','Не удалось выйти. Проверь связь и повтори.')
     }finally{el('logout19').disabled=false}
   }

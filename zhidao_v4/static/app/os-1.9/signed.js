@@ -358,7 +358,7 @@ function view19(x){const keep=o=>Object.fromEntries(Object.entries(o||{}).filter
 function equip(){return shop?.equipped||{}}
 function tone(boot=false,sample=''){
  if(!cfg.sound||mix19&&!mix19.volume('system'))return
- if(mix19&&!sample&&!equip().sounds)return play19(boot?'notify':'confirm')
+ if(mix19&&!sample&&!equip().sounds)return play19(boot?'notify':mix19.accent())
  try{context??=new AudioContext();context.resume()
  let type=sample||equip().sounds||'snd_crystal',now=context.currentTime
  let seq=boot?[392,587.33,659.25,880,1174.66]:type==='snd_modem'?[1100,760]:type==='snd_arcade'?[523,784]:type==='snd_flute'?[587,880]:type==='snd_chime'?[1568,2093]:type==='snd_finale'?[523,1047]:type==='snd_xiaozhi'?[880,1320,1760]:[740,1108]
@@ -506,7 +506,9 @@ function showGallery(){
  const token=n;busy=true;showGallery()
  try{const result=await account19.wear(i,state)
  if(token!==n)return
- info.cards=result;trial=null;front();$('passNote').textContent='Обложка сохранена на этом устройстве'}
+ info.cards=result;trial=null;
+ if(page==='profile')play19(({3:'epic',6:'exclusive'})[rarity[i]]||'confirm')
+ front();$('passNote').textContent='Обложка сохранена на этом устройстве'}
  catch{if(token===n)$('passNote').textContent='Не удалось сохранить обложку'}
  finally{if(token===n){busy=false;showGallery()}}
  }
@@ -525,6 +527,7 @@ function showGallery(){
  tile.onclick=()=>{if(busy)return;trial=k;if(flipped)flip();front();showGallery();$('content').scrollTop=0}
  })
 }
+let lastProgress
 async function loadPass(){
  const token=++n
  if(!$('looks'))return
@@ -548,6 +551,11 @@ async function loadPass(){
  const model=await account19.snapshot(rules)
  if(token!==n||!note.isConnected||page!=='profile')return
  info=model;front();reverse();note.textContent=model.note||''
+ if(model.cards?.key && model.cards.count!=null){
+  const current={key:model.cards.key,level:level()}
+  if(lastProgress?.key===current.key && current.level>lastProgress.level)play19('level')
+  lastProgress=current
+ }
  }catch{if(token===n)note.textContent='Данные сезона недоступны'}
 }
 window.addEventListener('passport-refresh',()=>{if(page==='profile'&&account19.identity().season)loadPass()})
@@ -570,7 +578,7 @@ function passView(){
 
 }
 function flip(){
- flipped=!flipped;if(flipped)passportUI.reverse()
+ flipped=!flipped;play19('spin');if(flipped)passportUI.reverse()
  const pass=$('pass')
  pass.classList.toggle('turned',flipped);pass.setAttribute('aria-pressed',flipped)
  q('.face-a').setAttribute('aria-hidden',flipped);q('.face-b').setAttribute('aria-hidden',!flipped)
@@ -1271,7 +1279,7 @@ function filesClick(e){
  if(k==='wear'&&a){
   if(askChip!==a.id){askChip=a.id;refresh15(y);return true}
   askChip=''
-  chipsLive.wear(a.id).then(()=>{update();if(page==='files')refresh15(y);toast('Вставлен · '+a.title)},e=>toast(e.message))
+  chipsLive.wear(a.id).then(()=>{update();if(page==='files'){refresh15(y);play19(a.upgraded?'upgrade':'module')}toast('Вставлен · '+a.title)},e=>toast(e.message))
   return true
  }
  askChip=''
@@ -1904,6 +1912,8 @@ function openLiveFrame(title,go,homeLabel,disc){
    if(key==='market'&&name==='turn')return
    // Only common transitions. No private target, role, elimination or result.
    if(key==='agent')return
+   // One public lobby -> running cue for every player. Never inspect a role or title.
+   if(key==='sabotage'&&name==='start'){play19('role');return}
    if(key==='sabotage'||key==='table'){
     if(!['start','win','lose','stamp','stamp-hard','tick','meeting'].includes(name))return
     if(name==='win'||name==='lose')name='finish'

@@ -31,3 +31,40 @@ class Sound19Tests(unittest.TestCase):
         self.assertNotIn("sound19.js", (OS.parent / "index.html").read_text())
         for key in ("boot", "prism", "dawn"):
             self.assertIn(key, BANK)
+
+    def test_hidden_roles_share_public_cues(self):
+        import shutil
+        import subprocess
+        if not shutil.which("node"):
+            self.skipTest("Node.js required")
+        code = (OS / "signed.js").read_text()
+        bridge = code.split("w.osSoundCue19=", 1)[1].split("w.addEventListener(", 1)[0]
+        subprocess.run(["node", "-e", """
+            const assert=require('node:assert/strict')
+            const out=[], f={isConnected:true}, game='live', play19=id=>out.push(id)
+            const cue=""" + bridge + """
+            for (const key of ['sabotage','table']) {
+              for (const event of ['win','lose','alert','turn','buy']) cue(event,key)
+            }
+            cue('start','sabotage')
+            cue('start','agent')
+            f.isConnected=false
+            cue('start','sabotage')
+            assert.deepEqual(out,['finish','finish','finish','finish','role'])
+        """], check=True)
+
+    def test_lab_catalog(self):
+        js = (OS / "sound-lab.js").read_text()
+        notes = json.loads(js.splitlines()[0].split("=", 1)[1].rstrip(";"))
+        self.assertEqual(set(notes), {k for k, v in BANK.items() if v[4] not in {"dark", "themes"}})
+        for key, note in notes.items():
+            path = BANK[key][0].split("?")[0]
+            self.assertIn(path, note)
+            self.assertIn(str((OS / path).stat().st_size), note)
+
+    def test_zero_choice_has_no_answer_specific_sound(self):
+        code = (OS.parent / "zero-os.js").read_text()
+        choices = code.split("const choices = () => {", 1)[1].split("const end =", 1)[0]
+        self.assertIn("!current.closed && current.my_option == null", choices)
+        self.assertEqual(code.count("onceSound('duel')"), 1)
+        self.assertNotIn("duel", (OS / "sound-lab.js").read_text())

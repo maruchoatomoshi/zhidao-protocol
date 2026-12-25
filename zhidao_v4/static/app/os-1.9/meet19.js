@@ -135,7 +135,7 @@ window.mountMeet19 = function (host, api, tone) {
         const status = await request('meet/offer/'+code)
         return status.state==='met' ? {done:status} : status.state==='expired' ? {expired:true} : null
       },
-      accept: code => request('meet/accept', {code}),
+      accept: code => {window.Sound19?.play('scan');return request('meet/accept', {code})},
       done: result => { if (live()) met(result) }
     })
   }

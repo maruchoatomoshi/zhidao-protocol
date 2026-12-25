@@ -522,6 +522,7 @@
     };
 
     const choices = () => {
+      if (current.code === 'd15_stand' && !current.closed && current.my_option == null) onceSound('duel');
       const box = h("div", "zx-choices");
       current.options.forEach((o, k) => { const c = chip(current, o, k); box.append(c); });
       wrap.append(box);

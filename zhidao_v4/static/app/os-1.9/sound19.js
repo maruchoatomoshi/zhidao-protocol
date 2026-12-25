@@ -185,6 +185,14 @@
  }
  const labels={master:'Общая громкость',system:'Система',game:'Игровые эффекты',music:'Музыка',air:'Атмосфера',voice:'Голосовые сообщения'}
  const samples={master:'confirm',system:'login',game:'win',music:'asya',air:'shore',voice:'say2'}
+ const accentKey=storage+'.accent'
+ function accent(){
+  try{
+   const id=localStorage.getItem(accentKey)
+   if(id==='jade'||id==='halo')return id
+  }catch{}
+  return 'confirm'
+ }
  const landscapeKey=storage+'.landscape'
  function landscape(){
   try{
@@ -196,11 +204,19 @@
  function controls(){
   return '<details class="mix19"><summary>Звук</summary><button data-mix="mute">'+(prefs.muted?'Включить звук':'Выключить звук')+'</button>'+
   Object.keys(labels).map(k=>'<label>'+labels[k]+' <output>'+prefs[k]+'%</output><input type="range" min="0" max="100" data-volume="'+k+'" value="'+prefs[k]+'"></label><button data-mix="'+k+'" aria-label="Прослушать · '+labels[k]+'">▶</button>').join('')+
+  '<label>Сигнал подтверждения<select data-accent>'+['confirm','jade','halo'].map(id=>'<option value="'+id+'" '+(id===accent()?'selected':'')+'>'+bank[id][5]+'</option>').join('')+'</select></label>'+
   '<label>Атмосфера в окнах системы<select data-landscape><option value="">Без фона</option>'+
   Object.keys(bank).filter(k=>bank[k][3]==='air').map(k=>'<option value="'+k+'" '+(landscape()===k?'selected':'')+'>'+bank[k][5]+'</option>').join('')+
   '</select></label><button data-mix="reset">Сбросить настройки</button><label>Заставка · канал музыки<select data-boot-theme>'+['boot','dawn','prism'].map(id=>'<option value="'+id+'" '+(theme()===id?'selected':'')+'>'+bank[id][5]+'</option>').join('')+'</select></label><small role="status"></small></details>'
  }
  document.addEventListener('change',e=>{
+  if(e.target.matches('[data-accent]')){
+   const id=e.target.value
+   if(!['confirm','jade','halo'].includes(id))return
+   try{localStorage.setItem(accentKey,id)}catch{}
+   unlock()
+   play(id)
+  }
   if(e.target.matches('[data-landscape]')){
    try{localStorage.setItem(landscapeKey,e.target.value)}catch{}
    unlock()
@@ -225,7 +241,7 @@
   const k=b.dataset.mix
   if(k==='mute'||k==='reset'){
    if(k==='reset'){
-    try{localStorage.removeItem(landscapeKey);localStorage.removeItem(themeKey)}catch{}
+    try{localStorage.removeItem(accentKey);localStorage.removeItem(landscapeKey);localStorage.removeItem(themeKey)}catch{}
     scene()
    }
    change(k==='reset'?defaults:{muted:!prefs.muted})
@@ -264,5 +280,5 @@
   const row=bank[key]
   if(row&&ctx&&volume(row[3])&&!document.hidden)load(row[0]).catch(()=>{})
  }
- window.Sound19={landscape,frame,warm,stopChannel,muted:()=>prefs.muted,mute:muted=>change({muted}),play,stop,scene,unlock,media,volume,background,controls,speak,enabled:()=>!!volume('manual')}
+ window.Sound19={accent,landscape,frame,warm,stopChannel,muted:()=>prefs.muted,mute:muted=>change({muted}),play,stop,scene,unlock,media,volume,background,controls,speak,enabled:()=>!!volume('manual')}
 })();

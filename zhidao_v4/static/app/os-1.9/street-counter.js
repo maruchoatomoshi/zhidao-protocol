@@ -96,7 +96,8 @@ window.StreetCounter19=(()=>{
     pos=(n+items.length)%items.length
     if(inspect){inspect=false;drawScene()}
     else dispose?.select?.(item().code)
-    sound('select');update()
+    const selected=item()
+    sound(!own(selected)&&selected.remaining&&state.stars<selected.price?'poor':'select');update()
    }
    function toggle(){
     if(!idle()&&phase!=='got')return
