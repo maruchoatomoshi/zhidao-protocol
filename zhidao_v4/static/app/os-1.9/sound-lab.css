@@ -1,0 +1,19 @@
+.mix19,.lab19{font:500 14px/1.4 system-ui,sans-serif;color:#0a4166}
+.mix19{margin:10px 0;padding:8px 12px;background:linear-gradient(#fff,#dcf2fc);border:1px solid #8fb8d3;border-radius:16px;text-align:left}
+.mix19 summary{cursor:pointer;font-weight:700;padding:6px}
+.mix19 label{display:inline-block;width:calc(100% - 52px);margin-top:10px;font-size:12px}
+.mix19 output{float:right;color:#21597e}
+.mix19 input{display:block;width:95%;height:30px;margin:0;accent-color:#007fba}
+.mix19 a,.mix19 button,.lab19 button{display:inline-block;cursor:pointer;border:1px solid #8cb8d1;border-radius:12px;padding:8px;color:#063960;background:linear-gradient(white,#ceecff);font:600 13px system-ui;min-width:40px;min-height:40px;box-sizing:border-box;text-align:center;margin:3px 2px;vertical-align:bottom}
+.mix19 small{display:block}
+.lab19{margin:0;background:linear-gradient(#82d2ef,#e5f9ff 380px) fixed}
+.lab19 main{max-width:820px;margin:auto;padding:16px}
+.lab19 header{position:sticky;top:0;background:#e9fafff7;border-radius:16px;padding:10px;box-shadow:0 4px 12px #034b721c}
+.lab19 h1{letter-spacing:-1px;font-size:30px;margin:6px 0}
+.lab19 h2{font-size:18px;margin-top:24px}
+.lab19 section{display:grid;grid-template-columns:repeat(auto-fill,minmax(139px,1fr));gap:5px}
+.lab19 section button{text-align:left;box-shadow:inset 0 1px white;overflow-wrap:anywhere}
+.lab19 button[aria-pressed=true]{background:#086793;color:white}
+.lab19 small{display:block;font-weight:400;margin-top:3px}
+.lab19 input[type=search]{width:100%;font:inherit;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #80b7d0}
+.lab19 [hidden]{display:none}

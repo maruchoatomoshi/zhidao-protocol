@@ -115,6 +115,7 @@ window.account19 = (() => {
   document.body.append(daily)
   let dailySerial=0
   function closeDaily(){
+    window.Sound19?.stopChannel('voice')
     dailySerial++
     if(daily.open)daily.close()
     daily.replaceChildren()
@@ -154,6 +155,10 @@ window.account19 = (() => {
         if(data.account_id!==owner||data.season_id!==sid)return reset('Аккаунт изменился.')
         body.replaceChildren()
         const count=data.tasks.filter(t=>t.done).length
+        if(answer){
+          window.Sound19?.stopChannel('voice')
+          window.Sound19?.play(data.correct===false?'error':count===3?'achievement':'success')
+        }
         status.textContent=!data.tasks.length?'Сейчас доступны только собранные печати.':
           count===3?'Все три задания выполнены. Печать в коллекции!':
           data.correct===false?'Попробуй ещё раз. Прогресс сохранён.':
@@ -167,6 +172,8 @@ window.account19 = (() => {
           const box=medalNode(body,'article','')
           medalNode(box,'small',['01   Выбери перевод','02   Собери фразу по-китайски','03   Выбери ответ на реплику'][task])
           medalNode(box,'h3',t.prompt)
+          const utterance=window.Sound19?.speak(t.prompt)
+          if(utterance)dailyButton(box,'▶ Послушать',()=>window.Sound19.play(utterance))
           const send=choices=>request({day:data.day,lesson:data.lesson,task,choices})
           if(task===1){
             const line=medalNode(box,'output','Нажимай на слова по порядку')
@@ -530,6 +537,7 @@ window.account19 = (() => {
     }
   }
   function reset(note){
+    window.Sound19?.scene()
     closeDaily()
     dailyLink.hidden=true
     hideMedals()
@@ -600,7 +608,7 @@ window.account19 = (() => {
     box.dataset.set19=want?'staff':'student'
     document.documentElement.dataset.desk19=want?'staff':'student'
     if(!want){
-      // Значки участника рисуем заново: снимок стола снимался до signed.js и был пустым.
+      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=16fc63e154 и был пустым.
       if(was)box.innerHTML=window.account19.shortcuts()
       return
     }
@@ -752,7 +760,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=d6d513b0'
+      script.src='signed.js?v=16fc63e154'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -787,7 +795,9 @@ window.account19 = (() => {
         return screen('local','Браузер не сохранил сессию. Открой приложение в отдельной вкладке.')
       }
       await enter(me)
+      window.Sound19?.play('login')
     }catch(e){
+      window.Sound19?.play(e.status===403?'denied':'error')
       if(kind==='max'&&e.reason==='account_already_linked')return screen('pair','Аккаунт уже связан с другим MAX. Попроси вожатого снять прежнюю привязку.')
       if(kind==='max'&&e.status===409)return screen('pair',code?'Не удалось связать аккаунт. Проверь код или обратись к вожатому.':'')
       screen('local',kind==='max'&&e.status===401?'MAX не подтвердил вход. Открой приложение заново.':messages[e.status]||'Не удалось подключиться. Повтори вход.')

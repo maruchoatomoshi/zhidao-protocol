@@ -1,0 +1,150 @@
+# ZHIDAO OS 1.9 · Sound Protocol
+База adce0fc0d6f06daf35c1a029fdd34d072952f32a. Каталог zhidao_v4/static/app/os-1.9/.
+Восстановлены 141 фрагмент из автономного ZHIDAO-1.9-Sound-Lab.html, 12 MP3. Размер указан для общего файла в байтах. Исходные промпты в экспорте отсутствуют. Повторные тестовые варианты открытия и закрытия не включены. Jade Tide, Dawn Halo и Prism Lift сохранены.
+Музыка и атмосфера по умолчанию выключены. Включение через Система → Звук. В лаборатории предпрослушивание использует общий уровень. Сюжетные эффекты и темы скрыты из сетевого каталога. Файлы статические и не содержат сценарных реплик. Диалоги персонажей не передаются в речевой канал. Отдельный голос Сяочжи не подтверждён. Восстановлена учебная речь.
+Точка подключения обозначает вызов в коде, не подтверждает прохождение сценария. Файлы game-shell.js, cosmetics.js, zero-bridge.js и zero-os.js находятся уровнем выше.
+На этой базе прошли 20 тестов (test_os19_campus_hero, test_os19_games_before_trip, test_zero_ui, test_sound19) и node --check. Проверка исходных MP3 декодированием, максимум −3,82 dBFS. Фильтр высоких частот и компрессор в общем выходе. Повторить python -m unittest discover -s tests -p 'test_sound19.py'. Проверки на физических телефонах, слуховая приёмка, длинный профиль памяти и полный прогон кампании остаются открытыми.
+
+| ID | MP3 | Байт | Старт, с | Длина, с | Канал | Подключение |
+|---|---|---:|---:|---:|---|---|
+| login | audio19/system.mp3 | 159596 | 0.0 | 1.452208 | system | account.js · вход / задание |
+| logout | audio19/system.mp3 | 159596 | 1.552208 | 1.484208 | system | Только Lab |
+| unlock | audio19/system.mp3 | 159596 | 3.136417 | 0.936813 | system | Только Lab |
+| open | audio19/system.mp3 | 159596 | 4.173229 | 0.33 | system | signed.js · окна, покупки, reward19 |
+| close | audio19/system.mp3 | 159596 | 4.603229 | 0.339979 | system | signed.js · окна, покупки, reward19 |
+| minimize | audio19/system.mp3 | 159596 | 5.043208 | 0.32 | system | signed.js · окна, покупки, reward19 |
+| confirm | audio19/system.mp3 | 159596 | 5.463208 | 0.32 | system | signed.js · окна, покупки, reward19 |
+| error | audio19/system.mp3 | 159596 | 5.883208 | 1.5 | system | account.js · вход / задание |
+| warning | audio19/system.mp3 | 159596 | 7.483208 | 0.580562 | system | Только Lab |
+| denied | audio19/system.mp3 | 159596 | 8.163771 | 1.5 | system | account.js · вход / задание |
+| notify | audio19/system.mp3 | 159596 | 9.763771 | 0.520083 | system | signed.js · окна, покупки, reward19 |
+| announce | audio19/system.mp3 | 159596 | 10.383854 | 1.477271 | system | Только Lab |
+| update | audio19/system.mp3 | 159596 | 11.961125 | 1.370958 | system | Только Lab |
+| restore | audio19/system.mp3 | 159596 | 13.432083 | 1.5 | system | zero-bridge.js · показ события |
+| wallpaper | audio19/system.mp3 | 159596 | 15.032083 | 1.5 | system | signed.js · выбор фона |
+| module | audio19/system.mp3 | 159596 | 16.632083 | 1.157 | system | Только Lab |
+| jade | audio19/system.mp3 | 159596 | 17.889083 | 0.804375 | system | Только Lab |
+| halo | audio19/system.mp3 | 159596 | 18.793458 | 1.0 | system | Только Lab |
+| star | audio19/rewards.mp3 | 184940 | 0.0 | 0.7 | game | gift19.js · получение |
+| stars | audio19/rewards.mp3 | 184940 | 0.8 | 1.781875 | game | gift19.js · получение |
+| spend | audio19/rewards.mp3 | 184940 | 2.681875 | 0.602833 | game | together19.js · ответ сервера |
+| buy | audio19/rewards.mp3 | 184940 | 3.384708 | 0.897312 | game | signed.js · окна, покупки, reward19 |
+| poor | audio19/rewards.mp3 | 184940 | 4.382021 | 1.997729 | game | Только Lab |
+| common | audio19/rewards.mp3 | 184940 | 6.47975 | 0.868208 | game | signed.js · окна, покупки, reward19 |
+| rare | audio19/rewards.mp3 | 184940 | 7.447958 | 2.0 | game | signed.js · окна, покупки, reward19 |
+| epic | audio19/rewards.mp3 | 184940 | 9.547958 | 2.0 | game | Только Lab |
+| legend | audio19/rewards.mp3 | 184940 | 11.647958 | 0.812729 | game | signed.js · окна, покупки, reward19 |
+| exclusive | audio19/rewards.mp3 | 184940 | 12.560688 | 1.998625 | game | Только Lab |
+| level | audio19/rewards.mp3 | 184940 | 14.659313 | 2.0 | game | Только Lab |
+| achievement | audio19/rewards.mp3 | 184940 | 16.759313 | 2.0 | game | account.js · вход / задание |
+| exchange | audio19/rewards.mp3 | 184940 | 18.859313 | 2.0 | game | together19.js · ответ сервера |
+| deal | audio19/rewards.mp3 | 184940 | 20.959312 | 2.0 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| shop | audio19/vending.mp3 | 85292 | 0.0 | 0.927292 | game | signed.js · street / game-open |
+| select | audio19/vending.mp3 | 85292 | 1.027292 | 0.25 | game | street-counter.js · выдача |
+| coin | audio19/vending.mp3 | 85292 | 1.377292 | 0.36 | game | street-model.js · animate |
+| accept | audio19/vending.mp3 | 85292 | 1.837292 | 0.241063 | game | street-model.js · animate |
+| button | audio19/vending.mp3 | 85292 | 2.178354 | 0.24 | game | street-counter.js · выдача |
+| motor | audio19/vending.mp3 | 85292 | 2.518354 | 0.43 | game | street-model.js · animate |
+| turn | audio19/vending.mp3 | 85292 | 3.048354 | 0.52 | game | street-model.js · animate |
+| drop | audio19/vending.mp3 | 85292 | 3.668354 | 0.38 | game | street-model.js · animate |
+| tray | audio19/vending.mp3 | 85292 | 4.148354 | 0.28 | game | street-counter.js · выдача |
+| item | audio19/vending.mp3 | 85292 | 4.528354 | 0.35 | game | street-counter.js · выдача |
+| jam | audio19/vending.mp3 | 85292 | 4.978354 | 1.5 | game | Только Lab |
+| refund | audio19/vending.mp3 | 85292 | 6.578354 | 1.329229 | game | Только Lab |
+| capsule | audio19/vending.mp3 | 85292 | 8.007583 | 1.326792 | game | Только Lab |
+| reveal | audio19/vending.mp3 | 85292 | 9.434375 | 1.067854 | game | signed.js · окна, покупки, reward19 |
+| spy | audio19/games.mp3 | 174188 | 0.0 | 1.325438 | game | signed.js · game-open |
+| cipher | audio19/games.mp3 | 174188 | 1.425437 | 0.847604 | game | signed.js · game-open |
+| fault | audio19/games.mp3 | 174188 | 2.373042 | 1.193917 | game | signed.js · game-open |
+| smuggle | audio19/games.mp3 | 174188 | 3.666958 | 1.477937 | game | signed.js · game-open |
+| royale | audio19/games.mp3 | 174188 | 5.244896 | 1.5 | game | signed.js · game-open |
+| mission | audio19/games.mp3 | 174188 | 6.844896 | 1.5 | game | signed.js · game-open |
+| lobby | audio19/games.mp3 | 174188 | 8.444896 | 1.5 | game | signed.js · game-open |
+| join | audio19/games.mp3 | 174188 | 10.044896 | 0.378125 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| start | audio19/games.mp3 | 174188 | 10.523021 | 0.563708 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| role | audio19/games.mp3 | 174188 | 11.186729 | 0.736437 | game | Только Lab |
+| round | audio19/games.mp3 | 174188 | 12.023167 | 1.5 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| vote | audio19/games.mp3 | 174188 | 13.623167 | 0.378125 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| tick | audio19/games.mp3 | 174188 | 14.101292 | 0.19 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| urgent | audio19/games.mp3 | 174188 | 14.391292 | 0.289979 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| success | audio19/games.mp3 | 174188 | 14.781271 | 1.5 | game | account.js · вход / задание |
+| win | audio19/games.mp3 | 174188 | 16.381271 | 1.5 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| loss | audio19/games.mp3 | 174188 | 17.981271 | 1.213146 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| finish | audio19/games.mp3 | 174188 | 19.294417 | 1.5 | game | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| invite | audio19/games.mp3 | 174188 | 20.894417 | 0.712229 | game | Только Lab |
+| pass | audio19/tools.mp3 | 214124 | 0.0 | 0.251042 | system | signed.js · окна, покупки, reward19 |
+| scan | audio19/tools.mp3 | 214124 | 0.351042 | 0.645354 | system | Только Lab |
+| verify | audio19/tools.mp3 | 214124 | 1.096396 | 1.5 | system | Только Lab |
+| identity | audio19/tools.mp3 | 214124 | 2.696396 | 1.5 | system | Только Lab |
+| access | audio19/tools.mp3 | 214124 | 4.296396 | 1.5 | system | Только Lab |
+| ring | audio19/tools.mp3 | 214124 | 5.896396 | 1.5 | system | zero-os.js · hubRingNode |
+| spin | audio19/tools.mp3 | 214124 | 7.496396 | 0.52 | system | Только Lab |
+| virus | audio19/tools.mp3 | 214124 | 8.116396 | 1.5 | system | together19.js · уведомление, обмен, диагностика, дневник |
+| scanning | audio19/tools.mp3 | 214124 | 9.716396 | 1.5 | system | together19.js · уведомление, обмен, диагностика, дневник |
+| threat | audio19/tools.mp3 | 214124 | 11.316396 | 1.5 | system | together19.js · уведомление, обмен, диагностика, дневник |
+| critical | audio19/tools.mp3 | 214124 | 12.916396 | 1.5 | system | Только Lab |
+| infection | audio19/tools.mp3 | 214124 | 14.516396 | 1.5 | system | together19.js · уведомление, обмен, диагностика, дневник |
+| clean | audio19/tools.mp3 | 214124 | 16.116396 | 1.5 | system | together19.js · ответ сервера |
+| craft | audio19/tools.mp3 | 214124 | 17.716396 | 0.899958 | system | together19.js · ответ сервера |
+| upgrade | audio19/tools.mp3 | 214124 | 18.716354 | 1.5 | system | Только Lab |
+| archive | audio19/tools.mp3 | 214124 | 20.316354 | 1.010396 | system | together19.js · ответ сервера |
+| document | audio19/tools.mp3 | 214124 | 21.42675 | 1.379375 | system | Только Lab |
+| grade | audio19/tools.mp3 | 214124 | 22.906125 | 1.043937 | system | together19.js · уведомление, обмен, диагностика, дневник |
+| meet | audio19/tools.mp3 | 214124 | 24.050062 | 0.95325 | system | meet19.js · отметка |
+| message | audio19/tools.mp3 | 214124 | 25.103313 | 1.5 | system | Только Lab |
+| blackout1 | audio19/dark.mp3 | 370700 | 0.0 | 2.311521 | system | zero-bridge.js · показ события |
+| blackout2 | audio19/dark.mp3 | 370700 | 2.411521 | 2.5 | system | zero-bridge.js · показ события |
+| blackout3 | audio19/dark.mp3 | 370700 | 5.011521 | 1.8145 | system | zero-bridge.js · показ события |
+| blackout4 | audio19/dark.mp3 | 370700 | 6.926021 | 1.489021 | system | zero-bridge.js · показ события |
+| ghost | audio19/dark.mp3 | 370700 | 8.515042 | 2.5 | system | zero-bridge.js · показ события |
+| glitch | audio19/dark.mp3 | 370700 | 11.115042 | 1.041667 | system | zero-bridge.js · показ события |
+| secret | audio19/dark.mp3 | 370700 | 12.256708 | 2.0 | system | Только Lab |
+| dossier | audio19/dark.mp3 | 370700 | 14.356708 | 1.585813 | system | zero-os.js · сцена / документ / ответ |
+| stamp | audio19/dark.mp3 | 370700 | 16.042521 | 0.419542 | system | game-shell.js / cosmetics.js → signed.js · osSoundCue19 |
+| agent | audio19/dark.mp3 | 370700 | 16.562062 | 2.319437 | system | Только Lab |
+| seal | audio19/dark.mp3 | 370700 | 18.9815 | 2.255396 | system | zero-os.js · сцена / документ / ответ |
+| decision | audio19/dark.mp3 | 370700 | 21.336896 | 1.5 | system | zero-os.js · сцена / документ / ответ |
+| duel | audio19/dark.mp3 | 370700 | 22.936896 | 2.581646 | system | Только Lab |
+| finale | audio19/dark.mp3 | 370700 | 25.618542 | 2.5 | system | zero-os.js · сцена / документ / ответ |
+| credits | audio19/dark.mp3 | 370700 | 28.218542 | 2.5 | system | Только Lab |
+| architect | audio19/themes.mp3 | 460700 | 0.0 | 7.0 | music | zero-os.js · сцена / документ / ответ |
+| mu | audio19/themes.mp3 | 460700 | 7.1 | 6.133563 | music | zero-os.js · сцена / документ / ответ |
+| asya | audio19/themes.mp3 | 460700 | 13.333562 | 6.952208 | music | zero-os.js · сцена / документ / ответ |
+| tianhao | audio19/themes.mp3 | 460700 | 20.385771 | 6.7785 | music | zero-os.js · сцена / документ / ответ |
+| zero | audio19/themes.mp3 | 460700 | 27.264271 | 5.479167 | music | zero-os.js · сцена / документ / ответ |
+| say0 | audio19/voice.mp3 | 478892 | 42.839271 | 2.024771 | voice | signed.js · expressions |
+| say1 | audio19/voice.mp3 | 478892 | 57.642083 | 2.052542 | voice | signed.js · expressions |
+| say2 | audio19/voice.mp3 | 478892 | 0.0 | 1.530938 | voice | signed.js · expressions |
+| say3 | audio19/voice.mp3 | 478892 | 51.403771 | 1.95475 | voice | signed.js · expressions |
+| say4 | audio19/voice.mp3 | 478892 | 55.570708 | 1.971375 | voice | signed.js · expressions |
+| say5 | audio19/voice.mp3 | 478892 | 53.458521 | 2.012188 | voice | signed.js · expressions |
+| morning | audio19/air0.mp3 | 533420 | 0.0 | 11.0 | air | Только Lab |
+| shore | audio19/air0.mp3 | 533420 | 11.1 | 11.0 | air | Только Lab |
+| city | audio19/air0.mp3 | 533420 | 22.2 | 11.0 | air | Только Lab |
+| night | audio19/air0.mp3 | 533420 | 33.3 | 11.0 | air | Только Lab |
+| rain | audio19/air1.mp3 | 400364 | 0.0 | 11.0 | air | Только Lab |
+| market | audio19/air1.mp3 | 400364 | 11.1 | 11.0 | air | signed.js · street / game-open |
+| campus | audio19/air1.mp3 | 400364 | 22.2 | 11.0 | air | signed.js · street / game-open |
+| cafe | audio19/air2.mp3 | 400364 | 0.0 | 11.0 | air | Только Lab |
+| garden | audio19/air2.mp3 | 400364 | 11.1 | 11.0 | air | Только Lab |
+| airport | audio19/air2.mp3 | 400364 | 22.2 | 11.0 | air | Только Lab |
+| boot | audio19/boot.mp3 | 299084 | 0.0 | 7.0 | music | sound19.js · ZhidaoIntroSound.session |
+| dawn | audio19/boot.mp3 | 299084 | 7.1 | 7.0 | music | sound19.js · ZhidaoIntroSound.session |
+| prism | audio19/boot.mp3 | 299084 | 14.2 | 7.0 | music | sound19.js · ZhidaoIntroSound.session |
+| learn0 | audio19/voice.mp3 | 478892 | 1.630937 | 2.871688 | voice | account.js · daily |
+| learn1 | audio19/voice.mp3 | 478892 | 4.602625 | 3.016458 | voice | account.js · daily |
+| learn2 | audio19/voice.mp3 | 478892 | 7.719083 | 2.863979 | voice | account.js · daily |
+| learn3 | audio19/voice.mp3 | 478892 | 10.683063 | 2.934438 | voice | account.js · daily |
+| learn5 | audio19/voice.mp3 | 478892 | 13.7175 | 2.927 | voice | account.js · daily |
+| learn6 | audio19/voice.mp3 | 478892 | 16.7445 | 2.898521 | voice | account.js · daily |
+| learn9 | audio19/voice.mp3 | 478892 | 19.743021 | 2.990354 | voice | account.js · daily |
+| learn10 | audio19/voice.mp3 | 478892 | 22.833375 | 2.868229 | voice | account.js · daily |
+| learn11 | audio19/voice.mp3 | 478892 | 25.801604 | 2.99975 | voice | account.js · daily |
+| learn12 | audio19/voice.mp3 | 478892 | 28.901354 | 2.940458 | voice | account.js · daily |
+| learn13 | audio19/voice.mp3 | 478892 | 31.941813 | 2.801875 | voice | account.js · daily |
+| learn14 | audio19/voice.mp3 | 478892 | 34.843688 | 2.823104 | voice | account.js · daily |
+| learn15 | audio19/voice.mp3 | 478892 | 37.766792 | 2.802146 | voice | account.js · daily |
+| learn16 | audio19/voice.mp3 | 478892 | 40.668937 | 2.070333 | voice | account.js · daily |
+| learn4 | audio19/voice.mp3 | 478892 | 44.964042 | 1.990771 | voice | account.js · daily |
+| learn7 | audio19/voice.mp3 | 478892 | 47.054812 | 2.124188 | voice | account.js · daily |
+| learn8 | audio19/voice.mp3 | 478892 | 49.279 | 2.024771 | voice | account.js · daily |

@@ -182,6 +182,7 @@ window.mountTogether19 = (() => {
         window.dispatchEvent(new Event('social19:cure'))
       },true),button('Закрыть',()=>pop.remove()))
       desk.append(pop)
+      window.Sound19?.play('virus')
     }
     alertTimer=setTimeout(warn,20000)
   }
@@ -331,6 +332,7 @@ window.mountTogether19 = (() => {
         }
       })
     }
+    const heardTrades=new Set()
     function showRoom(v){
       if(!alive())return
       stop()
@@ -386,9 +388,10 @@ window.mountTogether19 = (() => {
         const r=v.result
         if(r){
           wallet(r)
-          tone(true)
+          if(!heardTrades.has(v.code)){heardTrades.add(v.code);window.Sound19?.play('exchange')}
           box.append(node('p','success','Получено «'+r.got+'». Отдано «'+r.gave+'». Сбор −'+r.fee+' ★. Осталось '+r.stars+' ★.'))
           if(r.virus){
+            window.Sound19?.play(r.virus==='caught'?'infection':'threat')
             box.append(small(r.virus==='caught'?'Вы подхватили игровой вирус.':'Фаервол отбил вирус.'))
             window.dispatchEvent(new Event('zhidao:virus-check'))
           }
@@ -428,7 +431,7 @@ window.mountTogether19 = (() => {
             if(!alive())return
             b.disabled=true
             wallet(reward)
-            if(!reward.replayed)tone(true)
+            if(!reward.replayed)window.Sound19?.play('craft')
             say('Получено: '+reward.got.name_ru)
             await workshop(reward)
           })
@@ -470,6 +473,7 @@ window.mountTogether19 = (() => {
       if(s.infected){
         status.append(remaining,small('Это игровой эффект внутри ZHIDAO.'))
         if(!test)details.append(button('Бесплатный тест',()=>run(async()=>{
+          window.Sound19?.play('scanning')
           const {questions}=await api('virus/test',{})
           test={questions,picks:questions.map(()=>null)}
           drawTest()
@@ -491,7 +495,7 @@ window.mountTogether19 = (() => {
             if(!alive())return
             wallet(result)
             b.disabled=true
-            tone(true)
+            if(!result.replayed)window.Sound19?.play('spend')
             say(kind==='firewall'?'Фаервол включён.':'Вирус удалён.')
             await antivirus()
           })
@@ -519,7 +523,7 @@ window.mountTogether19 = (() => {
           try{answer=await api('virus/test/answer',{answers:picks})}
           finally{test=null;submit.disabled=true;await antivirus()}
           if(!alive())return
-          if(answer.cured)tone(true)
+          if(answer.cured)window.Sound19?.play('clean')
           say('Верно '+answer.correct+' из '+answer.size+'. '+(answer.cured?'Вирус удалён!':'Нужно '+answer.pass+'. Попробуйте снова.'))
         }),true,picks.includes(null))
         paper.replaceChildren(card(title('Переведите слова'),small('Нужно '+s.test.pass+' из '+s.test.size)))
@@ -547,6 +551,7 @@ window.mountTogether19 = (() => {
       const [r,mine]=await Promise.all([api('diary/rules'),api('diary/mine')])
       if(!alive())return
       const days=node('div','items')
+      if(mine.items.length)window.Sound19?.play('grade')
       const mineBox=card(line(title('Мои оценки'),label(mine.days_rated+' дн.')),days)
       if(!mine.items.length)mineBox.append(small('Оценок пока нет. Вожатый поставит их за бумажный дневник.'))
       for(const d of mine.items){
@@ -611,7 +616,7 @@ window.mountTogether19 = (() => {
               input.select()
               return
             }
-            tone(true)
+            window.Sound19?.play('archive')
             if(dialog.contains(form))dialog.close()
             say('Найдено слово «'+answer.word+'»')
             await archive()

@@ -39,6 +39,7 @@ window.Gift19 = (() => {
       try {
         const result = await context.claim(input.value);
         if (!view.alive()) return;
+        if (!result.replayed) window.Sound19?.play(result.stars===1?'star':'stars');
         view.say(`Принято! +${result.stars} ★ на твой счёт.`);
         view.set(done());
       } catch (error) {

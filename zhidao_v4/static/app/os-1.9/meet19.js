@@ -112,7 +112,7 @@ window.mountMeet19 = function (host, api, tone) {
   }
   async function met(result) {
     highlight = result.piece
-    tone(!!highlight?.complete)
+    window.Sound19?.play(highlight?.complete?'achievement':'meet')
     let text = 'Встреча: '+result.partner+'. '
     text += !highlight?'Встреча засчитана. Все пазлы собраны!':highlight.complete?
       'Пазл «'+highlight.title_ru+'» собран!':'Новый фрагмент! '+highlight.have+' из '+highlight.total+'.'

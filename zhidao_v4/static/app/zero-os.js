@@ -32,6 +32,24 @@
   let view = { kind: "hub" };
   let busy = false;
   let audio = null;
+  let osMix;
+  try { if (parent!==window && frameElement?.classList.contains('zb-frame')) osMix=parent.Sound19; } catch {}
+  const heard=new Set();
+  function onceSound(id){
+    if (!osMix || document.hidden || !frameElement?.getClientRects().length || heard.has(id)) return;
+    heard.add(id);osMix.play(id);
+  }
+  if(osMix){
+    osMix.frame(window);
+    const pause=()=>{audio?.pause();document.querySelectorAll('.zx-play').forEach(el=>{el.textContent='▶';el.closest('.is-playing')?.classList.remove('is-playing')})};
+    window.addEventListener('message',e=>{
+      if(e.origin===location.origin && e.source===parent && e.data?.type==='os19-pause')pause();
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+    const sync=()=>{if(audio){audio.volume=osMix.volume('voice');audio.muted=!audio.volume;if(!osMix.volume('voice'))pause()}};
+    parent.addEventListener('sound19change',sync);
+    window.addEventListener('pagehide',()=>{pause();parent.removeEventListener('sound19change',sync)},{once:true});
+  }
   let novelTimer = null;
   const seen = new Set();
   const flash = {};
@@ -208,6 +226,7 @@
     if (view.kind === "novel") view.resume = true;
     try {
       const body = await api("/api/v4/zero/answer", { method: "POST", body: { event: code, option } });
+      if(option!=="listened" && frameElement?.getClientRects().length) osMix?.play('decision');
       if (body.reply || body.reply_ru) answered[code] = body;
       await refresh();
     } catch (error) {
@@ -271,6 +290,11 @@
       if (!audio) {
         audio = new Audio("./assets/zero/track00.mp3");
         audio.addEventListener("ended", () => { row.classList.remove("is-playing"); play.textContent = "▶"; send(e.code, "listened"); });
+      }
+      if(osMix){
+        const level=osMix.volume('voice');
+        if(!level){play.textContent='Звук выключен';return}
+        audio.volume=level;audio.muted=false;
       }
       if (audio.paused) { audio.play().then(() => { row.classList.add("is-playing"); play.textContent = "❚❚"; }).catch(() => {}); }
       else { audio.pause(); row.classList.remove("is-playing"); play.textContent = "▶"; }
@@ -674,6 +698,7 @@
   // --- панели ------------------------------------------------------------------------------------------
 
   function finaleCard(f) {
+    onceSound('finale');
     const box = h("article", "zx-card");
     box.dataset.ending = f.ending;
     const t = f.texts;
@@ -763,6 +788,7 @@
   }
   function hubRingNode() {
     const state = { day: data.day, glitch: glitchLevel() };
+    if (!hubRing) onceSound("ring");
     if (!hubRing) hubRing = ring("zx-ring", { mode: "hub", ...state });
     else if (hubRing.api) hubRing.api.update(state);
     return hubRing.host;
@@ -788,7 +814,8 @@
       meta.append(h("span", "zx-kind", NOVEL.includes(c.code) ? "СЦЕНА" : "ЧАТ"), h("span", "", `ДЕНЬ ${pad2(c.last.day)}`));
       if (c.open) meta.append(h("span", "zx-badge", String(c.open)));
       row.append(avatar(c.code), mid, meta);
-      row.addEventListener("click", () => { view = { kind: NOVEL.includes(c.code) ? "novel" : "chat", code: c.code }; paint(true); });
+      row.addEventListener("click", () => { if (NOVEL.includes(c.code) || c.code==='zero') osMix?.play(c.code);
+        view = { kind: NOVEL.includes(c.code) ? "novel" : "chat", code: c.code }; paint(true); });
       list.append(row);
     });
     wrap.append(list);
@@ -958,6 +985,7 @@
     time.append(list);
     wrap.append(time);
     if (data.experiment04) {
+      onceSound('dossier');
       const doc = h("article", "zx-card zx-secret has-paper");
       doc.append(h("p", "zx-sub", "ZHIDAO CORPORATION · EXPERIMENT № 04"),
         h("p", "zx-ru", "Объект исследования: как ZERO учится принимать решения, глядя на людей. Вы — его жюри и учителя. Статус: эксперимент продолжается."),
@@ -977,6 +1005,7 @@
 
   function stampsPanel() {
     const wrap = h("div", "zx-pad");
+    if (data.stamps.length) onceSound('seal');
     if (!data.stamps.length) { wrap.append(h("p", "zx-empty", "Сигналов пока нет.")); return wrap; }
     const grid = h("div", "zx-stamps");
     data.stamps.forEach((s, i) => {
@@ -1041,6 +1070,9 @@
   }
 
   function paint(animate) {
+    if(view.kind==='hub') osMix?.stopChannel('music');
+    if(data && root.dataset.glitch && Number(root.dataset.glitch)<glitchLevel() && frameElement?.getClientRects().length)
+      osMix?.play('glitch');
     root.dataset.glitch = String(glitchLevel());
     const inScene = tab === "link" && data && view.kind !== "hub";
     root.classList.toggle("is-vn", Boolean(inScene && view.kind === "novel"));
