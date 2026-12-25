@@ -1,0 +1,118 @@
+{
+  "catalogue": "ZHIDAO chips",
+  "decided": "2026-12-25, решения пользователя: таблица чипов и более желанные легендарные.",
+  "legend_perks_ru": "Вставляется вместе с обычным имплантом. Когда выпадает впервые: купон «+30 минут свободы» и объявление всему отряду. Пока вставлен, вокруг тебя в рейтинге горит особая рамка.",
+  "legend_frames": {
+    "implant_red_dragon": "fr_legend_dragon",
+    "implant_terracota": "fr_legend_terra"
+  },
+  "mates": [
+    "implant_qilin",
+    "implant_zhuque"
+  ],
+  "chips": {
+    "implant_shaolin": {
+      "slot": "chip",
+      "text_ru": "+5★ за утреннюю и вечернюю перекличку, если ты на месте.",
+      "effect": {
+        "rollcall_stars": 5
+      }
+    },
+    "implant_linguasoft": {
+      "slot": "chip",
+      "text_ru": "+10★ за дневник на три звезды.",
+      "effect": {
+        "diary_top": 10
+      }
+    },
+    "implant_caishen": {
+      "slot": "chip",
+      "text_ru": "+10★, когда выполнены все три приказа дня.",
+      "effect": {
+        "orders_stars": 10
+      }
+    },
+    "implant_qilin": {
+      "slot": "chip",
+      "text_ru": "На перекличке +1★ за каждого другого, кто тоже носит Цилиня, до +5★.",
+      "effect": {
+        "mate_stars": 1,
+        "mate_cap": 5
+      }
+    },
+    "implant_panda": {
+      "slot": "chip",
+      "text_ru": "«Пустая миска» из капсулы даёт 10★, раз в день.",
+      "effect": {
+        "empty_once": 10
+      }
+    },
+    "implant_guanxi": {
+      "slot": "chip",
+      "text_ru": "Скидка 10% в магазине.",
+      "effect": {
+        "discount": 10
+      }
+    },
+    "implant_taiji": {
+      "slot": "chip",
+      "text_ru": "+10★ за утреннюю и вечернюю перекличку, если ты на месте.",
+      "effect": {
+        "rollcall_stars": 10
+      }
+    },
+    "implant_biancai": {
+      "slot": "chip",
+      "text_ru": "+20★ за дневник на три звезды.",
+      "effect": {
+        "diary_top": 20
+      }
+    },
+    "implant_jinchan": {
+      "slot": "chip",
+      "text_ru": "+20★, когда выполнены все три приказа дня.",
+      "effect": {
+        "orders_stars": 20
+      }
+    },
+    "implant_zhuque": {
+      "slot": "chip",
+      "text_ru": "На перекличке +2★ за каждого другого, кто носит Цилиня или Чжуцюэ, до +10★.",
+      "effect": {
+        "mate_stars": 2,
+        "mate_cap": 10
+      }
+    },
+    "implant_koi": {
+      "slot": "chip",
+      "text_ru": "«Пустая миска» из капсулы даёт 20★, раз в день.",
+      "effect": {
+        "empty_once": 20
+      }
+    },
+    "implant_mianzi": {
+      "slot": "chip",
+      "text_ru": "Скидка 20% в магазине.",
+      "effect": {
+        "discount": 20
+      }
+    },
+    "implant_red_dragon": {
+      "slot": "legend",
+      "text_ru": "Призы в играх и за приказы — вдвое. И ещё +10★ за каждую перекличку.",
+      "effect": {
+        "prize_percent": 100,
+        "orders_percent": 100,
+        "rollcall_stars": 10
+      }
+    },
+    "implant_terracota": {
+      "slot": "legend",
+      "text_ru": "Пустых капсул больше нет: вместо «пустой миски» всегда 30★. На утренней перекличке — две капсулы вместо одной.",
+      "effect": {
+        "empty_always": 30,
+        "morning_capsules": 1
+      }
+    }
+  }
+}

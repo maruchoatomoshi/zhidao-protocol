@@ -40,7 +40,7 @@ from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from . import rooms, shop
+from . import chips, rooms, shop
 from .cases import can_manage, encoded, ensure_wallet
 from .diary import full_wallet
 from .rooms import GameError
@@ -497,6 +497,7 @@ def award(conn, state: dict, now: datetime, season_id: int) -> None:
             (season["id"], int(pid), int(pid), PRIZE_OPERATION, after["stars"] - before["stars"], after["stars"],
              after["scans"], after["rep"], encoded({"day": day, "players": state["starters"]})))
         result["prizes"][pid] = "granted"
+        chips.on_prize(conn, season["id"], int(pid), stars, "smuggle")
 
 
 # --- что видит телефон ----------------------------------------------------------------------

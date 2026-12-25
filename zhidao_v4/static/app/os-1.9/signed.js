@@ -48,6 +48,8 @@ function paintFrame19(c,code,s){
   else if(code==='fr_sunset')ring(20,i=>{c.fillStyle=i%2?'#ffd166':'#ff6fb5';c.fillRect(-s*.016,-s*.05,s*.032,s*.1)})
   else if(code==='fr_saturn'){c.strokeStyle='#e8fbff';c.lineWidth=s*.04;c.beginPath();c.ellipse(0,0,s*1.02,s*.28,-.4,0,7);c.stroke();dot(s*.9,-s*.28,s*.05,'#fff')}
   else if(code==='fr_lantern')ring(8,()=>{dot(0,s*.02,s*.075,'#e31c2c');c.fillStyle='#ffd24d';c.fillRect(-s*.035,-s*.07,s*.07,s*.025);c.fillRect(-s*.035,s*.09,s*.07,s*.025)})
+  else if(code==='fr_legend_dragon')ring(18,i=>{c.fillStyle=i%2?'#ffd23f':'#ff3b24';c.beginPath();c.moveTo(-s*.06,s*.05);c.quadraticCurveTo(s*.02,-s*.07,i%2?0:s*.05,-s*.17);c.quadraticCurveTo(s*.05,-s*.03,s*.06,s*.05);c.fill()})
+  else if(code==='fr_legend_terra')ring(20,i=>{c.fillStyle=i%2?'#e8924a':'#9c4a22';c.fillRect(-s*.075,-s*.055,s*.15,s*.11);c.fillStyle='#ffd9a0';c.fillRect(-s*.05,-s*.035,s*.1,s*.012)})
   else if(code==='fr_sun')ring(16,i=>{c.fillStyle=i%2?'#ffed88':'#ff9116';c.beginPath();c.moveTo(-s*.045,s*.05);c.lineTo(0,-s*.1);c.lineTo(s*.045,s*.05);c.fill()})
 }
 
@@ -80,11 +82,39 @@ const casesLive=(()=>{
       const r=await window.account19.cases.open(st.rules_version)
       st.scans=r.scans;st.stars=r.stars
       stars(r.stars)
+      // Подсказки после того, как капсула раскроется на экране.
+      const chip=r.prize?.code?.startsWith('implant_')
+      if(r.chip_bonus)setTimeout(()=>toast('Имплант не отпустил с пустыми руками: +'+r.chip_bonus+'★'),3500)
+      if(r.legend)setTimeout(()=>toast('Легенда! Купон «+30 минут» уже в «Моих вещах»'),5000)
+      else if(chip)setTimeout(()=>toast('Новый имплант. Вставить его можно в «Моих вещах»'),5000)
+      chipsLive.sync().catch(()=>{})
       return r
     }
   }
 })()
 const OFF19='Автомат дня отключён: идёт BLACKOUT'
+// Чипы: что вставлено, что даёт и сколько уже принесло. Всё решает сервер.
+const chipsLive=(()=>{
+  let st=null
+  const sid=()=>window.account19?.shop?.sid?.()||null
+  const live=()=>st&&st.season_id===sid()?st:null
+  function keep(next){
+    st=next
+    const key='chipEarned19_'+st.season_id,seen=load(key,null)
+    save(key,st.earned)
+    if(seen!==null&&st.earned>seen)toast('Имплант принёс тебе +'+(st.earned-seen)+'★')
+  }
+  return {
+    active:()=>Boolean(live()),
+    async sync(){if(!sid()){st=null;return};keep(await window.account19.chips.state())},
+    async wear(code){keep(await window.account19.chips.wear(code))},
+    text:code=>live()?.texts[code]||'',
+    perks:()=>live()?.legend_perks||'',
+    worn:code=>Boolean(live()&&Object.values(live().worn).includes(code)),
+    locked:legend=>{const s=live(),slot=legend?'legend':'chip';return Boolean(s&&s.locked[slot]&&s.worn[slot])},
+    frame:()=>live()?.frame||''
+  }
+})()
 const shopLive=(()=>{
   let cat=null, state=null, order=[], chain=Promise.resolve(), live=false, ui19=null, chip19=null, dlg19=null
   const known=c=>catalog[c]&&catalog[c].kind!=='award'&&catalog[c].slot!=='card'
@@ -288,7 +318,7 @@ window.shopLive=shopLive
 // Надетые обои, рамка и звук приходят с сервера сразу после входа, а не с первого захода в магазин.
 window.dressUp19=()=>{
   if(shopLive.active())return
-  shopLive.sync().then(ok=>{if(ok&&!game&&!draft17)update()},()=>{})
+  Promise.all([shopLive.sync(),chipsLive.sync()]).then(()=>{if(!game&&!draft17)update()},()=>{})
 }
 window.casesLive=casesLive
 window.shopStore={
@@ -1042,8 +1072,9 @@ function chipArt(code){
  return '../assets/implants/'+name+'.webp'
 }
 const implants={qilin:'Цилинь 麒麟',caishen:'Цайшэнь 财神',guanxi:'Гуаньси 关系',panda:'Панда 熊猫',shaolin:'Шаолинь 少林',linguasoft:'Linguasoft 口才',red_dragon:'Красный Дракон 红龙',terracota:'Терракота 兵马俑'}
+const upgradedChips={zhuque:'Чжуцюэ 朱雀',jinchan:'Цзинь Чань 金蟾',mianzi:'Мяньцзы 面子',koi:'Кои 锦鲤',taiji:'Тайцзи 太极',biancai:'Бяньцай 辩才'}
 const entryNames={empty:'Пустая миска риса',small:'+30 ★',medium:'+60 ★',jackpot:'+100 ★',scan:'+1 сканирование',fate_guard:'Гарант судьбы',walk:'+30 минут свободы'}
-const gems={chrome:'#d8f2ff',gold:'#ffb52d',jade:'#20ffc1',neon:'#ff34c9',pixel:'#a0ff32',aqua:'#18dfff',shell:'#ffb6d9',fern:'#7be08a',sunset:'#ff8f5a',saturn:'#8fb4ff',lantern:'#ff5964',sun:'#ffd23f',cup:'#ffd54a',agent:'#c9a227',architect:'#b86a00',veteran:'#c9a54b',trip_cup:'#ffe066',aurora:'#b48cff'}
+const gems={legend_dragon:'#ff3b24',legend_terra:'#ff9a2e',chrome:'#d8f2ff',gold:'#ffb52d',jade:'#20ffc1',neon:'#ff34c9',pixel:'#a0ff32',aqua:'#18dfff',shell:'#ffb6d9',fern:'#7be08a',sunset:'#ff8f5a',saturn:'#8fb4ff',lantern:'#ff5964',sun:'#ffd23f',cup:'#ffd54a',agent:'#c9a227',architect:'#b86a00',veteran:'#c9a54b',trip_cup:'#ffe066',aurora:'#b48cff'}
 const folders={
  wallpaper:['Обои','壁纸','#11aaff'],frame:['Рамки','相框','#00b592'],sounds:['Звуки','声音','#a267ed'],
  coupons:['Купоны','优惠券','#ff8531'],chips:['Импланты','芯片','#397bf0'],discs:['Диски','光盘','#ff4e73']
@@ -1063,15 +1094,20 @@ function fileItems(k){
  if(k==='bag')return Object.entries(shop?.bag||{}).map(([id,qty])=>{let x=findFile(id);return x&&qty?{...x,qty}:null}).filter(Boolean)
  if(k==='pins')return pins.map(findFile).filter(Boolean)
  if(k==='discs')return shelf.map(g=>({id:'cd'+g.i,title:g.name,k,qty:1,g}))
- if(k==='chips')return Object.entries(implants).map(([id,title],i)=>({id:'implant_'+id,title,k,qty:capsule.items['implant_'+id]||0,legend:i>5}))
+ if(k==='chips'){
+  const have=id=>capsule.items['implant_'+id]||0
+  return Object.entries(implants).map(([id,title],i)=>({id:'implant_'+id,title,k,qty:have(id),legend:i>5}))
+   .concat(Object.entries(upgradedChips).filter(([id])=>have(id)).map(([id,title])=>({id:'implant_'+id,title,k,qty:have(id),upgraded:true})))
+ }
  if(k==='coupons')return [{id:'walk',title:'+30 минут свободы',k,qty:(shop?.bag?.walk||0)+(capsule.items.walk||0)}]
  let items=Object.values(catalog).filter(a=>a.slot===k&&(a.price>0||a.kind==='award')).map(a=>({k,award:a.kind==='award',id:a.code,title:a.name_ru.replace('Звуки ','').replace(/[«»]/g,''),qty:shop?.bag?.[a.code]||0,price:a.price,cn:a.note_ru}))
  if(k==='wallpaper')items.unshift(...baseNames.map((title,n)=>({id:'base'+n,k,title,qty:1,base:n})))
  return items
 }
 function findFile(id){for(let k of Object.keys(folders)){let a=fileItems(k).find(x=>x.id===id);if(a)return a}}
-function equipped15(a){return a.base!=null?!equip().wallpaper&&a.base===cfg.base:equip()[a.k]===a.id}
-function state15(a){return equipped15(a)?'Применено':a.k==='discs'?(a.g.play?'Демо':'Обзор'):a.k==='chips'?(a.qty?'В коллекции × '+a.qty:a.legend?'Легендарный':'Редкий'):a.k==='coupons'?'Получено × '+a.qty:a.base!=null?'Системные':a.award?'Награда':a.qty?'Куплено':a.price+' ★'}
+function equipped15(a){if(a.k==='chips')return chipsLive.worn(a.id)
+ return a.base!=null?!equip().wallpaper&&a.base===cfg.base:equip()[a.k]===a.id}
+function state15(a){return equipped15(a)?(a.k==='chips'?'Вставлен':'Применено'):a.k==='discs'?(a.g.play?'Демо':'Обзор'):a.k==='chips'?(chipsLive.worn(a.id)?'Вставлен':a.qty?'В коллекции × '+a.qty:a.legend?'Легендарный':'Редкий'):a.k==='coupons'?'Получено × '+a.qty:a.base!=null?'Системные':a.award?'Награда':a.qty?'Куплено':a.price+' ★'}
 function art15(a){
  let k=a.k,id=a.id
  if(k==='wallpaper'){
@@ -1134,14 +1170,20 @@ function display15(a){
  if(a.k==='discs')art='<span class="box15">'+art+'</span>'
  return art
 }
+let askChip=''
 function detail15(a){
  const k=a.k,on=equipped15(a),fav=pins.includes(a.id)
  let msg='',act='',text='',tag=state15(a)
  if(k==='discs'){
   msg=a.g.about;text='Рассмотреть коробку';act='inspect'
  }else if(k==='chips'){
-  msg=(a.legend?'Легендарный':'Редкий')+' имплант. '+(a.qty?'Хранится в коллекции. Эффекты в демо отключены.':'Может выпасть при сканировании капсулы.')
+  msg='<b>'+(a.legend?'Легендарный':a.upgraded?'Улучшенный':'Редкий')+' имплант.</b> '+chipsLive.text(a.id)+(a.legend&&chipsLive.perks()?'<br><br>'+chipsLive.perks():'')+(!a.legend&&a.qty?'<br>Одновременно работает один такой имплант и один легендарный.':'')
   act='cases';text='Открыть капсулы'
+  if(!a.qty)msg+='<br>Может выпасть из капсулы.'
+  else if(!chipsLive.active())msg+='<br>Импланты заработают в поездке.'
+  else if(chipsLive.worn(a.id))msg+='<br>Вставлен и работает.'
+  else if(chipsLive.locked(a.legend))msg+='<br>Сегодня имплант уже меняли. Другой — завтра.'
+  else if(chipsLive.text(a.id)){act='wear';text=askChip===a.id?'Точно вставить':'Вставить';if(askChip===a.id)msg+='<br>Поменять можно будет только завтра.'}
  }else if(k==='coupons'){
   msg='Из магазина — '+(shop?.bag?.walk||0)+', из капсул — '+(capsule.items.walk||0)+'. В магазине — один в день. В поездке купон погашает вожатый.'+(shopLive.active()?'':' В демо списания нет.')
   act='mart';text='В магазин · 120 ★'
@@ -1154,7 +1196,7 @@ function detail15(a){
  return `<div class="detail15"><section class="show15 ${k}"><div class="turn15">${display15(a)}</div>${btn15('pin',fileIcons.star,fav?'pin15 starred':'pin15',fav?'Убрать из избранного':'Добавить в избранное')}
  ${peer15().length>1?btn15('prev',ico.left,'l15','Предыдущий предмет')+btn15('next',ico.right,'r15','Следующий предмет'):''}</section>
  <section class="info15"><small>${folders[k][0]}　/　${tag}</small><h2>${a.title}</h2><div>${msg}</div>
- <div class="act15">${k==='sounds'?btn15('listen',fileIcons.play,'','Прослушать'):on&&act!=='exit'?btn15('exit',fileIcons.home,'','На рабочий стол'):''}${btn15(act,text,'gold')}</div></section></div>`
+ <div class="act15">${k==='sounds'?btn15('listen',fileIcons.play,'','Прослушать'):on&&act!=='exit'&&k!=='chips'?btn15('exit',fileIcons.home,'','На рабочий стол'):''}${btn15(act,text,'gold')}</div></section></div>`
 }
 function peer15(){
  if(dir==='log'||dir==='pins'&&!pins.includes(selected))return []
@@ -1198,6 +1240,13 @@ function filesClick(e){
  let k=b.dataset.file,a=selected&&findFile(selected),y=$('workspace15').scrollTop
  if(k!=='listen')tone()
  if(k==='exit'){hide();return true}
+ if(k==='wear'&&a){
+  if(askChip!==a.id){askChip=a.id;refresh15(y);return true}
+  askChip=''
+  chipsLive.wear(a.id).then(()=>{update();if(page==='files')refresh15(y);toast('Вставлен · '+a.title)},e=>toast(e.message))
+  return true
+ }
+ askChip=''
  if(k==='root'){clearFolders();refresh15()}
  else if(k==='back')folderBack()
  else if(k==='layout'){compactFiles=!compactFiles;save('layout15',compactFiles);refresh15()}
@@ -1932,7 +1981,7 @@ const keys16=[0,1,2].map(i=>{
 function stadium16(){
  return `<div class="stadium16" aria-hidden="true"><div class="stands16"></div><div class="lamps16"></div><div class="lamps16 right16"></div><i></i><i></i><i></i><i></i><u></u></div>`
 }
-const crestLive=r=>{const b=badge(r.is_you?symbol:r.rank%5),c=gems[r.frame?.slice(3)];return c?`<span class="rim19" data-os-paint="--gem:${c}">${b}</span>`:b}
+const crestLive=r=>{const b=badge(r.is_you?symbol:r.rank%5),c=gems[r.frame?.slice(3)];return c?`<span class="rim19${r.frame.startsWith('fr_legend')?' legend19':''}" data-os-paint="--gem:${c}">${b}</span>`:b}
 function podiumLive(){
  const rows=repLive.rows()
  return [0,1,2].map(i=>{
@@ -2890,8 +2939,8 @@ function render(k){
  }
 }
 function update(){$('device').classList.toggle('still19',!cfg.move);stereo18.sync(); $('now').hidden=fold;$('windows').classList.toggle('saved',fold||minimized.length>0);$('ring').classList.toggle('unread',!read);$('stars').textContent=account19.stars
- let eq=equip();$('pilot').style.setProperty('--rim',({fr_shell:'#ffb6d9',fr_fern:'#7be08a',fr_sunset:'#ff8f5a',fr_saturn:'#8fb4ff',fr_lantern:'#ff5964',fr_sun:'#ffd23f',fr_jade:'#54ffb1',fr_gold:'#ffc02c',fr_neon:'#fb5bdd',fr_chrome:'#e5eef9',fr_pixel:'#a9ff48',fr_aqua:'#09edff'})[eq.frame]||gems[eq.frame?.slice(3)]||'#a1e3ff')
- $('device').dataset.frame=eq.frame||'';playerArt()
+ let eq=equip();const rim=chipsLive.frame()||eq.frame;$('pilot').style.setProperty('--rim',({fr_shell:'#ffb6d9',fr_fern:'#7be08a',fr_sunset:'#ff8f5a',fr_saturn:'#8fb4ff',fr_lantern:'#ff5964',fr_sun:'#ffd23f',fr_jade:'#54ffb1',fr_gold:'#ffc02c',fr_neon:'#fb5bdd',fr_chrome:'#e5eef9',fr_pixel:'#a9ff48',fr_aqua:'#09edff'})[rim]||gems[rim?.slice(3)]||'#a1e3ff')
+ $('device').dataset.frame=rim||'';playerArt()
  const wp=eq.wallpaper||'';scene=wp;syncClimate17();$('device').classList.toggle('liveWall19',isLive(wp))
  $('scape').style.backgroundImage='url('+landscapes[cfg.base]+')'
  $('scape').style.backgroundPosition=!wp&&cfg.base===2?'63% center':'53% top'
@@ -2910,7 +2959,7 @@ function openPanel(k){
   return
  }
  if(k==='files'&&window.account19?.shop?.sid?.()&&Date.now()-filesAt>15000){
-  Promise.all([shopLive.sync(),casesLive.sync()]).then(()=>{capsule=casesLive.initial();filesAt=Date.now();openPanel(k)},()=>toast('Мои вещи не открылись: нет связи'))
+  Promise.all([shopLive.sync(),casesLive.sync(),chipsLive.sync().catch(()=>{})]).then(()=>{capsule=casesLive.initial();filesAt=Date.now();openPanel(k)},()=>toast('Мои вещи не открылись: нет связи'))
   return
  }
  if(k==='rating'&&window.account19?.rep?.sid?.()&&!repLive.fresh()){

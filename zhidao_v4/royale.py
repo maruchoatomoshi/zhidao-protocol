@@ -36,7 +36,7 @@ from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from . import capture, cases, cipher, rooms, shop
+from . import capture, cases, chips, cipher, rooms, shop
 from .cases import CaseError, authorize, encoded, ensure_wallet, replay
 from .diary import full_wallet
 
@@ -529,6 +529,7 @@ def _finish(conn, game, state: dict, now: datetime) -> None:
             if taken:
                 _credit(conn, season["id"], pid, stars=prize["stars"], rep=prize["rep"], operation=PRIZE_OPERATION,
                         details={"game": int(game["id"]), "place": place, "child_place": children})
+                chips.on_prize(conn, season["id"], pid, prize["stars"], "royale")
                 entry["prize"] = prize
             else:
                 entry["limited"] = True

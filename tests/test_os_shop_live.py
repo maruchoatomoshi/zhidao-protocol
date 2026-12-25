@@ -141,7 +141,7 @@ class OsShopLiveTests(unittest.TestCase):
 
     def test_my_things_window_syncs_shop_and_cases(self):
         signed = self.read("signed.js")
-        for needle in ("Promise.all([shopLive.sync(),casesLive.sync()])", "capsule=casesLive.initial()",
+        for needle in ("Promise.all([shopLive.sync(),casesLive.sync(),chipsLive.sync()", "capsule=casesLive.initial()",
                        "shopLive.wear(a.k,next.equipped[a.k])", "'rating','files'"):
             self.assertIn(needle, signed)
         self.assertIn("data-open=\"files\"", self.read("account.js"))

@@ -221,6 +221,8 @@ def rate(conn, actor: int, season_id: int, key: str, account_id: int, entry_date
         "UPDATE v4_case_wallets SET stars=?, scans=?, rep=? WHERE season_id=? AND account_id=?",
         (after["stars"], after["scans"], after["rep"], season_id, account_id),
     )
+    from . import chips                      # здесь: chips берёт из дневника «сегодня» сезона
+    chips.on_diary(conn, actor, season_id, account_id, entry_date, stars)
     details = {
         "entry_date": entry_date,
         "stars": stars,

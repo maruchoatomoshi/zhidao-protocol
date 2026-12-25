@@ -246,6 +246,9 @@ def state(conn, account_id: int, season_id: int) -> dict:
             "remaining": int(row["stock"]) - int(row["sold"]),
             "owned": owned.get(item["code"], 0),
         })
+    from . import chips
+    for entry in vitrine:
+        entry["price"] = chips.price(conn, season_id, account_id, entry["price"])
     # Взявший купон сегодня видит его разобранным: для него второго до завтра нет.
     for entry in vitrine:
         if entry["code"] == WALK_CODE and _coupon_taken(conn, season_id, account_id, day):
@@ -296,15 +299,18 @@ def buy(conn, actor: int, season_id: int, key: str, item_code: str, day: str, re
     if item is None or item.get("kind") == "award":
         raise CaseError("Такого товара нет.", 404)          # награды не продаются
     _, group = rotation(conn, season, today)
-    quoted = item["price"] if expected_price is None else expected_price
+    from . import chips
+    cost = (lambda base: base) if special else (lambda base: chips.price(conn, season_id, actor, base))
+    quoted = cost(item["price"]) if expected_price is None else expected_price
     if special:
         street.stock(conn, season, today, item)
     elif street.phase(conn, season) == "blackout":
         raise CaseError("Автомат отключён.", 409)
     else:
         item = _ensure_stock(conn, season, today, group).get(item_code)
-    if not item or item["price"] != quoted:
+    if not item or cost(item["price"]) != quoted:
         raise CaseError("Товар или цена изменились. Обновите витрину.", 409)
+    item = {**item, "price": cost(item["price"])}           # скидка чипа
     row = conn.execute(
         "SELECT stock, sold FROM v4_shop_stock WHERE season_id=? AND shop_day=? AND item_code=?",
         (season_id, today, item_code),
@@ -420,4 +426,5 @@ def frames_for(conn, account_ids) -> dict[int, str]:
             ORDER BY e.season_id""",
         ids,
     ).fetchall()
-    return {int(row["account_id"]): row["item_code"] for row in rows}
+    from . import chips
+    return {**{int(row["account_id"]): row["item_code"] for row in rows}, **chips.legend_frames(conn, ids)}

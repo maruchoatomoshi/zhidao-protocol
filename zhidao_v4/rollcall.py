@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import cases, diary
+from . import cases, chips, diary
 from .db import immediate_transaction
 
 
@@ -101,6 +101,7 @@ def complete(db, actor, sid, day, sheet, cmd):
             cases.record(db, actor, target, sid, "rollcall.reward", before, after,
                          {"call": sheet["id"], "day": day, "kind": sheet["kind"]})
             awards[key] = "granted" if after != before else "full"
+            chips.on_rollcall(db, actor, sid, target, sheet["kind"], day)
     return dict(id=sheet["id"], awards=awards)
 
 

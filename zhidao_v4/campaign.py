@@ -278,6 +278,8 @@ def settle(conn, season, account_id: int, now: datetime) -> list[dict]:
             if complete:
                 stars = config()["reward"]["all_orders_stars"]
                 _credit(conn, sid, account_id, stars=stars, scans=0, operation=OPERATION, details={"day": day})
+                from . import chips
+                stars += chips.on_orders(conn, sid, account_id, day, stars)
                 news.append({"kind": "orders", "day": day, "stars": stars})
     news += _milestones(conn, season, account_id, now)
     return news

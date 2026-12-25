@@ -298,6 +298,18 @@ def open_case(conn, actor, season_id, key, request_id=None, expected_version=Non
                'rules_version': current['rules_version']}
     opening_id = record(conn, actor, actor, season_id, 'case.open', before, after, details)
     response = {'opening_id': opening_id, 'season_id': season_id, **after, **details}
+    from . import chips, diary                      # здесь: chips сам пользуется кейсами
+    if prize['code'] == 'empty':
+        day = diary.season_today(authorize(conn, actor, season_id)).isoformat()
+        bonus = chips.on_empty(conn, season_id, actor, day)
+        if bonus:
+            response.update(stars=after['stars'] + bonus, chip_bonus=bonus)
+    elif chips.is_legend(prize['code']) and conn.execute(
+            'SELECT quantity FROM v4_case_inventory WHERE season_id=? AND account_id=? AND item_code=?',
+            (season_id, actor, prize['code'])).fetchone()[0] == 1:
+        perks = chips.legend_drop(conn, season_id, actor, prize['code'])
+        if perks:
+            response['legend'] = perks
     finish(conn, actor, season_id, 'case.open', key, digest, response, request_id)
     return response, False
 

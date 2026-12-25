@@ -50,7 +50,7 @@ from datetime import date, datetime, time, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from . import campus, cases, cipher, rooms, shop, story
+from . import campus, cases, chips, cipher, rooms, shop, story
 from .cases import CaseError, authorize, encoded, ensure_wallet, replay
 from .diary import full_wallet
 
@@ -404,6 +404,7 @@ def _settle_day(conn, season, day: date, war: int, now: datetime) -> None:
                                      (season["id"], int(row["account_id"]), DAILY_OPERATION, day.isoformat())).fetchone()):
             _credit(conn, season["id"], int(row["account_id"]), stars=reward["stars"], rep=reward["rep"],
                     operation=DAILY_OPERATION, details={"day": day.isoformat(), "faction": row["faction"], "war": war})
+            chips.on_prize(conn, season["id"], int(row["account_id"]), reward["stars"], "capture")
             rewarded += 1
     conn.execute("INSERT INTO v4_capture_days(season_id, war, day, winners_json, rewarded, settled_at) VALUES (?,?,?,?,?,?)",
                  (season["id"], war, day.isoformat(), encoded(winners), rewarded, rooms.iso(now)))

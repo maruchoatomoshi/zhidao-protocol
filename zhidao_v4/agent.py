@@ -34,7 +34,7 @@ from datetime import datetime, time
 from functools import lru_cache
 from pathlib import Path
 
-from . import cases, rooms, shop
+from . import cases, chips, rooms, shop
 from .cases import CaseError, authorize, encoded, ensure_wallet
 from .diary import full_wallet
 
@@ -255,6 +255,7 @@ def _complete(conn, season, link: dict, now: datetime) -> dict:
     if stars_today(conn, season_id, agent, link["day"]) < rules["reward"]["daily_limit"]:
         stars = rules["reward"]["stars"]
         _credit(conn, season_id, agent, stars, {"day": link["day"], "mission": link["mission"]})
+        chips.on_prize(conn, season_id, agent, stars, "agent")
     outcome = {"kind": "mission", "mission": link["mission"], "points": rules["points"]["mission"],
                "stars": stars, "at": rooms.iso(now)}
     _news(conn, season_id, agent, outcome)

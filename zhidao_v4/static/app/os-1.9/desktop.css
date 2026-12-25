@@ -1074,3 +1074,9 @@ header { padding: calc(var(--top) + 8px) 12px 3px; gap: 8px }
 /* Надетая рамка видна в рейтинге */
 .rim19{display:contents}
 .rim19 .crest{border-color:var(--gem);box-shadow:0 0 0 2px var(--gem),0 0 9px var(--gem)}
+.rim19.legend19 .crest{animation:legend19 1.4s ease-in-out infinite alternate}
+#device[data-frame^=fr_legend] :is(.art,.drive15>div),#device[data-frame^=fr_legend] #pilot img{animation:legend19 1.4s ease-in-out infinite alternate}
+#device[data-frame=fr_legend_dragon]{--gem:#ff3b24}
+#device[data-frame=fr_legend_terra]{--gem:#ff9a2e}
+@keyframes legend19{from{box-shadow:0 0 0 2px var(--gem),0 0 6px var(--gem)}to{box-shadow:0 0 0 3px #ffe37a,0 0 18px 5px var(--gem)}}
+@media(prefers-reduced-motion:reduce){.rim19.legend19 .crest,#device[data-frame^=fr_legend] :is(.art,.drive15>div,#pilot img){animation:none}}

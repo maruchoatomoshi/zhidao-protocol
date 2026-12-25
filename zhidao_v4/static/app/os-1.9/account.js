@@ -744,7 +744,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=e85a3c3f'
+      script.src='signed.js?v=ea4c5cb7'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -845,6 +845,10 @@ window.account19 = (() => {
     equip:(slot,code)=>api('seasons/'+shopApi.sid()+'/shop/equip',{slot,item_code:code},csrfHeaders()),
     setStars(n){stars=n;el('stars').textContent=el('points19').textContent=n}
   }
+  const chipsApi={
+    state:()=>api('seasons/'+shopApi.sid()+'/chips'),
+    wear:code=>api('seasons/'+shopApi.sid()+'/chips',{item_code:code},csrfHeaders())
+  }
   const casesApi={
     state:()=>api('seasons/'+shopApi.sid()+'/cases/state'),
     open:version=>api('seasons/'+shopApi.sid()+'/cases/open',{},
@@ -929,6 +933,7 @@ window.account19 = (() => {
       }
     },
     cases:casesApi,
+    chips:chipsApi,
     hq:{
       view:()=>api('campaign'),
       finale:()=>api('campaign/finale'),

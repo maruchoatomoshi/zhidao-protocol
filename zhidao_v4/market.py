@@ -38,7 +38,7 @@ from datetime import datetime, time, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from . import campaign, cases, rooms, shop, smuggle
+from . import campaign, cases, chips, rooms, shop, smuggle
 from .cases import CaseError, authorize, encoded, ensure_wallet
 from .diary import full_wallet
 
@@ -278,6 +278,7 @@ def _settle(conn, season, day: str, now: datetime) -> None:
         prize = rules["prizes"][children - 1] if prizes_on and not staff and children <= len(rules["prizes"]) else 0
         if prize:
             _credit(conn, season["id"], int(row["account_id"]), prize, {"day": day, "place": place})
+            chips.on_prize(conn, season["id"], int(row["account_id"]), prize, "market")
         results.append({"place": place, "name": row["display_name"], "wealth": wealth(row), "prize": prize,
                         "role": row["role"]})
     conn.execute("INSERT INTO v4_market_days(season_id, day, settled_at, results_json) VALUES (?,?,?,?)",

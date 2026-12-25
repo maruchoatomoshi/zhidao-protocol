@@ -42,7 +42,7 @@ from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from . import beacons, capture, cases, cipher, rooms, shop, story
+from . import beacons, capture, cases, chips, cipher, rooms, shop, story
 from .cases import CaseError, authorize, encoded, ensure_wallet
 from .diary import full_wallet
 
@@ -251,6 +251,7 @@ def _finish(conn, game, now: datetime, side: str, reason: str) -> None:
                             (season["id"], int(p["account_id"]), day)).rowcount:
                 stars = rules["prize"]["winner_stars"]
                 _credit(conn, season["id"], int(p["account_id"]), stars, {"game": int(game["id"]), "side": side})
+                chips.on_prize(conn, season["id"], int(p["account_id"]), stars, "sabotage")
             else:
                 limited = True
         winners.append({"account_id": int(p["account_id"]), "name": p["display_name"], "prize": stars, "limited": limited})
