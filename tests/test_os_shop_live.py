@@ -118,8 +118,17 @@ class OsShopLiveTests(unittest.TestCase):
                        "podiumLive()", "'inbox','rating'"):
             self.assertIn(needle, signed)
         account = self.read("account.js")
-        for needle in ("rep:{board:()=>api('seasons/'", "data-open=\"rating\""):
+        for needle in ("board(){return api('seasons/'+this.sid()+'/rep/board')}", "data-open=\"rating\""):
             self.assertIn(needle, account)
+
+    def test_no_demo_leaks_into_a_real_trip(self):
+        """Ни завершённый сезон, ни вожатый-«Игрок», ни погода не показывают выдуманного."""
+        signed, account = self.read("signed.js"), self.read("account.js")
+        self.assertIn("if(window.account19?.departure||window.account19?.over)return {}", signed)
+        self.assertIn("if(over()&&key!=='rating'){sayOver(name);return true}", account)
+        self.assertIn("!current.is_member)api('cups').then(()=>refresh()", account)
+        self.assertNotIn("temp17", signed)
+        self.assertNotIn("<small>ДЕМО</small>", signed)
         # демо-таблица остаётся для аккаунтов без сезона
         self.assertIn("const players16=", signed)
 

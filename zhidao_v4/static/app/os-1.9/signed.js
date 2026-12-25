@@ -766,7 +766,7 @@ const msgNames={boss:'Марк Альбертович',desk:'Штаб поезд
 const quick=[['Как играть?','Увидишь слово и четыре перевода. Выбери верный. Для победы нужно шесть правильных ответов подряд.'],['Где встречаемся?','На этот раз играем с телефона. Оставайся на месте. Приглашение появится здесь.']]
 function notes(){
  if(todayLive.active())return todayLive.notes()
- if(window.account19?.departure)return {}
+ if(window.account19?.departure||window.account19?.over)return {}
  return {boss:[inviteAt?'Лобби «Протокола 60» открыто':'Скоро начнётся «Протокол 60»',inviteAt||anchor-120000],desk:['Расписание на сегодня готово',anchor-900000],agent:['Есть личное сообщение',anchor-1800000],market:['На витрине новые обои',anchor-2700000]}
 }
 function syncNotes(){
@@ -895,7 +895,7 @@ const clockFace=`<div class="wrist" aria-label="Время Хайнаня"><div 
 const envelope=glyph('<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>')
 const skyNames=['Ясно','Облачно','Дождь']
 function sky(){
- return `<div class="sky sky${weather} ${isNight17()?'moon17':''}">${clockFace}<div class="localHour"><strong id="hnTime">${hh(Date.now())}</strong><span>Линшуй · 陵水</span></div><button data-plan="weather" aria-label="Сменить демопогоду"><span class="meteo"><i></i><b></b><u></u></span><strong>${temp17(weather)}°</strong><small>${skyNames[weather]}</small></button><em>ДЕМО</em></div>`
+ return `<div class="sky sky${weather} ${isNight17()?'moon17':''}">${clockFace}<div class="localHour"><strong id="hnTime">${hh(Date.now())}</strong><span>Линшуй · 陵水</span></div><button data-plan="weather" aria-label="Сменить небо на обоях"><span class="meteo"><i></i><b></b><u></u></span><strong>${wx17[weather]}</strong><small>${skyNames[weather]}</small></button></div>`
 }
 function slip(g=shelf[3]){return `<span class="dvd" data-os-paint="${pair(g)}">${jacket(g)}</span>`}
 function flipPage(){
@@ -1826,7 +1826,7 @@ let filesAt=0
 const repLive=(()=>{
   // Рейтинг OS показывает настоящий REP сезона; без сезона остаётся демо.
   let st=null,at=0
-  const sid=()=>window.account19?.shop?.sid?.()||null
+  const sid=()=>window.account19?.rep?.sid?.()||null
   return {
     active:()=>Boolean(st&&sid()),
     fresh:()=>Boolean(st&&Date.now()-at<20000),
@@ -1864,7 +1864,7 @@ const cupsLive=(()=>{
     if(fresh.length)toast('Новая награда · '+cups16[fresh[0]][0])
   }
   return {
-    active:()=>Boolean(sid()),
+    active:()=>Boolean(sid()||window.account19?.over),
     async sync(){
       if(!sid()){on=false;return}
       try{apply(await account19.shop.cups())}catch{}
@@ -2373,7 +2373,6 @@ const minute17=()=>{
  return pref.auto===false?pref.minute:d.getUTCHours()*60+d.getUTCMinutes()
 }
 const isNight17=()=>minute17()<336||minute17()>=1160
-const temp17=n=>[29,27,25][n]-(isNight17()?3:0)
 const time17=m=>pad(Math.floor(m/60))+':'+pad(m%60)
 const sym17=n=>'<span class="symbol17 type'+n+'"><i></i><b></b><u></u></span>'
 function studioLink17(){
@@ -2386,11 +2385,11 @@ function syncClimate17(){
  $('device').classList.toggle('bayOn17',show)
  $('bay17').hidden=!show
  $('water').hidden=show
- const w=$('weather17'),str=weather+'-'+temp17(weather)
+ const w=$('weather17'),str=String(weather)
  if(w.dataset.state!==str){
   w.dataset.state=str
-  w.innerHTML=sym17(weather)+'<span><b>'+temp17(weather)+'°</b> '+wx17[weather]+'<small>ДЕМО</small></span>'
-  w.setAttribute('aria-label','Погода в демо. '+skyNames[weather]+', '+temp17(weather)+'°. Настроить живую бухту')
+  w.innerHTML=sym17(weather)+'<span><b>'+wx17[weather]+'</b><small>'+skyNames[weather]+'</small></span>'
+  w.setAttribute('aria-label','Небо на обоях: '+skyNames[weather]+'. Настроить живую бухту')
  }
 }
 function open17(){
@@ -2409,7 +2408,7 @@ function open17(){
  <div class="meter17"><span>Свет</span><strong id="hour17"></strong><button data-climate="auto" class="switch17"><i></i>По Хайнаню</button></div>
  <input id="scrub17" type="range" min="0" max="1439" step="1" aria-label="Время суток на обоях">
  <div class="times17">${['Рассвет','День','Закат','Ночь'].map((s,i)=>'<button data-climate="time'+i+'">'+s+'</button>').join('')}</div>
- <div class="label17">Погода <small>ДЕМО　/　天气</small></div>
+ <div class="label17">Небо на обоях <small>天气</small></div>
  <div class="wx17">${skyNames.map((s,i)=>'<button data-climate="sky'+i+'">'+sym17(i)+s+'</button>').join('')}</div>
  <div class="label17">Цвет панелей <small id="name17"></small></div>
  <div class="palette17">${themes17.map((s,i)=>'<button data-climate="hue'+i+'" data-hue="'+i+'" aria-label="'+s+'"><i></i></button>').join('')}</div>
@@ -2883,7 +2882,7 @@ function openPanel(k){
   Promise.all([shopLive.sync(),casesLive.sync()]).then(()=>{capsule=casesLive.initial();filesAt=Date.now();openPanel(k)},()=>toast('Мои вещи не открылись: нет связи'))
   return
  }
- if(k==='rating'&&window.account19?.shop?.sid?.()&&!repLive.fresh()){
+ if(k==='rating'&&window.account19?.rep?.sid?.()&&!repLive.fresh()){
   Promise.all([repLive.sync(),cupsLive.sync()]).then(()=>openPanel(k),()=>toast('Рейтинг не открылся: нет связи'))
   return
  }

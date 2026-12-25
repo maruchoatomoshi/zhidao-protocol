@@ -273,7 +273,6 @@
     }
     const focusedId = document.activeElement && document.activeElement.id;
     const parts = [node("p", "spy-lead", LEAD)];
-    if (data.balance_status === "test") parts.push(node("p", "market-meta", "Тестовый баланс · перед сезоном числа будут согласованы"));
     if (pending) {
       parts.push(node("p", "market-news", "Проверяемая операция сохранена. Повтор не спишет товары ещё раз."),
         button("btn btn-secondary", "Проверить результат", () => act(pending.action, pending.body, true)));

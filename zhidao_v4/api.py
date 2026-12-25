@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sqlite3
 import threading
 import time
 import uuid
@@ -293,6 +294,14 @@ def create_app(
                     headers={"Retry-After": "60"},
                 )
             attempts.append(now)
+
+    @app.exception_handler(sqlite3.OperationalError)
+    async def database_busy(request: Request, exc: sqlite3.OperationalError):
+        # Очередь на запись не дошла: ничего не списано, нажать ещё раз безопасно.
+        if "locked" not in str(exc) and "busy" not in str(exc):
+            raise exc
+        return JSONResponse({"detail": "Сейчас очень много нажатий сразу. Попробуй ещё раз."},
+                            status_code=503, headers={"Retry-After": "2"})
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):

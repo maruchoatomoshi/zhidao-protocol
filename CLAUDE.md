@@ -328,6 +328,9 @@ apply.
   endpoints in plain `BEGIN` snapshots and writes in `BEGIN IMMEDIATE`: in WAL
   a deferred transaction that reads and then writes fails at once if another
   writer committed in between.
+  Every write goes through `db.immediate_transaction`: it queues the server's own
+  threads on one lock (benchmarked 2026-12-25: 30 simultaneous children, 500s → 0).
+  Never nest it and never call out to the network inside it.
 - On the server, open the database as **www-data**, not root, unless the
   script hands `-wal`/`-shm` back afterwards (`own_wal_files` in
   `ops/deploy_v4_games.sh`): WAL side files owned by root stop the service

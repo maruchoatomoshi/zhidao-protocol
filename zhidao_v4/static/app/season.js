@@ -67,14 +67,14 @@
     $("ends").value=season.ends_on||"";
     setSelect($("zone"),season.timezone,"Asia/Shanghai");
     setSelect($("theme"),season.theme_key,"hainan-aqua");
-    $("paramsFields").disabled=!draft;
+    $("paramsFields").disabled=!draft||Boolean(season.denied);
     $("code").disabled=true;
-    $("paramsSave").disabled=!draft;
-    put("paramsNote",draft?"Даты и оформление меняются в черновике и на паузе.":"Сезон запущен: параметры закрыты. Чтобы изменить даты, приостановите его.");
+    $("paramsSave").disabled=!draft||Boolean(season.denied);
+    put("paramsNote",season.denied?"Параметры меняет только Марк Альбертович.":draft?"Даты и оформление меняются в черновике и на паузе.":"Сезон запущен: параметры закрыты. Чтобы изменить даты, приостановите его.");
     put("paramsState","");
     const box=$("actions");
     box.replaceChildren();
-    for(const action of phaseActions[phase]||[]){
+    for(const action of cal?phaseActions[phase]||[]:[]){   // без прав на расписание кнопок нет
       const b=add(box,"button",actionText[action]);
       b.type="button";
       b.disabled=action==="start"&&!(season.starts_on&&season.ends_on);
@@ -159,7 +159,7 @@
       $("desk").hidden=false;
       drawSeason();drawCalendar();
       try{cal=await api("/api/v4/admin/calendar/"+season.id);}
-      catch(e){season.calendarError=e.status===403?"Расписание видит только Марк Альбертович или системный администратор.":"Не удалось загрузить расписание.";}
+      catch(e){season.denied=e.status===403;season.calendarError=e.status===403?"Расписание видит только Марк Альбертович или системный администратор.":"Не удалось загрузить расписание.";}
       if(token!==serial)return;
       drawSeason();drawCalendar();
     }catch(e){notice(explain(e),true);}

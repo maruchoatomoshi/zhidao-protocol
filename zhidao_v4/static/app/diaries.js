@@ -90,7 +90,7 @@
       $("next").disabled=day.value>=day.max;
       put("zone","Время поездки · "+sheet.timezone);
       put("notice",message||(sheet.season_status==="active"?"":"Сезон не активен. Доступен только просмотр."));
-      put("attempt",rules.scan_for_three_stars?"Первая тройка за день даёт попытку кейса при запасе меньше "+sheet.scan_cap+". Повторная тройка её не добавляет.":"");
+      put("attempt",rules.scan_for_three_stars?"Первая тройка за день даёт попытку капсулы при запасе меньше "+sheet.scan_cap+". Повторная тройка её не добавляет.":"");
       const group=$("group"), current=group.value;
       group.replaceChildren(new Option("Все группы",""));
       for(const name of new Set(sheet.members.map(m=>m.group||"Без группы")))group.add(new Option(name,name,false,name===current));
@@ -110,7 +110,7 @@
     put("preview","За день · "+format(...now));
     if(selected.revision)add($("preview"),"div","Изменение · "+format(now[0]-was[0],now[1]-was[1]));
     if(score===3&&rules.scan_for_three_stars)put("scan",selected.scan_granted?"Попытка за этот день уже учтена.":
-      "Ещё одна попытка кейса, если запас меньше "+sheet.scan_cap+".");
+      "Ещё одна попытка капсулы, если запас меньше "+sheet.scan_cap+".");
     if(now[0]<was[0])add($("scan"),"div","Списание звёзд ограничено остатком.");
   }
   function openReview(m){
@@ -138,7 +138,7 @@
       retry=null;
       $("modal").close();
       let msg=m.display_name+" · "+(r.changed?format(r.stars_delta,r.rep_delta):"Без изменений");
-      if(r.scans_delta)msg+=" · +1 попытка кейса";
+      if(r.scans_delta)msg+=" · +1 попытка капсулы";
       if(r.stars_clamped)msg+=" · списано в пределах остатка";
       await load(date,msg);
     }catch(err){

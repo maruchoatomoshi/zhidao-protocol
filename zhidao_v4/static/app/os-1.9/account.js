@@ -395,6 +395,11 @@ window.account19 = (() => {
       send:async answers=>{const done=await api(path,{answers},csrfHeaders());refresh();return done}},back)
   }
   const closed=()=>trip?.status==='draft'&&!(trip.manage&&!asParticipant())
+  // Сезон завершён: магазин и игры закрыты, остаются рейтинг, пропуск и итоги.
+  const over=()=>!trip&&['closed','archived'].includes(current?.status)
+  function sayOver(name){
+    window.Gift19.over(name,current.is_member?openRecap:null)
+  }
   const markClosed=()=>document.body.classList.toggle('locked19',closed())
   const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>1&&n%10<5&&(n%100<10||n%100>20)?few:many
   function paintDeparture(){
@@ -414,7 +419,7 @@ window.account19 = (() => {
     if(!trip)return
     const [,month,day]=trip.from.split('-')
     departure.querySelector('p b').textContent=+day+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][+month-1]
-    departure.querySelector('p span').textContent=section?'Раздел «'+section+'» откроется, когда начнётся поездка.':
+    departure.querySelector('p span').textContent=section?'Раздел «'+section+'» откроется, когда '+(trip.at>Date.now()?'начнётся поездка.':'Марк Альбертович запустит поездку.'):
       closed()?'Пропуск, музыка и обои уже открыты. Остальное — когда начнётся поездка.':
       trip.status==='draft'?'Так отсчёт видят дети. Вам все разделы открыты.':''
     paintDeparture()
@@ -610,6 +615,8 @@ window.account19 = (() => {
     event.preventDefault()
     sessionStorage.setItem('zhidao.asParticipant',flip.dataset.mode19==='student'?'1':'0')
     deskSet(Boolean(current?.can_manage))
+    // Первый вход вожатого «Игроком»: сервер заводит ему участие, иначе магазин и день показали бы демо.
+    if(asParticipant()&&current?.status==='active'&&!current.is_member)api('cups').then(()=>refresh(),()=>{})
   },true)
   function staffShortcut(){
     return current?.can_manage
@@ -736,7 +743,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=9fd3442c'
+      script.src='signed.js?v=b650bdf9'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -927,15 +934,20 @@ window.account19 = (() => {
       bid:(lot,amount)=>api('campaign/auction/bid',{lot,amount},csrfHeaders(),'PUT'),
       close:()=>api('campaign/auction/close',{},csrfHeaders())
     },
-    rep:{board:()=>api('seasons/'+shopApi.sid()+'/rep/board')},
+    // Вожатый не участник, но видит настоящую таблицу детей.
+    rep:{sid:()=>shopApi.sid()||((current?.can_manage&&current.status==='active')||(current&&over())?current.id:null),
+      board(){return api('seasons/'+this.sid()+'/rep/board')}},
     today:{itinerary:()=>api('itinerary/'+shopApi.sid()),snapshot:()=>api('today'),seasons:()=>api('seasons')},
     get season(){return current},
     // Пока сезон не запущен, «Сегодня» и входящие не показывают демо.
     get departure(){return trip?.status==='draft'?trip:null},
+    get over(){return over()},
     paintDeparture,
     // Закрытый раздел: показываем отсчёт и заодно смотрим, не запустили ли сезон.
     locked(key,name){
-      if(!closed()||OPEN19.includes(key)||/^base[0-3]$/.test(key))return false
+      if(OPEN19.includes(key)||/^base[0-3]$/.test(key))return false
+      if(over()&&key!=='rating'){sayOver(name);return true}
+      if(!closed())return false
       showDeparture(name)
       refresh()
       return true

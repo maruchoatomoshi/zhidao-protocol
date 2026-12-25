@@ -802,7 +802,7 @@ button:is(:hover,:focus-visible) .flap15{transform:skew(-14deg,-3deg) rotateX(-1
 #clock b{font-size:clamp(43px,14vw,66px);text-shadow:0 2px 2px #062153b0,0 0 6px #00296ba6,0 0 18px #00327bcc}
 #clock span{background:#041f49b5;border:1px solid #fff5}
 #weather17{display:flex;padding:1px 9px 2px 3px;border:1px solid #f2ffffaa;align-items:center;gap:3px;box-shadow:0 2px 4px #04113266,inset 0 1px 1px #fff7;border-radius:26px;background:linear-gradient(#b1edff8c,#124570ad 46%,#022452bc 49%,#074674cb);min-height:44px;text-align:left;text-shadow:0 1px 3px #011432}
-#weather17>span:last-child{font:12px cn;line-height:1;white-space:nowrap}#weather17 b{font:600 19px/1 cond}#weather17 small{display:block;font:700 9px pt;letter-spacing:1.6px}
+#weather17>span:last-child{font:12px cn;line-height:1;white-space:nowrap}#weather17 b{font:600 19px/1 cond}#weather17 small{display:block;font:700 11px pt;letter-spacing:.4px}
 .symbol17{display:block;position:relative;width:38px;height:36px;flex-shrink:0;filter:drop-shadow(0 2px 2px #03214169)}
 .symbol17 i{position:absolute;inset:5px auto auto 6px;width:26px;height:26px;background:radial-gradient(circle at 35% 20%,white,#fff991 22%,#ffb500 64%,#ff7000 91%);box-shadow:0 0 8px #fff481aa,inset 0 1px 2px white;border:1px solid #fff98c;border-radius:50%}
 .symbol17 i:before{content:'';position:absolute;inset:-8px;background:repeating-conic-gradient(#ffed55 0 9deg,transparent 9deg 30deg);mask:radial-gradient(transparent 49%,#000 51%,#000 62%,transparent 64%)}

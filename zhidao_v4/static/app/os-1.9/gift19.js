@@ -75,6 +75,14 @@ window.Gift19 = (() => {
     "Внимание: запас капсул полон, 7 из 7. Открой хотя бы одну — иначе новые попытки пропадут.");
   }
 
+  // Сезон завершён: раздел закрыт, но итоги и рейтинг остались.
+  function over(name, recap) {
+    const bye = button("w19-btn" + (recap ? "" : " primary"), "ПОНЯТНО", () => window.Welcome19.close());
+    window.Welcome19.popup({ label: "Поездка завершена", who: "xiaozhi", nodes: recap
+      ? [button("w19-btn primary", "МОИ ИТОГИ", () => { window.Welcome19.close(); recap(); }), bye] : [bye] },
+    (name ? "Раздел «" + name + "» закрыт: п" : "П") + "оездка завершена. Рейтинг и пропуск остались на месте.");
+  }
+
   // ── Окно вожатого ──
   const dialog = document.createElement("dialog");
   dialog.id = "gift19";
@@ -181,5 +189,5 @@ window.Gift19 = (() => {
     if (dialog.open) dialog.close();
   }
 
-  return { enter, ask, curfew, full, panel, close };
+  return { enter, ask, curfew, full, over, panel, close };
 })();

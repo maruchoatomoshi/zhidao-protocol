@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id);
   const put=(id,t)=>$(id).textContent=t;
   const labels={pending:"Без отметки",present:"На месте",absent:"Нет на месте",excused:"Отпущен"};
-  const award={granted:" +1 попытка кейса",full:" Запас полон",inactive:" Вне активного состава"};
+  const award={granted:" +1 попытка капсулы",full:" Запас полон",inactive:" Вне активного состава"};
   const params=new URLSearchParams(location.search);
   const url=()=>"/api/v4/seasons/"+$("season").value+"/rollcalls";
   const date=d=>d.split("-").reverse().join(".");
@@ -177,7 +177,7 @@
     $("reason").hidden=$("reason").disabled=!extra;
     $("reason").required=extra;
     put("description","В список войдут все активные участники поездки. "+
-      (extra?"Внеплановый сбор без наград.":"После завершения каждый отмеченный на месте получит одну попытку кейса при запасе меньше семи."));
+      (extra?"Внеплановый сбор без наград.":"После завершения каждый отмеченный на месте получит одну попытку капсулы при запасе меньше семи."));
   }
   $("new").onclick=()=>{
     mode="start";
@@ -198,7 +198,7 @@
     const members=Object.values(call.members), n=totals(members);
     const missing=members.filter(m=>m.status==="absent").map(m=>m.name+" · "+(m.group||"Без группы"));
     put("description",[call.title+" · "+date(data.day),"На месте "+n.present+" · отпущено "+n.excused+" · отсутствуют "+n.absent,
-      ...missing,call.kind==="extra"?"Без наград.":"Присутствующим начислится попытка кейса, если запас не полон.",
+      ...missing,call.kind==="extra"?"Без наград.":"Присутствующим начислится попытка капсулы, если запас не полон.",
       "После завершения отметки изменить нельзя."].join("\n"));
     $("modal").showModal();
   };

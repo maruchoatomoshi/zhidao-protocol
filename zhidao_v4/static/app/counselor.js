@@ -124,7 +124,7 @@
       for(const row of page.items.slice(0,6)){
         const box=add($("history"),"article");
         add(box,"b",signed(row.stars_delta)+" ★ · "+signed(row.rep_delta)+" REP");
-        add(box,"div",row.reason||({"diary.rate":"Дневник","case.open":"Кейс","shop.buy":"Магазин"}[row.operation]||row.operation));
+        add(box,"div",row.reason||({"diary.rate":"Дневник","case.open":"Капсула","shop.buy":"Магазин"}[row.operation]||row.operation));
         add(box,"small",new Date(row.created_at).toLocaleString("ru-RU",{timeZone:data.timezone,dateStyle:"short",timeStyle:"short"})+
           (row.staff?" · "+row.staff:""));
       }
