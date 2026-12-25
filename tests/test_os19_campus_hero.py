@@ -1,9 +1,10 @@
-"""3D-витрины «Рынка», «Саботажа» и «Захвата» в OS 1.9 (os-1.9/campus19.js)."""
+"""3D-сцены «Рынка», «Саботажа» и «Захвата» в OS 1.9 (os-1.9/campus19.js, stage19-*.js)."""
 import re
 import unittest
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1] / "zhidao_v4" / "static" / "app"
+SCENES = ["campus19.js", "stage19-kit.js", "stage19-market.js", "stage19-sabotage.js", "stage19-capture.js"]
 
 
 class CampusHeroTests(unittest.TestCase):
@@ -15,15 +16,22 @@ class CampusHeroTests(unittest.TestCase):
         self.assertNotIn("campus19", (APP / "index.html").read_text(encoding="utf-8"))
 
     def test_the_scenes_only_read(self):
-        js = (APP / "os-1.9" / "campus19.js").read_text(encoding="utf-8")
-        self.assertNotRegex(js, r"method\s*:|POST")
-        self.assertIn("vendor/three.min.js", js)
+        for name in SCENES:
+            js = (APP / "os-1.9" / name).read_text(encoding="utf-8")
+            self.assertNotRegex(js, r"method\s*:|POST", name)
+        self.assertIn("vendor/three.min.js", (APP / "os-1.9" / "campus19.js").read_text(encoding="utf-8"))
         self.assertTrue((APP / "vendor" / "three.min.js").is_file())
+
+    def test_every_scene_is_loaded_and_versioned(self):
+        hero = (APP / "os-1.9" / "campus19.js").read_text(encoding="utf-8")
+        for name in SCENES[1:]:
+            self.assertIn(f"os-1.9/{name}?v=", hero)
 
     def test_the_scenes_show_what_the_game_itself_received(self):
         hero = (APP / "os-1.9" / "campus19.js").read_text(encoding="utf-8")
         # Свой запрос -- только за картой: ответы игр приходят от самих игр.
-        self.assertNotIn("/api/v4/", hero)
+        for name in SCENES:
+            self.assertNotIn("/api/v4/", (APP / "os-1.9" / name).read_text(encoding="utf-8"), name)
         self.assertIn("zhidao:game-data", hero)
         for name in ("market.js", "sabotage.js", "capture-intro.js"):
             js = (APP / name).read_text(encoding="utf-8")

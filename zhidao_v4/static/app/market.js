@@ -153,6 +153,12 @@
     const box = node("section", `market-card is-${me.role}`);
     box.append(node("b", "market-role", me.role === "patrol" ? "Вы патрульный NetWatch" : "Вы торговец"),
       node("p", "market-stats", `${me.money} 元 · богатство ${me.wealth}${me.traded ? "" : " · сегодня ещё не торговали"}`));
+    // Ребёнку: 元 -- это не всё. Награду дают по богатству, и только торговавшим.
+    const value = Object.entries(me.goods || {}).reduce((sum, [code, n]) => sum + (catalog()[code]?.value || 0) * n, 0);
+    const sets = me.wealth - me.money - value;
+    box.append(node("p", "market-meta market-sum",
+      `Богатство = ${me.money} 元 на руках + товары на ${value} 元${sets > 0 ? ` + ${sets} за полный набор` : ""}. `
+      + (data.phase === "closed" ? "" : `В ${data.close} ★ получают трое самых богатых из ребят, кто хоть раз торговал (если на рынке от ${data.min_players} человек)`)));
     const chips = node("div", "market-goods");
     const goods = Object.entries(me.goods || {});
     if (!goods.length) chips.append(node("span", "market-chip is-empty", "товаров нет"));

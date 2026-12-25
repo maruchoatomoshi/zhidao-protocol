@@ -35,14 +35,15 @@
 
 /* --- 3D-витрина ------------------------------------------------------------------- */
 :root .hero19{
-  position:relative;flex:none;height:clamp(196px,31vh,270px);margin:10px 12px 0;border:1px solid #9bd6ff;border-radius:18px;overflow:hidden;
+  position:relative;flex:none;height:clamp(250px,41vh,360px);margin:10px 12px 0;border:1px solid #9bd6ff;border-radius:18px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 108%,#2aa7d8aa,transparent 62%),linear-gradient(#051a3a,#0a3d6b 70%,#0d5a86);
   box-shadow:inset 0 2px 2px #fff5,0 4px 10px #00142c80
 }
-:root .hero19-market{background:radial-gradient(ellipse at 50% 105%,#ff9a4ab3,transparent 60%),linear-gradient(#10143a,#3a1d55 62%,#7a3455)}
-:root .hero19-sabotage{background:radial-gradient(ellipse at 50% 108%,#2a86d8aa,transparent 62%),linear-gradient(#020818,#0a2347 70%,#0d3a68)}
+:root .hero19-market{background:linear-gradient(#0a1134,#2b2c72)}
+:root .hero19-sabotage{background:linear-gradient(#02060f,#0b1d4a)}
+:root .hero19-capture{background:linear-gradient(#030819,#112a66)}
 :root .hero19 .hero19-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-@media (max-height:640px){:root .hero19{height:150px}}
+@media (max-height:640px){:root .hero19{height:212px}}
 :root .hero19 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 :root .hero19 figcaption{position:absolute;left:0;right:0;bottom:0;display:grid;gap:1px;padding:14px 12px 8px;background:linear-gradient(transparent,#001631e6);text-align:center;pointer-events:none}
 :root .hero19 figcaption b{font:bold 14px/1.25 deskPT,Arial;color:#fff}
@@ -147,3 +148,41 @@
 :root [data-screen="campus-map"][data-map-mode="capture"] :is(.capture-hud,.capture-card,.capture-duel) .btn.btn.btn-secondary{background:var(--blue19);color:#fff;border:1px solid #a1ddff;box-shadow:inset 0 1px 2px #fffa;font-family:deskPT,Arial}
 :root [data-screen="campus-map"][data-map-mode="capture"] :is(.capture-hud,.capture-card,.capture-duel) .btn.btn.btn-primary{background:var(--gold19);color:#492300;border:1px solid #fff79d;box-shadow:inset 0 -2px #ae5600;font-family:deskPT,Arial;text-shadow:0 1px #fff9}
 :root [data-screen="campus-map"][data-map-mode="capture"] .campus-map{border-color:#9bd6ff}
+
+/* --- карточка слова по касанию --------------------------------------------------------- */
+:root .hero19-card{
+  position:absolute;z-index:2;left:50%;top:46%;width:min(86%,290px);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;
+  padding:10px 14px 12px;border:2px solid #ffd35a;border-radius:20px;background:linear-gradient(#ffffff,#e3f1ff);color:#0b2a4a;text-shadow:none;
+  text-align:center;box-shadow:0 10px 28px #000b,inset 0 1px #fff;cursor:pointer;font-family:deskPT,Arial,sans-serif
+}
+:root .hero19-card[hidden]{display:none}
+:root .hero19-card b{font:700 44px/1.15 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;color:#0b2a4a}
+:root .hero19-card i{font:italic 700 17px/1.2 deskPT,Arial;color:#1573b8}
+:root .hero19-card i:empty{display:none}
+:root .hero19-card strong{font:700 18px/1.2 deskCond,Arial}
+:root .hero19-card small{font:700 13px/1.3 deskPT,Arial;color:#3d5a7a}
+:root[data-motion="full"] .hero19-card.is-in{animation:word19 .32s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes word19{from{opacity:0;transform:translate(-50%,-40%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+/* --- вход в окно: карточки поднимаются по очереди ---------------------------------------- */
+:root[data-motion="full"] .enter19 .spy-body>*{animation:rise19 .45s ease-out both}
+:root[data-motion="full"] .enter19 .spy-body>:nth-child(2){animation-delay:.07s}
+:root[data-motion="full"] .enter19 .spy-body>:nth-child(3){animation-delay:.14s}
+:root[data-motion="full"] .enter19 .spy-body>:nth-child(4){animation-delay:.21s}
+:root[data-motion="full"] .enter19 .spy-body>:nth-child(n+5){animation-delay:.28s}
+@keyframes rise19{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* --- «дверь» рынка и объяснения: карточка, чипы и номера, как у настольных игр ------------- */
+:root #marketWindow .door-state{margin:0;border:1px solid #a8deff;border-radius:16px;background:var(--pane19);box-shadow:inset 0 2px 2px #fff6,0 3px 8px #00142c80;color:#fff}
+:root #marketWindow .door-state :is(b,small){color:#fff;font-family:deskPT,Arial}
+:root #marketWindow .door-state.is-open b{color:#9dffd0}
+:root #marketWindow .door-pitch{margin:0;color:#fff2ae;font:600 21px/1.25 deskCond,Arial}
+:root #marketWindow .door-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+:root #marketWindow .door-facts li{flex:none;min-height:0;padding:6px 12px;border:0;border-radius:999px;background:#001b3d;color:#dcf3ff;font:700 13px/1.3 deskPT,Arial;box-shadow:inset 0 0 0 1px #9bd6ff55}
+:root #marketWindow .door-how{margin:0;padding:12px;border:1px solid #a8deff;border-radius:16px;background:var(--pane19);box-shadow:inset 0 2px 2px #fff6,0 3px 8px #00142c80}
+:root #marketWindow .door-how h3{margin:0 0 8px;color:#ffe992;font:600 18px deskCond,Arial;letter-spacing:normal;text-transform:none}
+:root #marketWindow .door-steps{display:grid;gap:7px;margin:0;padding:0;list-style:none;counter-reset:step19}
+:root #marketWindow .door-steps li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#001b3d99;color:#fff;font:700 14px/1.3 deskPT,Arial;counter-increment:step19}
+:root #marketWindow .door-steps li::before{content:counter(step19);flex:none;display:grid;place-items:center;width:28px;height:30px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(#fff6b0,#ffb21e);color:#3a1f00;text-shadow:none;font:700 15px deskCond,Arial}
+:root #marketWindow .door-note{margin:8px 0 0;color:#c1e7ff;font:700 13px/1.35 deskPT,Arial}
+:root #marketWindow .market-sum{padding:8px 10px;border-radius:12px;background:#001b3d99;color:#dcf3ff;font-size:13px}
