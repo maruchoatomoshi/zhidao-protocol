@@ -620,7 +620,7 @@ const shelf=[
  ['capture','Захват кампуса','占领校园','ЗАХВАТ|КАМПУСА','cover-capture.webp','47%','#6effc3','Фракции','Возьми под контроль точки кампуса вместе с командой.','В игровое окно подойди к точке на карте и ответь на вопрос по китайскому. Участник другой фракции может вызвать тебя на дуэль. Демоверсия не запрашивает геолокацию.','Три фракции · нужен GPS'],
  ['market','Рынок Контрабанды','黑市','РЫНОК|КОНТРАБАНДЫ','cover-market.webp','41%','#ffcc58','Обмен','Договорись о сделке и собери полный набор.','Участники получают товары и игровые юани. Предлагай свой обмен, проверяй, что отдаёшь и получаешь. Патруль меняет ход торгов.','По времени Хайнаня · 09–21 ч'],
  ['sabotage','Саботаж','破坏行动','САБОТАЖ','cover-sabotage.webp','15%','#ff9077','Общий раунд','Выполни задания и вычисли саботажника.','Команда выполняет задания кампуса. На собрании сравните версии и решите, кого подозревать. Свою роль держи в секрете.','Ведёт вожатый · 30 минут']
-].map(([key,name,hz,title,img,x,color,tag,about,info,button],i)=>({key,name,hz,title,img,x,color,tag,about,info,button,i,play:i<4,num:String(i+1).padStart(2,'0')}))
+].map(([key,name,hz,title,img,x,color,tag,about,info,button],i)=>({key,name,hz,title,img,x,color,tag,about,info,button,i,play:false,num:String(i+1).padStart(2,'0')}))
 let picked=Math.max(0,shelf.findIndex(g=>g.key===load('shelf','agent'))),stars=new Set(load('favs',[])),musicOn=load('tune',true),prevScreen=false,spinTimer=0,gridMode='all',drag=null,noClick=0,onStage=false
 const song=new Audio('lagoon.mp3'),sfx=new Audio('load.mp3')
 song.loop=true;song.volume=.46;sfx.volume=.62
@@ -714,7 +714,7 @@ function arrange(instant=false){
   el.dataset.d=dist;el.disabled=Math.abs(dist)>1;el.tabIndex=dist===0?0:-1;el.setAttribute('aria-current',dist===0)
  }
  $('points').innerHTML='<b>'+g.num+'</b><span>'+shelf.map(a=>'<i class="'+(a.i===picked?'sel':'')+'"></i>').join('')+'</span>'+shelf.length
- $('liner').innerHTML='<div class="genre"><span class="'+(g.play?'ready':'look')+'">'+(g.play?'ДОСТУПНО':'ОБЗОР')+'</span>'+g.tag+'</div><h2 aria-live="polite">'+g.name+'</h2><div class="blurb">'+g.about+'</div><div class="gameBtns">'+(g.play?'<button class="how" id="rules">Коробка</button><button class="gold" id="startDisc">'+g.button+'　›</button>':'<button id="rules" class="gold">Рассмотреть коробку　›</button>')+'</div>'
+ $('liner').innerHTML='<div class="genre"><span class="'+(g.play?'ready':'look')+'">'+(g.play?'ДОСТУПНО':'СКОРО')+'</span>'+g.tag+'</div><h2 aria-live="polite">'+g.name+'</h2><div class="blurb">'+g.about+(g.play?'':' <b>Играть можно во время поездки.</b>')+'</div><div class="gameBtns">'+(g.play?'<button class="how" id="rules">Коробка</button><button class="gold" id="startDisc">'+g.button+'　›</button>':'<button id="rules" class="gold">Рассмотреть коробку　›</button>')+'</div>'
  $('flagGame').setAttribute('aria-pressed',stars.has(g.key));save('shelf',g.key)
 }
 function moveBox(n){if(spinTimer||!$('extra').hidden)return;picked=(picked+n+10)%10;arrange()}
@@ -727,12 +727,12 @@ function showExtra(label,body){
 }
 function infoCard(){
  const g=shelf[picked]
- showExtra('Об игре','<div class="manual"><img src="'+g.img+'" alt=""><small>'+g.hz+'　 /　 '+g.num+'</small><h2>'+g.name+'</h2><p>'+g.info+'</p>'+(g.play?'<button class="gold" id="startDisc">'+g.button+'　›</button>':'<b>'+g.button+'</b><p>В этой сборке доступен обзор. Для общего раунда нужен сервер сезона.</p><button class="gold" data-filter="live">К доступным играм</button>')+'<button id="inspect" class="line">К коробке　›</button></div>')
+ showExtra('Об игре','<div class="manual"><img src="'+g.img+'" alt=""><small>'+g.hz+'　 /　 '+g.num+'</small><h2>'+g.name+'</h2><p>'+g.info+'</p>'+(g.play?'<button class="gold" id="startDisc">'+g.button+'　›</button>':'<p><b>Играть можно во время поездки.</b></p>')+'<button id="inspect" class="line">К коробке　›</button></div>')
 }
 function listGames(mode){
  gridMode=mode
  const games=shelf.filter(g=>mode==='all'||(mode==='live'?g.play:stars.has(g.key)))
- showExtra('Каталог　 /　 '+games.length,'<div id="filters">'+[['all','Все'],['live','Доступны'],['favorites','Избранное']].map(([key,t])=>'<button aria-pressed="'+(key===mode)+'" data-filter="'+key+'">'+t+'</button>').join('')+'</div><div class="catalogGrid">'+games.map(g=>'<button data-pick="'+g.i+'"><span class="miniature" data-os-paint="'+pair(g)+'">'+jacket(g)+'</span><small>'+(g.play?'▶　'+g.tag:'Обзор　·　'+g.hz)+'</small></button>').join('')+'</div>'+(!games.length?'<p>Нажми на звезду над коробкой, чтобы добавить игру сюда.</p>':'')+(mode!=='favorites'?'<button id="bonus" class="line"><img alt="" src="nav-cases.png">Бонус　·　Капсулы<span>›</span></button>':''))
+ showExtra('Каталог　 /　 '+games.length,'<div id="filters">'+[['all','Все'],['live','Доступны'],['favorites','Избранное']].map(([key,t])=>'<button aria-pressed="'+(key===mode)+'" data-filter="'+key+'">'+t+'</button>').join('')+'</div><div class="catalogGrid">'+games.map(g=>'<button data-pick="'+g.i+'"><span class="miniature" data-os-paint="'+pair(g)+'">'+jacket(g)+'</span><small>'+(g.play?'▶　'+g.tag:'Обзор　·　'+g.hz)+'</small></button>').join('')+'</div>'+(!games.length?'<p>'+(mode==='live'?'Играть можно во время поездки.':'Нажми на звезду над коробкой, чтобы добавить игру сюда.')+'</p>':'')+(mode!=='favorites'?'<button id="bonus" class="line"><img alt="" src="nav-cases.png">Бонус　·　Капсулы<span>›</span></button>':''))
 }
 function eject(){
  if(!spinTimer||page!=='events')return
@@ -2958,6 +2958,10 @@ function openPanel(k){
   todayLive.sync().then(()=>openPanel(k),()=>toast('Сегодня не открылось: нет связи'))
   return
  }
+ if(k==='events'&&window.account19?.shop?.mayJoin?.()){   // вожатый ещё не участник: без этого игры закрыты
+  window.account19.shop.join().then(()=>openPanel(k),()=>toast('Ивенты не открылись: нет связи'))
+  return
+ }
  if(k==='events'&&window.account19?.shop?.sid?.()&&!eventsLive.fresh){
   eventsLive.sync().then(()=>{eventsLive.fresh=true;setTimeout(()=>{eventsLive.fresh=false},15000);openPanel(k)},()=>toast('Ивенты не открылись: нет связи'))
   return
@@ -3030,6 +3034,10 @@ function launch(k){
 }
 function launchNow(k){
  const name=k==='stock'?'mart':k==='album'?'cases':k
+ if(!apps[name]&&shelf.some(g=>g.key===name)){   // игры идут только на сервере сезона, своей копии в приложении нет
+  if(eventsLive.active())openLiveGame(eventsLive.open(name),name);else toast('Играть можно во время поездки')
+  return
+ }
  $('home').textContent=awardReturn?'‹ Награды':fromFiles?'‹ Мои вещи':fromRoom?'‹ Лобби':prevScreen?'‹ Ивенты':'‹ Домой';game=name;hide();$('app').hidden=false;$('title').textContent=icons[k][0]
  const f=document.createElement('iframe');cancelAnimationFrame(raf);f.title=icons[k][0];f.allow='fullscreen';f.allowFullscreen=true
  let html=new TextDecoder().decode(Uint8Array.from(atob(apps[name]),c=>c.charCodeAt(0)))
