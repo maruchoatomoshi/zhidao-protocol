@@ -440,7 +440,7 @@ window.account19 = (() => {
   function setTrip(value){
     trip=value
     markClosed()
-    el('weather17').hidden=trip?.status==='draft'||!next.hidden
+    el('weather17').hidden=trip?.status==='draft'||(!next.hidden&&!window.liveWeather19)
     if(!trip)departure.close()
     else if(!greeted){greeted=true;greet()}
   }
@@ -493,7 +493,7 @@ window.account19 = (() => {
         add(next,'strong',promo.events[0].title)
       }else add(next,'strong','Расписание')
       next.hidden=false
-      el('weather17').hidden=true
+      el('weather17').hidden=!window.liveWeather19   // настоящая погода остаётся над расписанием
       next.onclick=()=>{agenda.showModal();agenda.scrollTop=0}
       const scroll=agenda.scrollTop
       agenda.replaceChildren()
@@ -743,7 +743,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=b650bdf9'
+      script.src='signed.js?v=3d9a3e19'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -937,6 +937,7 @@ window.account19 = (() => {
     // Вожатый не участник, но видит настоящую таблицу детей.
     rep:{sid:()=>shopApi.sid()||((current?.can_manage&&current.status==='active')||(current&&over())?current.id:null),
       board(){return api('seasons/'+this.sid()+'/rep/board')}},
+    weather:()=>api('weather'),
     today:{itinerary:()=>api('itinerary/'+shopApi.sid()),snapshot:()=>api('today'),seasons:()=>api('seasons')},
     get season(){return current},
     // Пока сезон не запущен, «Сегодня» и входящие не показывают демо.

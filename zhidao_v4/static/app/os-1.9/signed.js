@@ -760,7 +760,7 @@ document.addEventListener('keydown',e=>{
 icons.lounge=['Лобби',icons.royale[1]]
 const dayMs=86400000, pad=n=>String(n).padStart(2,'0'), local=t=>new Date(t+28800000), hh=t=>local(t).toISOString().slice(11,16)
 const anchor=Date.now(), startAt=Math.floor(anchor/60000)*60000+180000, episode=local(anchor).toISOString().slice(0,10)
-let sheetDay=0,detail=-1,weather=load('sky17',0),chat='',joining=false,fromRoom=false,ringTimer,inviteAt=0,asked=load('asked'+episode,[]),seen=new Set(load('mail'+episode,[]))
+let sheetDay=0,detail=-1,sky18=load('sky18',-1),weather=Math.max(0,sky18),real=null,chat='',joining=false,fromRoom=false,ringTimer,inviteAt=0,asked=load('asked'+episode,[]),seen=new Set(load('mail'+episode,[]))
 const mailArt={boss:'architect.webp',desk:icons.inbox[1],agent:icons.agent[1],market:icons.mart[1]}
 const msgNames={boss:'Марк Альбертович',desk:'Штаб поездки',agent:'Личный канал',market:'Магазин'}
 const quick=[['Как играть?','Увидишь слово и четыре перевода. Выбери верный. Для победы нужно шесть правильных ответов подряд.'],['Где встречаемся?','На этот раз играем с телефона. Оставайся на месте. Приглашение появится здесь.']]
@@ -895,7 +895,8 @@ const clockFace=`<div class="wrist" aria-label="Время Хайнаня"><div 
 const envelope=glyph('<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>')
 const skyNames=['Ясно','Облачно','Дождь']
 function sky(){
- return `<div class="sky sky${weather} ${isNight17()?'moon17':''}">${clockFace}<div class="localHour"><strong id="hnTime">${hh(Date.now())}</strong><span>Линшуй · 陵水</span></div><button data-plan="weather" aria-label="Сменить небо на обоях"><span class="meteo"><i></i><b></b><u></u></span><strong>${wx17[weather]}</strong><small>${skyNames[weather]}</small></button></div>`
+ const show=real?real.sky:weather
+ return `<div class="sky sky${show} ${isNight17()?'moon17':''}">${clockFace}<div class="localHour"><strong id="hnTime">${hh(Date.now())}</strong><span>Линшуй · 陵水</span></div><button data-plan="weather" aria-label="${real?'Погода в Линшуе':'Сменить небо на обоях'}"><span class="meteo"><i></i><b></b><u></u></span><strong>${real?real.temp+'°':wx17[show]}</strong><small>${skyNames[show]}</small></button></div>`
 }
 function slip(g=shelf[3]){return `<span class="dvd" data-os-paint="${pair(g)}">${jacket(g)}</span>`}
 function flipPage(){
@@ -997,7 +998,7 @@ function plannerClick(e){
  if(k!=='dismiss'&&k!=='join')tone()
  dismissPop()
  if(k==='dismiss')return true
- if(k==='weather'){weather=(weather+1)%3;save('sky17',weather);syncClimate17();q('.sky').outerHTML=sky();tickDay()}
+ if(k==='weather'){if(real){toast(weatherLine());return true}sky18=weather=(weather+1)%3;save('sky18',sky18);syncClimate17();q('.sky').outerHTML=sky();tickDay()}
  else if(k==='today'){sheetDay=0;detail=-1;goPlanner('day')}
  else if(k==='prev'||k==='next'||k==='list'||k.startsWith('item')){
  sheetDay=Math.max(todayLive.active()?todayLive.min():-4,Math.min(todayLive.active()?todayLive.max():2,sheetDay+(k==='next'?1:k==='prev'?-1:0)));detail=k.startsWith('item')?+k.slice(4):-1
@@ -2385,17 +2386,17 @@ function syncClimate17(){
  $('device').classList.toggle('bayOn17',show)
  $('bay17').hidden=!show
  $('water').hidden=show
- const w=$('weather17'),str=String(weather)
+ const w=$('weather17'),sk=real?real.sky:weather,str=sk+'-'+(real?real.temp:'')
  if(w.dataset.state!==str){
   w.dataset.state=str
-  w.innerHTML=sym17(weather)+'<span><b>'+wx17[weather]+'</b><small>'+skyNames[weather]+'</small></span>'
-  w.setAttribute('aria-label','Небо на обоях: '+skyNames[weather]+'. Настроить живую бухту')
+  w.innerHTML=sym17(sk)+'<span><b>'+(real?real.temp+'°</b> '+wx17[sk]:wx17[sk]+'</b>')+'<small>'+skyNames[sk]+'</small></span>'
+  w.setAttribute('aria-label',(real?'В Линшуе '+real.temp+'°, ':'Небо на обоях: ')+skyNames[sk]+'. Настроить живую бухту')
  }
 }
 function open17(){
  if(animating||game)return
  dismissPop();focus17=document.activeElement
- draft17={minute:minute17(),auto:cfg.auto!==false,theme:cfg.theme||0,weather,move:cfg.move}
+ draft17={minute:minute17(),auto:cfg.auto!==false,theme:cfg.theme||0,weather,pick:sky18,move:cfg.move}
  let box=$('studio17')
  box.innerHTML=`
  <div id="look17">
@@ -2408,8 +2409,9 @@ function open17(){
  <div class="meter17"><span>Свет</span><strong id="hour17"></strong><button data-climate="auto" class="switch17"><i></i>По Хайнаню</button></div>
  <input id="scrub17" type="range" min="0" max="1439" step="1" aria-label="Время суток на обоях">
  <div class="times17">${['Рассвет','День','Закат','Ночь'].map((s,i)=>'<button data-climate="time'+i+'">'+s+'</button>').join('')}</div>
- <div class="label17">Небо на обоях <small>天气</small></div>
+ <div class="label17">Небо на обоях <small>天气</small>${real?'<button data-climate="realsky" class="switch17"><i></i>Настоящее</button>':''}</div>
  <div class="wx17">${skyNames.map((s,i)=>'<button data-climate="sky'+i+'">'+sym17(i)+s+'</button>').join('')}</div>
+ ${real?'<div class="src17">'+weatherLine()+'</div>':''}
  <div class="label17">Цвет панелей <small id="name17"></small></div>
  <div class="palette17">${themes17.map((s,i)=>'<button data-climate="hue'+i+'" data-hue="'+i+'" aria-label="'+s+'"><i></i></button>').join('')}</div>
  <div class="motion17"><span>Анимация обоев</span><button class="switch17" data-climate="move"><i></i><span></span></button></div>
@@ -2445,6 +2447,7 @@ function refresh17(){
   press('time'+i,!d.auto&&i===(m<330||m>=1160?3:m<480?0:m<990?1:2))
   if(i<3)press('sky'+i,i===d.weather)
  }
+ if(q('[data-climate=realsky]'))press('realsky',d.pick<0)
  syncClimate17();fit17();paint()
 }
 function back17(){
@@ -2479,8 +2482,8 @@ function zoom17(){
 }
 function exit17(apply){
  if(apply){
-  const {weather:chosen,...settings}=draft17
-  weather=chosen;save('sky17',chosen);Object.assign(cfg,settings,{base:3});save('prefs',cfg)
+  const {weather:chosen,pick,...settings}=draft17
+  weather=chosen;sky18=pick;save('sky18',pick);Object.assign(cfg,settings,{base:3});save('prefs',cfg)
   if(shop?.equipped){delete shop.equipped.wallpaper;save('shop',shop)}
   if(page)hide()
  }
@@ -2505,7 +2508,8 @@ function climateClick17(e){
   if(k==='auto'){d.minute=minute17();d.auto=!d.auto}
   if(k==='move')d.move=!d.move
   if(k.startsWith('hue'))d.theme=i
-  if(k.startsWith('sky'))d.weather=i
+  if(k.startsWith('sky'))d.weather=d.pick=i
+  if(k==='realsky'){d.pick=d.pick<0?d.weather:-1;if(d.pick<0)d.weather=real.sky}
   if(k.startsWith('time')){d.auto=false;d.minute=[385,730,1080,1320][i]}
   refresh17()
  }
@@ -2523,6 +2527,24 @@ setInterval(()=>{
  }
 },5000)
 reduced.addEventListener('change',()=>{if(draft17){stop17();refresh17()}})
+
+// Настоящая погода Линшуя приходит с сервера (MET Norway). Нет ответа — градусов нет.
+const weatherLine=()=>'В Линшуе '+real.temp+'°, '+skyNames[real.sky].toLowerCase()+' · прогноз MET Norway'
+let weatherTimer
+async function pullWeather(){
+ clearTimeout(weatherTimer)
+ try{real=(await window.account19.weather()).now}catch{}
+ weatherTimer=setTimeout(pullWeather,real?900000:60000)
+ window.liveWeather19=Boolean(real)
+ if(draft17)return
+ weather=sky18>=0?sky18:real?real.sky:0
+ syncClimate17()
+ if(real&&!window.account19.departure)$('weather17').hidden=false
+ if(page==='day'&&q('.sky')){q('.sky').outerHTML=sky();tickDay()}
+ if(!cfg.move||reduced.matches)paint()
+}
+setTimeout(pullWeather,1500)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullWeather()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cycle17!==null)stop17()})
 
 // One transport survives re-rendering and minimization. A user pause clears intent,

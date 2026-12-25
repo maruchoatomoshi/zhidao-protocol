@@ -54,6 +54,7 @@ from .agent_api import register_agent
 from .sabotage_api import register_sabotage
 from .market_api import register_market
 from .rep_api import register_rep
+from .weather import register_weather
 from .today_api import register_today
 from .games_api import register_games
 from .auth import (
@@ -821,6 +822,7 @@ def create_app(
     register_laundry(app, _current_principal, _csrf_principal)
     register_gift(app, _current_principal, _csrf_principal)
     register_pulse(app, _current_principal)
+    register_weather(app, _current_principal)
     register_shop(app, _current_principal, _csrf_principal)
     register_meet(app, _current_principal, _csrf_principal)
     register_trade(app, _current_principal, _csrf_principal)
