@@ -3,7 +3,7 @@
 <!-- Сгенерировано tools/schema_doc.py из migrations/v4. Не править руками:
      python tools/schema_doc.py пересобирает файл, тест сверяет его со схемой. -->
 
-Последняя миграция: **0044**. Таблиц: **96**, явных индексов: **39**, триггеров: **15**.
+Последняя миграция: **0045**. Таблиц: **97**, явных индексов: **40**, триггеров: **15**.
 
 Здесь только то, что SQLite сообщает о структуре: колонки, внешние ключи,
 индексы, триггеры. CHECK-ограничения, комментарии и причины решений — в
@@ -57,6 +57,7 @@
 | 0042 | `0042_laundry.sql` | Запись на стирку: время и число мест задаёт вожатый, участник занимает одно место. |
 | 0043 | `0043_gift_codes.sql` | Подарочный код вожатого: объявляется вслух, звёзды получают первые успевшие. |
 | 0044 | `0044_chip_slots.sql` | Чипы: один обычный и один легендарный, который вставляется вместе с ним. |
+| 0045 | `0045_penalties.sql` | Штрафы вожатых. Здесь то, что нужно для дневного предела и отмены; само |
 
 ## Таблицы
 
@@ -1884,3 +1885,32 @@ _создана в 0044_
 
 Внешние ключи:
 - (season_id, account_id) → `v4_season_memberships`(season_id, account_id) ON DELETE RESTRICT
+
+### Созданы в 0045 — `0045_penalties.sql`
+
+#### `v4_penalties`
+
+_создана в 0045_
+
+| Колонка | Тип | NOT NULL | По умолчанию | PK |
+|---|---|---|---|---|
+| `id` | INTEGER |  |  | 1 |
+| `season_id` | INTEGER | да |  |  |
+| `account_id` | INTEGER | да |  |  |
+| `actor_account_id` | INTEGER | да |  |  |
+| `level` | TEXT | да |  |  |
+| `reason` | TEXT | да |  |  |
+| `stars_taken` | INTEGER | да |  |  |
+| `rep_taken` | INTEGER | да |  |  |
+| `day` | TEXT | да |  |  |
+| `created_at` | TEXT | да | `strftime('%Y-%m-%dT%H:%M:%fZ', 'now')` |  |
+| `cancelled_at` | TEXT |  |  |  |
+| `cancelled_by` | INTEGER |  |  |  |
+
+Внешние ключи:
+- (season_id, account_id) → `v4_season_memberships`(season_id, account_id) ON DELETE RESTRICT
+- (cancelled_by) → `v4_accounts`(id)
+- (actor_account_id) → `v4_accounts`(id)
+
+Индексы и уникальность:
+- `v4_penalties_by_child`: индекс — (season_id, account_id, day)

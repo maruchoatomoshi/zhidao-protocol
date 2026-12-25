@@ -46,3 +46,17 @@ h2{font-size:19px;margin:6px 0}
 h3{font-size:16px}
 #history article{display:block;font-size:14px}
 @media(max-width:370px){#tabs button{font-size:12px}}
+#fineOpen{width:100%;min-height:46px;margin:6px 0;background:linear-gradient(#ff8a7a,#d4283a 55%,#a5122a);border:1px solid #ffc2ba;color:#fff;font-weight:700;text-shadow:0 1px 1px #4a0010}
+#fineOpen[hidden],#fine[hidden],#fineOwn[hidden],#fineGo[hidden]{display:none}
+#fine h4{margin:14px 0 6px;font-size:15px}
+#fine h4+div{display:flex;flex-wrap:wrap;gap:6px}
+#fine h4+div button{min-height:44px;font-size:14px}
+#fineLeft{font-size:14px;margin:8px 0 0}
+#fineOwn{display:block;margin-top:10px}
+#finePreview{display:block;font-size:14px;margin:8px 0}
+#finePreview:empty{display:none}
+#fineGo{width:100%;min-height:50px;margin-top:6px;background:linear-gradient(#ff8a7a,#d4283a 55%,#a5122a);border:1px solid #ffc2ba;color:#fff;font-weight:700;font-size:17px}
+#fines h3{font-size:16px;margin:12px 0 4px}
+#fines article{display:block;border-top:1px solid #7fc4f033;padding:8px 0;font-size:14px}
+#fines article b,#fines article small{display:block}
+#fines article button{min-height:40px;margin-top:6px}

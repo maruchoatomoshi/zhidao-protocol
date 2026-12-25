@@ -56,7 +56,16 @@
     <strong id="locked" hidden>Приложение не пускает: несколько раз ввели неверный пароль.</strong>
     <div id="fresh" hidden><code id="password"></code><small>Покажите только этому участнику. Закроете карточку, и пароль больше не увидеть.</small></div>
   </div>
+  <button type="button" id="fineOpen" hidden>Оштрафовать</button>
+  <section id="fine" hidden>
+    <p id="fineLeft"></p>
+    <div id="fineList"></div>
+    <label id="fineOwn" hidden>Своя причина<input id="fineText" maxlength="200" placeholder="Что случилось"></label>
+    <output id="finePreview"></output>
+    <button type="button" id="fineGo" hidden></button>
+  </section>
   <p id="status" role="status"></p>
+  <div id="fines"></div>
   <form id="grant">
     <fieldset id="fields">
       <label>Действие<select id="kind">

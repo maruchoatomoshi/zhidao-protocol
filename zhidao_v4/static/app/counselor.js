@@ -124,7 +124,7 @@
       for(const row of page.items.slice(0,6)){
         const box=add($("history"),"article");
         add(box,"b",signed(row.stars_delta)+" ★ · "+signed(row.rep_delta)+" REP");
-        add(box,"div",row.reason||({"diary.rate":"Дневник","case.open":"Капсула","shop.buy":"Магазин"}[row.operation]||row.operation));
+        add(box,"div",row.reason||({"diary.rate":"Дневник","penalty.apply":"Штраф","penalty.refund":"Штраф отменён","case.open":"Капсула","shop.buy":"Магазин"}[row.operation]||row.operation));
         add(box,"small",new Date(row.created_at).toLocaleString("ru-RU",{timeZone:data.timezone,dateStyle:"short",timeStyle:"short"})+
           (row.staff?" · "+row.staff:""));
       }
@@ -198,6 +198,115 @@
     }
   };
   $("card").addEventListener("close",()=>put("password",""));
+
+  // Штраф: причина одним нажатием, потом одна кнопка с суммой.
+  let fines=null,chosen=null,fineId=0;
+  const cost=(stars,rep)=>[stars?stars+"★":"",rep?rep+" REP":""].filter(Boolean).join(" и ");
+  function takes(level){
+    return {stars:Math.min(level.stars,fines.left.stars,student.stars),rep:Math.min(level.rep,fines.left.rep,student.rep)};
+  }
+  function fineMode(on){
+    chosen=null;
+    $("fine").hidden=!on;
+    $("fineOwn").hidden=$("fineGo").hidden=true;
+    $("fineText").value="";
+    put("finePreview","");
+    put("fineOpen",on?"Не штрафовать":"Оштрафовать");
+    $("grant").hidden=on||data.status!=="active";
+    for(const b of $("fineList").querySelectorAll("button"))b.setAttribute("aria-pressed","false");
+  }
+  function pick(level,reason,button){
+    for(const b of $("fineList").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b===button));
+    const own=reason===null;
+    $("fineOwn").hidden=!own;
+    chosen={level,reason,key:null};
+    showFine();
+    if(own)$("fineText").focus();
+    else $("fineGo").scrollIntoView({block:"nearest"});
+  }
+  function showFine(){
+    if(!chosen)return;
+    const reason=chosen.reason??$("fineText").value.trim(), t=takes(chosen.level), sum=cost(t.stars,t.rep);
+    const short=chosen.level.stars&&(t.stars<chosen.level.stars||t.rep<chosen.level.rep);
+    put("finePreview",short?(sum?"Снимется меньше: дневной предел или пустой баланс.":"Списывать нечего: дневной предел или пустой баланс. Ребёнок получит только уведомление."):"");
+    $("fineGo").hidden=reason.length<3;
+    put("fineGo",!chosen.level.stars?"Вынести предупреждение":sum?"Снять "+sum:"Отметить без списания");
+  }
+  $("fineText").oninput=()=>{if(chosen)chosen.key=null;showFine();};
+  $("fineOpen").onclick=()=>fineMode($("fine").hidden);
+  function drawFines(){
+    put("fineLeft","Сегодня с этого участника ещё можно снять "+(cost(fines.left.stars,fines.left.rep)||"0")+".");
+    $("fineList").replaceChildren();
+    for(const level of fines.rules.levels){
+      add($("fineList"),"h4",level.title_ru+" · "+(level.stars?"−"+level.stars+"★"+(level.rep?" и −"+level.rep+" REP":""):"без списания"));
+      const row=add($("fineList"),"div");
+      for(const reason of [...level.reasons_ru,null]){
+        const b=add(row,"button",reason??"Своя причина…");
+        b.type="button";
+        b.setAttribute("aria-pressed","false");
+        b.onclick=()=>pick(level,reason,b);
+      }
+    }
+    const list=$("fines");
+    list.replaceChildren();
+    if(fines.items.length)add(list,"h3","Штрафы");
+    for(const item of fines.items.slice(0,5)){
+      const box=add(list,"article");
+      add(box,"b",item.reason+" · "+(item.cancelled?"отменён":cost(item.stars,item.rep)?"−"+cost(item.stars,item.rep):"без списания"));
+      add(box,"small",new Date(item.at).toLocaleString("ru-RU",{timeZone:data.timezone,dateStyle:"short",timeStyle:"short"})+" · "+item.by);
+      if(item.can_cancel){
+        const b=add(box,"button","Отменить");
+        b.type="button";
+        b.onclick=()=>cancelFine(item,b);
+      }
+    }
+  }
+  async function loadFines(){
+    const id=++fineId;
+    fines=null;
+    $("fineOpen").hidden=$("fine").hidden=true;
+    $("fines").replaceChildren();
+    try{
+      const result=await api(scope()+"penalties?account_id="+student.id);
+      if(id!==fineId)return;
+      fines=result;
+      drawFines();
+      $("fineOpen").hidden=data.status!=="active";
+      put("fineOpen","Оштрафовать");
+    }catch{}   // сотрудников не штрафуют: кнопки просто нет
+  }
+  async function afterFine(text){
+    $("card").close();
+    const ok=await load();
+    put("notice",text+(ok?"":" Список не обновился. Нажмите «Обновить»."));
+    $("notice").scrollIntoView({block:"center"});
+  }
+  $("fineGo").onclick=async()=>{
+    if(busy||!chosen)return;
+    const who=student, reason=chosen.reason??$("fineText").value.trim();
+    chosen.key??=crypto.randomUUID();
+    busy=$("close").disabled=$("fineGo").disabled=$("fineOpen").disabled=true;
+    put("status","Сохраняю…");
+    try{
+      const r=await api(scope()+"penalties",{account_id:who.id,level:chosen.level.code,reason},chosen.key);
+      await afterFine(who.name+" · "+(cost(r.stars,r.rep)?"снято "+cost(r.stars,r.rep):"без списания")+" · "+reason);
+    }catch(err){
+      put("status",err.status&&err.status<500?err.message:"Ответ не получен. Нажмите кнопку ещё раз: дважды не снимется.");
+    }finally{busy=$("close").disabled=$("fineGo").disabled=$("fineOpen").disabled=false;}
+  };
+  async function cancelFine(item,button){
+    if(busy)return;
+    if(!button.dataset.sure){button.dataset.sure="1";button.textContent="Точно отменить?";return;}
+    const who=student;
+    busy=$("close").disabled=button.disabled=true;
+    try{
+      const r=await api(scope()+"penalties/"+item.id+"/cancel",{},crypto.randomUUID());
+      await afterFine(who.name+" · штраф отменён"+(cost(r.stars,r.rep)?", возвращено "+cost(r.stars,r.rep):""));
+    }catch(err){
+      put("status",err.status&&err.status<500?err.message:"Ответ не получен. Нажмите ещё раз.");
+      button.disabled=false;
+    }finally{busy=$("close").disabled=false;}
+  }
   function openCard(m){
     student=m;
     showAccess();
@@ -215,6 +324,7 @@
     $("rep").max=data.caps.rep;
     edit();
     history();
+    loadFines();
     $("card").showModal();
     $("card").scrollTop=0;
   }

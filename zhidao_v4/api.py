@@ -35,6 +35,7 @@ from .pulse import register_pulse
 from .stamps import register_stamps
 from .roster_api import register_roster
 from .chips_api import register_chips
+from .penalties_api import register_penalties
 from .cases_api import register_cases
 from .diary_api import register_diary
 from .economy_api import register_economy
@@ -830,6 +831,7 @@ def create_app(
     register_virus(app, _current_principal, _csrf_principal)
     register_workshop(app, _current_principal, _csrf_principal)
     register_chips(app, _current_principal, _csrf_principal)
+    register_penalties(app, _current_principal, _csrf_principal)
     register_marks(app, _current_principal, _csrf_principal)
     register_places(app, _current_principal, _csrf_principal)
     register_story(app, _current_principal, _csrf_principal)
