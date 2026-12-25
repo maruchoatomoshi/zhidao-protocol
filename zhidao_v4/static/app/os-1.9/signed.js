@@ -27,6 +27,7 @@ function reward19(r){
  const frame=$('inner').querySelector('iframe'),el=frame?.contentDocument?.getElementById('reveal')
  if(!el||!r.opening_id||openingSounds19.has(r.opening_id)||r.prize?.code==='empty')return
  openingSounds19.add(r.opening_id)
+ if(game==='cases'&&frame.isConnected)play19('capsule')
  if(openingSounds19.size>100)openingSounds19.delete(openingSounds19.values().next().value)
  const observer=new MutationObserver(()=>{
   if(!el.hidden){stop();if(frame.isConnected&&game==='cases')play19(({gold:'common',purple:'rare',black:'legend'})[r.tier]||'reveal')}
@@ -1048,7 +1049,7 @@ function announce(manual=false){
  if(game||draft17||document.hidden||(!manual&&page&&!['day','inbox'].includes(page)))return
  const box=$('alertBox')
  box.innerHTML=`<button data-plan="join">${portrait('boss')}<span><small>Марк Альбертович　·　Демо</small><b>Протокол 60</b><strong>Войти в лобби　›</strong></span></button><button data-plan="dismiss" aria-label="Закрыть уведомление">×</button>`
- box.hidden=false;clearTimeout(ringTimer);ringTimer=setTimeout(dismissPop,9500);if(!quiet)play19('notify')
+ box.hidden=false;clearTimeout(ringTimer);ringTimer=setTimeout(dismissPop,9500);if(!quiet)play19(inviteAt?'invite':'announce')
 }
 function plannerClick(e){
  let b=e.target.closest('[data-plan]')
@@ -1068,7 +1069,7 @@ function plannerClick(e){
  else if(k==='mail'){chat='';goPlanner('inbox')}
  else if(k==='readAll'){Object.keys(notes()).forEach(markSeen);redrawPlan()}
  else if(k.startsWith('seen_')){markSeen(k.slice(5));redrawPlan()}
- else if(k==='private'||k.startsWith('chat')){chat=k==='private'?'agent':k.slice(4);markSeen(chat);goPlanner('inbox')}
+ else if(k==='private'||k.startsWith('chat')){play19('message');chat=k==='private'?'agent':k.slice(4);markSeen(chat);goPlanner('inbox')}
  else if(k.startsWith('reply')){let i=+k.slice(-1);if(!asked.includes(i))asked.push(i);save('asked'+episode,asked);redrawPlan()}
  else if(k==='notify'||k==='invite'&&!inviteAt){announce(true)}
  else if(k==='join'||k==='invite'||k==='case'){
@@ -3057,7 +3058,7 @@ function openPanel(k){
  if(page==='files'&&k!=='files')clearFolders()
  if(page==='inbox')chat=''
  if(page==='day'){sheetDay=0;detail=-1}
- mix19?.scene();play19(k==='profile'?'pass':'open')
+ mix19?.scene();if(k!=='stereo')mix19?.background(mix19.landscape());play19(k==='profile'?'pass':'open')
  minimized=minimized.filter(id=>id!==k);page=k
  $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;for(const c of $('content').querySelectorAll('[data-card19]'))liveWall(c,equip().wallpaper,6);$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
  if(k==='profile')passportUI.loadPass()

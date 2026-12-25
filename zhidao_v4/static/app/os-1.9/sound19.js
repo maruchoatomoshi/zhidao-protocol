@@ -185,12 +185,27 @@
  }
  const labels={master:'Общая громкость',system:'Система',game:'Игровые эффекты',music:'Музыка',air:'Атмосфера',voice:'Голосовые сообщения'}
  const samples={master:'confirm',system:'login',game:'win',music:'asya',air:'shore',voice:'say2'}
+ const landscapeKey=storage+'.landscape'
+ function landscape(){
+  try{
+   const id=localStorage.getItem(landscapeKey)
+   if(bank[id]?.[3]==='air')return id
+  }catch{}
+  return ''
+ }
  function controls(){
   return '<details class="mix19"><summary>Звук</summary><button data-mix="mute">'+(prefs.muted?'Включить звук':'Выключить звук')+'</button>'+
   Object.keys(labels).map(k=>'<label>'+labels[k]+' <output>'+prefs[k]+'%</output><input type="range" min="0" max="100" data-volume="'+k+'" value="'+prefs[k]+'"></label><button data-mix="'+k+'" aria-label="Прослушать · '+labels[k]+'">▶</button>').join('')+
-  '<button data-mix="reset">Сбросить настройки</button><label>Заставка · канал музыки<select data-boot-theme>'+['boot','dawn','prism'].map(id=>'<option value="'+id+'" '+(theme()===id?'selected':'')+'>'+bank[id][5]+'</option>').join('')+'</select></label><small role="status"></small></details>'
+  '<label>Атмосфера в окнах системы<select data-landscape><option value="">Без фона</option>'+
+  Object.keys(bank).filter(k=>bank[k][3]==='air').map(k=>'<option value="'+k+'" '+(landscape()===k?'selected':'')+'>'+bank[k][5]+'</option>').join('')+
+  '</select></label><button data-mix="reset">Сбросить настройки</button><label>Заставка · канал музыки<select data-boot-theme>'+['boot','dawn','prism'].map(id=>'<option value="'+id+'" '+(theme()===id?'selected':'')+'>'+bank[id][5]+'</option>').join('')+'</select></label><small role="status"></small></details>'
  }
  document.addEventListener('change',e=>{
+  if(e.target.matches('[data-landscape]')){
+   try{localStorage.setItem(landscapeKey,e.target.value)}catch{}
+   unlock()
+   background(e.target.value)
+  }
   if(e.target.matches('[data-boot-theme]')){
    try{localStorage.setItem(themeKey,e.target.value)}catch{}
    unlock()
@@ -209,6 +224,10 @@
   if(!box)return
   const k=b.dataset.mix
   if(k==='mute'||k==='reset'){
+   if(k==='reset'){
+    try{localStorage.removeItem(landscapeKey);localStorage.removeItem(themeKey)}catch{}
+    scene()
+   }
    change(k==='reset'?defaults:{muted:!prefs.muted})
    box.outerHTML=controls().replace('<details ','<details open ')
    document.querySelector('#settings .mix19 a')?.remove()
@@ -217,7 +236,7 @@
    unlock()
    const status=box.querySelector('small')
    status.textContent=!volume(k)?'Включи звук и прибавь громкость.':''
-   if(volume(k))play(samples[k]).then(ok=>{if(!ok)status.textContent='Запись пока недоступна.'})
+   if(volume(k))play(samples[k],true).then(ok=>{if(!ok)status.textContent='Запись пока недоступна.'})
   }
  })
  for(const event of ['pointerdown','keydown','touchend','click'])document.addEventListener(event,unlock,{capture:true,passive:true})
@@ -245,5 +264,5 @@
   const row=bank[key]
   if(row&&ctx&&volume(row[3])&&!document.hidden)load(row[0]).catch(()=>{})
  }
- window.Sound19={frame,warm,stopChannel,muted:()=>prefs.muted,mute:muted=>change({muted}),play,stop,scene,unlock,media,volume,background,controls,speak,enabled:()=>!!volume('manual')}
+ window.Sound19={landscape,frame,warm,stopChannel,muted:()=>prefs.muted,mute:muted=>change({muted}),play,stop,scene,unlock,media,volume,background,controls,speak,enabled:()=>!!volume('manual')}
 })();

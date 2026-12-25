@@ -608,7 +608,7 @@ window.account19 = (() => {
     box.dataset.set19=want?'staff':'student'
     document.documentElement.dataset.desk19=want?'staff':'student'
     if(!want){
-      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=16fc63e154 и был пустым.
+      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=0d70d81297 и был пустым.
       if(was)box.innerHTML=window.account19.shortcuts()
       return
     }
@@ -760,7 +760,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=16fc63e154'
+      script.src='signed.js?v=0d70d81297'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -795,7 +795,7 @@ window.account19 = (() => {
         return screen('local','Браузер не сохранил сессию. Открой приложение в отдельной вкладке.')
       }
       await enter(me)
-      window.Sound19?.play('login')
+      window.Sound19?.play(kind==='max'?'verify':'login')
     }catch(e){
       window.Sound19?.play(e.status===403?'denied':'error')
       if(kind==='max'&&e.reason==='account_already_linked')return screen('pair','Аккаунт уже связан с другим MAX. Попроси вожатого снять прежнюю привязку.')
@@ -987,7 +987,7 @@ window.account19 = (() => {
     run(code){
       ({staff:launcher,console:el('admin19'),daily:dailyLink,medals:medalLink})[code]?.click()
     },
-    show(){if(user){pass.showModal();refresh()}},
+    show(){if(user){pass.showModal();window.Sound19?.play('identity');refresh()}},
     shortcuts(all){
       return [
         ['data-open="profile"','desktop-person.svg','Пропуск'],

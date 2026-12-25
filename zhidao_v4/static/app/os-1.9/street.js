@@ -284,6 +284,7 @@ window.Street19=(()=>{
    else message('Готово')
   }catch(e){
    if(v!==version)return
+   window.Sound19?.play(done?'warning':'error')
    if(e.status&&e.status<500&&!done)pending=null
    if(done&&inPlace){pending=null;go('street')}
    message(done?'Изменения сохранены. Обнови витрину.':typeof e.detail==='string'?e.detail:'Нет связи. Повтори запрос.')

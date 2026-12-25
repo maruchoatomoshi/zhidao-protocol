@@ -750,6 +750,16 @@
     if (ac.version === "A" && ac.teaser) { const b3 = h("div", "zx-msg-body"); lines(b3, part.teaser); scene.append(b3); }
     if (ac.genesis) scene.append(h("p", "zx-sign", `${t.after_credits.genesis.sign} ${t.after_credits.genesis.ru}`));
     box.append(scene);
+    if(osMix && !heard.has('credits') && window.IntersectionObserver){
+      const observer=new IntersectionObserver(entries=>{
+        if(entries.some(e=>e.isIntersecting)){
+          if(scene.isConnected && !document.hidden) onceSound('credits');
+          observer.disconnect();
+        }
+      });
+      observer.observe(scene);
+      scene._soundObserver=observer;
+    }
     return box;
   }
 
@@ -885,7 +895,7 @@
       go.disabled = true;
       try {
         const body = await api(`/api/v4/zero/puzzles/${code}/solve`, { method: "POST", body: { phrase } });
-        if (body.solved) { await refresh(); paint(false); return; }
+        if (body.solved) { if(frameElement?.getClientRects().length) osMix?.play('secret'); await refresh(); paint(false); return; }
         msg.textContent = "Пока не совпало. Проверь порядок слов.";
         box.classList.add("is-wrong");
         setTimeout(() => box.classList.remove("is-wrong"), 600);
@@ -955,6 +965,7 @@
     let badge;
     if (window.ZeroRing) badge = smallRing("zx-role-art", { mode: "badge", code: data.faction.code });
     else { badge = h("img"); badge.src = `./assets/zero/factions/${data.faction.code}.svg`; badge.alt = ""; }
+    onceSound('agent');
     head.append(badge, h("b", "", data.faction.name_ru));
     role.append(t, head);
     wrap.append(role);
@@ -985,12 +996,22 @@
     time.append(list);
     wrap.append(time);
     if (data.experiment04) {
-      onceSound('dossier');
+
       const doc = h("article", "zx-card zx-secret has-paper");
       doc.append(h("p", "zx-sub", "ZHIDAO CORPORATION · EXPERIMENT № 04"),
         h("p", "zx-ru", "Объект исследования: как ZERO учится принимать решения, глядя на людей. Вы — его жюри и учителя. Статус: эксперимент продолжается."),
         h("p", "zx-hint", "Это вымышленный документ. В реальности никакого исследования нет."));
       wrap.append(doc);
+      if(osMix && !heard.has('dossier') && window.IntersectionObserver){
+        const observer=new IntersectionObserver(entries=>{
+          if(entries.some(e=>e.isIntersecting) && doc.isConnected){
+            onceSound('dossier');
+            observer.disconnect();
+          }
+        });
+        observer.observe(doc);
+        doc._soundObserver=observer;
+      }
     }
     if (data.blackout && data.blackout.open) {
       const again = h("button", "zx-soft", "Повторить запись BLACKOUT");
@@ -1070,7 +1091,8 @@
   }
 
   function paint(animate) {
-    if(view.kind==='hub') osMix?.stopChannel('music');
+    document.querySelectorAll('.zx-credits,.zx-secret').forEach(el=>el._soundObserver?.disconnect());
+    if(tab!=='link'||view.kind==='hub') osMix?.stopChannel('music');
     if(data && root.dataset.glitch && Number(root.dataset.glitch)<glitchLevel() && frameElement?.getClientRects().length)
       osMix?.play('glitch');
     root.dataset.glitch = String(glitchLevel());
