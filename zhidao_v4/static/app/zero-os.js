@@ -39,9 +39,17 @@
     if (!osMix || document.hidden || !frameElement?.getClientRects().length || heard.has(id)) return;
     heard.add(id);osMix.play(id);
   }
+  function listen(node, text, m) {
+    osMix?.lineButton?.(node,text,active=>{
+      if (xz && motionOn()) xz.bot.mouth?.(active);
+    },()=>{
+      audio?.pause();
+      if (xz && m) xz.bot.mood(moodOf(m),true);
+    });
+  }
   if(osMix){
     osMix.frame(window);
-    const pause=()=>{audio?.pause();document.querySelectorAll('.zx-play').forEach(el=>{el.textContent='▶';el.closest('.is-playing')?.classList.remove('is-playing')})};
+    const pause=()=>{osMix.stop("xz-line");audio?.pause();document.querySelectorAll('.zx-play').forEach(el=>{el.textContent='▶';el.closest('.is-playing')?.classList.remove('is-playing')})};
     window.addEventListener('message',e=>{
       if(e.origin===location.origin && e.source===parent && e.data?.type==='os19-pause')pause();
     });
@@ -207,6 +215,7 @@
     const body = h("div", "zx-msg-body");
     lines(body, m);
     box.append(body);
+    if ((m.sender || code)==='xiaozhi') listen(body,m.ru,m);
     if (key && seen.has(key) && !motionOn()) box.style.animation = "none";
     return box;
   }
@@ -296,7 +305,7 @@
         if(!level){play.textContent='Звук выключен';return}
         audio.volume=level;audio.muted=false;
       }
-      if (audio.paused) { audio.play().then(() => { row.classList.add("is-playing"); play.textContent = "❚❚"; }).catch(() => {}); }
+      if (audio.paused) { osMix?.stop('xz-line'); audio.play().then(() => { row.classList.add("is-playing"); play.textContent = "❚❚"; }).catch(() => {}); }
       else { audio.pause(); row.classList.remove("is-playing"); play.textContent = "▶"; }
     });
     box.append(row);
@@ -316,10 +325,10 @@
     if (!window.Xiaozhi) return null;
     if (!xz) {
       const node = h("div", "zx-xz");
-      xz = { node, bot: window.Xiaozhi.mount(node, { mini: true, mood: moodOf(m) }), said: null };
+      xz = { node, bot: window.Xiaozhi.mount(node, { mini: true, externalVoice: !!osMix, mood: moodOf(m) }), said: null };
     }
     const said = m ? m.ru || m.zh || "" : "";
-    if (said !== xz.said) { xz.bot.mood(moodOf(m), true); if (xz.said !== null) xz.bot.talk(1600); xz.said = said; }
+    if (said !== xz.said) { xz.bot.mood(moodOf(m), true); if (!osMix && xz.said !== null) xz.bot.talk(1600); xz.said = said; }
     return xz.node;
   }
   const moodOf = (m) => (m && m.mood) || "calm";
@@ -350,7 +359,7 @@
       const box = message(code, m, key, code);
       if (figure && (!m.sender || m.sender === code)) {
         lastSaid = m;
-        box.addEventListener("click", () => { xz.bot.mood(moodOf(m), true); xz.bot.talk(1200); });   // talk и озвучивает
+        if(!osMix) box.addEventListener("click", () => { xz.bot.mood(moodOf(m), true); xz.bot.talk(1200); });   // talk и озвучивает
       }
       return box;
     };
@@ -648,6 +657,7 @@
           bub.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); } });
         }
         talk.append(bub);
+        if(line.who==='xiaozhi') listen(talk,line.ru);
       });
       box.append(talk);
       return box;
@@ -664,6 +674,7 @@
         foot.append(next);
       } else if (m.my_reaction) {
         foot.append(h("p", "zx-ru", m.reply_ru || "Сцена окончена"));
+        if(m.hero==='xiaozhi' && m.reply_ru) listen(foot,m.reply_ru);
         const leave = h("button", "zx-gold", "К контактам");
         leave.type = "button";
         leave.addEventListener("click", () => { view = { kind: "hub" }; paint(true); });
@@ -725,6 +736,7 @@
     }
     const ep = f.epilogue;
     box.append(h("p", "zx-sub", "ТВОЙ ЭПИЛОГ"), h("p", "zx-label", ep.speaker_ru), h("p", "zx-ru", ep.text_ru));
+    if(ep.speaker_ru===nameOf('xiaozhi')) listen(box,ep.text_ru);
     const counts = Object.entries(f.counts);
     if (counts.length) {
       const list = h("ul", "zx-counts");
@@ -735,10 +747,14 @@
     if (bye) {
       const letter = h("div", "zx-farewell");
       letter.append(h("p", "zx-sub", "ПИСЬМО ДЛЯ ТЕБЯ"), h("p", "zx-label", bye.speaker_ru));
-      bye.parts.forEach((part) => letter.append(h("p", "zx-ru", part)));
+      bye.parts.forEach((part) => {
+        letter.append(h("p", "zx-ru", part));
+        if(bye.hero==='xiaozhi') listen(letter,part);
+      });
       const said = h("div", "zx-msg-body");
       lines(said, { zh: bye.zh, pinyin: bye.pinyin, ru: bye.tail });
       letter.append(said);
+      if(bye.hero==='xiaozhi') listen(letter,bye.zh);
       box.append(letter);
     }
     const ac = f.after_credits, part = t.after_credits[ac.version];
@@ -1092,6 +1108,7 @@
   }
 
   function paint(animate) {
+    osMix?.stop('xz-line');
     document.querySelectorAll('.zx-credits,.zx-secret').forEach(el=>el._soundObserver?.disconnect());
     if(tab!=='link'||view.kind==='hub') osMix?.stopChannel('music');
     if(data && root.dataset.glitch && Number(root.dataset.glitch)<glitchLevel() && frameElement?.getClientRects().length)

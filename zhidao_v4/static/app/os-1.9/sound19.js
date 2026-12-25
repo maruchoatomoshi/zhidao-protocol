@@ -94,6 +94,7 @@
  }
  function release(v){
   if(!voices.delete(v))return
+  v.finish?.()
   const now=ctx.currentTime
   if(v.start>now){v.source.stop();return}
   v.gain.gain.cancelScheduledValues(now)
@@ -101,7 +102,11 @@
   v.source.stop(now+((v.loop||v.channel==='music') ? .28 : .045))
  }
  function cancel(test){
-  for(const [key,v] of pending)if(test(v))pending.delete(key)
+  for(const [key,v] of pending)if(test(v)){
+   pending.delete(key)
+   v.controller?.abort()
+   v.notify?.()
+  }
   for(const v of voices)if(test(v))release(v)
  }
  function stop(key){cancel(v=>!key||v.key===key)}
@@ -128,12 +133,75 @@
   if(key!==ambient){stopChannel('air');ambient=key}
   if(key&&ctx?.state==='running'&&volume('air')&&!pending.has(key)&&![...voices].some(v=>v.loop))play(key)
  }
- async function play(key,preview=false,delay=0,signal){
+ // Resolve a clip only from the exact line already provided by the story API.
+ // This keeps unrevealed lines out of the public catalog. It isn't server authorization.
+ async function spokenBuffer(text,signal){
+  const hash=bytes=>crypto.subtle.digest('SHA-256',bytes)
+  const bytes=await hash(new TextEncoder().encode('zhidao:xz:v1:'+text))
+  const id=Array.from(new Uint8Array(await hash(bytes)).slice(0,12),x=>x.toString(16).padStart(2,'0')).join('')
+  const response=await fetch('voice19/'+id+'.json',{signal,cache:'force-cache'})
+  if(!response.ok)throw Error('No recording')
+  const data=Uint8Array.from(atob(await response.json()),c=>c.charCodeAt(0))
+  const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
+  const mp3=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
+  return ctx.decodeAudioData(mp3)
+ }
+ function animateSpeech(v,clip,buffer){
+  const samples=buffer.getChannelData(0)
+  const draw=()=>{
+   if(!voices.has(v))return
+   const i=Math.floor((ctx.currentTime-v.start)*buffer.sampleRate)
+   let peak=0
+   for(let j=Math.max(i,0);j<Math.min(samples.length,i+buffer.sampleRate*.035);j+=4)
+    peak=Math.max(peak,Math.abs(samples[j]))
+   clip.motion?.(peak>.024)
+   v.raf=requestAnimationFrame(draw)
+  }
+  v.finish=()=>{
+   cancelAnimationFrame(v.raf)
+   clip.motion?.(false)
+   clip.done()
+   v.finish=null
+  }
+  draw()
+ }
+ function lineButton(node,text,motion,prepare){
+  if(!text||!window.crypto?.subtle)return
+  const b=node.ownerDocument.createElement('button')
+  b.type='button'
+  const label='▶ Послушать'
+  b.textContent=label
+  b.className='xz-listen'
+  let task
+  const clear=()=>{task=null;b.textContent=label;b.setAttribute('aria-pressed','false')}
+  b.addEventListener('keydown',e=>e.stopPropagation())
+  b.addEventListener('click',async e=>{
+   e.stopPropagation()
+   if(task){task.abort();clear();return}
+   if(!volume('voice')){b.textContent='Звук выключен';return}
+   unlock()
+   prepare?.()
+   const job=new AbortController()
+   task=job
+   b.textContent='Загрузка…'
+   const timeout=setTimeout(()=>{job.abort();if(!task)b.textContent='↻ Повторить'},8000)
+   const done=()=>{if(task===job)clear()}
+   const ok=await play('xz-line',false,0,job.signal,{text,motion,done})
+   clearTimeout(timeout)
+   if(task!==job)return
+   if(!ok){clear();b.textContent='↻ Повторить';return}
+   b.textContent='■ Стоп'
+   b.setAttribute('aria-pressed','true')
+  })
+  node.append(b)
+ }
+ async function play(key,preview=false,delay=0,signal,clip){
+
   if(signal?.aborted)return false
-  const row=Object.prototype.hasOwnProperty.call(bank,key)?bank[key]:null,now=performance.now()
+  const row=clip?[null,0,0,"voice","speech"]:Object.prototype.hasOwnProperty.call(bank,key)?bank[key]:null,now=performance.now()
   if(!row||!ctx||document.hidden)return false
-  const [url,at,duration,ch,group]=row,channel=preview?'manual':ch,loop=ch==='air'&&!preview
-  const priority=preview||key.startsWith('blackout') ? 5
+  let [url,at,duration,ch,group]=row,channel=preview?'manual':ch,loop=ch==='air'&&!preview
+  const priority=clip||preview||key.startsWith('blackout') ? 5
    : group==='dark'||ch==='voice' ? 4
    : ch==='music'||group==='rewards' ? 3 : loop ? 0 : 2
   if(!preview&&priority<5&&[...pending.values(),...voices].some(v=>v.priority===5&&!v.loop))return false
@@ -150,12 +218,14 @@
   stop(key)
   const due=ctx.currentTime+delay
   const v={key,channel,loop,priority}
+  if(clip){v.controller=new AbortController();v.notify=clip.done}
   const abort=()=>cancel(x=>x===v)
   signal?.addEventListener('abort',abort,{once:true})
   pending.set(key,v)
   try{
-   const buffer=await load(url)
-   if(pending.get(key)!==v||ctx.state!=='running'||document.hidden||!volume(channel)||(!loop&&!preview&&performance.now()-now>(priority>=3?3500:700)))return false
+   const buffer=clip?await spokenBuffer(clip.text,v.controller.signal):await load(url)
+   if(clip)duration=buffer.duration
+   if(pending.get(key)!==v||ctx.state!=='running'||document.hidden||!volume(channel)||(!loop&&!preview&&performance.now()-now>(clip?8000:priority>=3?3500:700)))return false
    const t=Math.max(ctx.currentTime,due)
    if(delay&&t-due>.12)return false
    const overlap=[...voices].filter(x=>x.start<t+duration&&x.end>t)
@@ -170,7 +240,7 @@
    source.connect(gain).connect(output)
    gain.gain.setValueAtTime(0,t)
    gain.gain.linearRampToValueAtTime((prefs[channel]??100)/100,t+(loop ? .5 : ch==='music' ? .12 : .003))
-   source.onended=()=>{signal?.removeEventListener('abort',abort);voices.delete(v);source.disconnect();gain.disconnect()}
+   source.onended=()=>{v.finish?.();signal?.removeEventListener('abort',abort);voices.delete(v);source.disconnect();gain.disconnect()}
    if(loop){source.loop=true;source.loopStart=at+.08;source.loopEnd=at+duration;source.start(0,at)}
    else {
     if(ch==='music'){
@@ -180,6 +250,7 @@
     source.start(t,at,duration)
    }
    voices.add(v)
+   if(clip)animateSpeech(v,clip,buffer)
    return true
   }catch{return false}finally{if(!voices.has(v))signal?.removeEventListener('abort',abort);if(pending.get(key)===v)pending.delete(key)}
  }
@@ -280,5 +351,5 @@
   const row=bank[key]
   if(row&&ctx&&volume(row[3])&&!document.hidden)load(row[0]).catch(()=>{})
  }
- window.Sound19={accent,landscape,frame,warm,stopChannel,muted:()=>prefs.muted,mute:muted=>change({muted}),play,stop,scene,unlock,media,volume,background,controls,speak,enabled:()=>!!volume('manual')}
+ window.Sound19={lineButton,accent,landscape,frame,warm,stopChannel,muted:()=>prefs.muted,mute:muted=>change({muted}),play,stop,scene,unlock,media,volume,background,controls,speak,enabled:()=>!!volume('manual')}
 })();

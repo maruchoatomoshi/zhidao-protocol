@@ -86,6 +86,7 @@
         if (!engine) showFlat();
         if (changed && !quiet) { hopAt = now(); talkUntil = now() + 1.4; voice(mood); }
       },
+      mouth(active) { talkUntil = active ? now() + .085 : 0; },
       talk(ms) { talkUntil = now() + (ms || 1400) / 1000; hopAt = now(); voice(mood); },
       destroy() {
         dead = true;
@@ -95,7 +96,7 @@
       },
     };
     host.dataset.mood = mood;
-    host.addEventListener("click", () => { if (!dead) api.talk(1200); });
+    host.addEventListener("click", () => { if (!dead && !opt.externalVoice) api.talk(1200); });
 
     lib().then((T) => {
       if (dead) return;
