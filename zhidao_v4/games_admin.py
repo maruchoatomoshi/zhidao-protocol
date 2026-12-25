@@ -42,8 +42,16 @@ def require_entry(settings, game):
         raise HTTPException(409, "Новые партии и вход временно закрыты организатором.")
 
 
+# «Контрабанда» рассчитана на 3–6: раундов столько, сколько игроков, ввосьмером это долго.
+SEATS = {"smuggle": 6}
+
+
+def default_seats(game):
+    return SEATS.get(game, rooms.MAX_PLAYERS)
+
+
 def limit(settings, game):
-    return settings.get("seats", {}).get(game, rooms.MAX_PLAYERS)
+    return settings.get("seats", {}).get(game, default_seats(game))
 
 
 def switches(conn, actor):
@@ -66,7 +74,7 @@ def register(app, database, reader, writer, modules):
             raise HTTPException(404, "Сезон не найден")
         meta = json.loads(row["metadata_json"] or "{}")
         defaults = dict(revision=0, enabled=dict.fromkeys(sorted(keys), True),
-                        seats=dict.fromkeys(minimum, rooms.MAX_PLAYERS),
+                        seats={key: default_seats(key) for key in minimum},
                         stars=modules["smuggle"].content()["prize"]["stars"])
         return row["status"], meta, meta.get("game_controls", defaults)
 

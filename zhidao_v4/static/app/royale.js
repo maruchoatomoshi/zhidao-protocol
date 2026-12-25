@@ -703,7 +703,7 @@
   function drawResults(game) {
     const parts = [];
     if (game.cancelled) {
-      parts.push(node("p", "royale-meta", isScore(game) ? "Игру остановил вожатый. Призы не выдавались" : "Игру остановил вожатый. Оплаченные воскрешения вернулись"));
+      parts.push(...drawIdle(), node("p", "royale-meta", isScore(game) ? "Игру остановил вожатый. Призы не выдавались" : "Игру остановил вожатый. Оплаченные воскрешения вернулись"));
       return parts;
     }
     const place = game.me?.place;
@@ -806,7 +806,7 @@
       body.replaceChildren(...parts);
     }
     window.ZhidaoGameShell?.settle(body);
-    $("royaleWindow").dataset.phase = game && (game.status === "question" || game.status === "reveal") && game.me ? "live" : (game ? game.status : "idle");
+    $("royaleWindow").dataset.phase = game && (game.status === "question" || game.status === "reveal") && game.me ? "live" : (game && !game.cancelled ? game.status : "idle");
   }
 
   // --- большой экран -------------------------------------------------------------------------
@@ -1112,7 +1112,7 @@
 
   function schedule() {
     const status = data && data.game ? data.game.status : null;
-    const want = status === "question" || status === "reveal" ? 1000 : status === "lobby" ? 3000 : 15000;
+    const want = status === "question" || status === "reveal" ? 1000 : status === "lobby" ? 3000 : 5000;
     if (!signedIn() || !(onGames() || stageOpen) || document.hidden) {
       clearTimeout(introTimer);
       clearInterval(poll);

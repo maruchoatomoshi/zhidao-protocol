@@ -111,14 +111,19 @@ def joinable(status: str, state: dict) -> bool:
 
 # --- колода и деньги ----------------------------------------------------------------
 
+def _shipment() -> list[str]:
+    return [g["code"] for g in content()["goods"] for _ in range(g["count"])]
+
+
 def _draw(state: dict, count: int) -> list[str]:
     cards = []
     for _ in range(count):
         if not state["deck"]:
-            state["deck"], state["discard"] = state["discard"], []
+            # Товар уходит на прилавки и в колоду не возвращается: впятером и больше
+            # она кончалась за раунд-два до конца, у купцов пустели руки и партия вставала.
+            # Поэтому, когда пуст и сброс, в порт приходит новый корабль — такая же колода.
+            state["deck"], state["discard"] = state["discard"] or _shipment(), []
             _rng.shuffle(state["deck"])
-            if not state["deck"]:
-                break
         cards.append(state["deck"].pop())
     return cards
 
@@ -147,7 +152,7 @@ def _start(state: dict, seated: set[int]) -> None:
     data = content()
     order = [str(pid) for pid in sorted(seated)]
     _rng.shuffle(order)
-    deck = [g["code"] for g in data["goods"] for _ in range(g["count"])]
+    deck = _shipment()
     _rng.shuffle(deck)
     roles = list(ROLES)
     _rng.shuffle(roles)

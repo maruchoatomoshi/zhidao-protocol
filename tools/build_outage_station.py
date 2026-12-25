@@ -183,6 +183,7 @@ def build() -> dict[str, str]:
     # Проект не допускает шрифт мельче 11px ни в одной таблице стилей (test_common_pass_ui).
     small = re.compile(r"(font(?:-size)?\s*:\s*(?:(?:normal|italic|bold|bolder|\d{3}|small-caps|[a-z]+)\s+){0,3})(\d+(?:\.\d+)?)px")
     css = small.sub(lambda m: m[0] if float(m[2]) >= 11 else m[1] + "11px", css)
+    css = css.replace("clamp(8px, 2.4vw, 10px)", "11px")      # перевод знака в инструкции на узком телефоне
     css += """
 /* Живая игра: паузы, настройки и инструкция недоступны, время ведёт сервер. */
 body.live #pause, body.live #help, body.live #intro, body.live #expand { display: none !important; }

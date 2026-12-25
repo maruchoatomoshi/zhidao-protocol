@@ -759,7 +759,7 @@ nav button {
 }
 @media (max-width: 415px) {
   .columns .tile {
-    font-size: clamp(8px, 2.4vw, 10px);
+    font-size: 11px;
     padding: 7px 0;
   }
   .columns .tile small {

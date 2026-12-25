@@ -329,3 +329,25 @@ html[data-game-full] :is(#royaleWindow,#agentWindow) :is(.door-state-text small,
   padding:14px;border:1px solid #ffd05e;border-radius:16px;color:#fff3be;font:600 20px/1.35 deskCond,Arial;
   background:linear-gradient(140deg,#126892,#031d42 75%);box-shadow:inset 0 2px 2px #fff6
 }
+/* Шифровальщики: слово в клетке видно целиком, иначе капитану нечего загадывать. */
+html[data-game-full=table] .cs-face small.cs-ru{white-space:normal;font-size:11px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+/* Шпион: табличка не шире места, поэтому имена справа не уходят за край. */
+html[data-game-full=table] .sp-plate{grid-template-columns:minmax(0,1fr)}
+html[data-game-full=table] .sp-seat{width:26%}
+html[data-game-full=table] .sp-crowd .sp-seat{width:23%}
+html[data-game-full=table] .sp-seat.sp-open,html[data-game-full=table] .sp-crowd .sp-seat.sp-open{width:26%}
+html[data-game-full=table] :is(.sp-front,.sp-back) b{font-size:13px;white-space:normal;overflow-wrap:anywhere}
+html[data-game-full=table] :is(.sp-front,.sp-back) small{font-size:11px}
+/* Рынок, Захват, Саботаж: назад ведёт строка OS, вторая кнопка уводила в каталог старой версии и резала название. */
+html:is([data-game-full=market],[data-game-full=capture],[data-game-full=sabotage]) #gamesBack{left:auto;right:10px;top:6px}
+html:is([data-game-full=market],[data-game-full=capture],[data-game-full=sabotage]) #gamesBack [data-catalog-back]{display:none}
+html:is([data-game-full=market],[data-game-full=capture],[data-game-full=sabotage]) [data-screen=games]>.case-window[data-catalog]>.case-titlebar{padding-left:14px;padding-right:60px}
+/* Захват: в OS нет нижней панели, поэтому лист точки стоит у края; пока идёт вопрос, видны все варианты ответа. */
+html[data-design] .glass-card.capture-card.capture-card{bottom:calc(8px + env(safe-area-inset-bottom))}
+html[data-design] .glass-card.capture-card.capture-card.is-question{max-height:min(92vh,680px)}
+html .capture-card.is-question .hq-near{display:none}
+/* Варианты были белым по белому: лист красит кнопки под тёмный фон, а вопрос — светлая карточка. */
+html[data-design] .capture-card .capture-question .capture-options .btn.btn.btn-secondary{background:#fff;color:#1d1850;box-shadow:inset 0 0 0 1px #ffc23a,0 2px 0 #ffc23a}
+html[data-design] :is(.capture-card,.capture-duel,.capture-training) .capture-question.capture-question :is(.capture-label,.capture-meta,.capture-pinyin){color:#4a4590}
+html[data-design] :is(.capture-hud,.capture-card,.capture-duel) input.input,html[data-design] :is(.capture-hud,.capture-duel) input{background:#fff!important;color:#1d1850!important;-webkit-text-fill-color:#1d1850}
+html[data-design] :is(.capture-hud,.capture-duel) input::placeholder{color:#6d6896;-webkit-text-fill-color:#6d6896}

@@ -1873,13 +1873,21 @@ function openLiveFrame(title,go,homeLabel){
  const f=document.createElement('iframe');f.title=title;f.allow='fullscreen; geolocation';f.allowFullscreen=true
  f.onload=()=>{
   const w=f.contentWindow,d=f.contentDocument
-  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=b4a03c71';d.head.append(css);d.documentElement.dataset.theme='dark'
-  let tries=0
-  const step=()=>{if(!go(d)&&++tries<40)setTimeout(step,250)}
+  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=3521edb2';d.head.append(css);d.documentElement.dataset.theme='dark'
+  const step=()=>{
+   if(!f.isConnected)return
+   const gate=d.getElementById('authGate')
+   if(gate&&!gate.hidden&&gate.dataset.state==='checking'||!go(d)){setTimeout(step,250);return}
+   setTimeout(()=>{clearTimeout(late);wait.remove();f.classList.remove('opening19')},350)
+  }
   step()
  }
+ // Пока игра не открылась, под ней старый интерфейс: его не показываем.
+ f.className='opening19'
+ const wait=document.createElement('div');wait.className='wait19';wait.setAttribute('role','status');wait.textContent='Открываем…'
+ const late=setTimeout(()=>{wait.textContent='Связь слабая, ещё загружаем. Можно вернуться и попробовать позже.'},15000)
  f.src='../index.html'
- $('inner').replaceChildren(f)
+ $('inner').replaceChildren(f,wait)
 }
 let filesAt=0
 const repLive=(()=>{

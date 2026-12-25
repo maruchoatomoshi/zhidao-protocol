@@ -752,7 +752,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=343cd179'
+      script.src='signed.js?v=785cee31'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -921,7 +921,7 @@ window.account19 = (() => {
       dialog.id='travel19'
       frame.title='Паспорт путешественника'
       frame.onload=()=>{if(dialog.open)frame.contentWindow.render(model)}
-      frame.src='travel.html?v=f73f44cb'
+      frame.src='travel.html?v=c6d0d310'
       dialog.onclose=()=>dialog.remove()
       dialog.append(frame)
       document.body.append(dialog)

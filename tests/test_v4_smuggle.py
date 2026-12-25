@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from zhidao_v4 import rooms, smuggle
+from zhidao_v4 import games_admin, rooms, smuggle
 from zhidao_v4.api import create_app
 from zhidao_v4.auth import provision_local_account
 from zhidao_v4.bootstrap import bootstrap_system_admin
@@ -377,6 +377,33 @@ class SmuggleTests(unittest.TestCase):
         self.assertEqual((game["phase"], game["result"]["reason"]), ("over", "too_few"))
 
     # --- весы и накладная (слой 2: проверка документов) ----------------------------------
+
+    def test_the_deck_never_runs_dry_so_a_full_table_reaches_the_end(self):
+        # Живая находка 2026-12-25: впятером-вшестером колода кончалась к 4–6 раунду,
+        # у купцов пустели руки, сумку собрать было не из чего, и партия вставала.
+        now = rooms.utcnow()
+        for players in range(3, 9):
+            for _ in range(15):
+                state, seated = {}, set(range(1, players + 1))
+                common = {"seated": seated, "host": 1, "now": now, "settings": dict(smuggle.DEFAULT_SETTINGS)}
+                smuggle.act("start", state, 1, {}, **common)
+                while smuggle.in_round(state):
+                    merchants = [pid for pid in state["order"] if pid != state["officer"]]
+                    if state["phase"] == "pack":
+                        for pid in merchants:
+                            hand = state["players"][pid]["hand"]
+                            self.assertEqual(len(hand), smuggle.content()["hand"])
+                            size = smuggle.content()["typhoon_bag" if state["event"] == "typhoon" else "max_bag"]
+                            smuggle.act("pack", state, int(pid), {"cards": list(range(size)), "declared": "mango", "bribe": 0}, **common)
+                    else:
+                        waiting = next(pid for pid in merchants if pid not in state["decisions"])
+                        smuggle.act("pass", state, int(state["officer"]), {"merchant": int(waiting)}, **common)
+                self.assertEqual(state["result"]["reason"], "done")
+
+    def test_a_table_seats_six_unless_the_organizer_says_otherwise(self):
+        self.assertEqual(games_admin.limit({}, "smuggle"), 6)
+        self.assertEqual(games_admin.limit({"seats": {"smuggle": 8}}, "smuggle"), 8)
+        self.assertEqual(games_admin.limit({}, "spy"), 8)
 
     def test_every_good_has_a_weight_and_round_one_has_no_tare(self):
         for good in smuggle.content()["goods"]:
