@@ -26,7 +26,7 @@ window.Add19 = (() => {
   }
   function message(kid) {
     return `${kid.name.split(" ")[0]}, это твой вход в ZHIDAO — приложение нашей поездки.\n` +
-      `Открой: ${location.origin}/app/os-1.9/\nЛогин: ${kid.login}\nПароль: ${kid.password}\nНикому не показывай.`;
+      `Открой: ${location.origin}/app/os-1.9/\nЛогин: ${kid.login}\nПароль: ${kid.password}\nЕсли открыл внутри MAX и просят код — нажми «Войти по логину».\nНикому не показывай.`;
   }
   // В мини-приложении MAX буфер обмена бывает закрыт — тогда копируем по-старому.
   async function copy(text) {

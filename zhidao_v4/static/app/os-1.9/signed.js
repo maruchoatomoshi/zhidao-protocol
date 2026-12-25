@@ -3031,6 +3031,7 @@ function launchNow(k){
  let html=new TextDecoder().decode(Uint8Array.from(atob(apps[name]),c=>c.charCodeAt(0)))
  if(name==='cases')html=html.replaceAll('localStorage','parent.capsuleStore')
  if(name==='royale')html=html.replace('if(!ok||index===6){', 'if(ok&&index===6)parent.winSix();if(!ok||index===6){')
+ html=html.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="color-scheme" content="only light">')
  if(name==='mart')html=html.replaceAll('localStorage','parent.shopStore')
  if(name==='mart'&&shopLive.active())html=html.replace('<body>','<link rel="stylesheet" href="shop-live.css"><body>')
  f.onload=async()=>{try{

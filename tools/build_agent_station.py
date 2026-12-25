@@ -183,6 +183,8 @@ def build() -> dict[str, str]:
     tag = lambda text: hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
     page = page.replace('href="agent-station.css"', f'href="agent-station.css?v={tag(css)}"') \
         .replace('src="agent-station.js"', f'src="agent-station.js?v={tag(js)}"')
+    # Без этого тёмная тема телефона перекрашивает окно: золотые кнопки и бумага темнеют.
+    page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="color-scheme" content="only light">', 1)
     return {"agent-station.js": js, "agent-station.css": css, "agent-station.html": page}
 
 

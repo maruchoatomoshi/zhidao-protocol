@@ -108,6 +108,7 @@ def build() -> dict[str, str | bytes]:
     tag = lambda text: hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
     page = (
         '<!doctype html>\n<html lang="ru">\n<head><meta charset="utf-8">'
+        '<meta name="color-scheme" content="only light">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         "<title>BlueJoy · Таможня</title>"
         f'<link rel="stylesheet" href="customs-scene.css?v={tag(css)}"></head>\n'

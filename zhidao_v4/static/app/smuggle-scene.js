@@ -215,7 +215,7 @@
     const frame = document.createElement("iframe");
     frame.className = P + "film";
     frame.title = "Таможня";
-    frame.src = "./customs-scene.html?v=773ff4cfb7";
+    frame.src = "./customs-scene.html?v=004fbdd3b1";
     frame.setAttribute("aria-hidden", "true");
     film.frame = frame;
     film.ready = false;

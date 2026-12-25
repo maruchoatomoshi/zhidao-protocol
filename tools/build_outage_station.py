@@ -203,6 +203,10 @@ body.live #pause, body.live #help, body.live #intro, body.live #expand { display
   <body class="manual"><div id="manual"></div><script src="outage-manual.js?v={tag(MANUAL_JS)}"></script></body>
 </html>
 '''
+    # Без этого тёмная тема телефона перекрашивает окно: золотые кнопки и бумага темнеют.
+    scheme = '<meta name="color-scheme" content="only light">'
+    page = page.replace('<meta charset="utf-8" />', '<meta charset="utf-8" />' + scheme, 1)
+    mpage = mpage.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + scheme, 1)
     return {"outage-station.js": js, "outage-station.css": css, "outage-station.html": page,
             "outage-manual.css": mcss, "outage-manual.js": MANUAL_JS, "outage-manual.html": mpage}
 

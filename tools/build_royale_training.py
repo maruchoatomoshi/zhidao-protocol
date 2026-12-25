@@ -70,6 +70,8 @@ def build() -> dict[str, str]:
         html = html.replace(old, new)
     tag = lambda text: hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
     html = html.replace("@@C@@", tag(css)).replace("@@J@@", tag(js))
+    # Без этого тёмная тема телефона перекрашивает окно: золотые кнопки и бумага темнеют.
+    html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="color-scheme" content="only light">', 1)
     return {"royale-training.js": js, "royale-training.css": css, "royale-training.html": html}
 
 

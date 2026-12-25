@@ -47,7 +47,7 @@
     const frame = document.createElement("iframe");
     frame.className = "royale-train-frame";
     frame.title = "Тренировка";
-    frame.src = "./royale-training.html?v=2c6bed4910";
+    frame.src = "./royale-training.html?v=70df7bda19";
     const close = document.createElement("button");
     close.type = "button";
     close.className = "royale-train-close";
@@ -104,7 +104,7 @@
   let shuffledAt = 0;
   let quietRefresh = true;
   // --- 3D-сцена режима «по очкам» (royale-stage.html): отдельный iframe на панель и на большой экран ---
-  const STAGE_SOURCE = "./royale-stage.html?v=817becb929";
+  const STAGE_SOURCE = "./royale-stage.html?v=29fd788b8c";
   const hasWebgl2 = (() => { try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch (_) { return false; } })();
   let stage3dBroken = false;
   const stageCtx = { panel: { frame: null, holder: null, rest: null, ready: false, big: false },
