@@ -51,6 +51,12 @@ def people(db, season_id: int) -> list[dict]:
         ORDER BY a.display_name, a.id""", (season_id, season_id))]
 
 
+def rooms(db, season_id: int) -> dict[str, str]:
+    """Номер комнаты по id участника — для перекличек."""
+    return {str(row["account_id"]): row["room"] for row in db.execute(
+        "SELECT account_id, room FROM v4_dorm_places WHERE season_id=?", (season_id,))}
+
+
 def view(db, account_id: int, season_id: int) -> dict:
     season = db.execute("SELECT * FROM v4_seasons WHERE id=?", (season_id,)).fetchone()
     manage = bool(season) and cases.can_manage(db, account_id, season_id)

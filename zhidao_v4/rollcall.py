@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import cases, chips, diary
+from . import cases, chips, diary, dorm
 from .db import immediate_transaction
 
 
@@ -57,7 +57,7 @@ def sheets(db, sid, day):
         if row["action"] == "rollcall.mark":
             sheet["members"][str(data["account_id"])].update(status=data["status"], **stamp)
         elif row["action"] == "rollcall.close":
-            sheet.update(closed=True, awards=data["awards"], closed_by=stamp["by"], closed_at=stamp["at"])
+            sheet.update(closed=True, awards=data["awards"], rooms=data.get("rooms", {}), closed_by=stamp["by"], closed_at=stamp["at"])
     return result
 
 
@@ -102,7 +102,9 @@ def complete(db, actor, sid, day, sheet, cmd):
                          {"call": sheet["id"], "day": day, "kind": sheet["kind"]})
             awards[key] = "granted" if after != before else "full"
             chips.on_rollcall(db, actor, sid, target, sheet["kind"], day)
-    return dict(id=sheet["id"], awards=awards)
+    # Комнаты запоминаем на момент завершения: потом детей могут переселить.
+    rooms = {key: room for key, room in dorm.rooms(db, sid).items() if key in sheet["members"]}
+    return dict(id=sheet["id"], awards=awards, rooms=rooms)
 
 
 def register_rollcall(app, database, current, csrf):
@@ -123,9 +125,12 @@ def register_rollcall(app, database, current, csrf):
             day = day or (today if active and in_range or not dates else dates[0])
             if day != today and day not in dates:
                 raise cases.CaseError("Нет перекличек за выбранный день.", 404)
+            calls = list(sheets(db, season_id, day).values())
+            for sheet in calls:
+                sheet.setdefault("rooms", dorm.rooms(db, season_id))
             return dict(day=day, today=today, dates=dates, timezone=season["timezone"],
                         active=active, can_start=active and day == today and in_range,
-                        calls=list(sheets(db, season_id, day).values()))
+                        calls=calls)
 
     def write(sid, actor, request, cmd, call_id=None, day=None):
         with database() as db, immediate_transaction(db):
