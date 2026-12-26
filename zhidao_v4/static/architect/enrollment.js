@@ -129,10 +129,11 @@
     el("reviewList").hidden = el("revise").hidden = false;
     const list = el("reviewList");
     line(list,el("trip").selectedOptions[0].textContent,"h3");
+    if (result.skipped?.length) line(list,"Уже добавлены, пропущу: "+result.skipped.map(s=>s.name+" ("+s.login+")").join(", "));
     for (const r of result.plan) {
       line(list,r.name+" · "+(r.login || "№ "+r.old.id),"strong");
-      line(list,[r.old?.squad ? r.old.squad+" → "+r.group : r.group,
-        !r.group_id ? "новый отряд" : "",r.staff?"вожатый":"ученик"].filter(Boolean).join(" · "));
+      line(list,[r.old?.squad ? r.old.squad+" → "+r.group : r.group || "без отряда",
+        r.group && !r.group_id ? "новый отряд" : "",r.staff?"вожатый":"ученик"].filter(Boolean).join(" · "));
     }
     note.textContent = result.plan.some(r=>r.grant) ?
       "Будут выданы права оператора на весь сезон, включая другие отряды. Проверьте аккаунт." :
@@ -154,7 +155,7 @@
       const slip = document.createElement("section");
       line(slip,"ZHIDAO · Хайнань","small");
       line(slip,item.name,"h3");
-      line(slip,item.group,"small");
+      if (item.group) line(slip,item.group,"small");
       line(slip,"Открой: " + location.host + "/app/os-1.9/");
       line(slip,"Логин: " + item.login,"code");
       line(slip,"Пароль: " + item.password,"code");
@@ -172,7 +173,7 @@
     if (busy || submit.disabled) return;
     const data = pending || {season:Number(el("trip").value),mode};
     if (!pending) {
-      if (mode === "import") data.sheet = el("sheet").value;
+      if (mode === "import") { data.sheet = el("sheet").value; data.surname_first = el("surnameFirst").checked; }
       else {
         data.group = el("team").value;
         data.staff = el("staff").checked;

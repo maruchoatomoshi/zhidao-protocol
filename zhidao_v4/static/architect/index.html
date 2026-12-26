@@ -631,8 +631,9 @@
           <label class="checkStaff"><input id="staff" type="checkbox"> Вожатый на весь выбранный сезон</label>
         </section>
         <section id="bulk">
-          <p>Вставьте три столбца из Excel или загрузите CSV в UTF-8. До 50 учеников за раз. Разделители — табуляция, запятая или точка с запятой.</p>
-          <label>Имя · Логин · Отряд<textarea rows="5" maxlength="32000" id="sheet" spellcheck="false" placeholder="Имя;Логин;Отряд&#10;Анна;hainan.01;Море&#10;Иван;hainan.02;Горы"></textarea></label>
+          <p>Вставьте список детей, по одному в строке, можно прямо из Excel. Логины и пароли приложение подберёт само. До 50 за раз. Если нужны свои логины и отряды: Имя;Логин;Отряд.</p>
+          <label class="checkStaff"><input id="surnameFirst" type="checkbox" checked> <span>В списке сначала фамилия: «Иванов Саша Петрович» станет «Саша Иванов»</span></label>
+          <label>Список<textarea rows="8" maxlength="32000" id="sheet" spellcheck="false" placeholder="Иванов Саша&#10;Петрова Маша"></textarea></label>
           <input id="upload" type="file" accept=".csv,.tsv,.txt" aria-label="Загрузить список">
         </section>
         <div id="squads"></div>
@@ -670,7 +671,7 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script src="./architect.js?v=d1bdfd41" defer></script>
-  <script src="./enrollment.js?v=83b018fd3" defer></script>
+  <script src="./enrollment.js?v=180d0aeb9" defer></script>
   <script src="./calendar.js?v=86f8db0a5" defer></script>
   <script src="./availability.js?v=c92701b0b" defer></script>
   <script src="/app/cosmetics.js?v=e5de4e1575" defer></script>

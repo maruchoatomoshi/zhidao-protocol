@@ -68,6 +68,29 @@ class AddKidTests(unittest.TestCase):
         self.assertEqual(sorted(r["account_id"] for r in rows), sorted(kids))
         self.assertEqual(len(self.sql("SELECT 1 FROM v4_groups WHERE name='Море'")), 1)
 
+    def test_a_plain_list_of_names_becomes_accounts(self):
+        self.add("Саша Иванов")                                       # уже заведён на регистрации
+
+        def enroll(**body):
+            return self.clients["stranger"].post("/api/v4/admin/roster", json={"season": 1, "mode": "import", **body},
+                                                 headers={"X-CSRF-Token": self.tokens["stranger"]})
+        sheet = "ФИО\n1. Иванов Саша Петрович\n2.Петрова\tМаша\t12.03.2015\n\n3) Сидоров Ваня +7 900 000-00-00"
+        seen = enroll(sheet=sheet, surname_first=True)
+        self.assertEqual(seen.status_code, 200, seen.text)
+        self.assertEqual([(p["name"], p["login"]) for p in seen.json()["plan"]],
+                         [("Маша Петрова", "masha.p"), ("Ваня Сидоров", "vanya.s")])
+        self.assertEqual(seen.json()["skipped"], [{"name": "Саша Иванов", "login": "sasha.i"}])
+        done = enroll(sheet=sheet, surname_first=True, review=seen.json()["review"]).json()
+        self.assertEqual(done["count"], 2)
+        for made in done["passwords"]:
+            self.assertEqual(self.login(made["login"], made["password"]), 200)
+        self.assertFalse(self.sql("SELECT 1 FROM v4_groups WHERE name=''"))
+        self.assertEqual(enroll(sheet=sheet, surname_first=True).status_code, 400)      # все уже есть
+        self.assertEqual(enroll(sheet="Ким Аня\nАня Ким").status_code, 400)              # повтор в списке
+        self.assertEqual(enroll(sheet="Оля Белова").json()["plan"][0]["name"], "Оля Белова")
+        table = enroll(sheet="Анна;hainan.01;Море").json()["plan"][0]                  # прежняя таблица работает
+        self.assertEqual((table["login"], table["group"]), ("hainan.01", "Море"))
+
     def test_only_the_organiser_can_add(self):
         self.assertEqual(self.add("Кто-то Чужой", who="staff").status_code, 403)
         self.assertEqual(self.add("Кто-то Чужой", who="alice").status_code, 403)

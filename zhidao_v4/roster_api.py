@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import secrets
 from contextlib import closing
 from typing import Literal
@@ -28,6 +29,7 @@ class Enrollment(BaseModel):
     staff: bool = False
     sheet: str = Field(default="", max_length=32000)
     review: str | None = Field(default=None, min_length=64, max_length=64)
+    surname_first: bool = False   # список вида «Иванов Саша Петрович»
 
 
 def require(condition, message, status=400):
@@ -56,8 +58,27 @@ def rows(data):
     if items and [s.strip().lower() for s in items[0]] in (
             ["имя", "логин", "отряд"], ["name", "login", "group"]):
         items.pop(0)
+    # Таблица «Имя;Логин;Отряд» — когда во второй колонке латинский логин. Иначе это просто имена.
+    if not any(len(r) == 3 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", r[1].strip()) for r in items):
+        items = [(name, None, "") for name in (listed_name(line, data.surname_first)
+                 for line in text.splitlines()) if name]
     require(1 <= len(items) <= 50, "За раз можно добавить от 1 до 50 учеников.")
     return items
+
+
+HEADINGS = {"фио", "имя", "имя фамилия", "фамилия имя", "фамилия имя отчество", "фамилия и имя"}
+
+
+def listed_name(line: str, surname_first: bool) -> str:
+    """Строка списка → «Имя Фамилия»: без номера по порядку, дат и телефонов."""
+    line = re.sub(r"^\s*(№\s*)?\d+\s*[.)]?(?=\s|[^\d\s])", " ", line)
+    words = [w for w in re.split(r"[\s;,]+", line.strip().strip('"'))
+             if any(c.isalpha() for c in w) and not any(c.isdigit() for c in w)]
+    if " ".join(words).casefold() in HEADINGS:
+        return ""
+    if surname_first and len(words) > 1:
+        words = [words[1], words[0]]       # отчество на пропуске не нужно
+    return " ".join(words)
 
 
 def clean(value):
@@ -87,7 +108,7 @@ def snapshot(db, season):
     return groups, [dict(a) for a in accounts]
 
 
-def prepare(db, data, actor):
+def prepare(db, data, actor, skipped=None):
     # A request may have waited for another writer which revoked a grant.
     roles = {r[0] for r in db.execute("""SELECT role_code FROM v4_role_assignments r
         JOIN v4_accounts a ON a.id=r.account_id WHERE a.id=? AND a.status='active'
@@ -99,13 +120,28 @@ def prepare(db, data, actor):
     taken = {r[0] for r in db.execute(
         "SELECT provider_subject FROM v4_external_identities WHERE provider_code='local'")}
     plan = []
+    here = {same_person(a["name"]): a for a in accounts if a["membership"] is not None}
+    listed = set()
     for n, row in enumerate(rows(data), 1):
         prefix = f"Запись {n}. "
         require(len(row) == 3, prefix + "Нужны имя, логин и отряд.")
-        name, login, group = map(clean, row)
-        require(1 <= len(group) <= 64, prefix + "Укажите отряд до 64 символов.")
-        key = group.casefold()
-        g = groups.setdefault(key, dict(id=None, name=group, status="active", capacity=None, size=0))
+        only_name = row[1] is None
+        if only_name:                       # из списка имён: логин подбираем, отряд назначат потом
+            name, login, group = clean(row[0]), "", ""
+            person = same_person(name)
+            require(person not in listed,
+                    prefix + f"{name} повторяется. Если это тёзки, второго добавьте кнопкой «+ Новый».")
+            listed.add(person)
+            if person in here:
+                if skipped is not None:
+                    skipped.append(dict(name=name, login=here[person]["login"]))
+                continue
+            login = login_for(name, taken)
+        else:
+            name, login, group = map(clean, row)
+            require(1 <= len(group) <= 64, prefix + "Укажите отряд до 64 символов.")
+        g = groups.setdefault(group.casefold(), dict(id=None, name=group, status="active", capacity=None, size=0)) \
+            if group else dict(id=None, name="", capacity=None, size=0, status="active")
         require(g["status"] == "active", prefix + "Отряд в архиве.")
         old = None
         if data.mode == "assign":
@@ -138,6 +174,7 @@ def prepare(db, data, actor):
         require(not g["capacity"] or g["size"] <= g["capacity"], prefix + "В отряде нет свободных мест.", 409)
         plan.append(dict(name=name, login=login, group=g["name"], group_id=g["id"],
                          old=old, staff=data.staff, grant=grant))
+    require(plan, "Все из этого списка уже добавлены.")
     body = json.dumps([actor.account_id, dict(season), plan], sort_keys=True).encode()
     return plan, hashlib.sha256(body).hexdigest()
 
@@ -149,7 +186,7 @@ def apply_plan(db, season, actor, plan):
     for item in plan:
         old, group = item["old"], item["group"]
         gid = item["group_id"] or created.get(group)
-        if not gid:
+        if not gid and group:
             gid = db.execute("""INSERT INTO v4_groups(season_id,code,name,created_by_account_id)
                 VALUES (?,?,?,?)""", (season, "team-"+secrets.token_hex(8), group, actor)).lastrowid
             created[group] = gid
@@ -175,8 +212,9 @@ def apply_plan(db, season, actor, plan):
             db.execute("""UPDATE v4_group_memberships SET left_at=?
                 WHERE season_membership_id=? AND group_id=? AND left_at IS NULL""", (now, mid, old["group_id"]))
         role = "operator" if item["staff"] else "member"
-        db.execute("""INSERT INTO v4_group_memberships(season_id,group_id,season_membership_id,membership_role)
-                   VALUES (?,?,?,?)""", (season, gid, mid, role))
+        if gid:
+            db.execute("""INSERT INTO v4_group_memberships(season_id,group_id,season_membership_id,membership_role)
+                       VALUES (?,?,?,?)""", (season, gid, mid, role))
         db.execute("""INSERT INTO v4_audit_log(actor_account_id,season_id,action,entity_type,entity_id,after_json)
             VALUES (?,?,'season.enrolled','account',?,?)""",
                    (actor, season, str(aid), json.dumps(dict(group_id=gid, role=role,
@@ -262,9 +300,10 @@ def register_roster(app, reader, writer):
     @app.post("/api/v4/admin/roster")
     def enroll(data: Enrollment, principal=Depends(writer)):
         with closing(connect_database(app.state.db_path)) as db, immediate_transaction(db):
-            plan, review = prepare(db, data, principal)
+            skipped = []
+            plan, review = prepare(db, data, principal, skipped)
             if data.review is None:
-                return {"plan": plan, "review": review}
+                return {"plan": plan, "review": review, "skipped": skipped}
             require(data.review == review, "Данные изменились. Проверьте список ещё раз.", 409)
             passwords = apply_plan(db, data.season, principal.account_id, plan)
             return {"count": len(plan), "passwords": passwords}
