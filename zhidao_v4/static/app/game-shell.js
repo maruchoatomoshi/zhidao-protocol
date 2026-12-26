@@ -187,7 +187,7 @@
     return audio;
   }
   // Телефон разрешает звук только после касания — будим контекст первым.
-  document.addEventListener("pointerdown", () => { if (full && soundOn) context(); }, { passive: true });
+  document.addEventListener("pointerdown", () => { if (full && soundOn && !window.osSoundCue19) context(); }, { passive: true });
   function tune(notes) {
     const ctx = context();
     if (!ctx) return;
@@ -264,6 +264,10 @@
     const { name, title, sub } = typeof event === "string" ? { name: event } : event;
     if (HAPTIC_OF[name]) haptic(HAPTIC_OF[name]);
     show(name, title, sub);
+    if (window.osSoundCue19) {
+      if (soundOn && !document.hidden) window.osSoundCue19(openKey==='sabotage' && name==='alert' && title==='Собрание!' ? 'meeting' : name, openKey);
+      return;
+    }
     if (STAMPS[name]) {
       if (soundOn && !document.hidden) {
         try { stamp(STAMPS[name], motionOn() ? 0.11 : 0); } catch (_) { /* без звука игра не ломается */ }
@@ -303,6 +307,7 @@
     };
     toggle.addEventListener("click", () => {
       soundOn = !soundOn;
+      if (!soundOn && window.osSoundCue19) window.osSoundCue19("mute", openKey);
       try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (_) { /* выбор живёт до перезагрузки */ }
       paint();
       if (soundOn) cue("turn");

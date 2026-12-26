@@ -91,6 +91,7 @@
     }
     const foot = dev.querySelector("footer");
     win.style.setProperty("--zb-foot", `${foot ? foot.offsetHeight : 56}px`);
+    if(win.hidden) window.Sound19?.play('glitch');
     win.hidden = false;
     win.classList.remove("is-in");
     void win.offsetWidth;
@@ -99,6 +100,10 @@
 
   function closeWindow() {
     if (win) win.hidden = true;
+    if(window.Sound19){
+      window.Sound19.scene();
+      frame?.contentWindow?.postMessage({type:'os19-pause'}, location.origin);
+    }
     load().then(sync);
   }
 
@@ -137,6 +142,7 @@
     notice.style.setProperty("--zb-foot", `${foot ? foot.offsetHeight : 56}px`);
     notice.replaceChildren(h("small", "", `НОВОЕ СООБЩЕНИЕ · ${who}`), h("b", "", fresh.title_ru));
     notice.hidden = false;
+    window.Sound19?.play('notify');
     clearTimeout(noticeTimer);
     noticeTimer = setTimeout(hideNotice, 12000);
   }
@@ -169,7 +175,9 @@
     const add = (who, text) => { const p = h("p"); p.append(h("b", "", who), document.createTextNode(text)); lines.append(p); };
     add(data.senders.system || "Система", t.common_ru);
     add(data.senders.xiaozhi || "Сяочжи", t.xiaozhi_ru);
+    window.Sound19?.lineButton?.(lines.lastElementChild,t.xiaozhi_ru);
     add(data.senders[t.cause.sender] || "", [t.cause.zh, t.cause.ru].filter(Boolean).join(" · "));
+    if(t.cause.sender==='zero') window.Sound19?.lineButton?.(lines.lastElementChild,t.cause.ru,null,null,'zero');
     const counts = Object.entries(data.blackout_counts || {});
     const names = { copy_saved: "Копий сохранено", phrase_known: "Фраз сопоставлено", key_passed: "Ключей передано" };
     if (counts.length) {
@@ -193,12 +201,19 @@
       timers.push(setTimeout(() => ringApi.play("calm"), 1300),
         setTimeout(() => ringApi.play("return"), Math.max(2000, t.seconds * 1000 - 1700)));
     }
-    const close = () => { clearTimeout(done); clearTimeout(unlock); timers.forEach(clearTimeout); if (ringApi) ringApi.destroy(); box.hidden = true; blackoutOn = false; };
+    const mix=window.Sound19;
+    const cue=({c1_zero:'blackout1',c2_purge:'blackout2',c3_protect:'blackout3',c4_plan:'blackout4'})[data.blackout.cause];
+    const close = () => { mix?.stopChannel('voice');if(cue)mix?.stop(cue);mix?.stop('restore');clearTimeout(done); clearTimeout(unlock); timers.forEach(clearTimeout); if (ringApi) ringApi.destroy(); box.hidden = true; blackoutOn = false; };
     skip.addEventListener("click", close);
     const unlock = setTimeout(() => { skip.disabled = false; }, motionOn() ? 8000 : 0);
     const done = setTimeout(close, t.seconds * 1000);
     box.append(lines, bar, h("p", "zb-hint", "Расписание, объявления и вожатые остаются внизу."), skip);
     box.hidden = false;
+    if(mix&&cue){
+      mix.scene();
+      mix.play(cue);
+      timers.push(setTimeout(()=>{mix.stop(cue);mix.play('restore')},Math.max(2000,t.seconds*1000-1700)));
+    }
   }
 
   // --- окна-призраки (день 6) -------------------------------------------------------------------------------
@@ -231,6 +246,7 @@
     const place = GHOST_ART[tab];
     if (place) ghostEl.dataset.place = place; else delete ghostEl.dataset.place;
     ghostEl.hidden = false;
+    window.Sound19?.play('ghost');
     ghostEl.onclick = async () => {
       ghostEl.onclick = null;
       try {

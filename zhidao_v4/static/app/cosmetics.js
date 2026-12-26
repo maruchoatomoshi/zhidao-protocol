@@ -145,6 +145,12 @@
     // игр (game-shell.js) не дублируют его там, где он уже есть.
     hasPack: () => Boolean(pack) && !muted,
     play(event) {
+      if (window.osSoundCue19) {
+        const key = document.documentElement.dataset.gameFull;
+        if (!muted && !document.hidden && document.querySelector('.game-sound-toggle[data-on="1"]') && ['market','capture'].includes(key))
+          window.osSoundCue19(event, key);
+        return;
+      }
       if (muted || !pack || !PACKS[pack][event]) return;
       melody(PACKS[pack][event]);
     },

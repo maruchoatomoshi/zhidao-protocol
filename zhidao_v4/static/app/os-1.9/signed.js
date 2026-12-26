@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), q=s=>document.querySelector(s)
 const apps={}, catalog={"walk": {"code": "walk", "kind": "coupon", "slot": null, "price": 120, "name_ru": "+30 минут свободы", "note_ru": "Гасит вожатый, когда вы отпрашиваетесь. Не больше одного в день."}, "fr_chrome": {"code": "fr_chrome", "kind": "cosmetic", "slot": "frame", "price": 20, "name_ru": "Хромированная рамка", "note_ru": "Рамка профиля: холодный металл."}, "fr_aqua": {"code": "fr_aqua", "kind": "cosmetic", "slot": "frame", "price": 30, "name_ru": "Аква-стекло", "note_ru": "Рамка профиля: голубое стекло с бликом."}, "fr_pixel": {"code": "fr_pixel", "kind": "cosmetic", "slot": "frame", "price": 30, "name_ru": "Пиксельная рамка", "note_ru": "Рамка профиля: ступенчатый край."}, "fr_neon": {"code": "fr_neon", "kind": "cosmetic", "slot": "frame", "price": 40, "name_ru": "Неон NetWatch", "note_ru": "Рамка профиля: пурпурное свечение."}, "fr_jade": {"code": "fr_jade", "kind": "cosmetic", "slot": "frame", "price": 50, "name_ru": "Нефрит", "note_ru": "Рамка профиля: зелёный камень 玉."}, "fr_gold": {"code": "fr_gold", "kind": "cosmetic", "slot": "frame", "price": 60, "name_ru": "Золото Цайшэня", "note_ru": "Рамка профиля: золото с красным шнуром."}, "fr_cup": {"code": "fr_cup", "kind": "award", "slot": "frame", "name_ru": "Кубок фракции", "note_ru": "Рамка победителей войны фракций в Захвате кампуса. Не продаётся."}, "fr_agent": {"code": "fr_agent", "kind": "award", "slot": "frame", "name_ru": "Тайный агент", "note_ru": "Рамка лучшего агента смены в «Тайном агенте». Не продаётся."}, "fr_architect": {"code": "fr_architect", "kind": "award", "slot": "frame", "name_ru": "Послание Марка Альбертовича", "note_ru": "Рамка всех участников сезона, когда собрано сообщение Марка Альбертовича в скрытых файлах. Не продаётся."}, "snd_modem": {"code": "snd_modem", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Модем»", "note_ru": "Писк и трель соединения на события приложения."}, "snd_arcade": {"code": "snd_arcade", "kind": "cosmetic", "slot": "sounds", "price": 40, "name_ru": "Звуки «Аркада»", "note_ru": "Восьмибитные сигналы на события приложения."}, "snd_crystal": {"code": "snd_crystal", "kind": "cosmetic", "slot": "sounds", "price": 50, "name_ru": "Звуки «Кристалл»", "note_ru": "Стеклянные колокольчики на события приложения."}, "wp_live_market": {"code": "wp_live_market", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Ночной квартал", "note_ru": "Обои: чайные, фонари и прохожие. Меняются вместе со временем суток."}, "wp_live_karst": {"code": "wp_live_karst", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Река Лицзян", "note_ru": "Обои: горы, мост и лодочник с бакланами. Ночью летят светлячки."}, "wp_live_city": {"code": "wp_live_city", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Огни залива", "note_ru": "Обои: небоскрёбы, поезд и колесо обозрения. Ночью салют."}, "wp_live_reef": {"code": "wp_live_reef", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Дворец дракона", "note_ru": "Обои: риф с черепахой и затонувшими воротами. Ночью всплывают медузы."}, "wp_live_beach": {"code": "wp_live_beach", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Пляж Саньи", "note_ru": "Обои: волны, пальмы и воздушный змей. Ночью костёр и маяк."}, "wp_live_terraces": {"code": "wp_live_terraces", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Рисовые террасы", "note_ru": "Обои: буйволы, утки и водяное колесо. Ночью плывут фонарики."}, "wp_live_rocket": {"code": "wp_live_rocket", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Космодром Вэньчан", "note_ru": "Обои: на Хайнане стартует ракета, а люди машут флажками."}, "wp_live_forest": {"code": "wp_live_forest", "kind": "cosmetic", "slot": "wallpaper", "price": 50, "name_ru": "Тропический лес", "note_ru": "Обои: водопад, подвесной мост и гиббоны. Ночью светятся грибы."}}
 const icons={
- day:['Сегодня','nav-schedule.png'],events:['Ивенты','desktop-spy.svg'],cases:['Капсулы','nav-cases.png'],mart:['Магазин','nav-shop.png'],rating:['Рейтинг','nav-rating.png'],files:['Мои вещи','desktop-collection.svg'],
+ day:['Сегодня','nav-schedule.png'],events:['Ивенты','nav-events.png?v=efba7ffa6e'],cases:['Капсулы','nav-capsules.png?v=4f56986c69'],mart:['Магазин','nav-shop.png'],rating:['Рейтинг','nav-rating.png'],files:['Мои вещи','desktop-collection.svg'],
  profile:['Пропуск','desktop-person.svg'],inbox:['Входящие','desktop-bell.svg'],prefs:['Система','desktop-weather.svg'],windows:['Окна','desktop-archive.svg'],menu:['Программы','zhidao-dragon-logo-256.png'],info:['О системе','desktop-info.svg'],together:['Вместе','../assets/icons/desktop-group.svg'],
  agent:['Тайный агент','desktop-spy.svg'],fault:['Сбой системы','desktop-shield.svg'],customs:['Таможня','desktop-archive.svg'],album:['Коллекция','desktop-collection.svg'],stock:['Инвентарь','nav-shop.png']
 }
@@ -13,6 +13,29 @@ const memory={},reduced=matchMedia('(prefers-reduced-motion:reduce)')
 function load(k,f){try{return JSON.parse(localStorage.getItem('os-account19-'+k))??memory[k]??f}catch{return memory[k]??f}}
 function save(k,v){memory[k]=v;try{localStorage.setItem('os-account19-'+k,JSON.stringify(v))}catch{}}
 let cfg=load('prefs',{base:3,sound:true,move:true}), shop=load('shop',null)
+const mix19=window.Sound19
+if(mix19)cfg.sound=!mix19.muted()
+window.addEventListener('sound19change',()=>{
+ if(!mix19)return
+ const enabled=!mix19.muted()
+ if(cfg.sound!==enabled){cfg.sound=enabled;save('prefs',cfg)}
+ stereo18.sync()
+})
+function play19(id){mix19?.play(id)}
+const openingSounds19=new Set()
+function reward19(r){
+ const frame=$('inner').querySelector('iframe'),el=frame?.contentDocument?.getElementById('reveal')
+ if(!el||!r.opening_id||openingSounds19.has(r.opening_id)||r.prize?.code==='empty')return
+ openingSounds19.add(r.opening_id)
+ if(game==='cases'&&frame.isConnected)play19('capsule')
+ if(openingSounds19.size>100)openingSounds19.delete(openingSounds19.values().next().value)
+ const observer=new MutationObserver(()=>{
+  if(!el.hidden){stop();if(frame.isConnected&&game==='cases')play19(({gold:'common',purple:'rare',black:'legend'})[r.tier]||'reveal')}
+ })
+ function stop(){observer.disconnect();clearTimeout(timer)}
+ const timer=setTimeout(stop,30000)
+ observer.observe(el,{attributes:true,attributeFilter:['hidden']})
+}
 // Магазин. Без сезона — локальное демо. В сезоне автомат читает и пишет через API:
 // витрина, цены, остатки и звёзды приходят с сервера, покупка идёт на сервер.
 fetch('mart-src.txt').then(r=>r.ok?r.text():'').then(x=>{if(x)apps.mart=x.trim()}).catch(()=>{})
@@ -81,7 +104,7 @@ const casesLive=(()=>{
     },
     async open(){
       const r=await window.account19.cases.open(st.rules_version)
-      st.scans=r.scans;st.stars=r.stars
+      reward19(r);st.scans=r.scans;st.stars=r.stars
       stars(r.stars)
       window.account19.scansBadge(r.scans)
       // Подсказки после того, как капсула раскроется на экране.
@@ -240,12 +263,12 @@ const shopLive=(()=>{
     async solo(code,have,price){
       try{
         await chain
-        if(!have)account19.shop.setStars((await account19.shop.buy(code,state.shop_day,price)).stars)
+        if(!have){account19.shop.setStars((await account19.shop.buy(code,state.shop_day,price)).stars);play19('buy')}
         await account19.shop.equip(catalog[code].slot,code)
         await this.sync();this.paintUi();if(catalog[code].slot==='sounds')tone(false,code);else update()
         if(game==='mart')launchNow('mart')
       }catch(e){
-        toast(e.status===409?(e.message||'Не получилось купить'):'Не получилось: нет связи с сервером')
+        play19('error');toast(e.status===409?(e.message||'Не получилось купить'):'Не получилось: нет связи с сервером')
         try{await this.sync();this.paintUi()}catch{}
       }
     },
@@ -303,6 +326,7 @@ const shopLive=(()=>{
           for(const code of bought){
             const r=await account19.shop.buy(code,day,catalog[code].price)
             account19.shop.setStars(r.stars)
+            if(!r.replayed)play19('buy')
             const v=state.vitrine.find(x=>x.code===code);if(v)v.remaining=r.remaining
           }
           for(const sl of worn)await account19.shop.equip(sl,now.equipped?.[sl]||null)
@@ -333,13 +357,14 @@ window.shopStore={
 function view19(x){const keep=o=>Object.fromEntries(Object.entries(o||{}).filter(([c])=>catalog[c]&&catalog[c].kind!=='award'));return {...x,bag:keep(x.bag),equipped:keep(x.equipped)}}
 function equip(){return shop?.equipped||{}}
 function tone(boot=false,sample=''){
- if(!cfg.sound)return
+ if(!cfg.sound||mix19&&!mix19.volume('system'))return
+ if(mix19&&!sample&&!equip().sounds)return play19(boot?'notify':mix19.accent())
  try{context??=new AudioContext();context.resume()
  let type=sample||equip().sounds||'snd_crystal',now=context.currentTime
  let seq=boot?[392,587.33,659.25,880,1174.66]:type==='snd_modem'?[1100,760]:type==='snd_arcade'?[523,784]:type==='snd_flute'?[587,880]:type==='snd_chime'?[1568,2093]:type==='snd_finale'?[523,1047]:type==='snd_xiaozhi'?[880,1320,1760]:[740,1108]
  seq.forEach((n,i)=>{let a=context.createOscillator(),v=context.createGain(),t=now+i*(boot?.113:.053)
  a.frequency.value=n;a.type=type==='snd_modem'?'square':type==='snd_arcade'||type==='snd_finale'||type==='snd_xiaozhi'?'triangle':'sine'
- v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(type==='snd_modem'?.012:.045,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+(boot?.78:.19));a.connect(v);v.connect(context.destination);a.start(t);a.stop(t+1)})
+ v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime((type==='snd_modem'?.012:.045)*(mix19?.volume('system')??1),t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+(boot?.78:.19));a.connect(v);v.connect(context.destination);a.start(t);a.stop(t+1)})
  }catch{}
 }
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(delay);delay=setTimeout(()=>$('toast').hidden=true,Math.max(2100,s.length*65))}
@@ -481,7 +506,9 @@ function showGallery(){
  const token=n;busy=true;showGallery()
  try{const result=await account19.wear(i,state)
  if(token!==n)return
- info.cards=result;trial=null;front();$('passNote').textContent='Обложка сохранена на этом устройстве'}
+ info.cards=result;trial=null;
+ if(page==='profile')play19(({3:'epic',6:'exclusive'})[rarity[i]]||'confirm')
+ front();$('passNote').textContent='Обложка сохранена на этом устройстве'}
  catch{if(token===n)$('passNote').textContent='Не удалось сохранить обложку'}
  finally{if(token===n){busy=false;showGallery()}}
  }
@@ -500,6 +527,7 @@ function showGallery(){
  tile.onclick=()=>{if(busy)return;trial=k;if(flipped)flip();front();showGallery();$('content').scrollTop=0}
  })
 }
+let lastProgress
 async function loadPass(){
  const token=++n
  if(!$('looks'))return
@@ -524,6 +552,11 @@ async function loadPass(){
  const model=await account19.snapshot(rules)
  if(token!==n||!note.isConnected||page!=='profile')return
  info=model;front();reverse();note.textContent=model.note||''
+ if(model.cards?.key && model.cards.count!=null){
+  const current={key:model.cards.key,level:level()}
+  if(lastProgress?.key===current.key && current.level>lastProgress.level)play19('level')
+  lastProgress=current
+ }
  }catch{if(token===n)note.textContent='Данные сезона недоступны'}
 }
 window.addEventListener('passport-refresh',()=>{if(page==='profile'&&account19.identity().season)loadPass()})
@@ -547,7 +580,7 @@ function passView(){
 
 }
 function flip(){
- flipped=!flipped;if(flipped)passportUI.reverse()
+ flipped=!flipped;play19('spin');if(flipped)passportUI.reverse()
  const pass=$('pass')
  pass.classList.toggle('turned',flipped);pass.setAttribute('aria-pressed',flipped)
  q('.face-a').setAttribute('aria-hidden',flipped);q('.face-b').setAttribute('aria-hidden',!flipped)
@@ -625,11 +658,12 @@ const shelf=[
 let picked=Math.max(0,shelf.findIndex(g=>g.key===load('shelf','agent'))),stars=new Set(load('favs',[])),musicOn=load('tune',true),prevScreen=false,spinTimer=0,gridMode='all',drag=null,noClick=0,onStage=false
 const song=new Audio('lagoon.mp3'),sfx=new Audio('load.mp3')
 song.loop=true;song.volume=.46;sfx.volume=.62
+mix19?.media(song,'music');mix19?.media(sfx,'system')
 const glyph=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+path+'</svg>'
 const ico={list:glyph('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/>'),star:glyph('<path d="m12 2 3.1 6.3 7 1-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-1Z"/>'),music:glyph('<path d="M9 18V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/>'),left:glyph('<path d="m15 5-7 7 7 7"/>'),right:glyph('<path d="m9 5 7 7-7 7"/>')}
 function syncTune(){
  let ok=page==='events'&&musicOn&&cfg.sound&&!document.hidden&&!spinTimer
- if(ok){song.volume=.46;song.play().catch(()=>{})}else song.pause()
+ if(ok){song.volume=.46*(mix19?.volume('music')??1);song.play().catch(()=>{})}else song.pause()
  if($('tune')){$('tune').setAttribute('aria-pressed',musicOn&&cfg.sound);$('tune').setAttribute('aria-label',!cfg.sound?'Звук выключен в системе':musicOn?'Выключить музыку':'Включить музыку')}
 }
 function leaveShelf(){joining=false;clearTimeout(spinTimer);spinTimer=0;drag=null;song.pause();sfx.pause();if($('content'))$('content').replaceChildren()}
@@ -732,7 +766,7 @@ function infoCard(){
 function listGames(mode){
  gridMode=mode
  const games=shelf.filter(g=>mode==='all'||(mode==='live'?g.play:stars.has(g.key)))
- showExtra('Каталог　 /　 '+games.length,'<div id="filters">'+[['all','Все'],['live','Доступны'],['favorites','Избранное']].map(([key,t])=>'<button aria-pressed="'+(key===mode)+'" data-filter="'+key+'">'+t+'</button>').join('')+'</div><div class="catalogGrid">'+games.map(g=>'<button data-pick="'+g.i+'"><span class="miniature" data-os-paint="'+pair(g)+'">'+jacket(g)+'</span><small>'+(g.play?'▶　'+g.tag:'Обзор　·　'+g.hz)+'</small></button>').join('')+'</div>'+(!games.length?'<p>'+(mode==='live'?'Играть можно во время поездки.':'Нажми на звезду над коробкой, чтобы добавить игру сюда.')+'</p>':'')+(mode!=='favorites'?'<button id="bonus" class="line"><img alt="" src="nav-cases.png">Бонус　·　Капсулы<span>›</span></button>':''))
+ showExtra('Каталог　 /　 '+games.length,'<div id="filters">'+[['all','Все'],['live','Доступны'],['favorites','Избранное']].map(([key,t])=>'<button aria-pressed="'+(key===mode)+'" data-filter="'+key+'">'+t+'</button>').join('')+'</div><div class="catalogGrid">'+games.map(g=>'<button data-pick="'+g.i+'"><span class="miniature" data-os-paint="'+pair(g)+'">'+jacket(g)+'</span><small>'+(g.play?'▶　'+g.tag:'Обзор　·　'+g.hz)+'</small></button>').join('')+'</div>'+(!games.length?'<p>'+(mode==='live'?'Играть можно во время поездки.':'Нажми на звезду над коробкой, чтобы добавить игру сюда.')+'</p>':'')+(mode!=='favorites'?'<button id="bonus" class="line"><img alt="" src="nav-capsules.png?v=4f56986c69">Бонус　·　Капсулы<span>›</span></button>':''))
 }
 function eject(){
  if(!spinTimer||page!=='events')return
@@ -1036,7 +1070,7 @@ function announce(manual=false){
  if(game||draft17||document.hidden||(!manual&&page&&!['day','inbox'].includes(page)))return
  const box=$('alertBox')
  box.innerHTML=`<button data-plan="join">${portrait('boss')}<span><small>Марк Альбертович　·　Демо</small><b>Протокол 60</b><strong>Войти в лобби　›</strong></span></button><button data-plan="dismiss" aria-label="Закрыть уведомление">×</button>`
- box.hidden=false;clearTimeout(ringTimer);ringTimer=setTimeout(dismissPop,9500);if(!quiet)tone(true)
+ box.hidden=false;clearTimeout(ringTimer);ringTimer=setTimeout(dismissPop,9500);if(!quiet)play19(inviteAt?'invite':'announce')
 }
 function plannerClick(e){
  let b=e.target.closest('[data-plan]')
@@ -1056,7 +1090,7 @@ function plannerClick(e){
  else if(k==='mail'){chat='';goPlanner('inbox')}
  else if(k==='readAll'){Object.keys(notes()).forEach(markSeen);redrawPlan()}
  else if(k.startsWith('seen_')){markSeen(k.slice(5));redrawPlan()}
- else if(k==='private'||k.startsWith('chat')){chat=k==='private'?'agent':k.slice(4);markSeen(chat);goPlanner('inbox')}
+ else if(k==='private'||k.startsWith('chat')){play19('message');chat=k==='private'?'agent':k.slice(4);markSeen(chat);goPlanner('inbox')}
  else if(k.startsWith('reply')){let i=+k.slice(-1);if(!asked.includes(i))asked.push(i);save('asked'+episode,asked);redrawPlan()}
  else if(k==='notify'||k==='invite'&&!inviteAt){announce(true)}
  else if(k==='join'||k==='invite'||k==='case'){
@@ -1269,7 +1303,7 @@ function filesClick(e){
  if(k==='wear'&&a){
   if(askChip!==a.id){askChip=a.id;refresh15(y);return true}
   askChip=''
-  chipsLive.wear(a.id).then(()=>{update();if(page==='files')refresh15(y);toast('Вставлен · '+a.title)},e=>toast(e.message))
+  chipsLive.wear(a.id).then(()=>{update();if(page==='files'){refresh15(y);play19(a.upgraded?'upgrade':'module')}toast('Вставлен · '+a.title)},e=>toast(e.message))
   return true
  }
  askChip=''
@@ -1802,7 +1836,7 @@ const DRAGONS19=[32,33,34]
 const SHELF19=[['Особые',[0,1,2,3,4,5,6,7]],['Игры',[8,10,11,12,13,14,21,22,35]],['Общение',[9,23,24,25,37,38]],['Учёба',[15,16,17,26,27,36]],['События и коллекции',[18,19,28,29,30,31,39]],['Драконы',[32,33,34]]]
 const cupPictures=Array.from({length:40},(_,i)=>'award'+i+'.webp')
 const podiumTrack=new Audio('podium.mp3')
-podiumTrack.volume=.67
+podiumTrack.volume=.67;mix19?.media(podiumTrack,'music')
 const GAMES19=[
  ['royale','Протокол 60','大逃杀','Викторина на выбывание · ведёт вожатый'],
  ['capture','Захват кампуса','占领','Фракции · нужен GPS'],
@@ -1887,13 +1921,40 @@ function openLiveGame(k,disc){
   if(!tile)return false
   if(k==='table')window.mountTable19(d,disc)
   tile.click();return true
- },'‹ Ивенты')
+ },'‹ Ивенты',disc||k)
 }
-function openLiveFrame(title,go,homeLabel){
+function openLiveFrame(title,go,homeLabel,disc){
  $('home').textContent=homeLabel;prevScreen=true;fromRoom=false;game='live';hide();$('app').hidden=false;$('ribbon').classList.add('game19');$('title').textContent=title
  const f=document.createElement('iframe');f.title=title;f.allow='fullscreen; geolocation';f.allowFullscreen=true
  f.onload=()=>{
   const w=f.contentWindow,d=f.contentDocument
+  mix19?.frame(w)
+  if(mix19)w.osSoundCue19=(name,key)=>{
+   if(!f.isConnected||game!=='live'||!key)return
+   if(name==='mute'){mix19.scene();return}
+   if(key==='market'&&name==='buy'){play19('deal');return}
+   if(key==='market'&&name==='turn')return
+   // Only common transitions. No private target, role, elimination or result.
+   if(key==='agent')return
+   // One public lobby -> running cue for every player. Never inspect a role or title.
+   if(key==='sabotage'&&name==='start'){play19('role');return}
+   if(key==='sabotage'||key==='table'){
+    if(!['start','win','lose','stamp','stamp-hard','tick','meeting'].includes(name))return
+    if(name==='win'||name==='lose')name='finish'
+   }
+   const id=({start:'start',turn:'round',alert:'urgent',tick:'tick',win:'win',lose:'loss',finish:'finish',stamp:'stamp','stamp-hard':'stamp',buy:'success',join:'join',rare:'stars',meeting:'vote'})[name]
+   if(id)play19(id)
+  }
+  w.addEventListener('zhidao:game-open',e=>{
+   if(!f.isConnected)return
+   mix19?.scene()
+   if(!e.detail)return
+   try{if(w.localStorage.getItem('zhidao.v4.game-sound')==='off')return}catch{}
+   mix19?.warm('start')
+   const id=({spy:'spy',cipher:'cipher',customs:'smuggle',fault:'fault',table:'lobby',agent:'mission',royale:'royale'})[e.detail==='table'?disc:e.detail]
+   if(id)play19(id)
+   if(['market','capture'].includes(e.detail))mix19?.background(e.detail==='market'?'market':'campus')
+  })
   const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=3521edb2';d.head.append(css);d.documentElement.dataset.theme='dark'
   // Рынок, Захват и Саботаж: вид OS 1.9 и 3D-витрина.
   const look=d.createElement('link');look.rel='stylesheet';look.href='os-1.9/campus19.css?v=77f6eb4e';d.head.append(look)
@@ -1952,6 +2013,7 @@ const cupsLive=(()=>{
     collection16.won=won;on=true
     if(collection16.pin!=null&&!won.includes(collection16.pin))collection16.pin=null
     save('collection16',collection16)
+    if(fresh.length)play19('achievement')
     if(fresh.length)toast('Новая награда · '+cups16[fresh[0]][0])
   }
   return {
@@ -2168,7 +2230,10 @@ function arenaClick(e){
   collection16.pin=collection16.pin===cupId?null:cupId;save('collection16',collection16)
   flipped=false;openPanel('profile')
  }else if(k.startsWith('say')){
-  readPhrase16(+k.slice(3));goto16('prize')
+  const i=+k.slice(3)
+  readPhrase16(i);goto16('prize')
+  const clip=mix19?.speak(expressions[i]?.[1])
+  if(clip)play19(clip)
  }else if(k==='earn'){
   if(cupId===5)goto16(repLive.active()?'table':'show')
   else if(cupId>5)goto16('shelf')
@@ -2709,8 +2774,9 @@ const stereo18=(()=>{
   if(context?.state==='suspended')context.resume().catch(()=>{})
  }
  function volume(){
-  if(gain)gain.gain.setTargetAtTime(vol/100*(id===4?1.7:id===5?.87:1),context.currentTime,.017)
-  else if(graph==='plain')a.volume=vol/100
+  const scale=mix19?.volume('music')??1
+  if(gain)gain.gain.setTargetAtTime(scale*vol/100*(id===4?1.7:id===5?.87:1),context.currentTime,.017)
+  else if(graph==='plain')a.volume=scale*vol/100
   if($('vol18')){
    $('vol18').value=vol;$('vol18').style.setProperty('--pos',vol+'%')
    $('v18').textContent=vol
@@ -2734,7 +2800,7 @@ const stereo18=(()=>{
   if(take){a.currentTime=take<dur()-.1?take:0;take=0}progress()
  })
  function start(){
-  if(!cfg.sound){cfg.sound=true;save('prefs',cfg);toast('Звук оболочки включён')}
+  if(!cfg.sound){mix19?.mute(false);cfg.sound=true;save('prefs',cfg);toast('Звук оболочки включён')}
 
   intent=true;plug();sync()
  }
@@ -2742,7 +2808,8 @@ const stereo18=(()=>{
   if(intent&&!pausedByOS()){intent=false;sync();store()}else start()
  }
  function sync(){
-  const wanted=intent&&!pausedByOS()
+  volume()
+  const wanted=intent&&!pausedByOS()&&(mix19?.volume('music')??1)>0
   if(!wanted){
    if(!a.paused||pending){version++;pending=false;a.pause();store()}
   }else if(a.paused&&!pending){
@@ -2758,6 +2825,7 @@ const stereo18=(()=>{
  function choose(i,play=true){
   if(id!==i||a.ended){id=i;take=0;setSrc();peaks.fill(0)}
   else if(play){take=0;a.currentTime=0}
+  if(play&&mix19&&!mix19.volume('music')){intent=false;sync();toast('Прибавь музыку в разделе «Система → Звук»');return}
   if(play&&!cfg.sound){intent=false;sync();toast('Звук выключен. Нажми ▶, чтобы включить.')}
   else if(play)start();else sync()
   store()
@@ -2976,7 +3044,7 @@ function render(k){
  case 'profile':return passView()
  case 'files':return foldersView()
  case 'info':return cn('海南　 /　 ZHIDAO OS　1.9')+action('boot','Повторить заставку')+(window.account19?.season?'<button class="line" data-welcome="novel">Знакомство с вожатыми<span>›</span></button><button class="line" data-welcome="quiz">Квиз о Хайнане<span>›</span></button>':'')+line('prefs')
- case 'prefs':return line('profile')+ studioLink17()+cn('壁纸　 /　 ОБОИ')+'<div class="swatch">'+landscapes.slice(0,3).map((l,i)=>'<button data-open="base'+i+'" aria-pressed="'+(!eq.wallpaper&&cfg.base===i)+'" data-os-paint="position:relative;background-image:url('+l+')"><canvas aria-hidden="true" width="180" height="148" data-os-paint="position:absolute;inset:0;width:100%;height:100%"></canvas><span data-os-paint="position:relative">'+baseNames[i]+'</span></button>').join('')+'</div>'+action('sound','Звук оболочки',cfg.sound?'Вкл':'Выкл')+action('motion','Анимация обоев',reduced.matches?'Ограничено':cfg.move?'Вкл':'Выкл')+line('info')
+ case 'prefs':return line('profile')+ studioLink17()+cn('壁纸　 /　 ОБОИ')+'<div class="swatch">'+landscapes.slice(0,3).map((l,i)=>'<button data-open="base'+i+'" aria-pressed="'+(!eq.wallpaper&&cfg.base===i)+'" data-os-paint="position:relative;background-image:url('+l+')"><canvas aria-hidden="true" width="180" height="148" data-os-paint="position:absolute;inset:0;width:100%;height:100%"></canvas><span data-os-paint="position:relative">'+baseNames[i]+'</span></button>').join('')+'</div>'+(mix19?.controls()??action('sound','Звук оболочки',cfg.sound?'Вкл':'Выкл'))+action('motion','Анимация обоев',reduced.matches?'Ограничено':cfg.move?'Вкл':'Выкл')+line('info')
  case 'windows':return windowList()
  }
 }
@@ -2988,9 +3056,9 @@ function update(){$('device').classList.toggle('still19',!cfg.move);stereo18.syn
  $('scape').style.backgroundPosition=!wp&&cfg.base===2?'63% center':'53% top'
  paint()
 }
-function hide(){if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
+function hide(){if(page){mix19?.scene();play19(minimized.includes(page)?'minimize':'close')}if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
 function openPanel(k){
- if(window.account19?.locked?.(k,icons[k]?.[0]))return
+ if(window.account19?.locked?.(k,icons[k]?.[0]))return play19('denied')
  if(k==='profile'){paintCup19();flipped=false;word=0}
  if((k==='day'||k==='inbox')&&window.account19?.shop?.sid?.()&&!todayLive.fresh()){
   todayLive.sync().then(()=>openPanel(k),()=>toast('Сегодня не открылось: нет связи'))
@@ -3018,7 +3086,7 @@ function openPanel(k){
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
  if(k==='fold'){fold=!fold;hide();update();return}
  if(k==='boot'){hide();boot();return}
- if(k.startsWith('base')){cfg.base=+k.at(-1);save('prefs',cfg);if(shopLive.active()&&shop?.equipped.wallpaper)shopLive.wear('wallpaper',null);else if(shop){delete shop.equipped.wallpaper;save('shop',shop)}hide();update();return}
+ if(k.startsWith('base')){play19('wallpaper');cfg.base=+k.at(-1);save('prefs',cfg);if(shopLive.active()&&shop?.equipped.wallpaper)shopLive.wear('wallpaper',null);else if(shop){delete shop.equipped.wallpaper;save('shop',shop)}hide();update();return}
  if(apps[k]||k==='stock'||k==='album'){launch(k);return}
  if(page===k){hide();return}
  if(k==='day'||k==='inbox'||k==='lounge')dismissPop()
@@ -3029,6 +3097,7 @@ function openPanel(k){
  if(page==='files'&&k!=='files')clearFolders()
  if(page==='inbox')chat=''
  if(page==='day'){sheetDay=0;detail=-1}
+ mix19?.scene();if(k!=='stereo')mix19?.background(mix19.landscape());play19(k==='profile'?'pass':'open')
  minimized=minimized.filter(id=>id!==k);page=k
  $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;for(const c of $('content').querySelectorAll('[data-card19]'))liveWall(c,equip().wallpaper,6);$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
  if(k==='prefs')$('content').querySelectorAll('.swatch canvas').forEach(presetThumb17)
@@ -3043,7 +3112,7 @@ $('fold').onclick=()=>openPanel('fold')
 function openStreet19(shelf=false){
  const api=window.account19?.shop
  if(!api?.sid())return launchNow('mart')
- game='street';hide();$('app').hidden=false;$('title').textContent='Магазин'
+ game='street';hide();mix19?.scene();mix19?.background('market');mix19?.warm('coin');play19('shop');$('app').hidden=false;$('title').textContent='Магазин'
  $('home').textContent='‹ Домой'
  window.Street19.open($('inner'),api,minute17,shelf,()=>{
    shopLive.sync().then(()=>{
@@ -3087,6 +3156,7 @@ function launchNow(k){
  if(name==='mart'&&shopLive.active())html=html.replace('<body>','<link rel="stylesheet" href="shop-live.css"><body>')
  f.onload=async()=>{try{
  await f.contentWindow.ready;if(!f.isConnected)return
+ mix19?.frame(f.contentWindow)
  const d=f.contentDocument,n=d.getElementById('night')
  if(name==='mart'&&shopLive.active())shopLive.ui(d)
  if(name==='mart'&&n&&((cfg.base===1||cfg.base===3&&isNight17()))!==n.textContent.includes('Вернуть'))n.click()
@@ -3104,13 +3174,13 @@ function launchNow(k){
 function home(){
  if(game==='street'&&window.Street19.back())return
  if(game==='mart'&&!fromFiles&&$('home').textContent==='‹ Улица')return openStreet19()
- leaveTogether19?.();leaveTogether19=null;$('ribbon').classList.remove('game19');const old=scene;syncCups();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
+ leaveTogether19?.();leaveTogether19=null;$('ribbon').classList.remove('game19');const old=scene;syncCups();mix19?.scene();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
 $('home').onclick=home
 document.addEventListener('click',e=>{
  const lg=e.target.closest('[data-live-game]');if(lg){openLiveGame(lg.dataset.liveGame);return}
  if(stereo18.click(e)||climateClick17(e)||arenaClick(e)||filesClick(e)||plannerClick(e))return
  if(e.composedPath().includes($('content'))&&e.composedPath().some(v=>v.id==='hall')){if(!e.target.closest('#tune,#startDisc'))tone();return}
- if(e.target.closest('button')&&!e.target.closest('#boot,[data-open=sound]'))tone()
+ if(e.target.closest('button')&&!e.target.closest('#boot,[data-open],.mix19,#home,#close,#daily19'))tone()
  const t19=e.target.closest('[data-together]');if(t19){openTogether(t19.dataset.together);return}
  let el=e.target.closest('[data-open]')
  if(el){openPanel(el.dataset.open);return}

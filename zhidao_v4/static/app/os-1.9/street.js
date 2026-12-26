@@ -276,6 +276,7 @@ window.Street19=(()=>{
    draw()
    if(req.legacy)message('Готово')
    else if(req.buy){
+    window.Sound19?.play('buy')
     const p=product(code)
     popup(p.name_ru+' · на полке','cancel','Забрать','<div class="vtViewer vtGive"></div><div class="vtDrop '+p.machine+'"><div>'+art(code)+'</div></div>')
     cabinetView(root.querySelector('dialog[open] .vtViewer'),p.machine,code)
@@ -283,6 +284,7 @@ window.Street19=(()=>{
    else message('Готово')
   }catch(e){
    if(v!==version)return
+   window.Sound19?.play(done?'warning':'error')
    if(e.status&&e.status<500&&!done)pending=null
    if(done&&inPlace){pending=null;go('street')}
    message(done?'Изменения сохранены. Обнови витрину.':typeof e.detail==='string'?e.detail:'Нет связи. Повтори запрос.')

@@ -115,6 +115,7 @@ window.account19 = (() => {
   document.body.append(daily)
   let dailySerial=0
   function closeDaily(){
+    window.Sound19?.stopChannel('voice')
     dailySerial++
     if(daily.open)daily.close()
     daily.replaceChildren()
@@ -154,6 +155,10 @@ window.account19 = (() => {
         if(data.account_id!==owner||data.season_id!==sid)return reset('Аккаунт изменился.')
         body.replaceChildren()
         const count=data.tasks.filter(t=>t.done).length
+        if(answer){
+          window.Sound19?.stopChannel('voice')
+          window.Sound19?.play(data.correct===false?'error':count===3?'achievement':'success')
+        }
         status.textContent=!data.tasks.length?'Сейчас доступны только собранные печати.':
           count===3?'Все три задания выполнены. Печать в коллекции!':
           data.correct===false?'Попробуй ещё раз. Прогресс сохранён.':
@@ -167,6 +172,8 @@ window.account19 = (() => {
           const box=medalNode(body,'article','')
           medalNode(box,'small',['01   Выбери перевод','02   Собери фразу по-китайски','03   Выбери ответ на реплику'][task])
           medalNode(box,'h3',t.prompt)
+          const utterance=window.Sound19?.speak(t.prompt)
+          if(utterance)dailyButton(box,'▶ Послушать',()=>window.Sound19.play(utterance))
           const send=choices=>request({day:data.day,lesson:data.lesson,task,choices})
           if(task===1){
             const line=medalNode(box,'output','Нажимай на слова по порядку')
@@ -469,7 +476,9 @@ window.account19 = (() => {
     else showDeparture()
   }
   function setTrip(value){
+    const unlocked=closed()&&value?.status==='active'&&trip.id!=null&&trip.id===value.id
     trip=value
+    if(unlocked)window.Sound19?.play('unlock')
     markClosed()
     el('weather17').hidden=trip?.status==='draft'||(!next.hidden&&!window.liveWeather19)
     if(!trip)departure.close()
@@ -561,6 +570,7 @@ window.account19 = (() => {
     }
   }
   function reset(note){
+    window.Sound19?.scene()
     closeDaily()
     dailyLink.hidden=true
     hideMedals()
@@ -637,7 +647,7 @@ window.account19 = (() => {
     box.dataset.set19=want?'staff':'student'
     document.documentElement.dataset.desk19=want?'staff':'student'
     if(!want){
-      // Значки участника рисуем заново: снимок стола снимался до signed.js и был пустым.
+      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=fbc8c6f7e4 и был пустым.
       if(was)box.innerHTML=window.account19.shortcuts()
       return
     }
@@ -691,6 +701,10 @@ window.account19 = (() => {
       }
       box.querySelector('b').textContent=badge.title_ru
       box.querySelector('small').textContent=badge.text_ru
+      if(pass.open && box.dataset.soundSeason!==String(sid)){
+        box.dataset.soundSeason=String(sid)
+        window.Sound19?.play('access')
+      }
       box.hidden=false
     }catch(e){}
   }
@@ -801,7 +815,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=d43f5902'
+      script.src='signed.js?v=a7bad0f99f'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -836,7 +850,9 @@ window.account19 = (() => {
         return screen('local','Браузер не сохранил сессию. Открой приложение в отдельной вкладке.')
       }
       await enter(me)
+      window.Sound19?.play(kind==='max'?'verify':'login')
     }catch(e){
+      window.Sound19?.play(e.status===403?'denied':'error')
       if(kind==='max'&&e.reason==='account_already_linked')return screen('pair','Аккаунт уже связан с другим MAX. Попроси вожатого снять прежнюю привязку.')
       if(kind==='max'&&e.status===409)return screen('pair',code?'Не удалось связать аккаунт. Проверь код или обратись к вожатому.':'')
       screen('local',kind==='max'&&e.status===401?'MAX не подтвердил вход. Открой приложение заново.':messages[e.status]||'Не удалось подключиться. Повтори вход.')
@@ -852,10 +868,11 @@ window.account19 = (() => {
   el('max19').onclick=()=>login('max')
   el('other19').onclick=()=>screen('local')
   el('close19').onclick=()=>pass.close()
-  el('refresh19').onclick=()=>refresh()
+  el('refresh19').onclick=()=>{window.Sound19?.play('update');return refresh()}
   picker.onchange=wallet
   el('logout19').onclick=async()=>{
     el('logout19').disabled=true
+    window.Sound19?.play('logout')
     try{
       const token=document.cookie.split('; ').find(x=>x.startsWith('zhidao_v4_csrf='))?.split('=')[1]
       if(!token)throw Error('csrf')
@@ -863,6 +880,7 @@ window.account19 = (() => {
       reset()
     }catch(e){
       if(e.status===401)return reset()
+      window.Sound19?.play('error')
       message('problem19','Не удалось выйти. Проверь связь и повтори.')
     }finally{el('logout19').disabled=false}
   }
@@ -1026,18 +1044,18 @@ window.account19 = (() => {
     run(code){
       ({staff:launcher,console:el('admin19'),daily:dailyLink,medals:medalLink})[code]?.click()
     },
-    show(){if(user){pass.showModal();refresh()}},
+    show(){if(user){pass.showModal();window.Sound19?.play('identity');refresh()}},
     shortcuts(all){
       return [
         ['data-open="profile"','desktop-person.svg','Пропуск'],
         ['data-open="mart"','nav-shop.png','Магазин'],
         ['data-open="stereo"','desktop-music.svg','Музыка'],
-        ['data-open="cases"','nav-cases.png','Капсулы'],
+        ['data-open="cases"','nav-capsules.png?v=4f56986c69','Капсулы'],
         ['data-open="day"','nav-schedule.png','Сегодня'],
         ['data-climate="open"','desktop-weather.svg','Обои'],
         ['data-open="together"','../assets/icons/desktop-group.svg','Вместе'],
         ['data-together="hq"','../assets/icons/desktop-megaphone.svg','Штаб'],
-        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','desktop-spy.svg','Ивенты'],['data-laundry19','desktop-laundry.svg','Стирка'],['data-gift19','desktop-gift.svg','Код'],...(recapReady?[['data-recap19','desktop-collection.svg','Итоги']]:[])]:[])
+        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','nav-events.png?v=efba7ffa6e','Ивенты'],['data-laundry19','desktop-laundry.svg','Стирка'],['data-gift19','desktop-gift.svg','Код'],...(recapReady?[['data-recap19','desktop-collection.svg','Итоги']]:[])]:[])
       ].map(([attr,img,label])=>{
         const tag=attr.startsWith('href')?'a':'button'
         return '<'+tag+' class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></'+tag+'>'

@@ -13,9 +13,10 @@ window.StreetCounter19=(()=>{
  }
  const kind=i=>({theme:'Тема',weather:'Эффект',screen:'Экран',boot:'Заставка',shelf:'Сувенир',use:'Расходник',frame:'Рамка',name:'Имя',bot:'Помощник',album:'Фотоархив',trail:'След'})[i.slot]||'Оформление'
  return function mount(frame,api){
-  let dispose,closed=false,ctx,leave,paint,resize,model,wait
+  let dispose,closed=false,leave,paint,resize,model,wait
+  const sounds=new AbortController()
   function close(){
-   closed=true;clearTimeout(wait);model?.();dispose?.();ctx?.close();resize?.disconnect()
+   closed=true;clearTimeout(wait);model?.();dispose?.();sounds.abort();resize?.disconnect()
   }
   close.back=()=>leave?.()
   close.light=()=>paint?.()
@@ -31,13 +32,11 @@ window.StreetCounter19=(()=>{
    const idle=()=>!api.busy()&&phase==='idle'
    const canWear=i=>!['album','use','shelf'].includes(i.slot)
    const active=i=>canWear(i)?worn(i)?'Снять':'Применить':'В инвентарь'
-   const sound=(freq=680)=>{
-    if(muted||!window.AudioContext)return
-    ctx??=new AudioContext()
-    const t=ctx.currentTime,o=ctx.createOscillator(),gain=ctx.createGain()
-    o.frequency.value=freq;gain.gain.setValueAtTime(.045,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.11)
-    o.connect(gain).connect(ctx.destination);o.start(t);o.stop(t+.12)
+   const sound=id=>{
+    if(!closed&&!muted)window.Sound19?.play(id,false,0,sounds.signal)
    }
+   window.Sound19?.frame(frame.contentWindow)
+   window.Sound19?.warm('coin')
    function picture(el,i){
     el.dataset.code=i.code
     el.innerHTML=api.art(i.code)
@@ -58,7 +57,7 @@ window.StreetCounter19=(()=>{
    $('menu').onclick=()=>$('options').showModal()
    $('back').onclick=()=>$('options').close()
    $('closeFit').onclick=()=>$('fit').close()
-   $('sound').onclick=()=>{muted=!muted;$('waves').toggleAttribute('hidden',muted);sound()}
+   $('sound').onclick=()=>{muted=!muted;if(muted)window.Sound19?.stopChannel('game');$('waves').toggleAttribute('hidden',muted);sound('select')}
    $('waves').toggleAttribute('hidden',muted)
    function info(i){
     $('fitTitle').textContent=i.name_ru
@@ -97,7 +96,8 @@ window.StreetCounter19=(()=>{
     pos=(n+items.length)%items.length
     if(inspect){inspect=false;drawScene()}
     else dispose?.select?.(item().code)
-    sound();update()
+    const selected=item()
+    sound(!own(selected)&&selected.remaining&&state.stars<selected.price?'poor':'select');update()
    }
    function toggle(){
     if(!idle()&&phase!=='got')return
@@ -111,10 +111,10 @@ window.StreetCounter19=(()=>{
     let shown=false
     const show=()=>{
      if(shown||closed||ticket!==scene)return
-     shown=true;clearTimeout(wait);phase='got';sound(1040);update();card()
+     shown=true;clearTimeout(wait);phase='got';sound('buy');update();card()
     }
     if(!dispose?.collect)return show()
-    phase='fly';sound(720);update()
+    phase='fly';sound('item');update()
     dispose.collect(show);wait=setTimeout(show,2600)
    }
    function card(){
@@ -167,7 +167,8 @@ window.StreetCounter19=(()=>{
     }
     if(phase==='vend'){
      opts.drop=i.code
-     opts.tray=()=>{if(!closed&&scene===ticket&&phase==='vend'){phase='take';sound(890);update()}}
+     opts.cue=id=>{if(scene===ticket&&phase==='vend')sound(id)}
+     opts.tray=()=>{if(!closed&&scene===ticket&&phase==='vend'){phase='take';sound('tray');update()}}
     }
     stage.onclick=phase==='vend'?take:null
     stage.classList.toggle('inspect',inspect)
@@ -236,6 +237,7 @@ window.StreetCounter19=(()=>{
      focus=i;filter='';return bagView(true)
     }
     if(!idle())return
+    sound('button')
     const result=api.buy(i)
     update()
     const next=await result
@@ -246,7 +248,7 @@ window.StreetCounter19=(()=>{
       if(fresh)Object.assign(entry,fresh)
      }
      Object.assign(state,next)
-     phase='vend';inspect=false;sound(410);drawScene()
+     phase='vend';inspect=false;drawScene()
     }
     update()
    }
