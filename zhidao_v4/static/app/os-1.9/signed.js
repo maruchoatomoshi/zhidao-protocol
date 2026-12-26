@@ -3103,7 +3103,7 @@ document.addEventListener('click',e=>{
  if(el){openPanel(el.dataset.open);return}
  if(page&&!e.composedPath().some(v=>['sheet','passport19','travel19','daily19','medals19','staff19','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#gift19[open],#recap19[open],#laundry19[open],#welcome19[open],#departure19[open],#passport19[open],#travel19[open],#daily19[open],#medals19[open],#staff19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#gift19[open],#recap19[open],#dossier19[open],#laundry19[open],#welcome19[open],#departure19[open],#passport19[open],#travel19[open],#daily19[open],#medals19[open],#staff19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
 function finish(){
   document.getElementById('appIntro')?.dispatchEvent(new Event('pointerdown'))
 }

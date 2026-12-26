@@ -1,8 +1,8 @@
 """То, что приложение спрашивает раз в полминуты, и итоги поездки.
 
-pulse — идёт ли подарочный код, пора ли спать и готовы ли итоги. recap — личные
-цифры участника за поездку, всё считается из журналов и ничего отдельно не
-хранится.
+pulse — идёт ли подарочный код, пора ли спать и готовы ли итоги. dossier и recap —
+личные цифры участника: в любой день и слайдами в конце поездки. Всё считается из
+журналов и ничего отдельно не хранится.
 """
 from __future__ import annotations
 
@@ -71,12 +71,8 @@ def pulse(db, account_id: int, season_id: int) -> dict:
                 recap=member and not manage and recap_ready(season, now))
 
 
-def recap(db, account_id: int, season_id: int) -> dict:
-    season, member, manage = load(db, account_id, season_id)
-    if not member:
-        raise cases.CaseError("Итоги считаются участникам поездки.", 403)
-    if not manage and not recap_ready(season, now_in(season)):
-        raise cases.CaseError("Итоги появятся в последний вечер поездки.", 409)
+def numbers(db, account_id: int, season_id: int) -> dict:
+    """Что участник успел за смену: общие цифры «Досье» и итогов поездки."""
     scope = (season_id, account_id)
     earned = spent = capsules = purchases = 0
     best = None
@@ -84,10 +80,15 @@ def recap(db, account_id: int, season_id: int) -> dict:
             json_extract(details_json,'$.prize.name_ru') AS prize,
             json_extract(details_json,'$.prize.code') AS code
             FROM v4_economy_operations WHERE season_id=? AND account_id=? ORDER BY id""", scope):
-        earned += max(row["stars_delta"], 0)
-        spent -= min(row["stars_delta"], 0)
-        purchases += row["operation"] == "shop.buy"
-        if row["operation"] == "case.open":
+        operation, delta = row["operation"], row["stars_delta"]
+        if not operation.startswith("penalty."):     # штраф и его отмена -- не трата и не заработок
+            if operation.endswith(".refund"):        # вернули ставку: этого не потратили
+                spent -= delta
+            else:
+                earned += max(delta, 0)
+                spent -= min(delta, 0)
+        purchases += operation == "shop.buy"
+        if operation == "case.open":
             capsules += 1
             rank = TIER_RANK.get(row["tier"], 0)
             if row["code"] != "empty" and (not best or rank > best["rank"]):
@@ -97,18 +98,35 @@ def recap(db, account_id: int, season_id: int) -> dict:
         "SELECT game FROM v4_game_participation WHERE season_id=? AND account_id=?", scope))
     diary = db.execute("""SELECT COUNT(*) AS days, COALESCE(SUM(stars=3),0) AS top
         FROM v4_diary_ratings WHERE season_id=? AND account_id=?""", scope).fetchone()
-    wallet = db.execute("SELECT rep FROM v4_case_wallets WHERE season_id=? AND account_id=?", scope).fetchone()
+    favorite = played.most_common(1)
+    return dict(earned=earned, spent=max(spent, 0), capsules=capsules, best=best["name"] if best else None,
+                purchases=purchases, games=sum(played.values()), kinds=len(played),
+                favorite=GAMES.get(favorite[0][0], favorite[0][0]) if favorite else None,
+                diary_days=diary["days"], diary_top=diary["top"])
+
+
+def dossier(db, account_id: int, season_id: int) -> dict:
+    """Те же цифры в любой день поездки, только о себе."""
+    season, member, _ = load(db, account_id, season_id)
+    if not member:
+        raise cases.CaseError("Досье есть только у участников поездки.", 403)
+    return dict(numbers(db, account_id, season_id), season=season["name"])
+
+
+def recap(db, account_id: int, season_id: int) -> dict:
+    season, member, manage = load(db, account_id, season_id)
+    if not member:
+        raise cases.CaseError("Итоги считаются участникам поездки.", 403)
+    if not manage and not recap_ready(season, now_in(season)):
+        raise cases.CaseError("Итоги появятся в последний вечер поездки.", 409)
+    wallet = db.execute("SELECT rep FROM v4_case_wallets WHERE season_id=? AND account_id=?",
+                        (season_id, account_id)).fetchone()
     place = next((r["rank"] for r in rep.standings(db, season_id) if r["account_id"] == account_id), None)
     name = db.execute("SELECT display_name FROM v4_accounts WHERE id=?", (account_id,)).fetchone()
-    favorite = played.most_common(1)
-    return dict(
-        name=name["display_name"], season=season["name"],
-        earned=earned, spent=spent, capsules=capsules, best=best["name"] if best else None,
-        purchases=purchases, games=sum(played.values()), kinds=len(played),
-        favorite=GAMES.get(favorite[0][0], favorite[0][0]) if favorite else None,
-        diary_days=diary["days"], diary_top=diary["top"], rep=wallet["rep"] if wallet else 0,
-        # место показываем только в первой десятке: «27-й из 30» ребёнку ни к чему
-        place=place if place and place <= 10 else None)
+    return dict(numbers(db, account_id, season_id),
+                name=name["display_name"], season=season["name"], rep=wallet["rep"] if wallet else 0,
+                # место показываем только в первой десятке: «27-й из 30» ребёнку ни к чему
+                place=place if place and place <= 10 else None)
 
 
 def register_pulse(app, current):
@@ -123,6 +141,10 @@ def register_pulse(app, current):
     @app.get("/api/v4/seasons/{season_id}/pulse")
     def beat(season_id: int, user=Depends(current)):
         return run(lambda db: pulse(db, user.account_id, season_id))
+
+    @app.get("/api/v4/seasons/{season_id}/dossier")
+    def card(season_id: int, user=Depends(current)):
+        return run(lambda db: dossier(db, user.account_id, season_id))
 
     @app.get("/api/v4/seasons/{season_id}/recap")
     def summary(season_id: int, user=Depends(current)):

@@ -359,6 +359,10 @@ window.account19 = (() => {
     if(current.can_manage&&!asParticipant())window.Gift19.panel(giftContext(sid))
     else window.Gift19.enter(giftContext(sid))
   }
+  el('dossierbtn19').onclick=()=>{
+    const sid=current?.id
+    if(sid&&user)window.Dossier19.open({name:user.account.display_name,load:()=>api('seasons/'+sid+'/dossier')})
+  }
   const openRecap=()=>{const sid=current?.id;if(sid&&user)window.Recap19.open({load:()=>api('seasons/'+sid+'/recap')})}
   document.addEventListener('click',e=>{
     if(e.target.closest?.('[data-gift19]'))openGift()
@@ -542,6 +546,8 @@ window.account19 = (() => {
     window.Gift19?.close()
     window.Add19?.close()
     window.Recap19?.close()
+    window.Dossier19?.close()
+    el('dossierbtn19').hidden=true
     recapReady=false
     setTrip(null)
     user=null
@@ -679,6 +685,8 @@ window.account19 = (() => {
     role()
     medalLink.hidden=!(current?.is_member&&['active','closed','archived'].includes(current.status))
     dailyLink.hidden=medalLink.hidden
+    el('dossierbtn19').hidden=medalLink.hidden
+    if(medalLink.hidden||current?.id!==previous?.id)window.Dossier19?.close()
     if(dailyLink.hidden||current?.id!==previous?.id)closeDaily()
     if(medalLink.hidden||current?.id!==previous?.id)hideMedals()
     shopLink.hidden=!(current?.is_member && current.status==='active')
@@ -752,7 +760,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=a77f20d5'
+      script.src='signed.js?v=3fde4a5b'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)

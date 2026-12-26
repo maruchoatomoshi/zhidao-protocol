@@ -65,6 +65,24 @@ class GiftTests(unittest.TestCase):
         self.assertEqual(data.json()["earned"], 7)
         self.assertTrue(self.clients["alice"].get("/api/v4/seasons/1/pulse").json()["recap"])
 
+    def test_dossier_is_open_all_trip_and_shows_only_your_own_numbers(self):
+        self.sql("UPDATE v4_seasons SET starts_on='2099-01-03', ends_on='2099-01-18' WHERE id=1")
+        self.post("staff", "", {"reward": 7, "places": 3, "minutes": 5, "code": "ABC"})
+        self.post("alice", "/claim", {"code": "abc"})
+        alice = self.ids["alice"]
+        # Ставка с возвратом не трата и не заработок; штраф и его отмена -- тоже.
+        for operation, delta in (("auction.bid", -5), ("auction.refund", 5), ("penalty.apply", -3),
+                                 ("penalty.refund", 3), ("shop.buy", -2)):
+            self.sql("""INSERT INTO v4_economy_operations(season_id,account_id,actor_account_id,operation,
+                stars_delta,scans_delta,rep_delta,stars_after,scans_after,rep_after,details_json)
+                VALUES (1,?,?,?,?,0,0,0,0,0,'{}')""", (alice, alice, operation, delta))
+        data = self.clients["alice"].get("/api/v4/seasons/1/dossier")
+        self.assertEqual(data.status_code, 200, data.text)
+        self.assertEqual((data.json()["earned"], data.json()["spent"]), (7, 2))
+        self.assertNotIn("place", data.json())
+        self.assertEqual(self.clients["boris"].get("/api/v4/seasons/1/dossier").json()["earned"], 0)
+        self.assertEqual(self.clients["stranger"].get("/api/v4/seasons/1/dossier").status_code, 403)
+
     def test_curfew_is_one_reminder_per_night(self):
         season = {"metadata_json": "{}"}
         zone = ZoneInfo("Asia/Shanghai")
