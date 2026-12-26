@@ -609,7 +609,8 @@ window.StreetModel19=(()=>{
   }
   // Выдача проигрывается целиком, просмотр товара мягко покачивается и сам затихает.
   const start=performance.now()
-  let collected=0,atTray=false,done=null
+  let collected=0,atTray=false,done=null,lastCue=0
+  const beats=[[.001,'coin'],[.12,'motor'],[.27,'turn'],[.38,'drop'],[.55,'accept']]
   function frame(now){
    const passed=Math.max(0,now-start),calm=still()
    let more=false
@@ -619,6 +620,9 @@ window.StreetModel19=(()=>{
     camera.position.set(...obj.userData.view(t))
     glow.intensity=.64-.54*Math.max(0,Math.min(1,(t-.62)/.16))
     obj.userData.animate(t)
+    let cue
+    while(lastCue<beats.length&&t>=beats[lastCue][0])cue=beats[lastCue++][1]
+    if(cue&&!calm&&t<pause)config.cue?.(cue)
     if(config.tray&&!atTray&&t>=pause){atTray=true;config.tray()}
     more=t<1&&(!atTray||!!collected)
     if(t>=1&&done){const next=done;done=null;next()}

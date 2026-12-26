@@ -112,7 +112,7 @@ window.mountMeet19 = function (host, api, tone) {
   }
   async function met(result) {
     highlight = result.piece
-    tone(!!highlight?.complete)
+    window.Sound19?.play(highlight?.complete?'achievement':'meet')
     let text = 'Встреча: '+result.partner+'. '
     text += !highlight?'Встреча засчитана. Все пазлы собраны!':highlight.complete?
       'Пазл «'+highlight.title_ru+'» собран!':'Новый фрагмент! '+highlight.have+' из '+highlight.total+'.'
@@ -135,7 +135,7 @@ window.mountMeet19 = function (host, api, tone) {
         const status = await request('meet/offer/'+code)
         return status.state==='met' ? {done:status} : status.state==='expired' ? {expired:true} : null
       },
-      accept: code => request('meet/accept', {code}),
+      accept: code => {window.Sound19?.play('scan');return request('meet/accept', {code})},
       done: result => { if (live()) met(result) }
     })
   }

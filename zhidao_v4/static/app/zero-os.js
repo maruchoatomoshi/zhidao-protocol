@@ -32,6 +32,35 @@
   let view = { kind: "hub" };
   let busy = false;
   let audio = null;
+  let osMix;
+  try { if (parent!==window && frameElement?.classList.contains('zb-frame')) osMix=parent.Sound19; } catch {}
+  const heard=new Set();
+  function onceSound(id){
+    if (!osMix || document.hidden || !frameElement?.getClientRects().length || heard.has(id)) return;
+    heard.add(id);osMix.play(id);
+  }
+  function listenZero(node, text) {
+    osMix?.lineButton?.(node,text,null,()=>audio?.pause(),'zero');
+  }
+  function listen(node, text, m) {
+    osMix?.lineButton?.(node,text,active=>{
+      if (xz && motionOn()) xz.bot.mouth?.(active);
+    },()=>{
+      audio?.pause();
+      if (xz && m) xz.bot.mood(moodOf(m),true);
+    });
+  }
+  if(osMix){
+    osMix.frame(window);
+    const pause=()=>{osMix.stopChannel('voice');audio?.pause();document.querySelectorAll('.zx-play').forEach(el=>{el.textContent='▶';el.closest('.is-playing')?.classList.remove('is-playing')})};
+    window.addEventListener('message',e=>{
+      if(e.origin===location.origin && e.source===parent && e.data?.type==='os19-pause')pause();
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+    const sync=()=>{if(audio){audio.volume=osMix.volume('voice');audio.muted=!audio.volume;if(!osMix.volume('voice'))pause()}};
+    parent.addEventListener('sound19change',sync);
+    window.addEventListener('pagehide',()=>{pause();parent.removeEventListener('sound19change',sync)},{once:true});
+  }
   let novelTimer = null;
   const seen = new Set();
   const flash = {};
@@ -189,6 +218,8 @@
     const body = h("div", "zx-msg-body");
     lines(body, m);
     box.append(body);
+    if ((m.sender || code)==='xiaozhi') listen(body,m.ru,m);
+    if ((m.sender || code)==='zero') listenZero(body,[m.ru,m.tail].filter(Boolean).join(' '));
     if (key && seen.has(key) && !motionOn()) box.style.animation = "none";
     return box;
   }
@@ -208,6 +239,7 @@
     if (view.kind === "novel") view.resume = true;
     try {
       const body = await api("/api/v4/zero/answer", { method: "POST", body: { event: code, option } });
+      if(option!=="listened" && frameElement?.getClientRects().length) osMix?.play('decision');
       if (body.reply || body.reply_ru) answered[code] = body;
       await refresh();
     } catch (error) {
@@ -272,7 +304,12 @@
         audio = new Audio("./assets/zero/track00.mp3");
         audio.addEventListener("ended", () => { row.classList.remove("is-playing"); play.textContent = "▶"; send(e.code, "listened"); });
       }
-      if (audio.paused) { audio.play().then(() => { row.classList.add("is-playing"); play.textContent = "❚❚"; }).catch(() => {}); }
+      if(osMix){
+        const level=osMix.volume('voice');
+        if(!level){play.textContent='Звук выключен';return}
+        audio.volume=level;audio.muted=false;
+      }
+      if (audio.paused) { osMix?.stopChannel('voice'); audio.play().then(() => { row.classList.add("is-playing"); play.textContent = "❚❚"; }).catch(() => {}); }
       else { audio.pause(); row.classList.remove("is-playing"); play.textContent = "▶"; }
     });
     box.append(row);
@@ -292,10 +329,10 @@
     if (!window.Xiaozhi) return null;
     if (!xz) {
       const node = h("div", "zx-xz");
-      xz = { node, bot: window.Xiaozhi.mount(node, { mini: true, mood: moodOf(m) }), said: null };
+      xz = { node, bot: window.Xiaozhi.mount(node, { mini: true, externalVoice: !!osMix, mood: moodOf(m) }), said: null };
     }
     const said = m ? m.ru || m.zh || "" : "";
-    if (said !== xz.said) { xz.bot.mood(moodOf(m), true); if (xz.said !== null) xz.bot.talk(1600); xz.said = said; }
+    if (said !== xz.said) { xz.bot.mood(moodOf(m), true); if (!osMix && xz.said !== null) xz.bot.talk(1600); xz.said = said; }
     return xz.node;
   }
   const moodOf = (m) => (m && m.mood) || "calm";
@@ -326,7 +363,7 @@
       const box = message(code, m, key, code);
       if (figure && (!m.sender || m.sender === code)) {
         lastSaid = m;
-        box.addEventListener("click", () => { xz.bot.mood(moodOf(m), true); xz.bot.talk(1200); });   // talk и озвучивает
+        if(!osMix) box.addEventListener("click", () => { xz.bot.mood(moodOf(m), true); xz.bot.talk(1200); });   // talk и озвучивает
       }
       return box;
     };
@@ -498,6 +535,7 @@
     };
 
     const choices = () => {
+      if (current.code === 'd15_stand' && !current.closed && current.my_option == null) onceSound('duel');
       const box = h("div", "zx-choices");
       current.options.forEach((o, k) => { const c = chip(current, o, k); box.append(c); });
       wrap.append(box);
@@ -623,6 +661,8 @@
           bub.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); } });
         }
         talk.append(bub);
+        if(line.who==='xiaozhi') listen(talk,line.ru);
+        if(line.who==='zero') listenZero(talk,line.ru);
       });
       box.append(talk);
       return box;
@@ -639,6 +679,8 @@
         foot.append(next);
       } else if (m.my_reaction) {
         foot.append(h("p", "zx-ru", m.reply_ru || "Сцена окончена"));
+        if(m.hero==='xiaozhi' && m.reply_ru) listen(foot,m.reply_ru);
+        if(m.hero==='zero' && m.reply_ru) listenZero(foot,m.reply_ru);
         const leave = h("button", "zx-gold", "К контактам");
         leave.type = "button";
         leave.addEventListener("click", () => { view = { kind: "hub" }; paint(true); });
@@ -674,6 +716,7 @@
   // --- панели ------------------------------------------------------------------------------------------
 
   function finaleCard(f) {
+    onceSound('finale');
     const box = h("article", "zx-card");
     box.dataset.ending = f.ending;
     const t = f.texts;
@@ -686,6 +729,7 @@
     const end = h("div", "zx-msg");
     const body = h("div", "zx-msg-body");
     lines(body, t.ending);
+    if(t.ending.sender==='zero') listenZero(body,t.ending.ru);
     end.append(body);
     box.append(end, h("p", "zx-note", t.ending.cost_ru));
     for (const m of f.modifiers) {
@@ -699,6 +743,8 @@
     }
     const ep = f.epilogue;
     box.append(h("p", "zx-sub", "ТВОЙ ЭПИЛОГ"), h("p", "zx-label", ep.speaker_ru), h("p", "zx-ru", ep.text_ru));
+    if(ep.speaker_ru===nameOf('xiaozhi')) listen(box,ep.text_ru);
+    if(ep.speaker_ru===nameOf('zero')) listenZero(box,ep.text_ru);
     const counts = Object.entries(f.counts);
     if (counts.length) {
       const list = h("ul", "zx-counts");
@@ -709,10 +755,16 @@
     if (bye) {
       const letter = h("div", "zx-farewell");
       letter.append(h("p", "zx-sub", "ПИСЬМО ДЛЯ ТЕБЯ"), h("p", "zx-label", bye.speaker_ru));
-      bye.parts.forEach((part) => letter.append(h("p", "zx-ru", part)));
+      bye.parts.forEach((part) => {
+        letter.append(h("p", "zx-ru", part));
+        if(bye.hero==='xiaozhi') listen(letter,part);
+        if(bye.hero==='zero') listenZero(letter,part);
+      });
       const said = h("div", "zx-msg-body");
       lines(said, { zh: bye.zh, pinyin: bye.pinyin, ru: bye.tail });
       letter.append(said);
+      if(bye.hero==='xiaozhi') listen(letter,bye.zh);
+      if(bye.hero==='zero') listenZero(letter,bye.tail);
       box.append(letter);
     }
     const ac = f.after_credits, part = t.after_credits[ac.version];
@@ -725,6 +777,16 @@
     if (ac.version === "A" && ac.teaser) { const b3 = h("div", "zx-msg-body"); lines(b3, part.teaser); scene.append(b3); }
     if (ac.genesis) scene.append(h("p", "zx-sign", `${t.after_credits.genesis.sign} ${t.after_credits.genesis.ru}`));
     box.append(scene);
+    if(osMix && !heard.has('credits') && window.IntersectionObserver){
+      const observer=new IntersectionObserver(entries=>{
+        if(entries.some(e=>e.isIntersecting)){
+          if(scene.isConnected && !document.hidden) onceSound('credits');
+          observer.disconnect();
+        }
+      });
+      observer.observe(scene);
+      scene._soundObserver=observer;
+    }
     return box;
   }
 
@@ -763,6 +825,7 @@
   }
   function hubRingNode() {
     const state = { day: data.day, glitch: glitchLevel() };
+    if (!hubRing) onceSound("ring");
     if (!hubRing) hubRing = ring("zx-ring", { mode: "hub", ...state });
     else if (hubRing.api) hubRing.api.update(state);
     return hubRing.host;
@@ -788,7 +851,8 @@
       meta.append(h("span", "zx-kind", NOVEL.includes(c.code) ? "СЦЕНА" : "ЧАТ"), h("span", "", `ДЕНЬ ${pad2(c.last.day)}`));
       if (c.open) meta.append(h("span", "zx-badge", String(c.open)));
       row.append(avatar(c.code), mid, meta);
-      row.addEventListener("click", () => { view = { kind: NOVEL.includes(c.code) ? "novel" : "chat", code: c.code }; paint(true); });
+      row.addEventListener("click", () => { if (NOVEL.includes(c.code) || c.code==='zero') osMix?.play(c.code);
+        view = { kind: NOVEL.includes(c.code) ? "novel" : "chat", code: c.code }; paint(true); });
       list.append(row);
     });
     wrap.append(list);
@@ -858,7 +922,7 @@
       go.disabled = true;
       try {
         const body = await api(`/api/v4/zero/puzzles/${code}/solve`, { method: "POST", body: { phrase } });
-        if (body.solved) { await refresh(); paint(false); return; }
+        if (body.solved) { if(frameElement?.getClientRects().length) osMix?.play('secret'); await refresh(); paint(false); return; }
         msg.textContent = "Пока не совпало. Проверь порядок слов.";
         box.classList.add("is-wrong");
         setTimeout(() => box.classList.remove("is-wrong"), 600);
@@ -896,7 +960,7 @@
       const t = h("h3");
       t.append(h("span", "zx-day", "ПЯТЬ ГОЛОСОВ"), document.createTextNode("Тебе пришли два"));
       box.append(t);
-      data.voices.forEach((v) => { box.append(h("span", "zx-label", nameOf(v.code))); const m = h("div", "zx-msg"); const b = h("div", "zx-msg-body"); lines(b, { zh: v.zh, pinyin: v.pinyin, ru: v.text_ru }); m.append(b); box.append(m); });
+      data.voices.forEach((v) => { box.append(h("span", "zx-label", nameOf(v.code))); const m = h("div", "zx-msg"); const b = h("div", "zx-msg-body"); lines(b, { zh: v.zh, pinyin: v.pinyin, ru: v.text_ru }); if(v.code==='zero') listenZero(b,v.text_ru); m.append(b); box.append(m); });
       box.append(h("p", "zx-hint", "Остальные три голоса есть у других. Спроси, что они слышали."));
       wrap.append(box);
     }
@@ -928,6 +992,7 @@
     let badge;
     if (window.ZeroRing) badge = smallRing("zx-role-art", { mode: "badge", code: data.faction.code });
     else { badge = h("img"); badge.src = `./assets/zero/factions/${data.faction.code}.svg`; badge.alt = ""; }
+    onceSound('agent');
     head.append(badge, h("b", "", data.faction.name_ru));
     role.append(t, head);
     wrap.append(role);
@@ -958,11 +1023,22 @@
     time.append(list);
     wrap.append(time);
     if (data.experiment04) {
+
       const doc = h("article", "zx-card zx-secret has-paper");
       doc.append(h("p", "zx-sub", "ZHIDAO CORPORATION · EXPERIMENT № 04"),
         h("p", "zx-ru", "Объект исследования: как ZERO учится принимать решения, глядя на людей. Вы — его жюри и учителя. Статус: эксперимент продолжается."),
         h("p", "zx-hint", "Это вымышленный документ. В реальности никакого исследования нет."));
       wrap.append(doc);
+      if(osMix && !heard.has('dossier') && window.IntersectionObserver){
+        const observer=new IntersectionObserver(entries=>{
+          if(entries.some(e=>e.isIntersecting) && doc.isConnected){
+            onceSound('dossier');
+            observer.disconnect();
+          }
+        });
+        observer.observe(doc);
+        doc._soundObserver=observer;
+      }
     }
     if (data.blackout && data.blackout.open) {
       const again = h("button", "zx-soft", "Повторить запись BLACKOUT");
@@ -977,6 +1053,7 @@
 
   function stampsPanel() {
     const wrap = h("div", "zx-pad");
+    if (data.stamps.length) onceSound('seal');
     if (!data.stamps.length) { wrap.append(h("p", "zx-empty", "Сигналов пока нет.")); return wrap; }
     const grid = h("div", "zx-stamps");
     data.stamps.forEach((s, i) => {
@@ -1041,6 +1118,11 @@
   }
 
   function paint(animate) {
+    osMix?.stopChannel('voice');
+    document.querySelectorAll('.zx-credits,.zx-secret').forEach(el=>el._soundObserver?.disconnect());
+    if(tab!=='link'||view.kind==='hub') osMix?.stopChannel('music');
+    if(data && root.dataset.glitch && Number(root.dataset.glitch)<glitchLevel() && frameElement?.getClientRects().length)
+      osMix?.play('glitch');
     root.dataset.glitch = String(glitchLevel());
     const inScene = tab === "link" && data && view.kind !== "hub";
     root.classList.toggle("is-vn", Boolean(inScene && view.kind === "novel"));
