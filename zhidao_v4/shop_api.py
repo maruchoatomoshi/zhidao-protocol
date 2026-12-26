@@ -19,7 +19,7 @@ class EditOffer(BaseModel):
     revision: int
     code: str
     price: int
-    stock: int = Field(ge=3, le=5)
+    stock: int = Field(ge=3, le=10)
     enabled: bool
 
 

@@ -109,7 +109,7 @@ class ShopTests(unittest.TestCase):
             if item["kind"] == "cosmetic":
                 self.assertTrue(20 <= item["price"] <= 60, item["code"])
         self.assertEqual(shop.items_by_code()["walk"]["price"], 120)
-        self.assertEqual((data["stock_min"], data["stock_max"], data["refresh_hour"]), (3, 5, 7))
+        self.assertEqual((data["stock_min"], data["stock_max"], data["refresh_hour"]), (3, 10, 7))
 
     def test_one_vitrine_per_day_for_everyone_and_it_survives_a_restart(self):
         first = self.state("alice")
@@ -118,7 +118,7 @@ class ShopTests(unittest.TestCase):
         self.assertEqual(codes[0], "walk")
         self.assertEqual(len(codes), 1 + shop.catalogue()["cosmetics_per_day"] + len(shop.catalogue()["standing"]))
         self.assertIn("snd_xiaozhi", codes)    # голос Сяочжи продаётся каждый день, вне коллекций
-        self.assertTrue(all(3 <= item["stock"] <= 5 for item in first["vitrine"]))
+        self.assertEqual({item["stock"] for item in first["vitrine"]}, {10})
         self.assertEqual([i["code"] for i in self.state("boris")["vitrine"]], codes)
         restarted = TestClient(create_app(self.path, cookie_secure=False))
         restarted.post("/api/v4/auth/login", json={"username": "boris", "password": PASSWORD})

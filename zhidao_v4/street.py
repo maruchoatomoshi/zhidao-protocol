@@ -7,7 +7,7 @@ PRODUCTS = {}
 def machine(name, rows):
     for code, slot, price, title, info in rows:
         PRODUCTS[code] = dict(code=code, machine=name, slot=slot, price=price, name_ru=title,
-                              note_ru=info, kind="supply" if slot == "use" else "cosmetic", stock=5)
+                              note_ru=info, kind="supply" if slot == "use" else "cosmetic", stock=10)
 
 
 machine("digital", [

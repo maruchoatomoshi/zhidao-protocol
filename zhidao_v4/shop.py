@@ -169,7 +169,7 @@ def announcement(season, groups, current, now: datetime | None = None):
 
 def offers(season):
     settings = json.loads(season["metadata_json"] or "{}").get("store", {})
-    return {code: dict(item, **{"stock": 3 if code == WALK_CODE else 5, "enabled": True,
+    return {code: dict(item, **{"stock": 10, "enabled": True,
                                **settings.get(code, {})})
             for code, item in items_by_code().items() if item["kind"] != "award"}
 

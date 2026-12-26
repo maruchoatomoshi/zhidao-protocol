@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "note_ru": "Витрина дня. Решения пользователя 2026-09-11: косметика 20–60★, «+30 минут» 120★; у товара 3–5 штук на день; обновление в 07:00 по поясу сезона. Косметика своя (CSS/SVG, синтез звука), без чужих ассетов.",
+  "note_ru": "Витрина дня. Решения пользователя 2026-09-11: косметика 20–60★, «+30 минут» 120★; у товара 10 штук на день (решение 2026-12-26); обновление в 07:00 по поясу сезона. Косметика своя (CSS/SVG, синтез звука), без чужих ассетов.",
   "refresh_hour": 7,
   "cosmetics_per_day": 3,
   "stock_min": 3,
-  "stock_max": 5,
+  "stock_max": 10,
   "cosmetic_price_min": 20,
   "cosmetic_price_max": 60,
   "standing": ["card_lantern", "card_orbit", "card_wave", "wp_live_market", "wp_live_karst", "wp_live_city", "wp_live_reef", "wp_live_beach", "wp_live_terraces", "wp_live_rocket", "wp_live_forest", "snd_xiaozhi"],

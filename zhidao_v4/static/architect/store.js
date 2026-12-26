@@ -36,7 +36,7 @@ const storePanel = (() => {
     const form=document.createElement("form");
     form.innerHTML='<header><i aria-hidden="true"></i><div><strong></strong><small></small></div></header>'+
       '<fieldset><label>Цена ★<input type="number" min="20" max="60" required></label>'+
-      '<label>В день<input type="number" min="3" max="5" required></label>'+
+      '<label>В день<input type="number" min="3" max="10" required></label>'+
       '<label>Продавать<input type="checkbox"></label><button class="primary-button">Сохранить</button></fieldset><output></output>';
     const icon=form.querySelector("i"), output=form.querySelector("output");
     if(item.slot==="wallpaper")icon.dataset.wallpaperPreview=item.code;
@@ -83,7 +83,7 @@ const storePanel = (() => {
   }
   function render(){
     const group=data.groups[Number(pick.value)-1];
-    note.textContent=data.editable?"Цена 20–60 ★ · запас 3–5 штук в день. Сохраняйте каждый товар отдельно.":"Только просмотр";
+    note.textContent=data.editable?"Цена 20–60 ★ · запас 3–10 штук в день. Сохраняйте каждый товар отдельно.":"Только просмотр";
     cards.replaceChildren(...[...group.codes,"walk"].map(code=>card(data.items[code])));
   }
   refresh.onclick=load;
