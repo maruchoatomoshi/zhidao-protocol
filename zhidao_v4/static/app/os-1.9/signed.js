@@ -714,7 +714,7 @@ function arrange(instant=false){
   el.dataset.d=dist;el.disabled=Math.abs(dist)>1;el.tabIndex=dist===0?0:-1;el.setAttribute('aria-current',dist===0)
  }
  $('points').innerHTML='<b>'+g.num+'</b><span>'+shelf.map(a=>'<i class="'+(a.i===picked?'sel':'')+'"></i>').join('')+'</span>'+shelf.length
- $('liner').innerHTML='<div class="genre"><span class="'+(g.play?'ready':'look')+'">'+(g.play?'ДОСТУПНО':'СКОРО')+'</span>'+g.tag+'</div><h2 aria-live="polite">'+g.name+'</h2><div class="blurb">'+g.about+(g.play?'':' <b>Играть можно во время поездки.</b>')+'</div><div class="gameBtns">'+(g.play?'<button class="how" id="rules">Коробка</button><button class="gold" id="startDisc">'+g.button+'　›</button>':'<button id="rules" class="gold">Рассмотреть коробку　›</button>')+'</div>'
+ $('liner').innerHTML='<div class="genre"><span class="'+(g.play?'ready':'look')+'">'+(g.play?'ДОСТУПНО':'СКОРО')+'</span>'+g.tag+'</div><h2 aria-live="polite">'+g.name+'</h2><div class="blurb">'+g.about+(g.play?'':' <b>Играть можно во время поездки.</b>')+'</div><div class="gameBtns">'+(g.play?'<button class="gold" id="startDisc">'+g.button+'　›</button>':'<button id="rules" class="gold">Рассмотреть коробку　›</button>')+'</div>'
  $('flagGame').setAttribute('aria-pressed',stars.has(g.key));save('shelf',g.key)
 }
 function moveBox(n){if(spinTimer||!$('extra').hidden)return;picked=(picked+n+10)%10;arrange()}
