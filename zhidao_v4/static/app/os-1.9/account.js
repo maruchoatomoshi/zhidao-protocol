@@ -610,7 +610,7 @@ window.account19 = (() => {
     box.dataset.set19=want?'staff':'student'
     document.documentElement.dataset.desk19=want?'staff':'student'
     if(!want){
-      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=1a711c1052 и был пустым.
+      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=17e193f43a и был пустым.
       if(was)box.innerHTML=window.account19.shortcuts()
       return
     }
@@ -766,7 +766,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=1a711c1052'
+      script.src='signed.js?v=17e193f43a'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
