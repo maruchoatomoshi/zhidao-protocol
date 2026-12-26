@@ -610,18 +610,18 @@ window.account19 = (() => {
   // Counsellor desktop: same OS, other set of icons. «Участник» flips back
   // to the participant set for the rest of the tab session.
   const staffDesk=[
-    ['add','Добавить ребёнка','desktop-add.svg'],
-    ['counselor','Участники','desktop-person.svg'],
-    ['rollcall','Переклички','desktop-shield.svg'],
-    ['diaries','Дневники','nav-schedule.png'],
-    ['stamps','Печати','desktop-collection.svg'],
-    ['rooms','Комнаты','desktop-room.svg'],
-    ['laundry','Стирка','desktop-laundry.svg'],
-    ['season','Сезон','desktop-archive.svg'],
-    ['zero-staff','ZERO','desktop-info.svg'],
-    ['gift','Код','desktop-gift.svg'],
-    ['open:rating','Рейтинг','nav-rating.png'],
-    ['mode','Игрок','desktop-spy.svg']
+    ['add','Добавить ребёнка','icons19/add.webp'],
+    ['counselor','Участники','icons19/group.webp'],
+    ['rollcall','Переклички','icons19/shield.webp'],
+    ['diaries','Дневники','icons19/diary.webp'],
+    ['stamps','Печати','icons19/stamp.webp'],
+    ['rooms','Комнаты','icons19/room.webp'],
+    ['laundry','Стирка','icons19/laundry.webp'],
+    ['season','Сезон','icons19/hourglass.webp'],
+    ['zero-staff','ZERO','icons19/info.webp'],
+    ['gift','Код','icons19/gift.webp'],
+    ['open:rating','Рейтинг','icons19/rating.webp'],
+    ['mode','Игрок','icons19/spy.webp']
   ]
   let deskStaff=false
   // Заводить учётные записи может только Марк Альбертович (и системный администратор).
@@ -647,7 +647,7 @@ window.account19 = (() => {
     box.dataset.set19=want?'staff':'student'
     document.documentElement.dataset.desk19=want?'staff':'student'
     if(!want){
-      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=d9297e60dc и был пустым.
+      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=3f634ef2e7 и был пустым.
       if(was)box.innerHTML=window.account19.shortcuts()
       return
     }
@@ -667,7 +667,7 @@ window.account19 = (() => {
   },true)
   function staffShortcut(){
     return current?.can_manage
-      ? '<button class="short" data-slot19 data-staff19><img alt="" src="desktop-shield.svg"><span>Вожатый</span></button>'
+      ? '<button class="short" data-slot19 data-staff19><img alt="" src="icons19/shield.webp"><span>Вожатый</span></button>'
       : ''
   }
   function role(){
@@ -815,7 +815,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=d9297e60dc'
+      script.src='signed.js?v=3f634ef2e7'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1047,15 +1047,15 @@ window.account19 = (() => {
     show(){if(user){pass.showModal();window.Sound19?.play('identity');refresh()}},
     shortcuts(all){
       return [
-        ['data-open="profile"','desktop-person.svg','Пропуск'],
-        ['data-open="mart"','nav-shop.png','Магазин'],
-        ['data-open="stereo"','desktop-music.svg','Музыка'],
+        ['data-open="profile"','icons19/person.webp','Пропуск'],
+        ['data-open="mart"','icons19/shop.webp','Магазин'],
+        ['data-open="stereo"','icons19/music.webp','Музыка'],
         ['data-open="cases"','nav-capsules.png?v=4f56986c69','Капсулы'],
-        ['data-open="day"','nav-schedule.png','Сегодня'],
-        ['data-climate="open"','desktop-weather.svg','Обои'],
-        ['data-open="together"','../assets/icons/desktop-group.svg','Вместе'],
-        ['data-together="hq"','../assets/icons/desktop-megaphone.svg','Штаб'],
-        ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','nav-events.png?v=efba7ffa6e','Ивенты'],['data-laundry19','desktop-laundry.svg','Стирка'],['data-gift19','desktop-gift.svg','Код'],...(recapReady?[['data-recap19','desktop-collection.svg','Итоги']]:[])]:[])
+        ['data-open="day"','icons19/schedule.webp','Сегодня'],
+        ['data-climate="open"','icons19/weather.webp','Обои'],
+        ['data-open="together"','icons19/group.webp','Вместе'],
+        ['data-together="hq"','icons19/megaphone.webp','Штаб'],
+        ...(all?[['data-open="rating"','icons19/rating.webp','Рейтинг'],['data-open="files"','icons19/collection.webp','Мои вещи'],['data-open="events"','nav-events.png?v=efba7ffa6e','Ивенты'],['data-laundry19','icons19/laundry.webp','Стирка'],['data-gift19','icons19/gift.webp','Код'],...(recapReady?[['data-recap19','icons19/collection.webp','Итоги']]:[])]:[])
       ].map(([attr,img,label])=>{
         const tag=attr.startsWith('href')?'a':'button'
         return '<'+tag+' class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></'+tag+'>'

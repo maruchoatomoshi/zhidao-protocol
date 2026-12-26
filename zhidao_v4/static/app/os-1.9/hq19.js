@@ -41,7 +41,7 @@ window.mountHq19 = (host, account, tone, go) => {
   root.id = 'social19'
   root.dataset.screen = 'hq'
   const header = node('header', 'st-line'), icon = node('img')
-  icon.src = '../assets/icons/desktop-megaphone.svg'
+  icon.src = 'icons19/megaphone.webp'
   icon.alt = ''
   header.append(icon, node('h2', null, 'Штаб'), node('span', 'st-chip', '指挥部'))
   const note = node('p', 'st-message'), content = node('div')

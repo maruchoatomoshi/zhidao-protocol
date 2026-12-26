@@ -223,7 +223,7 @@ window.mountTogether19 = (() => {
     root.dataset.screen=kind
     const dialog=node('dialog','pane')
     const lesson=lessons[kind==='antivirus'?'virus':kind]
-    const header=node('header','line',image('../assets/icons/'+icon),title(({trade:'Дубликаты',antivirus:'Диагностика',workshop:'Рецепты',story:'Файлы'})[kind]||subtitle),
+    const header=node('header','line',image(icon),title(({trade:'Дубликаты',antivirus:'Диагностика',workshop:'Рецепты',story:'Файлы'})[kind]||subtitle),
       lesson?button('Как играть?',()=>guide(dialog,lesson)):null)
     const content=node('div'), note=node('div','message')
     note.setAttribute('role','status')
@@ -450,7 +450,7 @@ window.mountTogether19 = (() => {
       wallet(s)
       infection(s)
       if(!s.infected){test=null;warned=false}
-      const badge=s.infected?node('span','','!'):image('../assets/icons/desktop-shield.svg')
+      const badge=s.infected?node('span','','!'):image('icons19/shield.webp')
       badge.className=s.infected?'infection19':'shield19'
       badge.setAttribute('aria-hidden','true')
       const status=card(badge,title(s.infected?'Система заражена':'Система чиста'))
