@@ -35,6 +35,23 @@
       return result;
     }finally{clearTimeout(timer);}
   }
+  const faceUrl=m=>"/api/v4/avatars/"+m.id+"?v="+m.avatar;
+  // Чужую или неподходящую аватарку вожатый убирает из карточки ребёнка.
+  function showFace(){
+    $("photo").hidden=!student?.avatar;
+    if(student?.avatar)$("photoImg").src=faceUrl(student);
+  }
+  $("photoDrop").onclick=async()=>{
+    const who=student;
+    $("photoDrop").disabled=true;
+    try{
+      await api(scope()+"avatar/remove",{account_id:who.id});
+      who.avatar=null;
+      if(student===who){showFace();put("status","Аватарка убрана.");}
+      showPeople();
+    }catch(e){put("status",e.status&&e.status<500?e.message:"Ответ не получен. Нажмите ещё раз.");}
+    $("photoDrop").disabled=false;
+  };
   function showPeople(){
     const list=$("members"),search=$("query").value.trim().toLowerCase();
     list.replaceChildren();
@@ -43,7 +60,8 @@
       if(!(m.name+" №"+m.id).toLowerCase().includes(search))continue;
       if(filter==="unread"&&m.grade!==null||filter==="coupon"&&!m.coupons)continue;
       const button=add(list,"button"),left=add(button,"span"),right=add(button,"span");
-      add(left,"b",m.name);
+      const title=add(left,"b",m.name);
+      if(m.avatar){const face=document.createElement("img");face.alt="";face.className="face";face.src=faceUrl(m);title.prepend(face);}
       add(left,"small",group(m)+" · № "+m.id+(m.room?" · комната "+m.room:"")+(m.role==="leader"?" · староста":""));
       add(right,"b",m.stars+" ★");
       add(right,"small",m.rep+" REP");
@@ -312,6 +330,7 @@
     showAccess();
     put("meta",group(m)+" · № "+m.id);
     put("student",m.name);
+    showFace();
     put("wallet",m.stars+" ★ · "+m.rep+" REP · попытки "+m.scans+" / "+data.caps.scans);
     put("grade","Дневник сегодня · "+grade(m)+"　Купоны · "+m.coupons);
     put("status","");

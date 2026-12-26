@@ -204,6 +204,9 @@ const shopLive=(()=>{
     },
     paint(c,code){if(!isLive(code))return false;liveWall(c.canvas,code,6);return true},
     frame(c,code,s){paintFrame19(c,code,s)},
+    // Примерка показывает самого ребёнка: имя с главной и его аватарку.
+    who:()=>document.getElementById('name19')?.textContent||'Игрок',
+    face:()=>window.Avatar19?.face()||null,
     ui(doc){
       ui19=doc
       chip19=mk19(doc,'button',null);chip19.id='coll19';chip19.type='button'

@@ -15,7 +15,7 @@ def register_counselor(app, database, current):
                 SELECT a.id, a.display_name AS name, g.name AS squad, gm.membership_role AS role,
                        COALESCE(w.stars,0) AS stars, COALESCE(w.rep,0) AS rep,
                        COALESCE(w.scans,0) AS scans, COALESCE(i.quantity,0) AS coupons,
-                       dp.room, d.stars AS grade, d.bonus
+                       dp.room, d.stars AS grade, d.bonus, av.hash AS avatar
                 FROM v4_season_memberships m JOIN v4_accounts a ON a.id=m.account_id
                 LEFT JOIN v4_group_memberships gm ON gm.season_membership_id=m.id
                     AND gm.left_at IS NULL AND gm.membership_role IN ('member','leader')
@@ -26,6 +26,7 @@ def register_counselor(app, database, current):
                 LEFT JOIN v4_diary_ratings d ON d.account_id=a.id AND d.season_id=m.season_id
                     AND d.entry_date=?
                 LEFT JOIN v4_dorm_places dp ON dp.account_id=a.id AND dp.season_id=m.season_id
+                LEFT JOIN v4_avatars av ON av.account_id=a.id
                 WHERE m.season_id=? AND m.status='active' AND a.status='active'
                     AND NOT {cases.STAFF_ROLE_SQL}
                 ORDER BY g.name IS NULL,g.name,a.display_name,a.id""",

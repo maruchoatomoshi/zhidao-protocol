@@ -60,3 +60,7 @@ h3{font-size:16px}
 #fines article{display:block;border-top:1px solid #7fc4f033;padding:8px 0;font-size:14px}
 #fines article b,#fines article small{display:block}
 #fines article button{min-height:40px;margin-top:6px}
+#members img.face{width:28px;height:28px;margin-right:8px;border-radius:50%;object-fit:cover;vertical-align:middle}
+#photo{display:flex;align-items:center;gap:12px;margin:8px 0}
+#photo[hidden]{display:none}
+#photoImg{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #9fe8ff}

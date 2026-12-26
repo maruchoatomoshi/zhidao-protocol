@@ -106,7 +106,7 @@ window.Add19 = (() => {
 
   function form() {
     const box = node("form", "a19-form");
-    const label = node("label", "", "Имя и фамилия"), input = node("input");
+    const label = node("label", "", "Имя и фамилия (сначала имя)"), input = node("input");
     input.name = "kid";
     input.required = true;
     input.maxLength = 100;

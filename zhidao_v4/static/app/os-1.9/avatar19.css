@@ -1,0 +1,15 @@
+/* Своя аватарка (avatar19.js) */
+#avatar19 { width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:18px;border:1px solid #98f6ff;border-radius:24px;color:white;background:linear-gradient(#0a4a78,#021331 70%);font:400 15px/1.45 Arial,sans-serif;text-align:center;overflow:auto; }
+#avatar19[open] { display:grid;gap:12px;justify-items:stretch; }
+#avatar19::backdrop { background:#010b1fd9; }
+#avatar19 h2 { margin:0;font-size:20px; }
+.av19-preview { width:144px;height:144px;margin:auto;display:grid;place-items:center;border-radius:50%;overflow:hidden;border:3px solid #cefaff;background:#06316b;color:#cdefff;font-size:13px; }
+.av19-preview img { width:100%;height:100%;object-fit:cover; }
+.av19-pick,.av19-btn { display:grid;place-items:center;min-height:48px;border-radius:999px;font:700 16px/1.2 Arial,sans-serif;cursor:pointer; }
+.av19-pick { position:relative;color:#3b2300;background:linear-gradient(#ffe27a,#ffab10);border:1px solid #fff2b0; }
+.av19-pick input { position:absolute;inset:0;width:100%;opacity:0;cursor:pointer; }
+.av19-btn { color:white;background:linear-gradient(#1c6aa8,#06275a);border:1px solid #63d8ff; }
+.av19-rule { margin:0;font-size:13px;color:#bfe8ff; }
+.av19-note { margin:0;min-height:1.45em; }
+#pilot img.face19 { object-fit:cover;padding:0; }
+.crest img.face19 { object-fit:cover;border-radius:50%;width:100%;height:100%;filter:none; }

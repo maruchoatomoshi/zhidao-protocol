@@ -44,6 +44,22 @@ window.account19 = (() => {
   medalLink.type='button'
   medalLink.hidden=true
   shopLink.before(medalLink)
+  const avatarLink=document.createElement('button')
+  avatarLink.textContent='Моя аватарка'
+  avatarLink.type='button'
+  avatarLink.hidden=true
+  medalLink.before(avatarLink)
+  avatarLink.onclick=()=>{
+    if(!user)return
+    window.Avatar19.open({save:image=>api('me/avatar',{image},csrfHeaders(),'POST'),
+      remove:()=>api('me/avatar/remove',{},csrfHeaders(),'POST')})
+  }
+  async function loadFace(){
+    const uid=user?.account.id
+    avatarLink.hidden=!uid
+    if(!uid)return
+    try{const got=await api('me/avatar');if(uid===user?.account.id)window.Avatar19.apply(got)}catch{}
+  }
   album.id='medals19'
   album.setAttribute('aria-label','Медали сезона')
   document.body.append(album)
@@ -619,6 +635,8 @@ window.account19 = (() => {
     el('dossierbtn19').hidden=true
     recapReady=false
     intro=null
+    avatarLink.hidden=true
+    window.Avatar19?.reset()
     setTrip(null)
     user=null
     seasons=[]
@@ -803,6 +821,12 @@ window.account19 = (() => {
       message('state19','Баланс недоступен. Попробуй обновить профиль.')
     }
   }
+  // На главной у ребёнка только имя; вожатым оставляем имя-отчество. В пропуске и списках — полностью.
+  function showName(){
+    const full=user.account.display_name
+    el('holder19').textContent=full
+    el('name19').textContent=user.roles.every(r=>r.code==='participant')?full.trim().split(/\s+/)[0]:full
+  }
   async function refresh(verified){
     const key=++revision
     message('problem19')
@@ -811,7 +835,7 @@ window.account19 = (() => {
       if(key!==revision)return
       if(session.account.id!==user.account.id)return reset('Аккаунт изменился.')
       user=session
-      el('name19').textContent=el('holder19').textContent=user.account.display_name
+      showName()
       el('serial19').textContent='HN-'+String(user.account.public_id).slice(-6).toUpperCase()
       role()
       const ctx=await api('cases/context')
@@ -835,13 +859,14 @@ window.account19 = (() => {
     user=session
     local.reset()
     pair.reset()
-    el('name19').textContent=el('holder19').textContent=user.account.display_name
+    showName()
     el('serial19').textContent='HN-'+String(user.account.public_id).slice(-6).toUpperCase()
     role()
     desk.hidden=false
+    loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=53ebd185f9'
+      script.src='signed.js?v=7b70497e20'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1066,10 +1091,10 @@ window.account19 = (() => {
     // Частые кнопки профиля: пропуск показывает их сразу, не заставляя искать в «Аккаунте».
     actions(){
       return [['staff','Панель вожатого',launcher],['console','Панель Марка Альбертовича',el('admin19')],
-        ['daily','Китайский на сегодня',dailyLink],['medals','Медали',medalLink]].filter(x=>!x[2].hidden).map(x=>[x[0],x[1]])
+        ['daily','Китайский на сегодня',dailyLink],['avatar','Моя аватарка',avatarLink],['medals','Медали',medalLink]].filter(x=>!x[2].hidden).map(x=>[x[0],x[1]])
     },
     run(code){
-      ({staff:launcher,console:el('admin19'),daily:dailyLink,medals:medalLink})[code]?.click()
+      ({staff:launcher,console:el('admin19'),daily:dailyLink,medals:medalLink,avatar:avatarLink})[code]?.click()
     },
     show(){if(user){pass.showModal();window.Sound19?.play('identity');refresh()}},
     shortcuts(all){
