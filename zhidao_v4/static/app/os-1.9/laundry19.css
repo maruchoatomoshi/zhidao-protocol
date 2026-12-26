@@ -3,7 +3,7 @@
 #laundry19::backdrop { background:#010b1fd9; }
 #laundry19 header { position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#0a4a78; }
 #laundry19 header small { color:#a5fff2;font-weight:700;font-size:14px;letter-spacing:.06em; }
-.l19-close { width:34px;height:34px;border-radius:50%;border:1px solid #98f6ff80;color:white;background:#00183c;font:400 22px/1 Arial,sans-serif; }
+.l19-close { display:grid;place-items:center;padding:0;width:34px;height:34px;border-radius:50%;border:1px solid #98f6ff80;color:white;background:#00183c;font:400 22px/1 Arial,sans-serif; }
 .l19-body { padding:0 12px 14px; }
 .l19-note { margin:10px 0;padding:10px 12px;border-radius:14px;background:#00234cd9; }
 .l19-note.said { border:1px solid #ffdc76;color:#ffdc76; }

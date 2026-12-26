@@ -130,6 +130,8 @@ class TodayTests(unittest.TestCase):
             ("kid1", "shop.buy", -10, 0, fresh),      # собственная покупка — не новость
             ("kid1", "trade.swap", 0, 0, stale),       # старше двух суток
             ("kid2", "diary.rate", 8, 15, fresh),
+            ("kid2", "rollcall.reward", 0, 0, fresh),
+            ("kid2", "staff.grant", 10, 0, fresh),
         ]
         for who, operation, stars, rep, at in rows:
             self.sql("""INSERT INTO v4_economy_operations(season_id, account_id, actor_account_id, operation,
@@ -139,7 +141,7 @@ class TodayTests(unittest.TestCase):
         feed = self.today()["feed"]
         self.assertEqual([(f["kind"], f.get("game")) for f in feed], [("prize", "royale"), ("diary", None)])
         self.assertEqual((feed[1]["rep"], feed[1]["stars"]), (50, 25))
-        self.assertEqual([f["kind"] for f in self.today("kid2")["feed"]], ["diary"])
+        self.assertEqual([f["kind"] for f in self.today("kid2")["feed"]], ["staff", "rollcall", "diary"])
         text = self.clients["kid1"].get("/api/v4/today").text
         for name in ("kid2", "architect", "Архитектор"):
             self.assertNotIn(name, text)

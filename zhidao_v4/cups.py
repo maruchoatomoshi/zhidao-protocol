@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from datetime import date
 
-from . import meet, rollcall, rooms, royale, shop, street, zero
+from . import market, meet, rollcall, rooms, royale, shop, street, zero
 from .auth import utc_text
 from .cases import CaseError, authorize, rules as case_rules
 
@@ -163,7 +163,7 @@ def view(conn, account_id: int, season_id: int) -> dict:
     others = len(stored() - {code for code, _ in DRAGONS})
     _store(conn, account_id, season_id, [code for code, need in DRAGONS if others >= need])
     have = stored()
-    return {"season_id": season_id, "account_id": account_id, "total": len(CODES),
+    return {"season_id": season_id, "account_id": account_id, "total": len(CODES) - (1 if market.hidden() else 0),
             "earned": [c for c in CODES if c in have]}
 
 

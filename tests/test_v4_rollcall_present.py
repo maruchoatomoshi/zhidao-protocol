@@ -37,6 +37,21 @@ class RollcallPresentTests(unittest.TestCase):
         closed = self.post(root + "/close", {"revision": again["revision"]})
         self.assertEqual(closed.status_code, 200, closed.text)
 
+    def test_rooms_follow_moves_until_the_call_is_closed(self):
+        alice, boris = self.ids["alice"], self.ids["boris"]
+        dorm = "/api/v4/seasons/1/dorm"
+        today = self.clients["staff"].get(PATH).json()["today"]
+        call = self.post(PATH, {"kind": "evening", "day": today}).json()["id"]
+        self.assertEqual(self.sheet()["rooms"], {})
+        self.post(dorm, {"account_ids": [alice, boris], "room": "512"})
+        self.assertEqual(self.sheet()["rooms"], {str(alice): "512", str(boris): "512"})
+        self.post(dorm, {"account_ids": [boris], "room": "513"})
+        root = f"{PATH}/{today}/{call}"
+        done = self.post(root + "/present", {"account_ids": [alice, boris]}).json()
+        self.assertEqual(self.post(root + "/close", {"revision": done["revision"]}).status_code, 200)
+        self.post(dorm, {"account_ids": [alice, boris], "room": "600"})
+        self.assertEqual(self.sheet()["rooms"], {str(alice): "512", str(boris): "513"})
+
 
 if __name__ == "__main__":
     unittest.main()

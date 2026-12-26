@@ -24,6 +24,7 @@ class Enrollment(BaseModel):
     login: str = Field(default="", max_length=64)
     group: str = Field(default="", max_length=64)
     account: int | None = Field(default=None, gt=0)
+    accounts: list[int] = Field(default=[], max_length=50)  # распределить сразу нескольких
     staff: bool = False
     sheet: str = Field(default="", max_length=32000)
     review: str | None = Field(default=None, min_length=64, max_length=64)
@@ -35,6 +36,11 @@ def require(condition, message, status=400):
 
 
 def rows(data):
+    if data.mode == "assign":
+        people = data.accounts or [data.account]
+        require(len(set(people)) == len(people), "Один участник выбран дважды.")
+        require(len(people) == 1 or not data.staff, "Вожатых назначают по одному.")
+        return [("", "", data.group)] * len(people)
     if data.mode != "import":
         return [(data.name, data.login, data.group)]
     require(not data.staff, "Через таблицу можно добавить только учеников.")
@@ -103,7 +109,8 @@ def prepare(db, data, actor):
         require(g["status"] == "active", prefix + "Отряд в архиве.")
         old = None
         if data.mode == "assign":
-            found = [a for a in accounts if a["id"] == data.account]
+            wanted = data.accounts[n - 1] if data.accounts else data.account
+            found = [a for a in accounts if a["id"] == wanted]
             require(len(found) == 1, "Аккаунт недоступен или состоит в нескольких отрядах.", 409)
             old = found[0]
             name, login = old["name"], old["login"]

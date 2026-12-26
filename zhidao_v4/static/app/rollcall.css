@@ -1,10 +1,23 @@
 #panel>.line{margin-bottom:10px}
 #date{width:auto;flex:1}
-#calls,#tags,.options{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#calls,#tags,#view,.options{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 #calls button{overflow-wrap:anywhere;max-width:100%}
 #tags button,.options button{flex:auto;font-size:13px;padding:7px}
 #list article{display:block}
 #list .options{margin-bottom:0}
+#view:empty{display:none}
+#view button{flex:1;font-size:13px;padding:7px}
+.room{margin:14px 0;padding:12px 12px 0;border:1px solid var(--line,#cde2ed);border-radius:16px}
+.room.done{border-color:#3bbf9a}
+.room.missing{border-color:#ff9a6b}
+.roomHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px}
+.roomHead h3{margin:0;font-size:20px;min-width:0;overflow-wrap:anywhere}
+.roomHead small{display:block;font:400 13px/1.35 Arial,sans-serif}
+.roomHead button{flex:none;min-height:44px}
+.room p{margin:0;padding-bottom:12px;font-size:14px;line-height:1.45}
+#list .room article{padding:10px 0 12px}
+.room .options{flex-wrap:nowrap;margin-top:8px}
+.room .options button{min-width:0;padding:7px 4px}
 .absent[aria-pressed=true]{background:#aa431e;border-color:#913412}
 .pending[aria-pressed=true]{background:#ffedc5;color:#644109;border-color:#d3ad60}
 .excused[aria-pressed=true]{background:#386692}

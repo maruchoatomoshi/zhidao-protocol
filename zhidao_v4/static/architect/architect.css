@@ -463,6 +463,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 #enroll :is(input:not([type=checkbox]),select,textarea) { display:block;width:100%;min-height:44px;margin-top:5px;padding:10px;border-radius:12px;border:1px solid #93bed4;background:white;color:var(--ink);font-size:16px; }
 #enroll .checkStaff { display:flex;gap:10px;align-items:center;min-height:44px; }
 #staff { width:21px;height:21px; }
+#looseList { display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:0 10px;max-height:46vh;overflow:auto;margin-bottom:12px; }
+#enroll #looseList label { display:flex;gap:9px;align-items:center;min-height:44px;margin:0; }
+#looseList input { flex:none;width:22px;height:22px; }
+#enroll [hidden] { display:none; }
 #enroll details { border-top:1px solid var(--line);padding:10px 0; }
 #enroll summary { cursor:pointer;font-weight:650;line-height:1.55; }
 #enroll p:not(.eyebrow) { font-size:14px;line-height:1.45;color:#315773; }

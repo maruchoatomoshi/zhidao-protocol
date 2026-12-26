@@ -30,6 +30,7 @@ from .daily_chinese import register_daily_chinese
 from .password_reset import register_password_reset
 from .trip_quiz import register_trip_quiz
 from .laundry import register_laundry
+from .dorm import register_dorm
 from .gift import register_gift
 from .pulse import register_pulse
 from .stamps import register_stamps
@@ -822,6 +823,7 @@ def create_app(
     register_economy(app, _current_principal, _csrf_principal)
     register_trip_quiz(app, _current_principal, _csrf_principal)
     register_laundry(app, _current_principal, _csrf_principal)
+    register_dorm(app, _current_principal, _csrf_principal)
     register_gift(app, _current_principal, _csrf_principal)
     register_pulse(app, _current_principal)
     register_weather(app, _current_principal)

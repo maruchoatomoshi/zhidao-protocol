@@ -44,7 +44,7 @@
       if(filter==="unread"&&m.grade!==null||filter==="coupon"&&!m.coupons)continue;
       const button=add(list,"button"),left=add(button,"span"),right=add(button,"span");
       add(left,"b",m.name);
-      add(left,"small",group(m)+" · № "+m.id+(m.role==="leader"?" · староста":""));
+      add(left,"small",group(m)+" · № "+m.id+(m.room?" · комната "+m.room:"")+(m.role==="leader"?" · староста":""));
       add(right,"b",m.stars+" ★");
       add(right,"small",m.rep+" REP");
       if(m.coupons)add(right,"small","Купоны · "+m.coupons);

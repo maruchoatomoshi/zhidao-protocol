@@ -8,7 +8,7 @@
   const url=()=>"/api/v4/seasons/"+$("season").value+"/rollcalls";
   const date=d=>d.split("-").reverse().join(".");
   const clock=t=>new Date(t).toLocaleTimeString("ru-RU",{timeZone:data.timezone,hour:"2-digit",minute:"2-digit"});
-  let data,call,mode,filter="all",retry;
+  let data,call,mode,filter="all",retry,order,opened=new Set();
   if(params.get("from")==="architect"){
     $("back").href="/architect/";
     put("back","‹ Консоль");
@@ -70,18 +70,26 @@
       button($("tags"),text+" · "+(k==="all"?members.length:n[k]),k===filter,()=>{filter=k;draw();},k);
     }
     const list=$("list"),editable=data.active&&!call.closed;
+    const rooms=call.rooms||{},settled=Object.keys(rooms).length>0;
+    // Утром и вечером вожатый идёт по коридору, на внеплановом сборе дети стоят вперемешку.
+    const byRoom=settled&&(order||(call.kind==="extra"?"name":"room"))==="room";
+    $("view").replaceChildren();
+    if(settled)for(const [k,text] of [["room","По комнатам"],["name","По алфавиту"]]){
+      button($("view"),text,byRoom===(k==="room"),()=>{order=k;draw();});
+    }
+    const matches=([id,m])=>(m.name+" №"+id+(rooms[id]?" комната "+rooms[id]:"")).toLowerCase().includes(term);
     list.replaceChildren();
-    for(const [id,m] of members){
-      if(filter!=="all"&&m.status!==filter||!(m.name+" №"+id).toLowerCase().includes(term))continue;
-      const row=add(list,"article","");
+    function person(host,[id,m]){
+      const row=add(host,"article","");
       add(row,"b",m.name);
-      add(row,"small",(m.group||"Без группы")+" · № "+id);
-      add(row,"strong",labels[m.status]+(m.by?" · "+m.by+" · "+clock(m.at):""),m.status);
+      add(row,"small",(m.group||"Без группы")+(byRoom||!rooms[id]?"":" · комната "+rooms[id])+" · № "+id);
+      if(!byRoom||m.status!=="pending")add(row,"strong",labels[m.status]+(m.by?" · "+m.by+" · "+clock(m.at):""),m.status);
       if(call.awards?.[id])add(row,"small",award[call.awards[id]]);
       if(editable){
         const controls=add(row,"div","","options");
         for(const k of ["present","absent","excused","pending"]){
-          const b=button(controls,labels[k],k===m.status,()=>send("mark",{
+          if(byRoom&&k==="pending"&&m.status===k)continue;
+          const b=button(controls,byRoom&&k==="absent"?"Нет":byRoom&&k==="pending"?"Снять":labels[k],k===m.status,()=>send("mark",{
             account_id:Number(id),status:k,revision:m.revision
           }),k);
           b.disabled=k===m.status;
@@ -89,9 +97,32 @@
         }
       }
     }
+    const seen=members.filter(one=>(filter==="all"||one[1].status===filter)&&matches(one));
+    if(!byRoom)for(const one of seen)person(list,one);
+    else{
+      const known=[...new Set(seen.map(([id])=>rooms[id]||""))]
+        .sort((a,b)=>!a-!b||a.localeCompare(b,"ru",{numeric:true}));
+      for(const room of known){
+        const here=members.filter(([id])=>(rooms[id]||"")===room);
+        const left=here.filter(([,m])=>m.status==="pending").map(([id])=>Number(id));
+        const missing=here.filter(([,m])=>m.status==="absent").length;
+        const box=add(list,"section","","room"+(missing?" missing":left.length?"":" done")), head=add(box,"div","","roomHead");
+        const name=add(head,"h3",room?"Комната "+room:"Без комнаты");
+        add(name,"small",missing?"нет на месте · "+missing:left.length?"отмечено "+(here.length-left.length)+" из "+here.length:"все отмечены ✓",missing?"absent":"");
+        // Кнопка не отмечает тех, кого сейчас скрыл поиск или фильтр.
+        if(editable&&left.length&&left.every(id=>seen.some(one=>Number(one[0])===id)))button(head,left.length===here.length?"Все на месте":"Остальные на месте",false,()=>send("present",{account_ids:left},true),"primary")
+          .setAttribute("aria-label",(room?"Комната "+room:"Без комнаты")+": на месте · "+left.length);
+        // Проверенная комната сворачивается в строку имён, чтобы дойти до следующей без прокрутки.
+        const folded=!left.length&&!missing&&filter==="all"&&!term&&!opened.has(room);
+        if(folded){
+          add(box,"p",here.map(([,m])=>m.name+(m.status==="excused"?" (отпущен)":"")).join(", "));
+          if(editable)button(head,"Изменить",false,()=>{opened.add(room);draw();});
+        }else for(const one of seen)if((rooms[one[0]]||"")===room)person(box,one);
+      }
+    }
     // Всем без отметки из того, что сейчас на экране; «нет на месте» и «отпущен» не трогаются.
     const waiting=members.filter(([id,m])=>m.status==="pending"&&(filter==="all"||filter==="pending")&&
-      (m.name+" №"+id).toLowerCase().includes(term)).map(([id])=>Number(id));
+      matches([id,m])).map(([id])=>Number(id));
     const every=$("all");
     delete every.dataset.sure;
     every.hidden=!editable||waiting.length<2;
@@ -110,7 +141,9 @@
       "Все участники отмечены. Завершение действует для всех групп.");
   }
   function show(id){
+    const before=call?.id;
     call=data.calls.find(c=>c.id===id)||data.calls.at(-1);
+    if(call?.id!==before)opened.clear();
     $("calls").replaceChildren();
     for(const c of data.calls){
       button($("calls"),c.title+(c.closed?" ✓":" · "+clock(c.at)),c===call,()=>{
@@ -149,7 +182,8 @@
       return false;
     }finally{$("panel").disabled=false;}
   }
-  async function send(action,body){
+  // quiet: комната сама станет зелёной, а строка наверху сдвинула бы список под пальцем.
+  async function send(action,body,quiet){
     if($("panel").disabled)return;
     $("panel").disabled=true;
     const path=url()+(action==="start"?"":"/"+data.day+"/"+call.id+"/"+action);
@@ -160,7 +194,7 @@
       retry=null;
       if(action==="start"||action==="close"){filter="all";$("search").value="";$("group").value="";}
       if(await load(r.day,r.id)){
-        if(action==="present")notice("Отмечено на месте · "+r.marked);
+        if(action==="present"&&!quiet)notice("Отмечено на месте · "+r.marked);
         if(action==="close"){
           const granted=Object.values(call.awards).filter(x=>x==="granted").length;
           notice("Перекличка завершена. Выдано попыток · "+granted);
@@ -198,8 +232,9 @@
     $("creation").hidden=$("reason").disabled=true;
     put("modalTitle","Завершить для всех групп?");
     put("confirm","Завершить");
-    const members=Object.values(call.members), n=totals(members);
-    const missing=members.filter(m=>m.status==="absent").map(m=>m.name+" · "+(m.group||"Без группы"));
+    const n=totals(Object.values(call.members));
+    const missing=Object.entries(call.members).filter(([,m])=>m.status==="absent")
+      .map(([id,m])=>m.name+" · "+(m.group||"Без группы")+(call.rooms?.[id]?" · комната "+call.rooms[id]:""));
     put("description",[call.title+" · "+date(data.day),"На месте "+n.present+" · отпущено "+n.excused+" · отсутствуют "+n.absent,
       ...missing,call.kind==="extra"?"Без наград.":"Присутствующим начислится попытка капсулы, если запас не полон.",
       "После завершения отметки изменить нельзя."].join("\n"));

@@ -537,6 +537,7 @@ async function loadPass(){
  front();reverse()
  $('openDiary').onclick=()=>account19.book(info)
  $('myAccount').onclick=()=>account19.show()
+ account19.paintRoom()
  $('looks').onclick=()=>{
  if(busy)return
  trial=null;if(flipped)flip()
@@ -571,6 +572,7 @@ function passView(){
  '<span class="face face-b" aria-hidden="'+!flipped+'">'+arc+'<span id="phraseArea">'+phrase()+'</span><span class="reverseFoot">ZHIDAO　 /　 旅行汉语 <i></i></span></span>'+
  '</span></button></div>'+
  '<div class="passnav"><button id="previous" aria-label="Назад" '+(!flipped?'hidden':'')+'>‹</button><button id="turn">'+turnIcon+'<span>'+(flipped?'К пропуску':'Перевернуть')+'</span></button><button id="next" aria-label="Дальше" '+(!flipped?'hidden':'')+'>›</button></div>'+
+ '<div id="room19" hidden><img alt="" src="desktop-room.svg"><b></b><span></span></div>'+
  '<div class="passButtons"><button id="openDiary">旅行　Мой паспорт</button><button id="looks">Мои обложки</button></div><div id="quick19"></div><div id="passNote" role="status"></div><section id="covers" hidden></section>'+pinned16()+'<section class="personal">'+cn('徽章　 /　 МОЯ ЭМБЛЕМА')+
  '<div class="selection">'+insignia.map((it,n)=>'<button class="choose" aria-label="'+it[2]+'" data-symbol="'+n+'" aria-pressed="'+(n===symbol)+'">'+badge(n)+'</button>').join('')+'</div>'+
  '<div id="description"><span lang="zh-Hans">'+item[0]+'</span> '+item[1]+'　·　'+item[2]+'</div></section>'+
@@ -830,7 +832,7 @@ icons.lounge=['Лобби',icons.royale[1]]
 const dayMs=86400000, pad=n=>String(n).padStart(2,'0'), local=t=>new Date(t+28800000), hh=t=>local(t).toISOString().slice(11,16)
 const anchor=Date.now(), startAt=Math.floor(anchor/60000)*60000+180000, episode=local(anchor).toISOString().slice(0,10)
 let sheetDay=0,detail=-1,sky18=load('sky18',-1),weather=Math.max(0,sky18),real=null,chat='',joining=false,fromRoom=false,ringTimer,inviteAt=0,asked=load('asked'+episode,[]),seen=new Set(load('mail'+episode,[]))
-const mailArt={boss:'architect.webp',desk:icons.inbox[1],agent:icons.agent[1],market:icons.mart[1]}
+const mailArt={boss:'architect.webp',desk:icons.inbox[1],agent:icons.agent[1],market:icons.mart[1],xiaozhi:'../assets/zero/contacts/xiaozhi.svg'}
 const msgNames={boss:'Марк Альбертович',desk:'Штаб поездки',agent:'Личный канал',market:'Магазин'}
 const quick=[['Как играть?','Увидишь слово и четыре перевода. Выбери верный. Для победы нужно шесть правильных ответов подряд.'],['Где встречаемся?','На этот раз играем с телефона. Оставайся на месте. Приглашение появится здесь.']]
 function notes(){
@@ -841,6 +843,7 @@ function notes(){
 function syncNotes(){
  let n=Object.keys(notes()).filter(k=>!seen.has(k)).length
  read=!n;$('ring').dataset.count=n;$('ring').classList.toggle('unread',!read);$('ring').setAttribute('aria-label','Входящие, непрочитанных '+n)
+ window.account19?.mailBadge(todayLive.active()?n:0)
  let on=!!inviteAt
  q('.event h1').textContent='Протокол 60'
  q('.event .caption').textContent=on?'Лобби открыто · 8 игроков':'Начало в '+hh(startAt)+' · День 5'
@@ -860,13 +863,16 @@ const todayLive=(()=>{
   const KIND={tour:'Экскурсия',lesson:'Урок',meal:'Питание',free:'Свободное время',other:'Событие'}
   const GAME={royale:'Протокол 60',sabotage:'Саботаж',smuggle:'Контрабанда',market:'Рынок Контрабанды'}
   const sgn=n=>n>0?'+'+n:String(n)
-  const reward=f=>[f.rep?sgn(f.rep)+' REP':'',f.stars?sgn(f.stars)+'★':''].filter(Boolean).join(' · ')
+  const tries=n=>'+'+n+' '+(n===1?'попытка капсулы':n<5?'попытки капсул':'попыток капсул')
+  const reward=f=>[f.rep?sgn(f.rep)+' REP':'',f.stars?sgn(f.stars)+'★':'',f.scans>0?tries(f.scans):''].filter(Boolean).join(' · ')
   const FEED={
     diary:f=>['Вожатый оценил дневник',reward(f)||'Оценка обновлена','desk'],
     prize:f=>['Приз: '+(GAME[f.game]||'игра'),reward(f),'agent'],
     trade:()=>['Обмен состоялся','Предмет уже в коллекции','market'],
     story:f=>['Награда за скрытые файлы',reward(f),'boss'],
-    scans:f=>['Вожатый выдал попытки капсул','+'+f.scans+' к попыткам','boss']
+    scans:f=>['Сяочжи: лови попытки капсул!','Их выдал вожатый · '+tries(f.scans),'xiaozhi'],
+    rollcall:f=>['Ты отмечен на перекличке',reward(f)||'Запас капсул уже полон','desk'],
+    staff:f=>f.stars<0||f.rep<0?['Сяочжи: баланс изменился','Поправка вожатого · '+reward(f),'xiaozhi']:['Сяочжи: лови награду!','Тебя отметил вожатый'+(reward(f)?' · '+reward(f):''),'xiaozhi']
   }
   const NOW=[
     [i=>i.key==='royale'&&i.state==='lobby',()=>['Протокол 60 · лобби открыто','Успей войти','royale']],
@@ -1014,6 +1020,13 @@ setInterval(()=>{
  todayLive.sync().then(()=>{if(['day','inbox'].includes(page))redrawPlan()},()=>{})
 },60000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickDay()})
+// Счётчик наград на рабочем столе: account.js зовёт после входа и каждого обновления кошелька.
+let mailOf=0
+window.bell19=who=>{
+ if(['day','inbox'].includes(page)||(todayLive.fresh()&&mailOf===who))return
+ mailOf=who
+ todayLive.sync().then(syncNotes,()=>{})
+}
 function portrait(k){return `<span class="photo14 ${k}"><img src="${mailArt[k]}" alt=""></span>`}
 function messenger(){
  if(todayLive.active())return todayLive.mail()
@@ -3173,7 +3186,7 @@ document.addEventListener('click',e=>{
  if(el){openPanel(el.dataset.open);return}
  if(page&&!e.composedPath().some(v=>['sheet','passport19','travel19','daily19','medals19','staff19','app','hub','windows','prefs','ring','pilot','pay'].includes(v.id)))hide()
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#gift19[open],#recap19[open],#laundry19[open],#welcome19[open],#departure19[open],#passport19[open],#travel19[open],#daily19[open],#medals19[open],#staff19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('#gift19[open],#recap19[open],#dossier19[open],#laundry19[open],#rooms19[open],#welcome19[open],#departure19[open],#passport19[open],#travel19[open],#daily19[open],#medals19[open],#staff19[open],#meetHelp19[open],#codePanel19[open],#social19 dialog[open]'))return;if(draft17){back17();return}if(page==='stereo'&&stereo18.back())return;if(!$('alertBox').hidden)dismissPop();else if(page==='rating'&&arenaMode!=='table')arenaBack();else if(page==='files'&&dir)folderBack();else if(page==='inbox'&&chat){chat='';redrawPlan()}else if(page==='day'&&detail>=0){detail=-1;redrawPlan()}else game?home():hide()}})
 function finish(){
   document.getElementById('appIntro')?.dispatchEvent(new Event('pointerdown'))
 }
