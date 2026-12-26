@@ -3,7 +3,7 @@ window.mountMeet19 = function (host, api, tone) {
   const season = api.season
   host.innerHTML = `
     <section id="meet19" aria-label="Встречи">
-      <header><img src="../assets/icons/desktop-group.svg" alt="">
+      <header><img src="icons19/group.webp" alt="">
         <strong>Сегодня встреч <b id="mToday">—</b></strong>
         <button id="mHelp">Как играть?</button>
       </header>
