@@ -145,9 +145,31 @@
     $("eTitle").focus();
   }
 
+  const moment=d=>d.toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+  function drawIntro(intro){
+    $("intro").hidden=!intro?.manage||!["draft","active"].includes(season.status);
+    if($("intro").hidden)return;
+    const at=intro.opens_at?new Date(intro.opens_at):null;
+    put("introState",!at?"Дети пока не видят. Выбери, когда открыть.":
+      !intro.open?"Откроется "+moment(at)+". Дети увидят его сами.":
+      intro.replay?"Открыто. Повторить по кнопке можно до "+moment(new Date(at.getTime()+7*86400000))+".":
+      "Неделя прошла: кнопка повтора убрана, квиз ещё доступен.");
+    $("introOff").hidden=!at;
+    $("introLater").hidden=$("introNow").hidden=Boolean(intro.open);
+  }
+  const loadIntro=()=>api("/api/v4/seasons/"+season.id+"/welcome").catch(()=>null);
+  function scheduleIntro(minutes){
+    run(()=>api("/api/v4/seasons/"+season.id+"/welcome",{method:"POST",body:{in_minutes:minutes}}),
+      minutes===null?"Знакомство закрыто.":minutes?"Знакомство откроется через час.":"Знакомство открыто.");
+  }
+  $("introLater").onclick=()=>scheduleIntro(60);
+  $("introNow").onclick=()=>scheduleIntro(0);
+  $("introOff").onclick=()=>scheduleIntro(null);
+
   async function load(id){
     const token=++serial;
     $("desk").hidden=true;
+    $("intro").hidden=true;
     try{
       const result=await api("/api/v4/seasons");
       if(token!==serial)return;
@@ -159,6 +181,7 @@
       notice("");
       $("desk").hidden=false;
       drawSeason();drawCalendar();
+      loadIntro().then(intro=>{if(token===serial)drawIntro(intro);});
       try{cal=await api("/api/v4/admin/calendar/"+season.id);}
       catch(e){season.denied=e.status===403;season.calendarError=e.status===403?"Расписание видит только Марк Альбертович или системный администратор.":"Не удалось загрузить расписание.";}
       if(token!==serial)return;

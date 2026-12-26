@@ -451,6 +451,39 @@ window.account19 = (() => {
     }
     if(!left&&trip.status==='active')setTrip(null)
   }
+  // Знакомство с вожатыми и квиз открывает Марк Альбертович («Сезон»); повтор — неделю.
+  let intro=null
+  const preview=()=>Boolean((trip?trip.manage:current?.can_manage)&&!asParticipant())
+  const introOpen=()=>preview()||Boolean(intro?.open)
+  const introReplay=()=>preview()||Boolean(intro?.replay)
+  function paintIntro(){
+    departure.querySelector('[data-welcome="novel"]').hidden=!introReplay()
+    const quiz=departure.querySelector('[data-welcome="quiz"]'), key=revision
+    quiz.hidden=!introOpen()
+    if(quiz.hidden||!trip)return
+    api('seasons/'+trip.id+'/quiz').then(q=>{
+      if(key===revision)quiz.textContent=q.done?'Квиз пройден: '+q.done.score+' из '+q.done.total:'Квиз о Хайнане — получить ★'
+    }).catch(()=>{})
+  }
+  async function loadIntro(){
+    const sid=trip?.id||current?.id, uid=user?.account.id
+    if(!sid||!uid)return
+    let got
+    try{got=await api('seasons/'+sid+'/welcome')}catch{return}
+    // Сверяем только ребёнка и сезон: обновление экрана во время запроса ответ не отменяет.
+    if(uid!==user?.account.id||sid!==(trip?.id||current?.id))return
+    intro=got
+    paintIntro()
+  }
+  // Первое знакомство открывается само: при входе или как только настало время и ребёнок ничем не занят.
+  const unseen=()=>Boolean(trip&&trip.member&&!trip.manage&&intro?.open&&!window.Welcome19.seen(user.account.id))
+  setInterval(async()=>{
+    if(!trip||!user||!trip.member||trip.manage||document.hidden||window.Welcome19.seen(user.account.id))return
+    await loadIntro()
+    if(!unseen())return
+    if(departure.open)departure.close()
+    if(!busyScreen())openWelcome('novel',showDeparture)
+  },45000)
   function showDeparture(section){
     if(!trip)return
     const [,month,day]=trip.from.split('-')
@@ -462,17 +495,14 @@ window.account19 = (() => {
     if(!departure.open)departure.showModal()
     // Срок настал, а раздел закрыт: возможно, поездку только что запустили -- спрашиваем сразу.
     if(section&&trip.status==='draft'&&trip.at<=Date.now())refresh()
-    const quiz=departure.querySelector('[data-welcome="quiz"]'), key=revision
-    api('seasons/'+trip.id+'/quiz').then(q=>{
-      if(key===revision)quiz.textContent=q.done?'Квиз пройден: '+q.done.score+' из '+q.done.total:'Квиз о Хайнане — получить ★'
-    }).catch(()=>{})
+    paintIntro()
   }
   // Заставка идёт поверх всего: ждём, пока она уйдёт.
-  function greet(){
+  async function greet(){
     if(!trip)return
     if(document.getElementById('appIntro'))return setTimeout(greet,300)
-    // Первый вход участника — сначала знакомство, потом отсчёт.
-    if(trip.member&&!trip.manage&&!window.Welcome19.seen(user.account.id))openWelcome('novel',showDeparture)
+    await loadIntro()
+    if(unseen())openWelcome('novel',showDeparture)
     else showDeparture()
   }
   function setTrip(value){
@@ -497,7 +527,9 @@ window.account19 = (() => {
         .filter(t=>Date.now()<(t.status==='draft'?t.until:t.at))
         .sort((a,b)=>(b.member-a.member)||a.at-b.at)[0]||null
     }catch{}
-    if(key===revision)setTrip(found)
+    if(key!==revision)return
+    setTrip(found)
+    if(!found)loadIntro()
   }
   function hideAgenda(){
     agenda.close()
@@ -586,6 +618,7 @@ window.account19 = (() => {
     window.Dossier19?.close()
     el('dossierbtn19').hidden=true
     recapReady=false
+    intro=null
     setTrip(null)
     user=null
     seasons=[]
@@ -808,7 +841,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=a19f6a2225'
+      script.src='signed.js?v=53ebd185f9'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1018,6 +1051,7 @@ window.account19 = (() => {
     get departure(){return trip?.status==='draft'?trip:null},
     get over(){return over()},
     paintDeparture,
+    intro:()=>({open:introOpen(),replay:introReplay()}),
     // Закрытый раздел: показываем отсчёт и заодно смотрим, не запустили ли сезон.
     locked(key,name){
       if(OPEN19.includes(key)||/^base[0-3]$/.test(key))return false

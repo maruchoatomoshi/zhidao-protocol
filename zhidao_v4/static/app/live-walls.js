@@ -1486,6 +1486,7 @@
     let small,large;
     return (...args)=>canvas.width<300 ? (small ||= preview(canvas))(...args) : (large ||= full(canvas))(...args);
   }
-  window.LiveWalls = { make, has: (code) => String(code).startsWith("wp_live_") && Object.prototype.hasOwnProperty.call(SCENES, String(code).slice(8)),
-    list: [["market", "Ночной квартал", "夜街"], ["karst", "Река Лицзян", "漓江"], ["city", "Огни залива", "海湾灯火"], ["reef", "Дворец дракона", "龙宫"], ["beach", "Пляж Саньи", "三亚湾"], ["terraces", "Рисовые террасы", "梯田"], ["rocket", "Космодром Вэньчан", "文昌"], ["forest", "Тропический лес", "雨林"]] };
+  // Имена сцен живут внутри renderer(), поэтому has() сверяется с этим списком.
+  const list = [["market", "Ночной квартал", "夜街"], ["karst", "Река Лицзян", "漓江"], ["city", "Огни залива", "海湾灯火"], ["reef", "Дворец дракона", "龙宫"], ["beach", "Пляж Саньи", "三亚湾"], ["terraces", "Рисовые террасы", "梯田"], ["rocket", "Космодром Вэньчан", "文昌"], ["forest", "Тропический лес", "雨林"]];
+  window.LiveWalls = { make, list, has: (code) => list.some(([scene]) => String(code) === "wp_live_" + scene) };
 }());

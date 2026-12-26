@@ -3044,7 +3044,7 @@ function render(k){
  case 'lounge':return roomView()
  case 'profile':return passView()
  case 'files':return foldersView()
- case 'info':return cn('海南　 /　 ZHIDAO OS　1.9')+action('boot','Повторить заставку')+(window.account19?.season?'<button class="line" data-welcome="novel">Знакомство с вожатыми<span>›</span></button><button class="line" data-welcome="quiz">Квиз о Хайнане<span>›</span></button>':'')+line('prefs')
+ case 'info':return cn('海南　 /　 ZHIDAO OS　1.9')+action('boot','Повторить заставку')+(window.account19?.intro?.().replay?'<button class="line" data-welcome="novel">Знакомство с вожатыми<span>›</span></button>':'')+(window.account19?.intro?.().open?'<button class="line" data-welcome="quiz">Квиз о Хайнане<span>›</span></button>':'')+line('prefs')
  case 'prefs':return line('profile')+ studioLink17()+cn('壁纸　 /　 ОБОИ')+'<div class="swatch">'+landscapes.slice(0,3).map((l,i)=>'<button data-open="base'+i+'" aria-pressed="'+(!eq.wallpaper&&cfg.base===i)+'" data-os-paint="position:relative;background-image:url('+l+')"><canvas aria-hidden="true" width="180" height="148" data-os-paint="position:absolute;inset:0;width:100%;height:100%"></canvas><span data-os-paint="position:relative">'+baseNames[i]+'</span></button>').join('')+'</div>'+(mix19?.controls()??action('sound','Звук оболочки',cfg.sound?'Вкл':'Выкл'))+action('motion','Анимация обоев',reduced.matches?'Ограничено':cfg.move?'Вкл':'Выкл')+line('info')
  case 'windows':return windowList()
  }
@@ -3169,7 +3169,7 @@ function launchNow(k){
   if(k==='stock')d.getElementById('bag')?.click()
  if(k==='album')d.getElementById('album')?.click()
  f.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.querySelector('dialog[open]'))home()})
- }catch{if(f.isConnected)toast('Для этой сцены нужен WebGL 2')}}
+ }catch(error){console.warn('СЦЕНА',String(error?.stack||error));if(f.isConnected)toast(document.createElement('canvas').getContext('webgl2')?'Сцена не открылась. Закрой и открой ещё раз':'Этот телефон не показывает 3D (нет WebGL 2)')}}
  f.srcdoc=html;$('inner').replaceChildren(f)
 }
 function home(){

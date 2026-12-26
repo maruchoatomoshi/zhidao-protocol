@@ -13,7 +13,7 @@ from contextlib import closing
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import cases
+from . import cases, welcome
 from .db import connect_database, immediate_transaction
 
 STARS_PER_ANSWER = 2
@@ -61,6 +61,8 @@ def access(db, account_id: int, season_id: int) -> bool:
     staff = cases.can_manage(db, account_id, season_id)
     if not member and not staff:
         raise cases.CaseError("Вы не участник этой поездки.", 403)
+    if season["status"] == "draft" and not staff and not welcome.is_open(db, season_id):
+        raise cases.CaseError("Квиз откроется чуть позже.", 409)
     return bool(member) and not staff        # штат проходит квиз без звёзд
 
 
