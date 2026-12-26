@@ -51,7 +51,9 @@ const notes={"login": "audio19/system.mp3 · 159596 Б · 0.0 с · account.js �
 
 document.getElementById('spoken').addEventListener('input',e=>{
  const box=document.getElementById('voice-test')
- window.Sound19.stop('xz-line')
+ window.Sound19.stopChannel('voice')
  box.replaceChildren()
- window.Sound19.lineButton(box,e.target.value.trim())
+ window.Sound19.lineButton(box,e.target.value.trim(),null,null,document.getElementById('actor').value)
 })
+
+document.getElementById('actor').onchange=()=>document.getElementById('spoken').dispatchEvent(new Event('input'))

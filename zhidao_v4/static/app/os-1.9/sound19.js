@@ -135,11 +135,11 @@
  }
  // Resolve a clip only from the exact line already provided by the story API.
  // This keeps unrevealed lines out of the public catalog. It isn't server authorization.
- async function spokenBuffer(text,signal){
+ async function spokenBuffer(text,signal,actor){
   const hash=bytes=>crypto.subtle.digest('SHA-256',bytes)
-  const bytes=await hash(new TextEncoder().encode('zhidao:xz:v1:'+text))
+  const bytes=await hash(new TextEncoder().encode('zhidao:'+actor+':v1:'+text))
   const id=Array.from(new Uint8Array(await hash(bytes)).slice(0,12),x=>x.toString(16).padStart(2,'0')).join('')
-  const response=await fetch('voice19/'+id+'.json',{signal,cache:'force-cache'})
+  const response=await fetch((actor==='zero'?'zero19/':'voice19/')+id+'.json',{signal,cache:'force-cache'})
   if(!response.ok)throw Error('No recording')
   const data=Uint8Array.from(atob(await response.json()),c=>c.charCodeAt(0))
   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
@@ -165,13 +165,18 @@
   }
   draw()
  }
- function lineButton(node,text,motion,prepare){
+ function lineButton(node,text,motion,prepare,actor='xz'){
+  if(actor!=='xz'&&actor!=='zero')return
   if(!text||!window.crypto?.subtle)return
   const b=node.ownerDocument.createElement('button')
   b.type='button'
   const label='▶ Послушать'
   b.textContent=label
   b.className='xz-listen'
+  if(actor==='zero'){
+   b.classList.add('zero-listen')
+   motion=active=>b.classList.toggle('voiced',active)
+  }
   let task
   const clear=()=>{task=null;b.textContent=label;b.setAttribute('aria-pressed','false')}
   b.addEventListener('keydown',e=>e.stopPropagation())
@@ -186,7 +191,7 @@
    b.textContent='Загрузка…'
    const timeout=setTimeout(()=>{job.abort();if(!task)b.textContent='↻ Повторить'},8000)
    const done=()=>{if(task===job)clear()}
-   const ok=await play('xz-line',false,0,job.signal,{text,motion,done})
+   const ok=await play(actor+'-line',false,0,job.signal,{text,motion,done,actor})
    clearTimeout(timeout)
    if(task!==job)return
    if(!ok){clear();b.textContent='↻ Повторить';return}
@@ -223,7 +228,7 @@
   signal?.addEventListener('abort',abort,{once:true})
   pending.set(key,v)
   try{
-   const buffer=clip?await spokenBuffer(clip.text,v.controller.signal):await load(url)
+   const buffer=clip?await spokenBuffer(clip.text,v.controller.signal,clip.actor):await load(url)
    if(clip)duration=buffer.duration
    if(pending.get(key)!==v||ctx.state!=='running'||document.hidden||!volume(channel)||(!loop&&!preview&&performance.now()-now>(clip?8000:priority>=3?3500:700)))return false
    const t=Math.max(ctx.currentTime,due)

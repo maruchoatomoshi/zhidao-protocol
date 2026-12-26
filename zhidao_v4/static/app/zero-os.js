@@ -39,6 +39,9 @@
     if (!osMix || document.hidden || !frameElement?.getClientRects().length || heard.has(id)) return;
     heard.add(id);osMix.play(id);
   }
+  function listenZero(node, text) {
+    osMix?.lineButton?.(node,text,null,()=>audio?.pause(),'zero');
+  }
   function listen(node, text, m) {
     osMix?.lineButton?.(node,text,active=>{
       if (xz && motionOn()) xz.bot.mouth?.(active);
@@ -49,7 +52,7 @@
   }
   if(osMix){
     osMix.frame(window);
-    const pause=()=>{osMix.stop("xz-line");audio?.pause();document.querySelectorAll('.zx-play').forEach(el=>{el.textContent='▶';el.closest('.is-playing')?.classList.remove('is-playing')})};
+    const pause=()=>{osMix.stopChannel('voice');audio?.pause();document.querySelectorAll('.zx-play').forEach(el=>{el.textContent='▶';el.closest('.is-playing')?.classList.remove('is-playing')})};
     window.addEventListener('message',e=>{
       if(e.origin===location.origin && e.source===parent && e.data?.type==='os19-pause')pause();
     });
@@ -216,6 +219,7 @@
     lines(body, m);
     box.append(body);
     if ((m.sender || code)==='xiaozhi') listen(body,m.ru,m);
+    if ((m.sender || code)==='zero') listenZero(body,[m.ru,m.tail].filter(Boolean).join(' '));
     if (key && seen.has(key) && !motionOn()) box.style.animation = "none";
     return box;
   }
@@ -305,7 +309,7 @@
         if(!level){play.textContent='Звук выключен';return}
         audio.volume=level;audio.muted=false;
       }
-      if (audio.paused) { osMix?.stop('xz-line'); audio.play().then(() => { row.classList.add("is-playing"); play.textContent = "❚❚"; }).catch(() => {}); }
+      if (audio.paused) { osMix?.stopChannel('voice'); audio.play().then(() => { row.classList.add("is-playing"); play.textContent = "❚❚"; }).catch(() => {}); }
       else { audio.pause(); row.classList.remove("is-playing"); play.textContent = "▶"; }
     });
     box.append(row);
@@ -658,6 +662,7 @@
         }
         talk.append(bub);
         if(line.who==='xiaozhi') listen(talk,line.ru);
+        if(line.who==='zero') listenZero(talk,line.ru);
       });
       box.append(talk);
       return box;
@@ -675,6 +680,7 @@
       } else if (m.my_reaction) {
         foot.append(h("p", "zx-ru", m.reply_ru || "Сцена окончена"));
         if(m.hero==='xiaozhi' && m.reply_ru) listen(foot,m.reply_ru);
+        if(m.hero==='zero' && m.reply_ru) listenZero(foot,m.reply_ru);
         const leave = h("button", "zx-gold", "К контактам");
         leave.type = "button";
         leave.addEventListener("click", () => { view = { kind: "hub" }; paint(true); });
@@ -723,6 +729,7 @@
     const end = h("div", "zx-msg");
     const body = h("div", "zx-msg-body");
     lines(body, t.ending);
+    if(t.ending.sender==='zero') listenZero(body,t.ending.ru);
     end.append(body);
     box.append(end, h("p", "zx-note", t.ending.cost_ru));
     for (const m of f.modifiers) {
@@ -737,6 +744,7 @@
     const ep = f.epilogue;
     box.append(h("p", "zx-sub", "ТВОЙ ЭПИЛОГ"), h("p", "zx-label", ep.speaker_ru), h("p", "zx-ru", ep.text_ru));
     if(ep.speaker_ru===nameOf('xiaozhi')) listen(box,ep.text_ru);
+    if(ep.speaker_ru===nameOf('zero')) listenZero(box,ep.text_ru);
     const counts = Object.entries(f.counts);
     if (counts.length) {
       const list = h("ul", "zx-counts");
@@ -750,11 +758,13 @@
       bye.parts.forEach((part) => {
         letter.append(h("p", "zx-ru", part));
         if(bye.hero==='xiaozhi') listen(letter,part);
+        if(bye.hero==='zero') listenZero(letter,part);
       });
       const said = h("div", "zx-msg-body");
       lines(said, { zh: bye.zh, pinyin: bye.pinyin, ru: bye.tail });
       letter.append(said);
       if(bye.hero==='xiaozhi') listen(letter,bye.zh);
+      if(bye.hero==='zero') listenZero(letter,bye.tail);
       box.append(letter);
     }
     const ac = f.after_credits, part = t.after_credits[ac.version];
@@ -950,7 +960,7 @@
       const t = h("h3");
       t.append(h("span", "zx-day", "ПЯТЬ ГОЛОСОВ"), document.createTextNode("Тебе пришли два"));
       box.append(t);
-      data.voices.forEach((v) => { box.append(h("span", "zx-label", nameOf(v.code))); const m = h("div", "zx-msg"); const b = h("div", "zx-msg-body"); lines(b, { zh: v.zh, pinyin: v.pinyin, ru: v.text_ru }); m.append(b); box.append(m); });
+      data.voices.forEach((v) => { box.append(h("span", "zx-label", nameOf(v.code))); const m = h("div", "zx-msg"); const b = h("div", "zx-msg-body"); lines(b, { zh: v.zh, pinyin: v.pinyin, ru: v.text_ru }); if(v.code==='zero') listenZero(b,v.text_ru); m.append(b); box.append(m); });
       box.append(h("p", "zx-hint", "Остальные три голоса есть у других. Спроси, что они слышали."));
       wrap.append(box);
     }
@@ -1108,7 +1118,7 @@
   }
 
   function paint(animate) {
-    osMix?.stop('xz-line');
+    osMix?.stopChannel('voice');
     document.querySelectorAll('.zx-credits,.zx-secret').forEach(el=>el._soundObserver?.disconnect());
     if(tab!=='link'||view.kind==='hub') osMix?.stopChannel('music');
     if(data && root.dataset.glitch && Number(root.dataset.glitch)<glitchLevel() && frameElement?.getClientRects().length)

@@ -155,7 +155,7 @@
 
 ## PROJECT ZERO · Сяочжи
 
-37 уникальных реплик и частей писем на путунхуа. Канал voice, по нажатию. Эффекты и учебные записи из старого банка считаются отдельно. В окне ZERO кнопка запускает звук после показа текста. Для BLACKOUT используется zero-bridge.js, для чатов, воспоминаний и финала — zero-os.js. Голос ZERO не создан, запрос сохранения отклонён Sound. Другие герои остались без новой озвучки.
+37 уникальных реплик и частей писем на путунхуа. Канал voice, по нажатию. Эффекты и учебные записи из старого банка считаются отдельно. В окне ZERO кнопка запускает звук после показа текста. Для BLACKOUT используется zero-bridge.js, для чатов, воспоминаний и финала — zero-os.js. Для ZERO выбран готовый голос из каталога Sound. Другие герои остались без новой озвучки.
 
 Sound · extend_audio · zh. Один сохранённый вымышленный голос. Промпт основного дубля — “Speak each independent line clearly in natural conversational Putonghua with expressive, gentle pauses. Observe the exact cue times. Leave silence between lines. Close dry microphone.” Для части дублей — “Keep exactly the same single speaker, stable pitch and tone throughout. Read every syllable clearly in natural conversational Putonghua with expressive, gentle pauses. Observe the exact cue times. Leave silence between lines. Close dry microphone.” Транскрипты с сюжетными деталями не публикуются в каталоге.
 
@@ -202,3 +202,57 @@ Sound · extend_audio · zh. Один сохранённый вымышленн�
 | xz.ca0f97b6634493bc00657c11 | voice19/ca0f97b6634493bc00657c11.json | 4.95 | 53347 |
 | xz.9be7744d1d0ed7e801d4e6c0 | voice19/9be7744d1d0ed7e801d4e6c0.json | 2.76 | 29795 |
 | xz.f092da2f522e88780c8d05d3 | voice19/f092da2f522e88780c8d05d3.json | 5.64 | 60515 |
+
+## ZERO · Unit Seven
+
+41 запись ZERO, 2319835 байт в JSON, 217.10 с, максимальный декодированный пик -8.61 dBFS.
+
+Оригинальный вымышленный язык. Sound VoiceCaster, две сессии extend_audio с одним голосом. Текст берётся из закрытого листа записи. Промпт для обеих сессий — “One speaker reciting individual lines of a fictional language exactly as written, pure short vowels, distinct consonants. Restrained, low, deliberate and intimate. Begin with precise even syllables, allowing a little tenderness on longer phrases. Dry close microphone. Leave the indicated silences between lines.”
+
+После нарезки скорость 92%, фильтры 75–4900 Гц, лёгкий фленжер и отражение 21 мс. Канал voice. В Sound Lab выбрать ZERO и вставить уже показанный текст с продолжением через пробел. В приложении кнопка появляется у самой реплики. Применён отдельный префикс для ZERO в схеме хранения Сяочжи. Защита от случайных спойлеров не заменяет серверную авторизацию.
+
+Проверено 27 целевыми тестами. В WebKitGTK 320×568 все 41 записи загрузились, расшифровались и стартовали. Индикатор первой записи изменился и остановился при отмене. Проверка вызовов микшера не покрывает прохождение всех веток и физические устройства. Вымышленный язык передан с небольшими фонетическими вариациями.
+
+| ID | Файл | Байт | Секунды | Вызов |
+|---|---|---:|---:|---|
+| zero.b53eb9e1c4455ca5b794520b | zero19/b53eb9e1c4455ca5b794520b.json | 61027 | 5.712 | zero-os.js · чат |
+| zero.d944762fb171947e52892604 | zero19/d944762fb171947e52892604.json | 46179 | 4.320 | zero-os.js · чат |
+| zero.3d1c943fc39816312a418d37 | zero19/3d1c943fc39816312a418d37.json | 41059 | 3.840 | zero-os.js · чат |
+| zero.8901d55d00d5d669a2a8bf84 | zero19/8901d55d00d5d669a2a8bf84.json | 105315 | 9.864 | zero-os.js · чат |
+| zero.d447da977a34c4521e5060df | zero19/d447da977a34c4521e5060df.json | 67427 | 6.312 | zero-os.js · чат |
+| zero.5868f5a11b833220effdc54a | zero19/5868f5a11b833220effdc54a.json | 100451 | 9.408 | zero-os.js · голоса |
+| zero.61dc18f779dcda93a8cb791d | zero19/61dc18f779dcda93a8cb791d.json | 56931 | 5.328 | zero-os.js · чат |
+| zero.c0c9a0c182b0f03139db2472 | zero19/c0c9a0c182b0f03139db2472.json | 41315 | 3.864 | zero-os.js · финал |
+| zero.2b6d33b7965684486dfa1f05 | zero19/2b6d33b7965684486dfa1f05.json | 66147 | 6.192 | zero-os.js · финал |
+| zero.08dad5c092edfc1bfae33209 | zero19/08dad5c092edfc1bfae33209.json | 56163 | 5.256 | zero-os.js · финал |
+| zero.a06323ed29da8825988d4131 | zero19/a06323ed29da8825988d4131.json | 38755 | 3.624 | zero-os.js · финал |
+| zero.95b02837db8bb81c00343adb | zero19/95b02837db8bb81c00343adb.json | 61283 | 5.736 | zero-os.js · финал |
+| zero.a58b9c50a30ecd596b3579b8 | zero19/a58b9c50a30ecd596b3579b8.json | 50019 | 4.680 | zero-os.js · финал |
+| zero.28b887f1585282b487b27c96 | zero19/28b887f1585282b487b27c96.json | 46435 | 4.344 | zero-bridge.js · BLACKOUT |
+| zero.7a53d15278d80274c82c66c2 | zero19/7a53d15278d80274c82c66c2.json | 57955 | 5.424 | zero-os.js · чат |
+| zero.537391e200b154a916034cca | zero19/537391e200b154a916034cca.json | 65379 | 6.120 | zero-os.js · воспоминания |
+| zero.617def5c7b53bc726f0622e3 | zero19/617def5c7b53bc726f0622e3.json | 75875 | 7.104 | zero-os.js · воспоминания |
+| zero.43aa2f64fd4cbfc31643ba60 | zero19/43aa2f64fd4cbfc31643ba60.json | 56419 | 5.280 | zero-os.js · воспоминания |
+| zero.183c36122533f47754e8acf0 | zero19/183c36122533f47754e8acf0.json | 51043 | 4.776 | zero-os.js · воспоминания |
+| zero.44341925c010263d29e2df5e | zero19/44341925c010263d29e2df5e.json | 45411 | 4.248 | zero-os.js · воспоминания |
+| zero.1f42e4fddfc24334a9934932 | zero19/1f42e4fddfc24334a9934932.json | 21347 | 1.992 | zero-os.js · воспоминания |
+| zero.dc239e9b2cffd3cde9e7f1ec | zero19/dc239e9b2cffd3cde9e7f1ec.json | 50531 | 4.728 | zero-os.js · воспоминания |
+| zero.72dad3bac847643616e74b91 | zero19/72dad3bac847643616e74b91.json | 57187 | 5.352 | zero-os.js · чат |
+| zero.5596ef9698fea68bb9add34c | zero19/5596ef9698fea68bb9add34c.json | 36195 | 3.384 | zero-os.js · чат |
+| zero.423831f76678f55b41edaa6d | zero19/423831f76678f55b41edaa6d.json | 46179 | 4.320 | zero-os.js · чат |
+| zero.d815d940d671a4cef954e87d | zero19/d815d940d671a4cef954e87d.json | 41059 | 3.840 | zero-os.js · чат |
+| zero.83977fb2dba27a6e3be6f361 | zero19/83977fb2dba27a6e3be6f361.json | 22115 | 2.064 | zero-os.js · воспоминания |
+| zero.9e1f2be4e552b090aca797aa | zero19/9e1f2be4e552b090aca797aa.json | 65635 | 6.144 | zero-os.js · чат |
+| zero.7e4118e07a5509fac9176926 | zero19/7e4118e07a5509fac9176926.json | 32099 | 3.000 | zero-os.js · воспоминания |
+| zero.bb55bff233bfb1eb7c383132 | zero19/bb55bff233bfb1eb7c383132.json | 84835 | 7.944 | zero-os.js · чат |
+| zero.dab8314f367ccc78a31f9b86 | zero19/dab8314f367ccc78a31f9b86.json | 26467 | 2.472 | zero-os.js · воспоминания |
+| zero.3da8f063efc704f86fd7e06e | zero19/3da8f063efc704f86fd7e06e.json | 57443 | 5.376 | zero-os.js · чат |
+| zero.9702be67798700388cc58475 | zero19/9702be67798700388cc58475.json | 25443 | 2.376 | zero-os.js · воспоминания |
+| zero.238e65a53a6c29e5ee8c2eb7 | zero19/238e65a53a6c29e5ee8c2eb7.json | 62051 | 5.808 | zero-os.js · чат |
+| zero.17dbd4b0e621928a136eae5c | zero19/17dbd4b0e621928a136eae5c.json | 76387 | 7.152 | zero-os.js · финал |
+| zero.f5dcf2132d9d2b4a1daba375 | zero19/f5dcf2132d9d2b4a1daba375.json | 61795 | 5.784 | zero-os.js · финал |
+| zero.e22d1fc2b8c054396f94477b | zero19/e22d1fc2b8c054396f94477b.json | 61283 | 5.736 | zero-os.js · финал |
+| zero.6d1040bf544450d7d3299620 | zero19/6d1040bf544450d7d3299620.json | 41315 | 3.864 | zero-os.js · финал |
+| zero.fd2a877ab4dcf4775efeca93 | zero19/fd2a877ab4dcf4775efeca93.json | 85603 | 8.016 | zero-os.js · финал |
+| zero.1dd71cf37270d07b7e7b7f2d | zero19/1dd71cf37270d07b7e7b7f2d.json | 144227 | 13.512 | zero-os.js · финал |
+| zero.699d77fbeeaf9521a88e72e7 | zero19/699d77fbeeaf9521a88e72e7.json | 30051 | 2.808 | zero-os.js · финал |

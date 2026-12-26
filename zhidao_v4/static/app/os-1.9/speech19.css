@@ -5,3 +5,10 @@
 }
 .xz-listen[aria-pressed="true"] { background:#124b51; color:#a4fff3 }
 .xz-listen:focus-visible { outline:2px solid #ffdf9e; outline-offset:2px }
+
+.zero-listen { color:#c1fff4; background:#0c2029; border-color:#4f9a99 }
+.zero-listen::before { content:'◌'; margin-right:8px; display:inline-block }
+@media (prefers-reduced-motion:no-preference) {
+ .zero-listen::before { transition: transform .09s, color .09s }
+ .zero-listen.voiced::before { transform:scale(1.45); color:#70ffdc }
+}

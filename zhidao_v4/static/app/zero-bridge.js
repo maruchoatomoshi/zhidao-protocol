@@ -177,6 +177,7 @@
     add(data.senders.xiaozhi || "Сяочжи", t.xiaozhi_ru);
     window.Sound19?.lineButton?.(lines.lastElementChild,t.xiaozhi_ru);
     add(data.senders[t.cause.sender] || "", [t.cause.zh, t.cause.ru].filter(Boolean).join(" · "));
+    if(t.cause.sender==='zero') window.Sound19?.lineButton?.(lines.lastElementChild,t.cause.ru,null,null,'zero');
     const counts = Object.entries(data.blackout_counts || {});
     const names = { copy_saved: "Копий сохранено", phrase_known: "Фраз сопоставлено", key_passed: "Ключей передано" };
     if (counts.length) {
@@ -202,7 +203,7 @@
     }
     const mix=window.Sound19;
     const cue=({c1_zero:'blackout1',c2_purge:'blackout2',c3_protect:'blackout3',c4_plan:'blackout4'})[data.blackout.cause];
-    const close = () => { mix?.stop('xz-line');if(cue)mix?.stop(cue);mix?.stop('restore');clearTimeout(done); clearTimeout(unlock); timers.forEach(clearTimeout); if (ringApi) ringApi.destroy(); box.hidden = true; blackoutOn = false; };
+    const close = () => { mix?.stopChannel('voice');if(cue)mix?.stop(cue);mix?.stop('restore');clearTimeout(done); clearTimeout(unlock); timers.forEach(clearTimeout); if (ringApi) ringApi.destroy(); box.hidden = true; blackoutOn = false; };
     skip.addEventListener("click", close);
     const unlock = setTimeout(() => { skip.disabled = false; }, motionOn() ? 8000 : 0);
     const done = setTimeout(close, t.seconds * 1000);
