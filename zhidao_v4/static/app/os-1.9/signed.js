@@ -34,10 +34,10 @@ const SND19={
 // Живые обои (../live-walls.js): час и погода те же, что у «Живой бухты».
 const wallDraws=new WeakMap()
 const isLive=code=>Boolean(window.LiveWalls?.has(code))
-function liveWall(canvas,code,t){
+function liveWall(canvas,code,t,refresh){
   let draw=wallDraws.get(canvas)
   if(!draw)wallDraws.set(canvas,draw=LiveWalls.make(canvas))
-  draw(code.slice(8),minute17()/60,draft17?.weather??weather,t)
+  draw(code.slice(8),minute17()/60,draft17?.weather??weather,t,refresh)
 }
 // Украшения рамок: контекст уже в центре кольца, s — радиус.
 function paintFrame19(c,code,s){
@@ -1122,13 +1122,24 @@ function art15(a){
  if(k==='coupons')return '<span class="ticket15"><i>海南　体验券</i><b>+30</b><strong>МИНУТ</strong><u></u></span>'
  return `<span class="sound15 ${id}"><i>♫</i><span>${Array.from({length:16},(_,i)=>`<u data-os-paint="--n:${i};height:${Math.floor(31+57*Math.abs(Math.sin((i+id.length)*1.343)))}%"></u>`).join('')}</span></span>`
 }
+let tileFrame15=0
 function drawTiles(){
+ cancelAnimationFrame(tileFrame15)
  if(page!=='files')return
- for(const el of document.querySelectorAll('canvas[data-wall]')){
-  const key=el.dataset.wall
-  el.height=Math.max(86,Math.round(140*el.clientHeight/Math.max(1,el.clientWidth)))
-  paint(0,{el,key,base:+el.dataset.base})
+ const tiles=Array.from(document.querySelectorAll('canvas[data-wall]'))
+ function drawNext(){
+  if(page!=='files')return
+  while(tiles.length){
+   const el=tiles.shift()
+   if(!el.isConnected)continue
+   const key=el.dataset.wall
+   el.height=Math.max(86,Math.round(140*el.clientHeight/Math.max(1,el.clientWidth)))
+   paint(0,{el,key,base:+el.dataset.base})
+   if(tiles.length)tileFrame15=requestAnimationFrame(drawNext)
+   break
+  }
  }
+ tileFrame15=requestAnimationFrame(drawNext)
 }
 window.addEventListener('resize',drawTiles)
 function folderIcon(k){
@@ -2433,6 +2444,11 @@ function makeBay17(canvas,thumb=false){
  }
 }
 
+// Пресеты сохраняют выбранный свет независимо от погоды и времени в студии.
+const presetHours17=[17.8,22,12]
+function presetThumb17(canvas,i){
+ makeBay17(canvas,true)(canvas.width/canvas.height,presetHours17[i],0,0)
+}
 const draw17=makeBay17($('bay17')),themes17=['Лазурь','Нефрит','Ирис','Коралл'],wx17=['晴','多云','雨']
 let cycle17=null,cycleAt17=0,cycleTimer17
 let draft17=null,focus17=null,stamp17='',input17=0
@@ -2450,7 +2466,7 @@ function studioLink17(){
  return '<button class="open17'+(own?' own19':'')+'" data-climate="open">'+(own?'<canvas data-card19 width="360" height="110"></canvas>':'')+'<span>'+wallName17()+'<small>'+(isLive(equip().wallpaper)||(!equip().wallpaper&&cfg.base===3)?'На рабочем столе':'Живые обои')+' · '+themes17[cfg.theme||0]+'</small></span><i>Настроить ›</i></button>'+(own?'<button class="line bezel" data-open="base3">Вернуть Живую бухту<span>›</span></button>':'')
 }
 function syncClimate17(){
- const d=draft17||cfg,show=!!draft17||(!scene&&cfg.base===3)
+ const d=draft17||cfg,show=!!draft17||!scene
  $('device').dataset.hue=d.theme||0
  $('device').classList.toggle('dark17',isNight17())
  $('device').classList.toggle('bayOn17',show)
@@ -2947,7 +2963,7 @@ function render(k){
  case 'profile':return passView()
  case 'files':return foldersView()
  case 'info':return cn('海南　 /　 ZHIDAO OS　1.9')+action('boot','Повторить заставку')+(window.account19?.season?'<button class="line" data-welcome="novel">Знакомство с вожатыми<span>›</span></button><button class="line" data-welcome="quiz">Квиз о Хайнане<span>›</span></button>':'')+line('prefs')
- case 'prefs':return line('profile')+ studioLink17()+cn('壁纸　 /　 ОБОИ')+'<div class="swatch">'+landscapes.slice(0,3).map((l,i)=>'<button data-open="base'+i+'" aria-pressed="'+(!eq.wallpaper&&cfg.base===i)+'" data-os-paint="background-image:url('+l+')"><span>'+baseNames[i]+'</span></button>').join('')+'</div>'+action('sound','Звук оболочки',cfg.sound?'Вкл':'Выкл')+action('motion','Анимация обоев',reduced.matches?'Ограничено':cfg.move?'Вкл':'Выкл')+line('info')
+ case 'prefs':return line('profile')+ studioLink17()+cn('壁纸　 /　 ОБОИ')+'<div class="swatch">'+landscapes.slice(0,3).map((l,i)=>'<button data-open="base'+i+'" aria-pressed="'+(!eq.wallpaper&&cfg.base===i)+'" data-os-paint="position:relative;background-image:url('+l+')"><canvas aria-hidden="true" width="180" height="148" data-os-paint="position:absolute;inset:0;width:100%;height:100%"></canvas><span data-os-paint="position:relative">'+baseNames[i]+'</span></button>').join('')+'</div>'+action('sound','Звук оболочки',cfg.sound?'Вкл':'Выкл')+action('motion','Анимация обоев',reduced.matches?'Ограничено':cfg.move?'Вкл':'Выкл')+line('info')
  case 'windows':return windowList()
  }
 }
@@ -3002,6 +3018,7 @@ function openPanel(k){
  if(page==='day'){sheetDay=0;detail=-1}
  minimized=minimized.filter(id=>id!==k);page=k
  $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;for(const c of $('content').querySelectorAll('[data-card19]'))liveWall(c,equip().wallpaper,6);$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
+ if(k==='prefs')$('content').querySelectorAll('.swatch canvas').forEach(presetThumb17)
  if(k==='profile')passportUI.loadPass()
  if(k==='day')window.account19?.paintDeparture?.()
  if(k==='together')window.togetherHints19($('content').querySelector('.together19'))
@@ -3117,25 +3134,29 @@ function paint(t=0,tile=null){
  if(t&&t-last<49)return
  last=t
  if(draft17&&isLive(scene)){                       // студия показывает то, что стоит на столе
-   const b=$('bay17'),W=360,H=Math.round(W*b.clientHeight/Math.max(1,b.clientWidth))
+   const b=$('bay17'),W=720,H=Math.round(W*b.clientHeight/Math.max(1,b.clientWidth))
    if(b.width!==W||b.height!==H){b.width=W;b.height=H}
-   liveWall(b,scene,motion?(t||performance.now())*.001:6)
+   liveWall(b,scene,motion?(t||performance.now())*.001:6,paint)
    return
  }
- if(draft17||(!scene&&base===3)){
+ if(draft17||!scene){
    const layer=$('bay17')
-   draw17(layer.clientWidth/Math.max(1,layer.clientHeight),minute17()/60,draft17?.weather??weather,motion?(t||performance.now())*.001:0)
+   const fixed=!draft17&&presetHours17[base]!=null
+   if(!layer.clientWidth||!layer.clientHeight)return
+   draw17(layer.clientWidth/layer.clientHeight,fixed?presetHours17[base]:minute17()/60,fixed?0:(draft17?.weather??weather),motion?(t||performance.now())*.001:0)
    return
  }
+ }else if(scene==='base'+base&&presetHours17[base]!=null){
+   presetThumb17(canvas,base);return
  }else if(tile.base===3){
    makeBay17(canvas,true)(canvas.width/canvas.height,minute17()/60,weather,0);return
  }
  if(isLive(scene)){
    if(!tile){
-     const d=$('device'),W=360,H=Math.round(W*d.clientHeight/Math.max(1,d.clientWidth))
+     const d=$('device'),W=720,H=Math.round(W*d.clientHeight/Math.max(1,d.clientWidth))
      if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
    }
-   liveWall(canvas,scene,!tile&&cfg.move&&!reduced.matches?(t||performance.now())*.001:6)
+   liveWall(canvas,scene,!tile&&cfg.move&&!reduced.matches?(t||performance.now())*.001:6,tile?null:paint)
    return
  }
  if(!tile&&canvas.width!==140){canvas.width=140;canvas.height=Math.round(140*$('device').clientHeight/$('device').clientWidth)}
