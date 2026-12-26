@@ -8,7 +8,9 @@ from .auth import utc_text
 def architect_overview(conn: sqlite3.Connection) -> dict:
     now = utc_text()
     counts = {
-        "accounts": conn.execute("SELECT COUNT(*) FROM v4_accounts").fetchone()[0],
+        "accounts": conn.execute(
+            "SELECT COUNT(*) FROM v4_accounts WHERE id NOT IN (SELECT account_id FROM v4_bot_accounts)"
+        ).fetchone()[0],
         "seasons": conn.execute("SELECT COUNT(*) FROM v4_seasons").fetchone()[0],
         "draft_seasons": conn.execute(
             "SELECT COUNT(*) FROM v4_seasons WHERE status = 'draft'"

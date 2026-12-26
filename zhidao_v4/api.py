@@ -593,6 +593,7 @@ def create_app(
                          WHERE e.account_id = a.id AND e.provider_code = 'local')
                            AS login
                   FROM v4_accounts a
+                 WHERE a.id NOT IN (SELECT account_id FROM v4_bot_accounts)
             """
             params: list[object] = []
             if clean_query:
@@ -603,7 +604,7 @@ def create_app(
                     .replace("%", "\\%")
                     .replace("_", "\\_")
                 )
-                sql += " WHERE a.display_name LIKE ? ESCAPE '\\'"
+                sql += " AND a.display_name LIKE ? ESCAPE '\\'"
                 params.append(f"%{escaped}%")
             sql += " ORDER BY a.display_name COLLATE NOCASE LIMIT ?"
             params.append(limit)

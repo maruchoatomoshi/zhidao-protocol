@@ -776,7 +776,7 @@ function eject(){
  clearTimeout(spinTimer);spinTimer=0
  if(joining){joining=false;openPanel('lounge');return}
  const g=shelf[picked];prevScreen=true
- if(eventsLive.active()){openLiveGame(eventsLive.open(g.key),g.key);return}
+ if(eventsLive.live(g.key)){openLiveGame(eventsLive.open(g.key),g.key);return}
  launch(g.key)
 }
 function startDisc(){
@@ -1850,11 +1850,16 @@ const LIVEKEY={fault:'table',customs:'table',spy:'table',cipher:'table'}
 const eventsLive=(()=>{
   let items=[]
   const sid=()=>window.account19?.shop?.sid?.()||null
+  // До запуска сезона вожатый и Марк Альбертович открывают игры за столом, чтобы проверить их с ботами.
+  const rehearsal=()=>{const s=window.account19?.season;return Boolean(s?.can_manage&&s.status==='draft')}
+  const table=k=>rehearsal()&&LIVEKEY[k]==='table'
   return {
     active:()=>Boolean(sid()),
+    rehearsal,
+    live:k=>Boolean(sid())||table(k),
     async sync(){
       items=sid()?(await window.account19.today.snapshot()).items||[]:[]
-      if(sid())shelf.forEach(g=>{g.play=true;g.button='Играть'})
+      shelf.forEach(g=>{if(sid()||table(g.key)){g.play=true;g.button='Играть'}})
     },
     open(k){return LIVEKEY[k]||k}
   }
@@ -3072,7 +3077,7 @@ function openPanel(k){
   window.account19.shop.join().then(()=>openPanel(k),()=>toast('Ивенты не открылись: нет связи'))
   return
  }
- if(k==='events'&&window.account19?.shop?.sid?.()&&!eventsLive.fresh){
+ if(k==='events'&&(window.account19?.shop?.sid?.()||eventsLive.rehearsal())&&!eventsLive.fresh){
   eventsLive.sync().then(()=>{eventsLive.fresh=true;setTimeout(()=>{eventsLive.fresh=false},15000);openPanel(k)},()=>toast('Ивенты не открылись: нет связи'))
   return
  }
@@ -3147,7 +3152,7 @@ function launch(k){
 function launchNow(k){
  const name=k==='stock'?'mart':k==='album'?'cases':k
  if(!apps[name]&&shelf.some(g=>g.key===name)){   // игры идут только на сервере сезона, своей копии в приложении нет
-  if(eventsLive.active())openLiveGame(eventsLive.open(name),name);else toast('Играть можно во время поездки')
+  if(eventsLive.live(name))openLiveGame(eventsLive.open(name),name);else toast('Играть можно во время поездки')
   return
  }
  $('home').textContent=awardReturn?'‹ Награды':fromFiles?'‹ Мои вещи':fromRoom?'‹ Лобби':prevScreen?'‹ Ивенты':'‹ Домой';game=name;hide();$('app').hidden=false;$('title').textContent=icons[k][0]

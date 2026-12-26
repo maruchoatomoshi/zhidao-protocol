@@ -55,6 +55,7 @@ def _list_accounts(db_path: str) -> int:
               FROM v4_accounts a
               LEFT JOIN v4_external_identities e
                      ON e.account_id = a.id AND e.provider_code = 'local'
+             WHERE a.id NOT IN (SELECT account_id FROM v4_bot_accounts)
              ORDER BY a.id
             """
         ).fetchall()

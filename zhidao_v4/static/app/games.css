@@ -248,3 +248,10 @@ button.cipher-card:hover { border-color: #28add9; }
 .outage-column-cell { display: grid; gap: 1px; padding: 4px 0; border: 1px solid var(--case-border); border-radius: 6px; background: var(--case-paper); }
 .outage-column-cell b { font: 700 20px/1.1 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--case-ink); }
 .outage-column-cell small { font: 11px/1.2 "Trebuchet MS", sans-serif; color: var(--case-muted); }
+
+/* Боты за столом (games.js) */
+.bot-say p { margin: 0 0 4px; }
+.bot-say p:last-child { margin: 0; }
+.bot-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.bot-bar p { flex: 1 0 100%; margin: 0; }
+.bot-bar .btn { flex: 1 1 0; min-height: 44px; }

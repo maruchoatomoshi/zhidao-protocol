@@ -96,6 +96,8 @@ def resolve_season(conn: sqlite3.Connection, account_id: int) -> int:
     play — cases.authorize() gives every other game the same bypass via
     can_manage(). It doesn't create a membership row, so a staff-hosted
     room still doesn't put them on anyone's roster or leaderboard.
+    Staff may also open a room in a season that hasn't started yet, so the
+    games can be tried before the trip (participants still cannot).
     """
     row = conn.execute(
         """SELECT s.id FROM v4_seasons s JOIN v4_season_memberships m ON m.season_id = s.id
@@ -105,9 +107,11 @@ def resolve_season(conn: sqlite3.Connection, account_id: int) -> int:
     ).fetchone()
     if row is not None:
         return int(row["id"])
-    row = conn.execute("SELECT id FROM v4_seasons WHERE status = 'active' ORDER BY id DESC LIMIT 1").fetchone()
-    if row is not None and can_manage(conn, account_id, int(row["id"])):
-        return int(row["id"])
+    for status in ("active", "draft"):
+        row = conn.execute("SELECT id FROM v4_seasons WHERE status = ? ORDER BY id DESC LIMIT 1",
+                           (status,)).fetchone()
+        if row is not None and can_manage(conn, account_id, int(row["id"])):
+            return int(row["id"])
     raise GameError("Вы не участник ни одного активного сезона.", 403)
 
 
@@ -181,8 +185,9 @@ def room_for_account(conn: sqlite3.Connection, account_id: int) -> sqlite3.Row |
 def players(conn: sqlite3.Connection, room_id: int) -> list[sqlite3.Row]:
     return conn.execute(
         """
-        SELECT p.account_id, p.seat, p.score, a.display_name
+        SELECT p.account_id, p.seat, p.score, a.display_name, b.account_id IS NOT NULL AS bot
         FROM v4_game_room_players p JOIN v4_accounts a ON a.id = p.account_id
+        LEFT JOIN v4_bot_accounts b ON b.account_id = p.account_id
         WHERE p.room_id = ? ORDER BY p.seat
         """,
         (room_id,),
@@ -210,8 +215,8 @@ def leave_current(conn: sqlite3.Connection, account_id: int, now: datetime) -> N
         "DELETE FROM v4_game_room_players WHERE room_id = ? AND account_id = ?",
         (room_id, account_id),
     )
-    rest = players(conn, room_id)
-    if not rest:
+    rest = [p for p in players(conn, room_id) if not p["bot"]]
+    if not rest:  # за столом никого или одни боты
         conn.execute("DELETE FROM v4_game_rooms WHERE id = ?", (room_id,))
         return
     conn.execute(

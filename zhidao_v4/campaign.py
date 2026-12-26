@@ -115,7 +115,8 @@ def note_table_game(conn, room_id: int, state: dict, now: datetime) -> None:
     """Партия за столом доиграна (зовёт rooms.save): след для приказа и очков Дома."""
     result = state.get("result")
     # Партия, которая оборвалась («не хватает игроков»), сыгранной не считается.
-    if not result or (isinstance(result, dict) and result.get("reason") == "too_few"):
+    # Партия с ботами тренировочная (result.training) — тоже не в счёт.
+    if not result or (isinstance(result, dict) and (result.get("reason") == "too_few" or result.get("training"))):
         return
     room = conn.execute("SELECT season_id, game FROM v4_game_rooms WHERE id=?", (room_id,)).fetchone()
     if not room or room["game"] not in TABLE_GAMES:

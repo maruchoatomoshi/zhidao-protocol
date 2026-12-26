@@ -104,7 +104,8 @@ def snapshot(db, season):
         LEFT JOIN v4_season_memberships s ON s.account_id=a.id AND s.season_id=?
         LEFT JOIN v4_group_memberships m ON m.season_membership_id=s.id AND m.left_at IS NULL
         LEFT JOIN v4_groups g ON g.id=m.group_id
-        WHERE a.status='active' ORDER BY a.display_name, a.id""", (season, season))
+        WHERE a.status='active' AND a.id NOT IN (SELECT account_id FROM v4_bot_accounts)
+        ORDER BY a.display_name, a.id""", (season, season))
     return groups, [dict(a) for a in accounts]
 
 

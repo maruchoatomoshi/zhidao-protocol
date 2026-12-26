@@ -5,8 +5,9 @@
 `in_round`). Здесь только общий путь: найти комнату, проверить, что человек за
 столом, довести партию до «сейчас», выполнить ход, отдать каждому его экран.
 
-Комнатам не нужен активный сезон: вечерние игры должны работать и тогда,
-когда сезон ещё черновик, и у организаторов, у которых нет участия.
+Участникам комнаты открываются в активном сезоне; персонал может играть без
+участия, в том числе в черновике (rooms.resolve_season). Чтобы проверить игру
+одному, ведущий из персонала сажает ботов (bots.py).
 
 Присутствие («кто сейчас смотрит на экран») держится в памяти процесса:
 отметки идут на каждый опрос, и писать их в SQLite незачем. Решений оно не
@@ -16,6 +17,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import time
 from collections import defaultdict, deque
@@ -25,10 +27,12 @@ from typing import Any, Literal
 from fastapi import Body, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import games_admin, agent, cipher, outage, rooms, shop, smuggle, spy
+from . import games_admin, agent, bots, cipher, outage, rooms, shop, smuggle, spy
+from .cases import can_manage
 from .db import connect_database, immediate_transaction
 
 
+log = logging.getLogger(__name__)
 PRESENCE_SECONDS = 20
 JOINS_PER_MINUTE = 20
 MODULES = {spy.GAME: spy, cipher.GAME: cipher, outage.GAME: outage, smuggle.GAME: smuggle}
@@ -43,6 +47,11 @@ class RoomCreatePayload(BaseModel):
 class RoomJoinPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     code: str = Field(pattern=r"^\d{4}$")
+
+
+class BotsPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    add: bool = Field(strict=True)
 
 
 class SwitchPayload(BaseModel):
@@ -99,6 +108,15 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
     def seated_ids(conn, room_id: int) -> set[int]:
         return {int(p["account_id"]) for p in rooms.players(conn, room_id)}
 
+    def bot_move(conn, room, state, seated, now):
+        """Очередной ход бота, если за столом боты и они уже «подумали»."""
+        present_bots = bots.seated(conn, int(room["id"]))
+        if not present_bots or (now - rooms.parse(room["last_activity_at"])).total_seconds() < bots.DELAY[room["game"]]:
+            return None
+        if not rooms.game_enabled(conn, room["game"]):
+            return None
+        return bots.next_move(room["game"], state, json.loads(room["settings_json"]), present_bots, seated, now)
+
     def settle(conn, room) -> None:
         """Доводит партию до «сейчас» и пишет, только если что-то сдвинулось.
 
@@ -110,21 +128,45 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
         module = MODULES[room["game"]]
         state = json.loads(room["state_json"])
         probe = json.loads(room["state_json"])
-        module.tick(probe, seated_ids(conn, int(room["id"])), rooms.utcnow())
-        if probe == state:
+        seated = seated_ids(conn, int(room["id"]))
+        module.tick(probe, seated, rooms.utcnow())
+        if probe == state and bot_move(conn, room, probe, seated, rooms.utcnow()) is None:
             return
         with immediate_transaction(conn):
             fresh = conn.execute("SELECT * FROM v4_game_rooms WHERE id = ?", (room["id"],)).fetchone()
             if fresh is None:
                 return
             state = json.loads(fresh["state_json"])
+            before = json.loads(fresh["state_json"])
             now = rooms.utcnow()
-            points = module.tick(state, seated_ids(conn, int(fresh["id"])), now)
+            seated = seated_ids(conn, int(fresh["id"]))
+            points = module.tick(state, seated, now)
+            status = fresh["status"]
+            move = bot_move(conn, fresh, state, seated, now)
+            if move is not None:
+                actor, action, body, extra = move
+                try:
+                    moved, more = module.act(
+                        action, state, actor, body, seated=seated, host=int(fresh["host_account_id"]),
+                        now=now, settings=json.loads(fresh["settings_json"]))
+                except rooms.GameError as error:
+                    # Бот ошибиться ходом не должен: это наш недосмотр, партию он не ломает.
+                    log.warning("Ход бота отклонён: %s %s — %s", fresh["game"], action, error)
+                else:
+                    state.update(extra)
+                    status = moved or status
+                    for pid, amount in (more or {}).items():
+                        points[pid] = points.get(pid, 0) + amount
+                    if module.in_round(state):
+                        agent.note_room(conn, seated)
+            if state == before:
+                return
+            bots.mark_training(state, bots.seated(conn, int(fresh["id"])))
             if fresh["game"] == smuggle.GAME:
                 # Партию может закончить и время, и чей-то уход — приз тот же, что после хода.
                 smuggle.award(conn, state, now, fresh["season_id"])
             rooms.add_points(conn, int(fresh["id"]), points)
-            rooms.save(conn, int(fresh["id"]), status=fresh["status"], state=state, now=now)
+            rooms.save(conn, int(fresh["id"]), status=status, state=state, now=now)
 
     def room_view(conn, room, viewer: int) -> dict:
         module = MODULES[room["game"]]
@@ -137,6 +179,17 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
         config = games_admin.config(conn, room["season_id"])
         maximum = games_admin.limit(config, room["game"])
         enabled = config.get("enabled", {}).get(room["game"], True)
+        bot_ids = {int(p["account_id"]) for p in seats if p["bot"]}
+        names = {int(p["account_id"]): p["display_name"] for p in seats}
+        game = module.view(state, viewer, settings, seated, rooms.utcnow())
+        said = bots.say(room["game"], state, viewer, bot_ids, names) if bot_ids else []
+        if said:
+            game["bot_say"] = said
+        # Кнопки ботов — только ведущему из персонала и только между партиями.
+        manage = None
+        if int(room["host_account_id"]) == viewer and can_manage(conn, viewer, int(room["season_id"])):
+            manage = {"count": len(bot_ids), "can_change": not module.in_round(state),
+                      "full": len(seated) >= maximum}
         return {
             "room": {
                 "code": room["code"],
@@ -149,8 +202,10 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
                 "joinable": enabled and len(seated) < maximum and module.joinable(room["status"], state),
                 "min_players": module.MIN_PLAYERS,
                 "max_players": maximum,
-                "prize_stars": config.get("stars", 10) if room["game"] == "smuggle" else 0,
+                "prize_stars": config.get("stars", 10) if room["game"] == "smuggle" and not bot_ids else 0,
+                "training": bool(bot_ids),
             },
+            "bots": manage,
             "you": viewer,
             "players": [
                 {
@@ -158,12 +213,12 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
                     "display_name": p["display_name"],
                     "seat": int(p["seat"]),
                     "score": int(p["score"]),
-                    "present": int(p["account_id"]) in present,
+                    "present": int(p["account_id"]) in present or bool(p["bot"]),
                     "frame": frames.get(int(p["account_id"])),
                 }
                 for p in seats
             ],
-            "game": module.view(state, viewer, settings, seated, rooms.utcnow()),
+            "game": game,
         }
 
     def member_room(conn, code: str, account_id: int):
@@ -190,6 +245,7 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
                 status, new_settings, more = handler(conn, module, room, state, settings, seated, now)
                 for pid, amount in (more or {}).items():
                     points[pid] = points.get(pid, 0) + amount
+                bots.mark_training(state, bots.seated(conn, int(room["id"])))
                 if room["game"] == smuggle.GAME:
                     # Приз Контрабанды — настоящие ★: пишется в той же транзакции, что последний ход.
                     smuggle.award(conn, state, now, room["season_id"])
@@ -273,6 +329,29 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
             return None, module.settings_from(body), None
         return act(code, principal.account_id, handler)
 
+    @app.post("/api/v4/games/rooms/{code}/bots")
+    def room_bots(code: str, payload: BotsPayload, principal=Depends(csrf_principal)):
+        mark_present(principal.account_id)
+        with database() as conn:
+            with immediate_transaction(conn):
+                room = member_room(conn, code, principal.account_id)
+                if (int(room["host_account_id"]) != principal.account_id
+                        or not can_manage(conn, principal.account_id, int(room["season_id"]))):
+                    raise rooms.GameError("Ботов сажает вожатый, который ведёт комнату.", 403)
+                rooms.require_enabled(conn, room["game"])
+                if MODULES[room["game"]].in_round(json.loads(room["state_json"])):
+                    raise rooms.GameError("Ботов меняют между партиями.", 409)
+                now = rooms.utcnow()
+                if payload.add:
+                    config = games_admin.config(conn, room["season_id"])
+                    if len(seated_ids(conn, int(room["id"]))) >= games_admin.limit(config, room["game"]):
+                        raise rooms.GameError("Все места за столом заняты.", 409)
+                    bots.add(conn, int(room["id"]), now)
+                else:
+                    bots.remove(conn, int(room["id"]))
+                rooms.touch(conn, int(room["id"]), now)
+            return room_view(conn, rooms.load_room(conn, code), principal.account_id)
+
     @app.post("/api/v4/games/rooms/{code}/{game}/{action}")
     def game_action(code: str, game: str, action: str,
                     body: dict[str, Any] | None = Body(default=None),
@@ -285,6 +364,10 @@ def register_games(app, current_principal, csrf_principal, architect_writer):
                 games_admin.require_entry(config, game)
                 if len(seated) > games_admin.limit(config, game):
                     raise rooms.GameError("Слишком много игроков для нового лимита мест.", 409)
+            if (action == "start" and game == "outage" and bots.seated(conn, int(room["id"]))
+                    and state.get("technician_choice") not in seated):
+                # С ботами техник — ведущий: иначе очередь дойдёт до бота, а человеку нечего делать.
+                state["technician_choice"] = principal.account_id
             status, points = module.act(
                 action, state, principal.account_id, body,
                 seated=seated, host=int(room["host_account_id"]), now=now, settings=settings,

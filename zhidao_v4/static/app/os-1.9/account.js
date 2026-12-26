@@ -866,7 +866,7 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=7b70497e20'
+      script.src='signed.js?v=f49ca00946'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)

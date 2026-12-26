@@ -958,6 +958,27 @@
     });
   }
 
+  /* Боты: что они «говорят» (вслух они не умеют) и кнопки для ведущего из
+     персонала. Правила и права — на сервере (bots.py). */
+  function botSay(lines) {
+    const box = node("div", "spy-banner bot-say");
+    for (const line of lines) box.append(node("p", null, line));
+    return box;
+  }
+
+  function botBar({ count, can_change: canChange, full }) {
+    const box = node("div", "bot-bar");
+    box.append(node("p", "spy-hint", count
+      ? "За столом боты: партия тренировочная, без наград."
+      : "Чтобы проверить игру одному, посадите ботов."));
+    if (!canChange) return box;
+    const add = button("btn btn-secondary", "+ Бот", () => run(() => post("/bots", { add: true })));
+    add.disabled = full;
+    box.append(add);
+    if (count) box.append(button("btn btn-secondary", "− Бот", () => run(() => post("/bots", { add: false }))));
+    return box;
+  }
+
   function draw() {
     if (holding) { pendingDraw = true; return; }
     pendingDraw = false;
@@ -974,6 +995,8 @@
     // Те же узлы остаются на месте: у уцелевшей карточки не обрывается
     // переворот, у счёта — вспышка. Полосы действий уходят в конец окна.
     const drawn = renderer.draw(c).filter(Boolean);
+    if (view.game?.bot_say) drawn.unshift(botSay(view.game.bot_say));
+    if (view.bots && (view.bots.can_change || view.bots.count)) drawn.push(botBar(view.bots));
     reconcile($("gameRoomBody"), [...drawn.filter((n) => !n.classList?.contains("game-actionbar")),
       ...drawn.filter((n) => n.classList?.contains("game-actionbar"))]);
     if (!phaseEntrance && document.documentElement.dataset.motion === "full" && !motionQuery.matches) {

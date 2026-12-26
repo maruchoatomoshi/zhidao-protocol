@@ -149,8 +149,10 @@ class OsShopLiveTests(unittest.TestCase):
     def test_events_window_opens_real_games(self):
         signed = self.read("signed.js")
         for needle in ("const eventsLive=", "const GAMES19=", "function openLiveGame(k,disc)",
-                       "if(eventsLive.active()){openLiveGame(eventsLive.open(g.key),g.key);return}", "'rating','files','events',"):
+                       "if(eventsLive.live(g.key)){openLiveGame(eventsLive.open(g.key),g.key);return}", "'rating','files','events',"):
             self.assertIn(needle, signed)
+        # до запуска сезона игры за столом открывает только персонал (проверить их с ботами)
+        self.assertIn("return Boolean(s?.can_manage&&s.status==='draft')", signed)
         self.assertIn("data-open=\"events\"", self.read("account.js"))
         self.assertTrue((OS / "game-frame.css").exists())
         # игры открываются в ночной теме приложения, не трогая сохранённый выбор темы

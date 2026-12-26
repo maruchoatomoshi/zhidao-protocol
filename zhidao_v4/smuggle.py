@@ -461,6 +461,9 @@ def award(conn, state: dict, now: datetime, season_id: int) -> None:
     if not result or result.get("reason") != "done" or result.get("prized"):
         return
     result["prized"] = True
+    if result.get("training"):  # за столом были боты
+        result["stars"] = 0
+        return
     rules = content()["prize"]
     stars = state.get("prize_stars", rules["stars"])
     result["stars"] = stars
