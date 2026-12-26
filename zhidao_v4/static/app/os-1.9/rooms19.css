@@ -1,0 +1,34 @@
+/* Комнаты: окно вожатого (rooms19.js) и строка в пропуске ребёнка */
+#rooms19 { width:min(460px,calc(100vw - 16px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #98f6ff;border-radius:24px;color:white;background:linear-gradient(#0a4a78,#021331 60%);font:400 15px/1.45 Arial,sans-serif;overflow:auto; }
+#rooms19::backdrop { background:#010b1fd9; }
+#rooms19 header { position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#0a4a78; }
+#rooms19 header small { color:#a5fff2;font-weight:700;font-size:14px;letter-spacing:.06em; }
+.r19-close { display:grid;place-items:center;padding:0;width:34px;height:34px;border-radius:50%;border:1px solid #98f6ff80;color:white;background:#00183c;font:400 22px/1 Arial,sans-serif; }
+.r19-body { padding:0 12px 14px; }
+.r19-note { margin:10px 0;padding:10px 12px;border-radius:14px;background:#00234cd9; }
+.r19-note.said { border:1px solid #ffdc76;color:#ffdc76; }
+.r19-body h3 { margin:16px 0 8px;font-size:15px;color:#ffdc76; }
+.r19-body ul { margin:0;padding:0;list-style:none; }
+.r19-body li { margin-bottom:8px;padding:10px 12px;border-radius:16px;background:#00183ccc;border:1px solid #ffffff30; }
+.r19-body small { display:block;color:#a9cfe6;font-size:12px; }
+.r19-form { display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:16px;background:#00183ccc;border:1px solid #98f6ff80; }
+.r19-form b,.r19-loose { grid-column:1/-1; }
+.r19-loose { max-height:min(44vh,330px);overflow:auto; }
+.r19-loose label { display:flex;align-items:center;gap:10px;min-height:44px;padding:3px 0;border-bottom:1px solid #ffffff1c; }
+.r19-loose input { flex:none;width:22px;height:22px;accent-color:#ffb71f; }
+.r19-loose span,.r19-who span { min-width:0;overflow-wrap:anywhere; }
+.r19-room { min-width:0;width:100%;box-sizing:border-box;min-height:44px;padding:6px 12px;border-radius:14px;border:1px solid #98f6ff80;color:white;background:#021331;font:700 16px/1.2 Arial,sans-serif; }
+.r19-room::placeholder { font-weight:400;color:#9fc3da; }
+.r19-go { min-height:44px;border-radius:22px;border:1px solid #fff3a8;color:#4a2500;background:linear-gradient(#ffe680,#ffad1f);font:700 14px/1.2 Arial,sans-serif; }
+.r19-go:disabled { opacity:.55; }
+.r19-head { display:flex;align-items:center;gap:10px; }
+.r19-head strong { font-size:24px;font-variant-numeric:tabular-nums; }
+.r19-head span { flex:1;color:#bfe0f5; }
+.r19-more,.r19-out { min-height:38px;padding:0 14px;border-radius:19px;font:700 13px/1.2 Arial,sans-serif; }
+.r19-more { border:1px solid #98f6ff;color:white;background:linear-gradient(#0d5f8a,#062a55); }
+.r19-out { flex:none;border:1px solid #ff9b9b;color:#ffd0d0;background:#3a0f1acc; }
+.r19-who { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid #ffffff20; }
+#room19 { display:grid;grid-template-columns:44px 1fr;align-items:center;gap:0 12px;margin:10px 0;padding:10px 12px;text-align:left;border:1px solid #98f6ff80;border-radius:16px;background:#00234cd9;color:#d9f1ff;font:400 14px/1.4 Arial,sans-serif;overflow-wrap:anywhere; }
+#room19[hidden] { display:none; }
+#room19 img { width:44px;height:44px;grid-row:span 2; }
+#room19 b { color:white;font-size:18px; }

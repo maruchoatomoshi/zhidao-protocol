@@ -346,7 +346,32 @@ window.account19 = (() => {
   }
   document.addEventListener('click',e=>{
     if(e.target.closest?.('[data-laundry19]'))openLaundry()
+    if(e.target.closest?.('[data-rooms19]'))openRooms()
   })
+  function openRooms(){
+    const sid=current?.id
+    if(!sid||!user||!current.can_manage)return
+    const path='seasons/'+sid+'/dorm'
+    window.Rooms19.open({load:()=>api(path),place:(account_ids,room)=>api(path,{account_ids,room},csrfHeaders(),'POST')})
+  }
+  // Комната и соседи в пропуске: сервер отдаёт их только после запуска поездки.
+  let myRoom=null
+  function paintRoom(){
+    const box=el('room19')
+    if(!box)return
+    box.hidden=!myRoom
+    if(!myRoom)return
+    box.querySelector('b').textContent='Комната '+myRoom.room
+    box.querySelector('span').textContent=myRoom.mates.length?'Соседи: '+myRoom.mates.join(', '):'Соседей пока нет'
+  }
+  async function roomCard(key,sid){
+    try{
+      const got=await api('seasons/'+sid+'/dorm')
+      if(key!==revision||current?.id!==sid)return
+      myRoom=got.room?got:null
+      paintRoom()
+    }catch{}
+  }
   // Подарочный код: участник вводит, вожатый (не в режиме «Игрок») запускает.
   const giftContext=sid=>{
     const path='seasons/'+sid+'/gift', post=(tail,body)=>api(path+tail,body,csrfHeaders(),'POST')
@@ -566,6 +591,9 @@ window.account19 = (() => {
     for(const key of ['name19','holder19','role19','serial19','points19','rep19','scans19','stars','state19'])el(key).textContent=''
     leaveStaff()
     shopLink.hidden=launcher.hidden=el('admin19').hidden=el('wallet19').hidden=true
+    myRoom=null
+    paintRoom()
+    window.Rooms19?.close()
     screen('local',note)
     if(loaded)location.replace('./?signedout=1')
   }
@@ -577,6 +605,7 @@ window.account19 = (() => {
     ['rollcall','Переклички','desktop-shield.svg'],
     ['diaries','Дневники','nav-schedule.png'],
     ['stamps','Печати','desktop-collection.svg'],
+    ['rooms','Комнаты','desktop-room.svg'],
     ['laundry','Стирка','desktop-laundry.svg'],
     ['season','Сезон','desktop-archive.svg'],
     ['zero-staff','ZERO','desktop-info.svg'],
@@ -613,7 +642,7 @@ window.account19 = (() => {
       return
     }
     box.innerHTML=staffDesk.filter(([k])=>k!=='add'||canEnroll()).map(([k,label,img])=>{
-      const attr=k==='add'?'data-add19':k==='mode'?'data-mode19="student"':k==='laundry'?'data-laundry19':k==='gift'?'data-gift19':k.startsWith('open:')?'data-open="'+k.slice(5)+'"':'data-staff19="'+k+'"'
+      const attr=k==='add'?'data-add19':k==='mode'?'data-mode19="student"':k==='laundry'?'data-laundry19':k==='rooms'?'data-rooms19':k==='gift'?'data-gift19':k.startsWith('open:')?'data-open="'+k.slice(5)+'"':'data-staff19="'+k+'"'
       return '<button class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></button>'
     }).join('')
   }
@@ -693,6 +722,8 @@ window.account19 = (() => {
     medalLink.hidden=!(current?.is_member&&['active','closed','archived'].includes(current.status))
     dailyLink.hidden=medalLink.hidden
     el('dossierbtn19').hidden=medalLink.hidden
+    if(current?.id!==previous?.id||!current?.is_member){myRoom=null;paintRoom()}
+    if(current?.id!==previous?.id)window.Rooms19?.close()
     if(medalLink.hidden||current?.id!==previous?.id)window.Dossier19?.close()
     if(dailyLink.hidden||current?.id!==previous?.id)closeDaily()
     if(medalLink.hidden||current?.id!==previous?.id)hideMedals()
@@ -723,6 +754,7 @@ window.account19 = (() => {
       scansBadge(money.scans)
       el('wallet19').hidden=false
       zeroBadge(key,current.id)
+      roomCard(key,current.id)
       window.PassCard?.sync()
       message('state19',({active:'Сезон открыт',draft:'Черновик сезона',closed:'Сезон завершён',archived:'Архив'})[current.status]||'Данные сезона')
     }catch(e){
@@ -769,7 +801,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=132113df'
+      script.src='signed.js?v=d43f5902'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -985,7 +1017,7 @@ window.account19 = (() => {
       return true
     },
     get stars(){return stars},
-    scansBadge,mailBadge,
+    scansBadge,mailBadge,paintRoom,
     // Частые кнопки профиля: пропуск показывает их сразу, не заставляя искать в «Аккаунте».
     actions(){
       return [['staff','Панель вожатого',launcher],['console','Панель Марка Альбертовича',el('admin19')],
