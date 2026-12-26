@@ -428,6 +428,8 @@ window.account19 = (() => {
       trip.status==='draft'?'Так отсчёт видят дети. Вам все разделы открыты.':''
     paintDeparture()
     if(!departure.open)departure.showModal()
+    // Срок настал, а раздел закрыт: возможно, поездку только что запустили -- спрашиваем сразу.
+    if(section&&trip.status==='draft'&&trip.at<=Date.now())refresh()
     const quiz=departure.querySelector('[data-welcome="quiz"]'), key=revision
     api('seasons/'+trip.id+'/quiz').then(q=>{
       if(key===revision)quiz.textContent=q.done?'Квиз пройден: '+q.done.score+' из '+q.done.total:'Квиз о Хайнане — получить ★'
@@ -669,6 +671,11 @@ window.account19 = (() => {
     document.body.classList.toggle('scans19',n>0)
     document.body.style.setProperty('--scans19','"'+n+'"')
   }
+  // Непрочитанные награды во «Входящих»: кружок на значке «Сегодня».
+  function mailBadge(n){
+    document.body.classList.toggle('mail19',n>0)
+    document.body.style.setProperty('--mail19','"'+n+'"')
+  }
   async function wallet(){
     const key=++revision
     const previous=current
@@ -693,11 +700,13 @@ window.account19 = (() => {
     if(!shopLink.hidden)shopLink.href='/app/?open=shop&season='+current.id
     if(current?.id!==previous?.id)hideAgenda()
     itinerary(key)
+    window.bell19?.(user?.account.id)
     if(!current?.is_member||current.id!==previous?.id){
       stars='—'
       el('stars').textContent=stars
       el('wallet19').hidden=true
       scansBadge(0)
+      mailBadge(0)
     }
     window.PassCard?.reset()
     if(!current){message('state19','Нет доступных сезонов');return}
@@ -760,7 +769,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=3fde4a5b'
+      script.src='signed.js?v=132113df'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -976,7 +985,7 @@ window.account19 = (() => {
       return true
     },
     get stars(){return stars},
-    scansBadge,
+    scansBadge,mailBadge,
     // Частые кнопки профиля: пропуск показывает их сразу, не заставляя искать в «Аккаунте».
     actions(){
       return [['staff','Панель вожатого',launcher],['console','Панель Марка Альбертовича',el('admin19')],

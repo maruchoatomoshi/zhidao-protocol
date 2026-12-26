@@ -29,7 +29,7 @@
     accounts = [];
     slips.replaceChildren();
     unprinted = false;
-    for (const id of ["secrets", "squads", "accountChoice", "teamNames", "trip"]) el(id).replaceChildren();
+    for (const id of ["secrets", "squads", "looseList", "accountChoice", "teamNames", "trip"]) el(id).replaceChildren();
     if (saved && state.account && state.view === "accounts") {
       loadPeople();
       loadConsole(false);
@@ -41,6 +41,26 @@
     el("team").value = account?.squad || "";
     el("staff").checked = !!(account?.operator || account?.membership_role === "operator");
     el("staff").disabled = el("staff").checked;
+  }
+  // Дети без отряда — галочками, всех сразу; список ниже остаётся для перевода одного.
+  const ticked = () => [...el("looseList").querySelectorAll("input:checked")].map(i=>Number(i.value));
+  function tick() {
+    const many = ticked().length;
+    el("looseTitle").textContent = "Без отряда · "+el("looseList").children.length+(many ? " · выбрано "+many : "");
+    el("onePerson").hidden = many > 0;
+    if (many) { el("staff").checked = false; person.value = ""; }
+    el("staff").closest("label").hidden = many > 0;
+  }
+  function paintLoose() {
+    el("looseList").replaceChildren(...(mode !== "assign" ? [] : accounts.filter(a=>
+      a.membership === "active" && !a.group_id && !a.operator && a.id !== state.account?.id)).map(a=>{
+        const label = document.createElement("label"), box = document.createElement("input");
+        box.type = "checkbox"; box.value = a.id; box.onchange = tick;
+        label.append(box, " "+a.name);
+        return label;
+      }));
+    el("loose").hidden = !el("looseList").children.length;
+    tick();
   }
   function problem(error) {
     if (error.status === 401) {
@@ -61,6 +81,7 @@
     el("teamNames").replaceChildren();
     person.replaceChildren();
     el("squads").replaceChildren();
+    el("looseList").replaceChildren();
     if (!el("trip").value) { note.textContent = "Нет доступных сезонов."; return; }
     note.textContent = "Загрузка отрядов…";
     try {
@@ -81,6 +102,7 @@
         el("squads").append(row);
       }
       if (mode === "assign") selectedPerson();
+      paintLoose();
       note.textContent = "Новые отряды появятся после подтверждения.";
       submit.disabled = false;
     } catch (e) { if (id === generation) problem(e); }
@@ -115,7 +137,7 @@
     note.textContent = result.plan.some(r=>r.grant) ?
       "Будут выданы права оператора на весь сезон, включая другие отряды. Проверьте аккаунт." :
       "Проверьте состав. Статус сезона и баланс останутся прежними.";
-    submit.textContent = mode === "assign" ? "Подтвердить назначение" : "Создать аккаунты · "+result.plan.length;
+    submit.textContent = mode === "assign" ? "Подтвердить назначение"+(result.plan.length > 1 ? " · "+result.plan.length : "") : "Создать аккаунты · "+result.plan.length;
     dialog.scrollTop = 0;
   }
   function success(result) {
@@ -155,8 +177,9 @@
         data.group = el("team").value;
         data.staff = el("staff").checked;
         if (mode === "create") { data.name = el("newName").value; data.login = el("newLogin").value; }
+        else if (ticked().length) data.accounts = ticked();
         else if (person.value) data.account = Number(person.value);
-        else { note.textContent = "Выберите аккаунт."; return; }
+        else { note.textContent = "Отметьте детей или выберите аккаунт."; return; }
       }
     }
     const id = ++generation;

@@ -47,6 +47,27 @@ class AddKidTests(unittest.TestCase):
         namesake = self.add("Алёна Петрова", again=True)
         self.assertEqual(namesake.json()["login"], "alena.pe")
 
+    def test_children_go_into_a_squad_in_one_go(self):
+        kids = [self.add(n).json()["account_id"] for n in ("Саша Иванов", "Маша Петрова", "Ваня Сидоров")]
+
+        def enroll(**body):
+            return self.clients["stranger"].post("/api/v4/admin/roster", json={"season": 1, "mode": "assign", **body},
+                                                 headers={"X-CSRF-Token": self.tokens["stranger"]})
+        self.assertEqual(enroll(accounts=[kids[0], kids[0]], group="Море").status_code, 400)
+        self.assertEqual(enroll(accounts=kids, group="Море", staff=True).status_code, 400)
+        self.assertEqual(enroll(accounts=[*kids, 99999], group="Море").status_code, 409)
+        seen = enroll(accounts=kids, group="Море")
+        self.assertEqual(seen.status_code, 200, seen.text)
+        self.assertEqual(len(seen.json()["plan"]), 3)
+        self.assertFalse(self.sql("SELECT 1 FROM v4_group_memberships WHERE left_at IS NULL AND group_id="
+                                  "(SELECT id FROM v4_groups WHERE name='Море')"))
+        done = enroll(accounts=kids, group="Море", review=seen.json()["review"])
+        self.assertEqual((done.json()["count"], done.json()["passwords"]), (3, []))
+        rows = self.sql("""SELECT s.account_id, g.name FROM v4_group_memberships m JOIN v4_groups g ON g.id=m.group_id
+            JOIN v4_season_memberships s ON s.id=m.season_membership_id WHERE m.left_at IS NULL AND g.name='Море'""")
+        self.assertEqual(sorted(r["account_id"] for r in rows), sorted(kids))
+        self.assertEqual(len(self.sql("SELECT 1 FROM v4_groups WHERE name='Море'")), 1)
+
     def test_only_the_organiser_can_add(self):
         self.assertEqual(self.add("Кто-то Чужой", who="staff").status_code, 403)
         self.assertEqual(self.add("Кто-то Чужой", who="alice").status_code, 403)

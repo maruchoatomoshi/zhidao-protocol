@@ -18,6 +18,8 @@ from . import agent, capture, market, royale, sabotage, shop, story
 FEED_KINDS = {
     "diary.rate": "diary",
     "case.grant": "scans",
+    "rollcall.reward": "rollcall",
+    "staff.grant": "staff",
     "trade.swap": "trade",
     "story.finale": "story",
     "royale.prize": "prize",

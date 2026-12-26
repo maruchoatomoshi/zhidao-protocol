@@ -807,6 +807,7 @@ function notes(){
 function syncNotes(){
  let n=Object.keys(notes()).filter(k=>!seen.has(k)).length
  read=!n;$('ring').dataset.count=n;$('ring').classList.toggle('unread',!read);$('ring').setAttribute('aria-label','Входящие, непрочитанных '+n)
+ window.account19?.mailBadge(todayLive.active()?n:0)
  let on=!!inviteAt
  q('.event h1').textContent='Протокол 60'
  q('.event .caption').textContent=on?'Лобби открыто · 8 игроков':'Начало в '+hh(startAt)+' · День 5'
@@ -826,13 +827,16 @@ const todayLive=(()=>{
   const KIND={tour:'Экскурсия',lesson:'Урок',meal:'Питание',free:'Свободное время',other:'Событие'}
   const GAME={royale:'Протокол 60',sabotage:'Саботаж',smuggle:'Контрабанда',market:'Рынок Контрабанды'}
   const sgn=n=>n>0?'+'+n:String(n)
-  const reward=f=>[f.rep?sgn(f.rep)+' REP':'',f.stars?sgn(f.stars)+'★':''].filter(Boolean).join(' · ')
+  const tries=n=>'+'+n+' '+(n===1?'попытка капсулы':n<5?'попытки капсул':'попыток капсул')
+  const reward=f=>[f.rep?sgn(f.rep)+' REP':'',f.stars?sgn(f.stars)+'★':'',f.scans>0?tries(f.scans):''].filter(Boolean).join(' · ')
   const FEED={
     diary:f=>['Вожатый оценил дневник',reward(f)||'Оценка обновлена','desk'],
     prize:f=>['Приз: '+(GAME[f.game]||'игра'),reward(f),'agent'],
     trade:()=>['Обмен состоялся','Предмет уже в коллекции','market'],
     story:f=>['Награда за скрытые файлы',reward(f),'boss'],
-    scans:f=>['Вожатый выдал попытки капсул','+'+f.scans+' к попыткам','boss']
+    scans:f=>['Вожатый выдал попытки капсул','+'+f.scans+' к попыткам','desk'],
+    rollcall:f=>['Ты отмечен на перекличке',reward(f)||'Запас капсул уже полон','desk'],
+    staff:f=>[f.stars<0||f.rep<0?'Вожатый изменил баланс':'Награда от вожатого',reward(f)||'Баланс не изменился','desk']
   }
   const NOW=[
     [i=>i.key==='royale'&&i.state==='lobby',()=>['Протокол 60 · лобби открыто','Успей войти','royale']],
@@ -980,6 +984,13 @@ setInterval(()=>{
  todayLive.sync().then(()=>{if(['day','inbox'].includes(page))redrawPlan()},()=>{})
 },60000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickDay()})
+// Счётчик наград на рабочем столе: account.js зовёт после входа и каждого обновления кошелька.
+let mailOf=0
+window.bell19=who=>{
+ if(['day','inbox'].includes(page)||(todayLive.fresh()&&mailOf===who))return
+ mailOf=who
+ todayLive.sync().then(syncNotes,()=>{})
+}
 function portrait(k){return `<span class="photo14 ${k}"><img src="${mailArt[k]}" alt=""></span>`}
 function messenger(){
  if(todayLive.active())return todayLive.mail()

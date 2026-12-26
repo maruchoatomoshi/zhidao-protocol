@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark">
   <title>ZHIDAO V4 · Консоль штаба</title>
   <link rel="stylesheet" href="./availability.css?v=20261213f">
-  <link rel="stylesheet" href="./architect.css?v=a8eef86e7">
+  <link rel="stylesheet" href="./architect.css?v=85debb3e0">
   <link rel="stylesheet" href="/app/cosmetics.css">
   <link rel="stylesheet" href="/app/drops.css?v=20261213i">
   <link rel="stylesheet" href="./promotions.css?v=1">
@@ -611,7 +611,10 @@
           <label>Имя и фамилия<input id="newName" maxlength="100" placeholder="Имя участника"></label>
           <label>Логин<input id="newLogin" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="Например, hainan.01"></label>
         </section>
-        <label id="choosePerson">Существующий аккаунт<select id="accountChoice"></select></label>
+        <section id="choosePerson">
+          <div id="loose" hidden><p id="looseTitle"></p><div id="looseList"></div></div>
+          <label id="onePerson"><span>Перевести одного</span><select id="accountChoice"></select></label>
+        </section>
         <section id="singleGroup">
           <label>Отряд<input id="team" list="teamNames" maxlength="64" placeholder="Выберите или введите название"></label>
           <datalist id="teamNames"></datalist>
@@ -657,7 +660,7 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script src="./architect.js?v=d1bdfd41" defer></script>
-  <script src="./enrollment.js?v=70c97c9c2" defer></script>
+  <script src="./enrollment.js?v=83b018fd3" defer></script>
   <script src="./calendar.js?v=86f8db0a5" defer></script>
   <script src="./availability.js?v=c92701b0b" defer></script>
   <script src="/app/cosmetics.js?v=7afd6ed756" defer></script>
