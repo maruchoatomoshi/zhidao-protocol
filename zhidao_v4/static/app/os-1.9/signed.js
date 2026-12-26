@@ -3020,7 +3020,8 @@ const stereo18=(()=>{
   for(const t of album.tracks){
    const url='/api/v4/seasons/'+sid+'/music/'+t.key
    if(saved.has(url))likes.add(discs.length)
-   discs.push([t.title,'音乐',album.name,url,editionArt[discs.length%6],'#ffce67',t.seconds,0])
+   const art=t.cover?url+'/cover?v='+t.cover:editionArt[discs.length%6]
+   discs.push([t.title,'音乐',album.name,url,art,'#ffce67',t.seconds,0])
   }
   if($('mini18'))delete $('mini18').dataset.album
   if($('unit18'))delete $('unit18').dataset.track

@@ -2,7 +2,7 @@
 const musicPanel = (() => {
   const el = key => byId("mu"+key);
   const fields=el("Fields"), note=el("Note"), audio=el("Audio"), file=el("File");
-  let generation=0, url, sid, data, selected=0, dirty=false;
+  let generation=0, url, sid, data, selected=0, dirty=false, editing=null;
   function busy(value) {
     fields.disabled=el("Reload").disabled=value;
   }
@@ -18,6 +18,9 @@ const musicPanel = (() => {
     data=null;
     dirty=false;
     selected=0;
+    editing=null;
+    el("Edit").hidden=true;
+    el("Cover").value=el("EditCover").value="";
     for(const id of ["Catalog","Order","Active","Select"])el(id).replaceChildren();
     file.value=el("Name").value=el("Title").value=note.textContent=el("Season").textContent="";
     fields.disabled=true;
@@ -43,6 +46,52 @@ const musicPanel = (() => {
     return run(async id=>{
       const response=await api(url);
       if(id===generation){data=response;render();}
+    });
+  }
+  const coverUrl=(key,t)=>"/api/v4/seasons/"+sid+"/music/"+key+"/cover?v="+t.cover;
+  // Любую картинку обрезаем в квадрат и сжимаем здесь: на сервер уходит только готовый JPEG.
+  async function artwork(f){
+    let image;
+    try { image=await createImageBitmap(f); }
+    catch { return null; }
+    const side=Math.min(image.width,image.height), canvas=document.createElement("canvas");
+    canvas.width=canvas.height=384;
+    const paint=canvas.getContext("2d");
+    paint.fillStyle="#001d4a";
+    paint.fillRect(0,0,384,384);
+    paint.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,384,384);
+    return canvas.toDataURL("image/jpeg",0.84).split(",")[1];
+  }
+  // Ответ сервера не должен затирать несохранённые правки плейлистов.
+  function absorb(response){
+    data.tracks=response.tracks;
+    data.revision=response.revision;
+    if(!dirty){data=response;selected=Math.min(selected,data.lists.length-1);}
+  }
+  const change=body=>api(url+"/track",{method:"POST",body:{revision:data.revision,...body}});
+  function open(key){
+    editing=key;
+    const t=data.tracks[key], art=el("EditArt");
+    el("EditTitle").value=t.title;
+    el("EditCover").value="";
+    art.hidden=el("EditDrop").hidden=!t.cover;
+    if(t.cover)art.src=coverUrl(key,t);
+    el("Edit").hidden=false;
+    el("Edit").scrollIntoView({block:"nearest"});
+  }
+  function close(){editing=null;el("Edit").hidden=true;}
+  function edit(body){
+    const key=editing;
+    return run(async id=>{
+      const picked=el("EditCover").files[0];
+      if(picked&&!body.drop_cover){
+        body.cover=await artwork(picked);
+        if(!body.cover){note.textContent="Не удалось прочитать картинку. Подойдёт JPG или PNG.";return;}
+      }
+      const response=await change({key,...body});
+      if(id!==generation)return;
+      absorb(response);close();render();
+      note.textContent="Трек сохранён. В приложении он обновится после повторного открытия.";
     });
   }
   function mark(){dirty=true;note.textContent="Есть несохранённые изменения";}
@@ -74,10 +123,16 @@ const musicPanel = (() => {
     catalog.textContent=Object.keys(data.tracks).length?"":"Загрузи первый трек.";
     for(const [key,t] of Object.entries(data.tracks)){
       const button=row(catalog,t.title+" · "+Math.floor(t.seconds/60)+":"+String(Math.floor(t.seconds%60)).padStart(2,"0"));
+      if(t.cover){
+        const img=document.createElement("img");
+        img.alt="";img.src=coverUrl(key,t);
+        catalog.lastElementChild.prepend(img);
+      }
       button("Слушать",()=>{
         audio.hidden=false;audio.src="/api/v4/seasons/"+sid+"/music/"+key;
         audio.play().catch(()=>{if(!audio.hidden)note.textContent="Нажми ▶ в плеере для прослушивания.";});
       });
+      button("Изменить",()=>open(key));
       button(tracks.includes(key)?"В списке":"Добавить",()=>{tracks.push(key);redraw();},tracks.includes(key));
       button("Удалить",()=>{
         if(dirty){note.textContent="Сначала сохрани изменения плейлистов.";return;}
@@ -100,11 +155,20 @@ const musicPanel = (() => {
       const response=await api(url+"/save",{method:"POST",body:{revision,lists,active,remove}});
       if(id!==generation)return;
       if(remove)stop();
-      data=response;dirty=false;render();
+      data=response;dirty=false;
+      if(editing===remove)close();
+      render();
       note.textContent=remove?"Файл удалён.":"Сохранено. Участники увидят выбор при обновлении профиля.";
     });
   }
   el("Save").onclick=()=>save();
+  el("EditSave").onclick=()=>{
+    const title=el("EditTitle").value.trim();
+    if(!title){note.textContent="Впишите название трека.";return;}
+    edit({title});
+  };
+  el("EditDrop").onclick=()=>edit({drop_cover:true});
+  el("EditClose").onclick=close;
   el("Reload").onclick=()=>{if(!dirty||confirm("Отменить несохранённые изменения?"))load();};
   el("Select").onchange=e=>{selected=Number(e.target.value);render();};
   el("Active").onchange=e=>{data.active=e.target.value===""?null:Number(e.target.value);mark();};
@@ -127,6 +191,8 @@ const musicPanel = (() => {
   el("Upload").onclick=()=>run(async id=>{
     const f=file.files[0],title=el("Title").value.trim(),target=url;
     if(!f?.size||f.size>20*1024*1024||!title){note.textContent="Выбери MP3 до 20 МБ и укажи название.";return;}
+    const picture=el("Cover").files[0], cover=picture?await artwork(picture):null;
+    if(picture&&!cover){note.textContent="Не удалось прочитать картинку. Подойдёт JPG или PNG.";return;}
     const buf=await f.arrayBuffer();
     const key=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",buf)),n=>n.toString(16).padStart(2,"0")).join("");
     const bytes=new Uint8Array(buf), size=480*1024;
@@ -138,11 +204,15 @@ const musicPanel = (() => {
       for(let j=offset;j<end;j+=8192)binary+=String.fromCharCode(...bytes.subarray(j,Math.min(j+8192,end)));
       const response=await api(target+"/upload",{method:"POST",body:{key,title,offset,last,data:btoa(binary)}});
       if(last&&id===generation){
-        file.value=el("Title").value="";
+        file.value=el("Title").value=el("Cover").value="";
         if(dirty&&response.revision!==data.revision+1){note.textContent="Трек загружен, но коллекция изменилась. Обнови список.";return;}
-        data.tracks=response.tracks;data.revision=response.revision;
-        if(!dirty){data=response;selected=Math.min(selected,data.lists.length-1);}
-        render();note.textContent="Трек загружен. Добавь его в нужный плейлист.";
+        absorb(response);render();
+        if(cover){
+          const dressed=await change({key,cover});
+          if(id!==generation)return;
+          absorb(dressed);render();
+        }
+        note.textContent="Трек загружен. Добавь его в нужный плейлист.";
       }
     }
   });

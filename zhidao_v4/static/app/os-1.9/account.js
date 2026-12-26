@@ -640,15 +640,16 @@ window.account19 = (() => {
   function deskSet(enabled){
     const box=el('icons')
     if(!box)return
-    const want=enabled&&!asParticipant(), was=deskStaff
-    if(want===deskStaff&&box.dataset.set19)return
+    const want=enabled&&!asParticipant(), was=deskStaff, before=box.dataset.set19
+    const state=want?'staff':current?.can_manage?'player':'student'
+    if(state===before)return
     deskStaff=want
     markClosed()
-    box.dataset.set19=want?'staff':'student'
+    box.dataset.set19=state
     document.documentElement.dataset.desk19=want?'staff':'student'
     if(!want){
-      // Значки участника рисуем заново: снимок стола снимался до signed.js?v=d9297e60dc и был пустым.
-      if(was)box.innerHTML=window.account19.shortcuts()
+      // Значки участника рисуем заново: снимок стола снимался раньше основного скрипта и был пустым.
+      if(was||state==='player'||before==='player')box.innerHTML=window.account19.shortcuts()
       return
     }
     box.innerHTML=staffDesk.filter(([k])=>k!=='add'||canEnroll()).map(([k,label,img])=>{
@@ -665,20 +666,12 @@ window.account19 = (() => {
     // Первый вход вожатого «Игроком»: сервер заводит ему участие, иначе магазин и день показали бы демо.
     if(asParticipant()&&current?.status==='active'&&!current.is_member)api('cups').then(()=>refresh(),()=>{})
   },true)
-  function staffShortcut(){
-    return current?.can_manage
-      ? '<button class="short" data-slot19 data-staff19><img alt="" src="desktop-shield.svg"><span>Вожатый</span></button>'
-      : ''
-  }
   function role(){
     const grants = user.roles.filter(r=>r.season_id===null || r.season_id===current?.id)
     el('role19').textContent=Object.keys(roles).filter(k=>grants.some(r=>r.code===k)).map(k=>roles[k]).join(' · ')||'Аккаунт ZHIDAO'
     const enabled=Boolean(current?.can_manage)
     launcher.hidden=!enabled
     if(panel.open&&!seasons.some(s=>s.id===staffSeason&&s.can_manage))leaveStaff()
-    for(const slot of document.querySelectorAll('#device [data-slot19]')){
-      if(slot.hasAttribute('data-staff19')!==enabled)slot.outerHTML=staffShortcut()
-    }
     deskSet(enabled)
     el('admin19').hidden=!grants.some(r=>r.season_id===null && ['architect','system_admin'].includes(r.code))
   }
@@ -815,7 +808,7 @@ window.account19 = (() => {
     desk.hidden=false
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=d9297e60dc'
+      script.src='signed.js?v=a4125e4447'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1055,6 +1048,8 @@ window.account19 = (() => {
         ['data-climate="open"','desktop-weather.svg','Обои'],
         ['data-open="together"','../assets/icons/desktop-group.svg','Вместе'],
         ['data-together="hq"','../assets/icons/desktop-megaphone.svg','Штаб'],
+        // Вожатый, перешедший в «Игрока», возвращается на свой стол одним нажатием.
+        ...(!all&&current?.can_manage?[['data-mode19="staff"','desktop-shield.svg','Вожатый']]:[]),
         ...(all?[['data-open="rating"','nav-rating.png','Рейтинг'],['data-open="files"','desktop-collection.svg','Мои вещи'],['data-open="events"','nav-events.png?v=efba7ffa6e','Ивенты'],['data-laundry19','desktop-laundry.svg','Стирка'],['data-gift19','desktop-gift.svg','Код'],...(recapReady?[['data-recap19','desktop-collection.svg','Итоги']]:[])]:[])
       ].map(([attr,img,label])=>{
         const tag=attr.startsWith('href')?'a':'button'

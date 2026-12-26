@@ -16,6 +16,7 @@ from .cases import can_manage, encoded
 from .db import connect_database, immediate_transaction
 
 LIMIT = 20 * 1024 * 1024
+COVER_LIMIT = 300 * 1024
 Key = Annotated[str, Field(pattern="^[a-f0-9]{64}$")]
 Name = Annotated[str, Field(min_length=1, max_length=64, pattern=r'^[^<>"&\x00-\x1f]+$')]
 
@@ -42,6 +43,26 @@ class Edit(Strict):
     lists: list[Playlist] = Field(min_length=1, max_length=8)
     active: int | None = None
     remove: Key | None = None
+
+
+class Track(Strict):
+    """Название и обложка одного трека; чего не прислали, то не меняется."""
+    revision: int
+    key: Key
+    title: Name | None = None
+    cover: str | None = Field(default=None, max_length=420000)   # JPEG в base64
+    drop_cover: bool = False
+
+
+def picture(data):
+    """Консоль сама сжимает картинку в квадратный JPEG, поэтому другого не берём."""
+    try:
+        raw = base64.b64decode(data, validate=True)
+    except ValueError:
+        raise HTTPException(422, "Картинка повреждена. Выберите её ещё раз.")
+    if len(raw) > COVER_LIMIT or not raw.startswith(b"\xff\xd8\xff") or not raw.endswith(b"\xff\xd9"):
+        raise HTTPException(422, "Нужна обложка JPEG не больше 300 КБ.")
+    return raw
 
 
 def duration(raw):
@@ -157,16 +178,40 @@ def register_music(app, reader, writer, current):
             data.update(active=cmd.active, lists=cmd.model_dump()["lists"])
             save(db, sid, user.account_id, data, "music.edit")
             if cmd.remove:
-                (root / str(sid) / (cmd.remove+".mp3")).unlink(missing_ok=True)
+                for suffix in (".mp3", ".jpg"):
+                    (root / str(sid) / (cmd.remove+suffix)).unlink(missing_ok=True)
             return data
+
+    @app.post("/api/v4/admin/music/{sid}/track")
+    def track(sid: int, cmd: Track, user=Depends(writer)):
+        raw = picture(cmd.cover) if cmd.cover else None
+        with database() as db, immediate_transaction(db):
+            data = library(db, sid)
+            if cmd.revision != data["revision"]:
+                raise HTTPException(409, "Коллекция изменилась. Обновите список.")
+            entry = data["tracks"].get(cmd.key)
+            if not entry:
+                raise HTTPException(404, "Трек не найден")
+            image = root / str(sid) / (cmd.key+".jpg")
+            if cmd.title:
+                entry["title"] = cmd.title
+            if raw:
+                image.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                temp = image.with_name(f"{user.account_id}.cover")
+                temp.write_bytes(raw)
+                temp.replace(image)
+                entry["cover"] = hashlib.sha256(raw).hexdigest()[:16]
+            elif cmd.drop_cover:
+                entry.pop("cover", None)
+                image.unlink(missing_ok=True)
+            return save(db, sid, user.account_id, data, "music.track")
 
     @app.get("/api/v4/seasons/{sid}/music")
     def playlist(sid: int, user=Depends(current)):
         with database() as db:
             return published(db, sid, user.account_id)
 
-    @app.get("/api/v4/seasons/{sid}/music/{key}")
-    def play(sid: int, key: str, user=Depends(current)):
+    def season_file(sid, key, user, suffix, media_type):
         with database() as db:
             if user.has_global_role("architect") or user.has_global_role("system_admin"):
                 allowed = key in library(db, sid)["tracks"]
@@ -174,8 +219,16 @@ def register_music(app, reader, writer, current):
                 allowed = any(t["key"] == key for t in published(db, sid, user.account_id)["tracks"])
         if not allowed or not re.fullmatch("[0-9a-f]{64}", key):
             raise HTTPException(404, "Трек недоступен")
-        path = root / str(sid) / (key+".mp3")
+        path = root / str(sid) / (key+suffix)
         if not path.is_file():
             raise HTTPException(404, "Трек недоступен")
-        return FileResponse(path, media_type="audio/mpeg", headers={"Cache-Control": "private, no-store",
+        return FileResponse(path, media_type=media_type, headers={"Cache-Control": "private, no-store",
                             "X-Content-Type-Options": "nosniff"})
+
+    @app.get("/api/v4/seasons/{sid}/music/{key}")
+    def play(sid: int, key: str, user=Depends(current)):
+        return season_file(sid, key, user, ".mp3", "audio/mpeg")
+
+    @app.get("/api/v4/seasons/{sid}/music/{key}/cover")
+    def cover(sid: int, key: str, user=Depends(current)):
+        return season_file(sid, key, user, ".jpg", "image/jpeg")
