@@ -1,7 +1,7 @@
 """Read-only shift overview. Writes use the existing seasonal staff APIs."""
 from fastapi import Depends
 
-from . import cases, diary, economy, rollcall
+from . import calendar_api, cases, diary, economy, rollcall
 
 
 def register_counselor(app, database, current):
@@ -38,7 +38,7 @@ def register_counselor(app, database, current):
                 for member in sheet["members"].values():
                     counts[member["status"]] += 1
                 calls.append(dict(id=sheet["id"], title=sheet["title"], closed=sheet["closed"], **counts))
-            return dict(season=season_id, name=season["name"], status=season["status"],
+            return dict(season=season_id, name=season["name"], status=calendar_api.phase(*calendar_api.read(db, season_id)),
                         today=today, timezone=season["timezone"], members=members, calls=calls,
                         caps=dict(stars=economy.GRANT_STARS_CAP, rep=economy.GRANT_REP_CAP,
                                   scans=diary.SCAN_CAP))

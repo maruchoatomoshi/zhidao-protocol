@@ -6,9 +6,10 @@ import time
 from contextlib import closing
 from typing import Literal
 
-from fastapi import BackgroundTasks, Depends, Header, HTTPException
+from fastapi import BackgroundTasks, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import calendar_api
 from .auth import utc_text
 from .cases import can_manage
 from .bot.max_api import MaxApiError, MaxBotApi
@@ -55,13 +56,17 @@ def binding(row):
     return None
 
 
-def resolve(db, sid, cmd, token):
+def resolve(db, sid, cmd, token, *, staff=False):
     status, rows, groups = roster(db, sid)
-    if status != "active":
+    if status != "active" and not (staff and status == "draft"):
         raise HTTPException(409, "Публикация доступна только в активном сезоне")
     if (cmd.target == "all") != (cmd.target_id is None):
         raise HTTPException(422, "Проверьте получателей")
     label = "Весь активный состав"
+    if status == "draft":
+        label = "До старта · вся поездка"
+        bots = {row[0] for row in db.execute("SELECT account_id FROM v4_bot_accounts")}
+        rows = [row for row in rows if row["id"] not in bots]
     if cmd.target == "person":
         rows = [r for r in rows if r["id"] == cmd.target_id]
         if rows:
@@ -145,6 +150,8 @@ def register_notices(app, reader, writer, current, csrf):
     def check_staff(db, sid, user, cmd):
         if not can_manage(db, user.account_id, sid):
             raise HTTPException(403, "Нет прав вожатого в этой поездке")
+        if calendar_api.phase(*calendar_api.read(db, sid)) not in ("draft", "active"):
+            raise HTTPException(409, "Объявления сейчас недоступны")
         if cmd.target != "all" or cmd.target_id is not None or cmd.via_max:
             raise HTTPException(422, "Доступна только публикация всему сезону в приложении")
 
@@ -153,7 +160,7 @@ def register_notices(app, reader, writer, current, csrf):
         with database() as db:
             db.execute("BEGIN")
             check_staff(db, sid, user, cmd)
-            return resolve(db, sid, cmd, None)[1]
+            return resolve(db, sid, cmd, None, staff=True)[1]
 
     @app.post("/api/v4/seasons/{sid}/notices/publish")
     def staff_publish(sid: int, cmd: Publish, user=Depends(csrf),
@@ -179,17 +186,21 @@ def register_notices(app, reader, writer, current, csrf):
         with database() as db, immediate_transaction(db):
             if staff:
                 check_staff(db, sid, user, cmd)
-            prior = db.execute("SELECT id,fingerprint FROM v4_notices WHERE author_id=? AND request_key=?",
-                               (user.account_id, key)).fetchone()
+            # A slash cannot occur in the client key. Recognise retries even after launch.
+            draft_key = "pretrip/" + key
+            prior = db.execute("SELECT id,fingerprint FROM v4_notices WHERE author_id=? AND request_key IN (?,?)",
+                               (user.account_id, key, draft_key)).fetchone()
             fingerprint = digest([sid,cmd.model_dump()])
             if prior:
                 if prior["fingerprint"] != fingerprint:
                     raise HTTPException(409, "Эта отправка уже завершена")
                 nid = prior["id"]
             else:
-                targets, view = resolve(db, sid, cmd, token)
+                targets, view = resolve(db, sid, cmd, token, staff=staff)
                 if view["preview"] != cmd.preview:
                     raise HTTPException(409, "Текст или состав изменился. Повторите предпросмотр.")
+                if staff and db.execute("SELECT status FROM v4_seasons WHERE id=?", (sid,)).fetchone()[0] == "draft":
+                    key = draft_key
                 nid = db.execute("""INSERT INTO v4_notices(season_id,author_id,request_key,fingerprint,
                     audience,title,body,via_max) VALUES(?,?,?,?,?,?,?,?)""",
                     (sid,user.account_id,key,fingerprint,view["audience"],cmd.title,cmd.body,cmd.via_max)).lastrowid
@@ -217,30 +228,44 @@ def register_notices(app, reader, writer, current, csrf):
         tasks.add_task(deliver, app.state.db_path, app.state.max_bot_token, nid)
         return {"id":nid}
 
+    def inbox_scope(db, account, prelaunch):
+        scope = """FROM v4_notice_recipients r JOIN v4_notices n ON n.id=r.notice_id
+            JOIN v4_seasons s ON s.id=n.season_id
+            JOIN v4_season_memberships m ON m.season_id=s.id AND m.account_id=r.account_id
+            WHERE r.account_id=? AND """
+        if prelaunch is not None:
+            member = db.execute("""SELECT 1 FROM v4_season_memberships
+                WHERE season_id=? AND account_id=? AND status='active'""", (prelaunch, account)).fetchone()
+            if not member or calendar_api.phase(*calendar_api.read(db, prelaunch)) != "draft":
+                raise HTTPException(404, "Объявления недоступны")
+            return scope + """s.id=? AND s.status='draft' AND m.status='active'
+                AND n.request_key GLOB 'pretrip/*' AND n.via_max=0 AND r.delivery='app'
+                AND EXISTS (SELECT 1 FROM v4_accounts a WHERE a.id=r.account_id AND a.status='active')""", (account, prelaunch)
+        return scope + """((m.status='active' AND s.status='active') OR
+            (n.request_key LIKE 'awards/%' AND m.status IN ('active','completed')))""", (account,)
+
     @app.get("/api/v4/notices")
-    def inbox(before: int | None = None, count_only: bool = False, user=Depends(current)):
+    def inbox(before: int | None = None, count_only: bool = False,
+              prelaunch: int | None = Query(None, gt=0, le=2**63-1), user=Depends(current)):
         with database() as db:
             db.execute("BEGIN")
-            scope = """FROM v4_notice_recipients r JOIN v4_notices n ON n.id=r.notice_id
-                JOIN v4_seasons s ON s.id=n.season_id
-                JOIN v4_season_memberships m ON m.season_id=s.id AND m.account_id=r.account_id
-                WHERE r.account_id=? AND ((m.status='active' AND s.status='active') OR (n.request_key LIKE 'awards/%' AND m.status IN ('active','completed')))"""
-            unread = db.execute("SELECT count(*) "+scope+" AND r.read_at IS NULL",(user.account_id,)).fetchone()[0]
+            scope, args = inbox_scope(db, user.account_id, prelaunch)
+            unread = db.execute("SELECT count(*) "+scope+" AND r.read_at IS NULL", args).fetchone()[0]
             if count_only:
                 return dict(account_id=user.account_id, unread=unread)
             rows = db.execute("SELECT n.id,n.title,n.body,n.created_at,s.name AS season,r.read_at "+scope+
-                              " AND (? IS NULL OR n.id<?) ORDER BY n.id DESC LIMIT 31", (user.account_id,before,before)).fetchall()
-            return dict(account_id=user.account_id, unread=unread, campaigns=visible(db, user.account_id), items=[dict(r) for r in rows[:30]],
+                              " AND (? IS NULL OR n.id<?) ORDER BY n.id DESC LIMIT 31", (*args,before,before)).fetchall()
+            campaigns = visible(db, user.account_id) if prelaunch is None else []
+            return dict(account_id=user.account_id, unread=unread, campaigns=campaigns, items=[dict(r) for r in rows[:30]],
                         next_before=rows[29]["id"] if len(rows)>30 else None)
 
     @app.post("/api/v4/notices/{nid}/read")
-    def mark(nid: int, user=Depends(csrf)):
-        with database() as db:
+    def mark(nid: int, prelaunch: int | None = Query(None, gt=0, le=2**63-1), user=Depends(csrf)):
+        with database() as db, immediate_transaction(db):
+            scope, args = inbox_scope(db, user.account_id, prelaunch)
             if not db.execute("""UPDATE v4_notice_recipients SET read_at=coalesce(read_at,?)
                  WHERE notice_id=? AND account_id=? AND EXISTS(
-                 SELECT 1 FROM v4_notices n JOIN v4_seasons s ON s.id=n.season_id
-                 JOIN v4_season_memberships m ON m.season_id=s.id
-                 WHERE n.id=? AND ((m.status='active' AND s.status='active') OR (n.request_key LIKE 'awards/%' AND m.status IN ('active','completed'))) AND m.account_id=?)""",
-                 (utc_text(),nid,user.account_id,nid,user.account_id)).rowcount:
+                 SELECT 1 """ + scope + " AND n.id=?)",
+                 (utc_text(),nid,user.account_id,*args,nid)).rowcount:
                 raise HTTPException(404, "Уведомление недоступно")
             return {"ok":True}
