@@ -9,7 +9,7 @@
 - чужая — пробивает защиту на уровень, а с первого уровня перехватывает.
 
 Очки фракция копит за удержание: одно очко за каждые 10 минут на точку, но
-только в дневные окна (10–12 и 15–18 по поясу сезона), плюс бонус за
+только в окно боёв (13–18 по поясу сезона; вожатый может его поменять), плюс бонус за
 выигранные дуэли (duels.py). Вне окон, ночью и когда вожатый выключил игру,
 ходов нет и очки не идут.
 
@@ -46,7 +46,7 @@ import json
 import math
 import random
 import threading
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -136,39 +136,68 @@ def clock_text(season, moment: datetime) -> str:
     return moment.astimezone(_zone(season)).strftime("%H:%M")
 
 
-def windows_on(season, day: date) -> list[tuple[datetime, datetime]]:
-    """Окна одного местного дня как отрезки с поясом сезона."""
+# Окно, которое может задать вожатый: не ночь и не пара минут.
+WINDOW_EARLIEST, WINDOW_LATEST, WINDOW_MIN_MINUTES = "07:00", "22:00", 30
+_BEFORE_ALL = datetime.min.replace(tzinfo=timezone.utc)
+_AFTER_ALL = datetime.max.replace(tzinfo=timezone.utc)
+
+
+def schedule(conn, season_id: int) -> list[tuple[datetime, datetime, list]]:
+    """Какие окна и когда действовали: (с какого момента, по какой, окна)."""
+    versions = [(_BEFORE_ALL, config()["windows"])]
+    for row in conn.execute("SELECT since, starts, ends FROM v4_capture_windows WHERE season_id=? ORDER BY since, id",
+                            (season_id,)):
+        versions.append((rooms.parse(row["since"]), [[row["starts"], row["ends"]]]))
+    ends = [since for since, _ in versions[1:]] + [_AFTER_ALL]
+    return [(since, until, windows) for (since, windows), until in zip(versions, ends)]
+
+
+def _on_day(season, day: date, windows: list) -> list[tuple[datetime, datetime]]:
     zone = _zone(season)
     return [(datetime.combine(day, time.fromisoformat(start), tzinfo=zone),
              datetime.combine(day, time.fromisoformat(end), tzinfo=zone))
-            for start, end in config()["windows"]]
+            for start, end in windows]
 
 
-def window_state(season, now: datetime) -> dict:
+def windows_on(conn, season, day: date) -> list[tuple[datetime, datetime]]:
+    """Окна местного дня по нынешней настройке, отрезками с поясом сезона."""
+    return _on_day(season, day, schedule(conn, season["id"])[-1][2])
+
+
+def window_state(conn, season, now: datetime) -> dict:
     today = local_day(season, now)
-    for a, b in windows_on(season, today):
+    for a, b in windows_on(conn, season, today):
         if a <= now < b:
             return {"open": True, "closes_at": b.isoformat()}
-    upcoming = [a for day in (today, today + timedelta(days=1)) for a, _ in windows_on(season, day) if a > now]
+    upcoming = [a for day in (today, today + timedelta(days=1)) for a, _ in windows_on(conn, season, day) if a > now]
     return {"open": False, "opens_at": min(upcoming).isoformat() if upcoming else None}
 
 
-def scored_minutes(season, since: datetime, until: datetime, only_day: date | None = None) -> float:
-    """Сколько минут отрезка пришлось на дневные окна (всех дней или одного)."""
-    if until <= since:
-        return 0.0
-    if only_day is not None:
-        days = [only_day]
-    else:
-        first, last = local_day(season, since) - timedelta(days=1), local_day(season, until)
-        days = [first + timedelta(days=n) for n in range((last - first).days + 1)]
+def scored_minutes(season, versions: list, since: datetime, until: datetime, only_day: date | None = None) -> float:
+    """Сколько минут отрезка пришлось на окна (всех дней или одного).
+
+    Каждая настройка окна считается только за то время, пока она действовала,
+    поэтому смена окна не переписывает уже набранные очки."""
     total = 0.0
-    for day in days:
-        for a, b in windows_on(season, day):
-            overlap = (min(b, until) - max(a, since)).total_seconds()
-            if overlap > 0:
-                total += overlap / 60
+    for version_since, version_until, windows in versions:
+        start, stop = max(since, version_since), min(until, version_until)
+        if stop <= start:
+            continue
+        if only_day is not None:
+            days = [only_day]
+        else:
+            first, last = local_day(season, start) - timedelta(days=1), local_day(season, stop)
+            days = [first + timedelta(days=n) for n in range((last - first).days + 1)]
+        for day in days:
+            for a, b in _on_day(season, day, windows):
+                overlap = (min(b, stop) - max(a, start)).total_seconds()
+                if overlap > 0:
+                    total += overlap / 60
     return total
+
+
+def current_windows(conn, season_id: int) -> list:
+    return schedule(conn, season_id)[-1][2]
 
 
 # --- война и выключатель -----------------------------------------------------------------------
@@ -240,6 +269,7 @@ def _effect(effects: list[dict], ability: str, *, faction: str | None = None, ta
 def scores(conn, season, now: datetime, only_day: date | None = None) -> dict[str, int]:
     """Очки войны или одного дня: удержание в окнах, двойные очки и бонус дуэлей."""
     minutes = {code: 0.0 for code in factions()}
+    versions = schedule(conn, season["id"])
     doubles = [dict(row) for row in conn.execute(
         "SELECT * FROM v4_capture_effects WHERE season_id=? AND ability='double'", (season["id"],))]
     for row in conn.execute("SELECT point_code, faction, since, until FROM v4_capture_holds WHERE season_id=?",
@@ -248,11 +278,12 @@ def scores(conn, season, now: datetime, only_day: date | None = None) -> dict[st
             continue
         since = rooms.parse(row["since"])
         end = min(rooms.parse(row["until"]) if row["until"] else now, now)
-        minutes[row["faction"]] += scored_minutes(season, since, end, only_day)
+        minutes[row["faction"]] += scored_minutes(season, versions, since, end, only_day)
         for effect in doubles:
             if effect["target"] == row["point_code"] and effect["faction"] == row["faction"]:
                 minutes[row["faction"]] += scored_minutes(
-                    season, max(since, rooms.parse(effect["since"])), min(end, rooms.parse(effect["until"])), only_day)
+                    season, versions, max(since, rooms.parse(effect["since"])),
+                    min(end, rooms.parse(effect["until"])), only_day)
     step = config()["score_minutes"]
     total = {code: int(value // step) for code, value in minutes.items()}
     if only_day is None:
@@ -372,7 +403,7 @@ def settle_days(conn, season, now: datetime, *, force_today: bool = False) -> No
     if war_finished(conn, season["id"]):
         return
     today = local_day(season, now)
-    day_over = now >= max(b for _, b in windows_on(season, today))
+    day_over = now >= max(b for _, b in windows_on(conn, season, today))
     war = war_number(conn, season["id"])
     pending = [row["activity_day"] for row in conn.execute(
         """SELECT DISTINCT activity_day FROM v4_capture_activity WHERE season_id=?
@@ -383,6 +414,9 @@ def settle_days(conn, season, now: datetime, *, force_today: bool = False) -> No
         if day > today or (day == today and not (day_over or force_today)):
             continue
         _settle_day(conn, season, day, war, now)
+    # Окно могли передвинуть позже уже подведённого дня: «кто играл» всё равно не храним.
+    conn.execute("""DELETE FROM v4_capture_activity WHERE season_id=? AND activity_day IN
+                    (SELECT day FROM v4_capture_days WHERE season_id=? AND war=?)""", (season["id"], season["id"], war))
 
 
 def _settle_day(conn, season, day: date, war: int, now: datetime) -> None:
@@ -621,8 +655,8 @@ def view(conn, account_id: int, season_id: int) -> dict:
         "mine": mine,
         "duel_limit": int(config()["duels"]["daily_limit"]),
         "enabled": enabled(conn, season_id),
-        "window": window_state(season, now),
-        "windows": config()["windows"],
+        "window": window_state(conn, season, now),
+        "windows": current_windows(conn, season_id),
         "radius_m": config()["radius_m"],
         "you": {"faction": faction} if faction else None,
         "stars": int(full_wallet(conn, account_id, season_id)["stars"]) if faction else None,
@@ -658,7 +692,7 @@ def _playable(conn, actor: int, season_id: int, code: str, now: datetime):
         raise CaseError("Война окончена. Ждём, когда вожатый начнёт новую.", 409)
     if not enabled(conn, season_id):
         raise CaseError("Захват сейчас выключен.", 409)
-    if not window_state(season, now)["open"]:
+    if not window_state(conn, season, now)["open"]:
         raise CaseError("Захват идёт только в дневные окна.", 409)
     return season, row
 
@@ -729,7 +763,7 @@ def contribute(conn, actor: int, season_id: int, *, ability: str, target: str | 
         raise CaseError("Такой способности нет.", 404)
     if war_finished(conn, season_id):
         raise CaseError("Война окончена: копилки закрыты.", 409)
-    if not enabled(conn, season_id) or not window_state(season, now)["open"]:
+    if not enabled(conn, season_id) or not window_state(conn, season, now)["open"]:
         raise CaseError("Способности покупаются, пока идёт Захват — в дневные окна.", 409)
     if type(amount) is not int or amount <= 0:
         raise CaseError("Взнос — положительное целое число звёзд.")
@@ -854,6 +888,28 @@ def set_enabled(conn, actor: int, season_id: int, value: bool) -> dict:
            VALUES (?, ?, 'capture.switch', 'season', ?, ?)""",
         (actor, season_id, str(season_id), encoded({"enabled": bool(value)})))
     return {"season_id": season_id, "enabled": bool(value)}
+
+
+def set_window(conn, actor: int, season_id: int, start: str, end: str) -> dict:
+    """Вожатый задаёт окно боёв на сезон. Действует с этой минуты."""
+    authorize(conn, actor, season_id, manage=True, write=True)
+    try:
+        first, last = time.fromisoformat(start), time.fromisoformat(end)
+    except ValueError:
+        raise CaseError("Время пишется как 13:00.", 400)
+    start, end = first.strftime("%H:%M"), last.strftime("%H:%M")
+    if start < WINDOW_EARLIEST or end > WINDOW_LATEST:
+        raise CaseError(f"Окно боёв — между {WINDOW_EARLIEST} и {WINDOW_LATEST}.", 400)
+    if (last.hour * 60 + last.minute) - (first.hour * 60 + first.minute) < WINDOW_MIN_MINUTES:
+        raise CaseError(f"Конец окна должен быть позже начала хотя бы на {WINDOW_MIN_MINUTES} минут.", 400)
+    if current_windows(conn, season_id) != [[start, end]]:
+        conn.execute("""INSERT INTO v4_capture_windows(season_id, since, starts, ends, updated_by_account_id)
+                        VALUES (?,?,?,?,?)""", (season_id, rooms.iso(utcnow()), start, end, actor))
+        conn.execute(
+            """INSERT INTO v4_audit_log(actor_account_id, season_id, action, entity_type, entity_id, after_json)
+               VALUES (?, ?, 'capture.window', 'season', ?, ?)""",
+            (actor, season_id, str(season_id), encoded({"start": start, "end": end})))
+    return {"season_id": season_id, "windows": [[start, end]]}
 
 
 def finish_war(conn, actor: int, season_id: int) -> dict:

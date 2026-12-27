@@ -41,6 +41,9 @@ class CaptureTests(unittest.TestCase):
     """
 
     def setUp(self):
+        schedule = mock.patch.dict(capture.config(), {"windows": [["10:00", "12:00"], ["15:00", "18:00"]]})
+        schedule.start()                     # сценарии ниже расписаны по часам этих двух окон
+        self.addCleanup(schedule.stop)
         self.temp_dir = tempfile.TemporaryDirectory()
         self.db_path = Path(self.temp_dir.name) / "zhidao.db"
         self.bootstrap = bootstrap_system_admin(self.db_path, username="architect", password=ADMIN_PASSWORD,
@@ -236,6 +239,46 @@ class CaptureTests(unittest.TestCase):
         self.switch(True)
         self.now = MORNING + timedelta(hours=7)                             # 17:00
         self.assertEqual(self.score(faction), 18)
+
+    # --- окно боёв, которое задаёт вожатый --------------------------------------------------
+
+    def window(self, start, end, who="architect"):
+        return self.post(who, "/api/v4/capture/window", {"start": start, "end": end})
+
+    def test_the_default_window_is_after_lunch(self):
+        default = capture.config.__wrapped__()["windows"]
+        self.assertEqual(default, [["13:00", "18:00"]])
+
+    def test_only_staff_sets_the_window_and_only_a_sensible_one(self):
+        self.assertEqual(self.window("14:00", "19:00", who="kid1").status_code, 403)
+        for bad in (("19:00", "14:00"), ("14:00", "14:10"), ("05:00", "09:00"), ("20:00", "23:00"), ("25:00", "26:00")):
+            self.assertEqual(self.window(*bad).status_code, 400, bad)
+        self.assertEqual(self.view()["windows"], [["10:00", "12:00"], ["15:00", "18:00"]])
+        self.assertEqual(self.window("14:00", "19:00").status_code, 200)
+        self.assertEqual(self.view()["windows"], [["14:00", "19:00"]])
+
+    def test_a_new_window_opens_and_closes_the_game_at_once(self):
+        self.ready()                                                        # 10:00
+        self.assertEqual(self.window("13:00", "18:00").status_code, 200)
+        self.assertEqual(self.challenge("kid1").status_code, 409)
+        self.assertIn("T13:00", self.view()["window"]["opens_at"])
+        self.now = MORNING + timedelta(hours=3)                             # 13:00
+        self.assertEqual(self.challenge("kid1").status_code, 200)
+
+    def test_changing_the_window_never_rewrites_points_already_scored(self):
+        self.ready()
+        faction = self.view("kid1")["you"]["faction"]
+        self.play("kid1")                                                   # 10:00
+        self.now = MORNING + timedelta(hours=1)                             # 11:00 — шесть очков
+        self.assertEqual(self.score(faction), 6)
+        self.assertEqual(self.window("13:00", "18:00").status_code, 200)
+        self.assertEqual(self.score(faction), 6)                            # прежние не пропали
+        self.now = MORNING + timedelta(hours=2)                             # 12:00 — уже не окно
+        self.assertEqual(self.score(faction), 6)
+        self.now = MORNING + timedelta(hours=4)                             # 14:00 — час нового окна
+        self.assertEqual(self.score(faction), 12)
+        self.assertEqual(self.window("07:00", "08:00").status_code, 200)    # и обратно не переписывает
+        self.assertEqual(self.score(faction), 12)
 
     # --- приватность и доступ ---------------------------------------------------------------
 

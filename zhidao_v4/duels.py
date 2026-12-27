@@ -143,7 +143,7 @@ def _guard(conn, actor: int, season_id: int, now: datetime):
     season = authorize(conn, actor, season_id, write=True, staff_may_play=True)
     if not capture.enabled(conn, season_id):
         raise CaseError("Захват сейчас выключен — дуэли тоже.", 409)
-    if not capture.window_state(season, now)["open"]:
+    if not capture.window_state(conn, season, now)["open"]:
         raise CaseError("Дуэли идут только в дневные окна Захвата.", 409)
     return season, capture.assign_faction(conn, season_id, actor)
 

@@ -188,7 +188,7 @@ def in_trip(season, day: str) -> bool:
 
 def _available(conn, season, account_id: int, kind: str, now: datetime | None = None) -> bool:
     if kind in ("duel", "capture"):
-        if now and now >= max(end for _, end in capture.windows_on(season, date.fromisoformat(today(season, now)))):
+        if now and now >= max(end for _, end in capture.windows_on(conn, season, date.fromisoformat(today(season, now)))):
             return False
         return capture.enabled(conn, season["id"]) and not capture.war_finished(conn, season["id"])
     if kind == "market":

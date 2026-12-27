@@ -51,6 +51,7 @@
   let refreshVersion = 0;
   let fix = null;              // последняя известная позиция человека (только если GPS уже разрешён)
   let tab = null;              // что открыто под картой: score | duels | pool | staff
+  let windowDraft = null;      // время окна, которое вожатый ещё не сохранил
   let staffShown = false;      // вожатому панель открывается сама один раз
   let duelBusy = false;        // идёт вызов или дуэль — она должна быть на виду
   let feed = [];               // «только что на карте»: без имён, только фракции и точки
@@ -676,13 +677,51 @@
     return box;
   }
 
+  const shanghaiDay = (date) => date.toLocaleDateString("ru-RU", { timeZone: "Asia/Shanghai" });
+
+  // Окно боёв вожатый задаёт сам: расписание занятий узнаётся на месте.
+  function windowForm() {
+    const [start, end] = state.windows[0] || ["13:00", "18:00"];
+    const form = node("form", "capture-window");
+    const field = (label, value) => {
+      const wrap = node("label");
+      const input = document.createElement("input");
+      input.type = "time";
+      input.required = true;
+      input.value = value;
+      wrap.append(node("span", null, label), input);
+      return [wrap, input];
+    };
+    const [fromWrap, from] = field("Бои с", windowDraft ? windowDraft[0] : start);
+    const [toWrap, to] = field("до", windowDraft ? windowDraft[1] : end);
+    const keep = () => { windowDraft = [from.value, to.value]; };
+    from.addEventListener("input", keep);
+    to.addEventListener("input", keep);
+    const save = node("button", "btn btn-secondary", "Сохранить время");
+    save.type = "submit";
+    save.disabled = busy;
+    form.append(fromWrap, toWrap, save);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const body = { start: from.value, end: to.value };
+      document.activeElement?.blur();
+      staffAction("/api/v4/capture/window", `Окно боёв: ${body.start}–${body.end} по китайскому времени`, body);
+    });
+    return form;
+  }
+
   // Одна строка «что делать сейчас» над картой.
   function hintText() {
     const unconfirmed = state.points.filter((p) => !p.confirmed).length;
     if (state.war.finished) return "Война окончена. Итоги — в разделе «Счёт».";
     if (state.can_manage && unconfirmed) return `Не подтверждено точек: ${unconfirmed}. Встаньте у объекта, нажмите на его серый значок и подтвердите.`;
     if (!state.enabled) return state.can_manage ? "Захват выключен. Включить — в разделе «Вожатому»." : "Захват пока выключен. Его включит вожатый.";
-    if (!state.window.open) return state.window.opens_at ? `Бои начнутся в ${clock(state.window.opens_at)}. Пока можно копить ★.` : "Бои на сегодня закончены.";
+    if (!state.window.open) {
+      if (!state.window.opens_at) return "Бои на сегодня закончены.";
+      const [start] = state.windows[0] || [];
+      const tomorrow = shanghaiDay(new Date(state.window.opens_at)) !== shanghaiDay(new Date());
+      return tomorrow ? `Бои на сегодня закончены. Завтра с ${start}.` : `Бои начнутся в ${clock(state.window.opens_at)}. Пока можно копить ★.`;
+    }
     if (!state.points.some((p) => p.confirmed)) return "Точки ещё не открыты. Вожатый подтверждает их на месте.";
     return "Подойдите к точке и нажмите на неё.";
   }
@@ -803,7 +842,8 @@
       actions.append(staffButton("finish", "Подвести итоги", "Точно завершить войну?", () => staffAction("/api/v4/capture/finish", "Итоги подведены — победитель получил кубок")));
     }
     const unconfirmed = state.points.filter((p) => !p.confirmed).length;
-    return [actions, node("p", "capture-meta", unconfirmed ? `Не подтверждено точек: ${unconfirmed}` : "Все точки подтверждены")];
+    return [actions, windowForm(), node("p", "capture-meta", "Время китайское. Набранные очки при смене не пересчитываются."),
+      node("p", "capture-meta", unconfirmed ? `Не подтверждено точек: ${unconfirmed}` : "Все точки подтверждены")];
   }
 
   function drawHud() {
@@ -829,6 +869,8 @@
 
     drawNow(mine);
     drawTabs(tabs);
+    // Пока вожатый вводит время, панель не перерисовываем: иначе закроется выбор часов.
+    if (tab === "staff" && !wrap.hidden && !hud.hidden && document.activeElement?.tagName === "INPUT" && hud.contains(document.activeElement)) return;
     if (screen) screen.dataset.captureTab = tab || "";
     const parts = tab === "score" ? scoreParts(mine) : tab === "pool" ? poolParts(mine) : tab === "staff" ? staffParts() : [];
     if (hudNote) parts.push(node("p", "case-message capture-hud-note", hudNote));
@@ -843,6 +885,7 @@
     drawHud();
     try {
       await api(path, { method: "POST", body });
+      windowDraft = null;
       hudNote = success;
       window.showToast?.(success);
       await refresh();
@@ -1274,6 +1317,7 @@
     armed = null;
     hudNote = "";
     tab = null;
+    windowDraft = null;
     staffShown = false;
     duelBusy = false;
     cooldownUntil.clear();

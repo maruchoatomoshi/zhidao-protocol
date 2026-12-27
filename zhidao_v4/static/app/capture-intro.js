@@ -1,6 +1,6 @@
 "use strict";
 
-/* Вводный экран «Захват кампуса» (Ивенты → Захват): ваш Дом и окна боёв на шкале дня.
+/* Вводный экран «Захват кампуса» (Ивенты → Захват): ваш Дом и время боёв на шкале дня.
    Тексты шагов и правил — в index.html; здесь только то, что зависит от игры: фракция, очки,
    окна. Данные — GET /api/v4/capture (тот же снимок, что у карты). Без сети экран остаётся
    читаемым: две живые плашки просто скрыты. */
@@ -53,12 +53,12 @@
     const pct = (value) => `${Math.max(0, Math.min(100, ((value - from) / (to - from)) * 100))}%`;
     const head = node("div", "ci-wh");
     const open = data.enabled && data.window.open && !(data.war && data.war.finished);
-    let status = "окна сегодня закрыты";
+    let status = "сегодня бои закончены";
     if (data.war && data.war.finished) status = "война окончена";
     else if (!data.enabled) status = "захват выключен вожатым";
     else if (open) status = `● идёт до ${new Date(data.window.closes_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Shanghai" })}`;
     else if (data.window.opens_at) status = `следующее окно в ${new Date(data.window.opens_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Shanghai" })}`;
-    head.append(node("span", "ci-capline", "Окна боёв"), node("span", `ci-status${open ? " is-open" : ""}`, status));
+    head.append(node("span", "ci-capline", "Время боёв"), node("span", `ci-status${open ? " is-open" : ""}`, status));
     const line = node("div", "ci-line");
     list.forEach(([a, b], index) => {
       const seg = node("i", index === 0 && open ? "is-now" : null);
@@ -75,7 +75,7 @@
     }
     const ticks = node("div", "ci-ticks");
     [...new Set(list.flat())].sort((x, y) => x - y).forEach((t) => ticks.append(node("span", null, String(Math.floor(t / 60)))));
-    windows.replaceChildren(head, line, ticks, node("p", "ci-note", "Вне окон точки закрыты — можно готовиться и копить ★."));
+    windows.replaceChildren(head, line, ticks, node("p", "ci-note", "В другое время точки закрыты — можно копить ★."));
     windows.hidden = false;
   }
 

@@ -44,6 +44,10 @@ html[data-design] .glass-card.capture-card.capture-card, .glass-card.capture-car
 .capture-now.is-open .hq-chip:last-child b { color: var(--hq-ok); }
 .capture-now-hint { margin: 8px 0 0; font: 700 16px/1.35 Tahoma, sans-serif; color: var(--hq-gold); }
 .capture-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.capture-window { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 10px 0 0; }
+.capture-window label { display: grid; gap: 3px; flex: 1 1 100px; font: 700 12px/1.2 Tahoma, sans-serif; color: var(--case-muted); }
+.capture-window input { width: 100%; min-height: 44px; box-sizing: border-box; padding: 4px 8px; border: 1px solid #ffffff55; border-radius: 8px; background: #fff; color: #10233a; font: 700 17px/1.2 Tahoma, sans-serif; }
+.capture-window > .btn { flex: 1 1 100%; min-height: 44px; }
 .capture-tabs > .btn { flex: 1 1 0; min-width: max-content; min-height: 46px; padding-inline: 8px; }
 .hq-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .hq-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 10px; border-radius: 99px; background: #ffffff1f; font: 700 14px/1.3 Tahoma, sans-serif; color: var(--case-ink); white-space: nowrap; }

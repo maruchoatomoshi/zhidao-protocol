@@ -41,6 +41,12 @@ class SwitchPayload(BaseModel):
     enabled: bool
 
 
+class WindowPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    start: str = Field(pattern=r"^\d\d:\d\d$")
+    end: str = Field(pattern=r"^\d\d:\d\d$")
+
+
 class DuelOfferPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     point: str | None = Field(default=None, min_length=1, max_length=40)
@@ -225,6 +231,13 @@ def register_capture(app, current_principal, csrf_principal):
             season_id = season_of(conn, principal.account_id)
             with immediate_transaction(conn):
                 return capture.new_war(conn, principal.account_id, season_id)
+
+    @app.post("/api/v4/capture/window")
+    def capture_window(payload: WindowPayload, principal=Depends(csrf_principal)):
+        with database() as conn:
+            season_id = season_of(conn, principal.account_id)
+            with immediate_transaction(conn):
+                return capture.set_window(conn, principal.account_id, season_id, payload.start, payload.end)
 
     @app.post("/api/v4/capture/switch")
     def capture_switch(payload: SwitchPayload, principal=Depends(csrf_principal)):

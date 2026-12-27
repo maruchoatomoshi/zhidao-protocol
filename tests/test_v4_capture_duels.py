@@ -37,6 +37,9 @@ class DuelTests(unittest.TestCase):
     """
 
     def setUp(self):
+        schedule = mock.patch.dict(capture.config(), {"windows": [["10:00", "12:00"], ["15:00", "18:00"]]})
+        schedule.start()                     # сценарии ниже расписаны по часам этих двух окон
+        self.addCleanup(schedule.stop)
         self.temp_dir = tempfile.TemporaryDirectory()
         self.db_path = Path(self.temp_dir.name) / "zhidao.db"
         self.bootstrap = bootstrap_system_admin(self.db_path, username="architect", password=ADMIN_PASSWORD,

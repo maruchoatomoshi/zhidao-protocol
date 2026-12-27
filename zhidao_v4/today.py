@@ -92,7 +92,7 @@ def snapshot(conn, actor: int, season_id: int) -> dict:
         items.append({"key": "agent", "state": "running", "has_mission": bool(link) and agent.in_hours(season, now)})
 
     if capture.enabled(conn, season_id):
-        window = capture.window_state(season, now)
+        window = capture.window_state(conn, season, now)
         items.append({"key": "capture", "state": "open" if window["open"] else "waiting",
                       "until": window.get("closes_at") if window["open"] else window.get("opens_at")})
 
