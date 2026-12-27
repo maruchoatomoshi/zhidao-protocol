@@ -1336,19 +1336,15 @@ async function initCampusMap() {
   const status = document.querySelector("#campusStatus");
   const locate = document.querySelector("#campusLocate");
   if (locate && status) {
-    locate.addEventListener("click", () => startLocating(ui, status));
+    locate.addEventListener("click", () => {
+      status.parentElement?.classList.add("is-active");
+      startLocating(ui, status);
+    });
   }
   const zoomBy = (factor) => { campusState.view.scale = clampScale(campusState.view.scale * factor); applyView(ui); };
   document.querySelector("#campusZoomIn")?.addEventListener("click", () => zoomBy(1.4));
   document.querySelector("#campusZoomOut")?.addEventListener("click", () => zoomBy(1 / 1.4));
   document.querySelector("#campusInfoClose")?.addEventListener("click", () => deselectFeature(ui));
-  const gameToggle = document.querySelector("#mapGameToggle");
-  const gameWrap = document.querySelector("#mapGame");
-  gameToggle?.addEventListener("click", () => {
-    const open = gameWrap.classList.toggle("is-open");
-    gameToggle.setAttribute("aria-expanded", String(open));
-  });
-
   /* Новая клетка открывается редко, поэтому карта пересобирается целиком:
      области, туман, маршруты и легенда считаются из одних и тех же данных, и
      обновлять их по кусочкам значило бы завести второй путь вычисления. */
@@ -1375,10 +1371,19 @@ async function initCampusMap() {
     // сама, а остальная строка — про происхождение данных.
     const opened = campusState.openedCells
       ? `открыто участков: ${campusState.openedCells} · ` : "";
-    note.textContent = `${opened}${count} объектов · ${missing} не найдено · ` +
-      "светлый сектор — подготовленная часть данных, не административная граница · " +
-      "основа © участники OpenStreetMap, ODbL · приблизительные объекты отмечены «?» · " +
-      "ничего не сверено на местности";
+    // Источник карты виден всегда (требование лицензии), остальное — на обычной карте.
+    const part = (className, text) => {
+      const span = document.createElement("span");
+      span.className = className;
+      span.textContent = text;
+      return span;
+    };
+    note.replaceChildren(
+      part("map-source-detail", `${opened}${count} объектов · ${missing} не найдено · ` +
+        "светлый сектор — подготовленная часть данных, не административная граница · "),
+      part("map-source-credit", "основа © участники OpenStreetMap, ODbL"),
+      part("map-source-detail", " · приблизительные объекты отмечены «?» · ничего не сверено на местности"),
+    );
   }
 }
 

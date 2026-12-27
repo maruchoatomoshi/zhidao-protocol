@@ -172,7 +172,7 @@
     else if (data && data.duels_left === 0) reason = "Дуэли на сегодня закончились";
     const bonus = data && data.bonus ? data.bonus : 3;
     parts.push(node("p", "capture-meta",
-      `Бросьте вызов бойцу другой фракции: победа даёт вашей фракции ${bonus} очка. А дуэль за точку решает, чей флаг над ней`));
+      `Вызовите бойца другого Дома: победа даёт вашему Дому ${bonus} очка. А дуэль за точку решает, чей флаг над ней`));
     if (data && data.duels_left != null) parts.push(node("p", "capture-meta", `Сегодня осталось дуэлей: ${data.duels_left}`));
     if (reason) {
       parts.push(node("p", "capture-meta", reason));
@@ -204,7 +204,7 @@
   function drawOffer(offer) {
     const parts = [node("span", "capture-label", "⚔ Ваш вызов")];
     parts.push(node("b", "capture-duel-code", `${offer.code.slice(0, 3)} ${offer.code.slice(3)}`));
-    const line = node("p", "capture-meta", "Назовите код сопернику из другой фракции — он сгорит через ");
+    const line = node("p", "capture-meta", "Назовите код сопернику из другого Дома — он сгорит через ");
     line.append(countdown(offerDeadline));
     parts.push(line);
     if (offer.point) {
@@ -333,6 +333,7 @@
     else if (duel && !dismissed.has(duel.id)) parts = drawResult(duel);
     else if (offer) parts = drawOffer(offer);
     else parts = drawIdle();
+    window.dispatchEvent(new CustomEvent("zhidao:duel-state", { detail: Boolean(offer || (duel && (duel.status === "active" || !dismissed.has(duel.id)))) }));
     const focused = document.activeElement && box.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
     box.replaceChildren(...parts, node("p", "case-message capture-duel-note", note));
     box.hidden = false;

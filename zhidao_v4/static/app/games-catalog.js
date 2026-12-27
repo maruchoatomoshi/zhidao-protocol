@@ -33,7 +33,7 @@
     { key: "royale", title: "Протокол 60", zh: "大逃杀", cover: "cover-royale", note: "вся смена · ведёт вожатый" },
     { key: "agent", title: "Тайный агент", zh: "特工", cover: "cover-agent", note: "весь день · тайная цель" },
     { key: "sabotage", title: "Саботаж", zh: "破坏", cover: "cover-sabotage", note: "кампус · 30 минут · запускает вожатый" },
-    { key: "capture", title: "Захват кампуса", zh: "占领", cover: "cover-capture", note: "фракции · нужен GPS" },
+    { key: "capture", title: "Захват кампуса", zh: "占领", cover: "cover-capture", note: "Дома · нужен GPS" },
     { key: "table", title: "Игры за столом", zh: "游戏", cover: "cover-spy", note: "Шпион, Шифровальщики, Сбой системы, Контрабанда" },
   ];
   const GROUPS = [

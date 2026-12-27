@@ -415,7 +415,7 @@ def join(conn, actor: int, season_id: int, code: str) -> dict:
         authorize(conn, host, season_id, write=True)
         host_faction = capture.assign_faction(conn, season_id, host)
         if host_faction == faction:
-            raise CaseError("Вы из одной фракции. Дуэль — только с соперником.", 409)
+            raise CaseError("Вы из одного Дома. Дуэль — только с соперником.", 409)
         purge(conn, now)
         if _active_row(conn, host) or _active_row(conn, actor):
             raise CaseError("Кто-то из вас уже в дуэли.", 409)

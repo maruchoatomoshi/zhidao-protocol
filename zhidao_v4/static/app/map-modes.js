@@ -12,7 +12,7 @@
   const SCREEN = "campus-map";
   const TEXT = {
     map: { title: "Карта кампуса", sub: "положение не сверено на местности" },
-    capture: { title: "Захват кампуса", sub: "抢占 · три фракции за настоящие точки" },
+    capture: { title: "Захват кампуса", sub: "抢占 · три Дома за настоящие точки" },
     staff: { title: "Карта вожатых", sub: "только для персонала · еда, интересные места, магазины" },
   };
   let mode = "map";
@@ -38,9 +38,6 @@
         sub.textContent = TEXT[mode].sub;
       }
     }
-    // В Захвате табло сразу раскрыто: это главное, зачем человек пришёл.
-    document.getElementById("mapGame")?.classList.toggle("is-open", mode === "capture");
-    document.getElementById("mapGameToggle")?.setAttribute("aria-expanded", String(mode === "capture"));
     if (announced !== mode) {
       announced = mode;
       window.dispatchEvent(new CustomEvent("zhidao:map-mode", { detail: mode }));

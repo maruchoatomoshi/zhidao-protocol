@@ -7,8 +7,9 @@
 
    Захват берётся из preview-сервера (живая война). Проверяется: карта
    начинается выше 340 px; «назад», «?», «Где я», «+/−», «Метка» и закрытие
-   карточки не ниже 44 px; «Где я» и «+/−» лежат на карте; Захват свёрнут в
-   одну строку со счётом и раскрывается; тап по объекту наезжает на него и открывает карточку
+   карточки не ниже 44 px; «Где я» и «+/−» лежат на карте; на обычной карте
+   Захвата нет, а в Захвате карта видна сразу и разделы открываются по
+   кнопке; тап по объекту наезжает на него и открывает карточку
    поверх карты, тап по пустому месту её закрывает; «+» меняет масштаб;
    подпись библиотеки без «?»; нет горизонтальной прокрутки, ошибок страницы
    и CSP (светлая, тёмная; 390 и 320 px). Кадры — в outdir (по умолчанию
@@ -47,7 +48,7 @@ const check = (ok, what, extra) => { if (!ok) failures.push(extra === undefined 
     const box = async (sel) => page.evaluate((s) => { const n = document.querySelector(s); if (!n || !n.offsetParent) return null; const r = n.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, sel);
     const mapBox = await box(".campus-map");
     check(mapBox && mapBox.y < 340, `${tag}: карта начинается выше 340 px (под шапкой приложения)`, mapBox);
-    for (const sel of ['[data-screen="campus-map"] .map-back', '[data-screen="campus-map"] .map-help', "#campusLocate", "#campusZoomIn", "#campusZoomOut", "#campusBeaconScan", "#mapGameToggle"]) {
+    for (const sel of ['[data-screen="campus-map"] .map-back', '[data-screen="campus-map"] .map-help', "#campusLocate", "#campusZoomIn", "#campusZoomOut", "#campusBeaconScan"]) {
       const b = await box(sel);
       check(b && b.h >= 44 - 0.5 && b.w >= 44 - 0.5, `${tag}: ${sel} не меньше 44 px`, b);
     }
@@ -56,16 +57,26 @@ const check = (ok, what, extra) => { if (!ok) failures.push(extra === undefined 
       check(b && mapBox && b.x >= mapBox.x && b.y >= mapBox.y && b.x + b.w <= mapBox.x + mapBox.w + 1 && b.y + b.h <= mapBox.y + mapBox.h + 1, `${tag}: ${sel} лежит на карте`);
     }
     const g = await page.evaluate(() => ({
-      shown: !document.getElementById("mapGame").hidden, score: document.getElementById("mapGameScore").textContent,
-      bodyH: document.getElementById("mapGameBody").getBoundingClientRect().height, expanded: document.getElementById("mapGameToggle").getAttribute("aria-expanded"),
+      capture: ["mapGame", "captureNow"].filter((id) => document.getElementById(id).offsetParent),
       lib: [...document.querySelectorAll(".campus-label-group")].map((n) => n.textContent),
     }));
-    check(g.shown && /Лазурные \d+/.test(g.score) && g.bodyH < 2 && g.expanded === "false", `${tag}: Захват свёрнут со счётом`, g);
+    check(g.capture.length === 0, `${tag}: на обычной карте нет Захвата`, g.capture);
     check(g.lib.some((t) => /Библиотека/.test(t)) && !g.lib.some((t) => /Библиотека\s*\?/.test(t)), `${tag}: библиотека без «?»`, g.lib);
-    await page.click("#mapGameToggle");
+    await page.evaluate(() => window.ZhidaoMapMode.set("capture"));
     await page.waitForTimeout(700);
-    check(await page.evaluate(() => document.getElementById("mapGameBody").getBoundingClientRect().height) > 40, `${tag}: Захват раскрывается`);
-    await page.click("#mapGameToggle");
+    const hint = await box("#captureNow");
+    const captureMap = await box(".campus-map");
+    check(hint && captureMap && hint.y < captureMap.y && captureMap.y < 520, `${tag}: в Захвате подсказка над картой, карта на первом экране`, { hint, captureMap });
+    check(await box("#captureHud") === null, `${tag}: счёт и копилка закрыты, пока не нажали кнопку`);
+    const tabButton = await box('.capture-tab[data-tab="score"]');
+    check(tabButton && tabButton.h >= 44 - 0.5, `${tag}: кнопка «Счёт» не меньше 44 px`, tabButton);
+    await page.click('.capture-tab[data-tab="score"]');
+    await page.waitForTimeout(300);
+    check((await box("#captureHud"))?.h > 40, `${tag}: «Счёт» открывается`);
+    check(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${tag}: в Захвате нет горизонтальной прокрутки`);
+    await page.screenshot({ path: path.join(OUT, `capture-${theme}-${width}.png`), fullPage: true });
+    await page.click('.capture-tab[data-tab="score"]');
+    await page.evaluate(() => { window.ZhidaoMapMode.set("map"); window.scrollTo(0, 0); });
     await page.waitForTimeout(600);
     // тап по объекту → карточка поверх карты
     const target = await page.evaluate(() => {

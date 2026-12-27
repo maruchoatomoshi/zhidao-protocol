@@ -5,7 +5,7 @@
    стилей Захвата и бьёт capture.css, capture-sheet.css и design-system-bridge.css. */
 
 /* --- палитра ------------------------------------------------------------------------- */
-.map-game.is-hq, .glass-card.capture-hud, .glass-card.capture-card, .glass-card.capture-duel,
+.capture-now, .capture-tabs, .glass-card.capture-hud, .glass-card.capture-card, .glass-card.capture-duel,
 html[data-design][data-theme] .glass-card.glass-card.capture-card.capture-card {
   --hq-bg: #231f6e; --hq-bg2: #ffffff1c; --hq-deep: #16134a; --hq-line: #5a52c8; --hq-gold: #ffc23a; --hq-ok: #7fe3a0;
   --case-ink: #ffffff; --case-muted: #b9b6f2;
@@ -26,7 +26,7 @@ html[data-design][data-theme] .glass-card.glass-card.capture-card.capture-card {
 /* --- панели ----------------------------------------------------------------------------- */
 html[data-design] .glass-card.capture-hud, html[data-design] .glass-card.capture-duel, .glass-card.capture-hud, .glass-card.capture-duel,
 html[data-design] .glass-card.capture-card.capture-card, .glass-card.capture-card.capture-card,
-.map-game.is-hq {
+.capture-now {
   background: linear-gradient(160deg, #2b2680, #1c1a5c); color: var(--case-ink); border: 1px solid var(--hq-line); border-radius: 14px; clip-path: none;
   box-shadow: 0 8px 20px #0007, inset 0 1px 0 #ffffff30;
 }
@@ -36,18 +36,19 @@ html[data-design] .glass-card.capture-card.capture-card, .glass-card.capture-car
 .capture-hud .capture-meta.is-open, .capture-duel .capture-meta.is-open { color: var(--hq-ok); }
 .capture-hud .case-message, .capture-card .case-message { color: var(--hq-gold); }
 
-/* --- свёрнутая строка над картой --------------------------------------------------------- */
-.map-game.is-hq .map-game-toggle { padding: 10px 12px; }
-.map-game.is-hq .map-game-text { gap: 8px; }
-.map-game.is-hq #mapGameTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 800 18px/1.2 "Trebuchet MS", Tahoma, sans-serif; letter-spacing: 0; text-transform: none; color: var(--case-ink); }
-.hq-name { margin-right: auto; }
+/* --- над картой: кто вы и что делать; под картой: кнопки разделов ------------------------- */
+.capture-now { margin: 10px 0 0; padding: 10px 12px; }
+.capture-now[hidden] { display: none; }
+.capture-now-who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 800 18px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
+.capture-now-who > b { margin-right: auto; }
+.capture-now.is-open .hq-chip:last-child b { color: var(--hq-ok); }
+.capture-now-hint { margin: 8px 0 0; font: 700 16px/1.35 Tahoma, sans-serif; color: var(--hq-gold); }
+.capture-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.capture-tabs > .btn { flex: 1 1 0; min-width: max-content; min-height: 46px; padding-inline: 8px; }
 .hq-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .hq-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 10px; border-radius: 99px; background: #ffffff1f; font: 700 14px/1.3 Tahoma, sans-serif; color: var(--case-ink); white-space: nowrap; }
 .hq-chip small { font: 400 12px/1.3 Tahoma, sans-serif; color: var(--case-muted); }
-#mapGameTitle.is-open .hq-chip:last-child b { color: var(--hq-ok); }
-.map-game.is-hq .map-game-chev { color: var(--hq-gold); align-self: start; margin-top: 4px; }
-.map-game.is-hq .map-game-body > div { padding: 0 8px; }
-.map-game.is-hq .map-game-text :is(.hq-chip) b { font: 800 14px/1.2 Tahoma, sans-serif; letter-spacing: 0; text-transform: none; color: inherit; }
+.hq-chip b { font: 800 14px/1.2 Tahoma, sans-serif; }
 
 /* цепочка провинций: шестиугольник на точку */
 .hq-chain { display: flex; gap: 3px; margin-top: 2px; }
@@ -56,14 +57,7 @@ html[data-design] .glass-card.capture-card.capture-card, .glass-card.capture-car
 .hq-hex.is-mine::after { content: ""; position: absolute; inset: 7px; background: #fff; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .capture-hud > .hq-chain { margin: 2px 0 4px; }
 
-/* --- эпоха, часы, лента ресурсов --------------------------------------------------------- */
-.hq-era { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.hq-era-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.hq-era-who b { display: block; font: 800 19px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
-.hq-era-who small { font: 12px/1.3 Tahoma, sans-serif; color: var(--case-muted); letter-spacing: .06em; }
-.hq-clock { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; background: #ffffff1c; font: 13px/1.3 Tahoma, sans-serif; white-space: nowrap; }
-.hq-dot { width: 8px; height: 8px; border-radius: 50%; background: #8a8ac0; }
-.hq-clock.is-open .hq-dot { background: var(--hq-ok); box-shadow: 0 0 6px var(--hq-ok); }
+/* --- лента ресурсов --------------------------------------------------------- */
 .hq-res { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .hq-res > div { display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border-radius: 10px; background: #0003; box-shadow: inset 0 0 0 1px #ffffff1c; min-width: 0; }
 .hq-ic { font-size: 14px; line-height: 1; color: var(--hq-gold); }
@@ -146,7 +140,7 @@ html[data-design] .glass-card.capture-card .capture-title, .glass-card.capture-c
 .capture-card .capture-question .capture-hanzi { color: #1d1850; }
 .capture-card .capture-question .capture-pinyin, .capture-card .capture-question .capture-meta { color: #4a4590; }
 
-@media (max-width: 360px) { .hq-res small { font-size: 11px; } .hq-clock { font-size: 12px; } .hq-pt { font-size: 24px; } }
+@media (max-width: 360px) { .hq-res small { font-size: 11px; } .hq-pt { font-size: 24px; } }
 
 /* --- карта: территории и знаки точек -------------------------------------------------------
    Территория — штриховка цвета фракции (<pattern> capture-hatch-* строит capture.js) и
@@ -237,7 +231,6 @@ html[data-design] .capture-duel .capture-meta.is-open { color: #8fd9a8; }
   .capture-duel .duel-caption { display: none; }
   .capture-duel .duel-tracks { grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr); }
 }
-#mapGameScore .hq-chain { flex: 1 1 100%; min-width: 0; }
 html[data-design] :is(.capture-hud, .capture-card) .capture-meta { color: #c9c6f7; }
 html[data-design] .capture-hud .capture-meta.is-open { color: var(--hq-ok); }
 

@@ -2,6 +2,7 @@
 
 /* Карта: никаких зон, ромбов, табло, карточки точки и донесений Захвата. */
 [data-screen="campus-map"]:not([data-map-mode="capture"]) .map-game,
+[data-screen="campus-map"]:not([data-map-mode="capture"]) .capture-now,
 [data-screen="campus-map"]:not([data-map-mode="capture"]) .capture-card,
 [data-screen="campus-map"]:not([data-map-mode="capture"]) .capture-dispatch,
 [data-screen="campus-map"]:not([data-map-mode="capture"]) .campus-canvas svg [class*="capture"] { display: none !important; }
@@ -19,6 +20,15 @@
 [data-screen="campus-map"][data-map-mode="capture"] .place-card,
 [data-screen="campus-map"][data-map-mode="capture"] .place-composer,
 [data-screen="campus-map"][data-map-mode="capture"] .campus-canvas svg .campus-places { display: none !important; }
+
+/* Захват: под картой открыт только выбранный раздел. */
+[data-screen="campus-map"][data-map-mode="capture"]:not([data-capture-tab="duels"]) #captureDuel,
+[data-screen="campus-map"][data-map-mode="capture"]:not([data-capture-tab="staff"]) .beacon-panel { display: none !important; }
+
+/* Захват: служебные подписи карты детям не нужны; источник карты остаётся. */
+[data-screen="campus-map"][data-map-mode="capture"] .campus-unexplored-label,
+[data-screen="campus-map"][data-map-mode="capture"] .map-source-detail,
+[data-screen="campus-map"][data-map-mode="capture"] .campus-status-line:not(.is-active) { display: none !important; }
 
 /* Карта вожатых: выпуск QR-меток остаётся на обычной карте, здесь — места и предложения. */
 [data-screen="campus-map"][data-map-mode="staff"] .beacon-panel { display: none !important; }

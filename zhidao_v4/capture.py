@@ -682,7 +682,7 @@ def challenge(conn, actor: int, season_id: int, code: str, *, lon: float, lat: f
     beacons.check(conn, season_id, actor, code, row, beacon=beacon, lon=lon, lat=lat, accuracy_m=accuracy_m)
     action = action_for(row, faction)
     if action is None:
-        raise CaseError("Точка вашей фракции уже укреплена до предела.", 409)
+        raise CaseError("Точка вашего Дома уже укреплена до предела.", 409)
     shield = _effect(active_effects(conn, season_id, now), "shield", faction=row["owner"], target=code)
     if action == "attack" and shield:
         raise CaseError(f"Точка под щитом до {clock_text(season, rooms.parse(shield['until']))}.", 409)
@@ -745,7 +745,7 @@ def contribute(conn, actor: int, season_id: int, *, ability: str, target: str | 
         if row is None:
             raise CaseError("Точка ещё не подтверждена вожатым.", 404)
         if kind == "own" and row["owner"] != faction:
-            raise CaseError("Эту способность ставят только на точки своей фракции.", 409)
+            raise CaseError("Эту способность ставят только на точки своего Дома.", 409)
         target_code = target
     live = _effect(active_effects(conn, season_id, now), ability, faction=faction, target=target_code)
     if live:

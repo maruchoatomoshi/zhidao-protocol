@@ -21,7 +21,7 @@ class CampusMapPassTests(unittest.TestCase):
         html = read("index.html")
         for hook in ("campusCanvas", "campusLocate", "campusStatus", "campusMarkOpen", "campusBeaconScan", "captureHud", "captureDuel", "beaconPanel",
                      "campusInfo", "campusRouteBtn", "campusLegend", "campusSourceNote", "campusMarkCard", "campusMarkComposer", "storyPlaceCard", "capturePointCard",
-                     "mapGame", "mapGameToggle", "campusZoomIn", "campusZoomOut", "campusInfoClose"):
+                     "mapGame", "captureNow", "captureTabs", "campusZoomIn", "campusZoomOut", "campusInfoClose"):
             self.assertEqual(html.count(f'id="{hook}"'), 1, hook)
 
     def test_locate_zoom_and_point_card_live_on_the_map(self):

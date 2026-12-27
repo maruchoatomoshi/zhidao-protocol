@@ -63,19 +63,19 @@
   <link rel="stylesheet" href="./more-hub.css?v=9973099fe8">
   <link rel="stylesheet" href="./today-home.css?v=2c5adceadd">
   <link rel="stylesheet" href="./events-archive.css?v=7bb0e3fd5f">
-  <link rel="stylesheet" href="./campus-map-pass.css?v=bbd1a0d9d7">
+  <link rel="stylesheet" href="./campus-map-pass.css?v=0f8cbca1ce">
   <link rel="stylesheet" href="./collection-pass.css?v=be21f00828">
   <link rel="stylesheet" href="./cases-pass.css?v=4921328f4b">
   <link rel="stylesheet" href="./common-pass.css?v=8ea3492020">
   <link rel="stylesheet" href="./game-door.css?v=54f7d3c349">
   <link rel="stylesheet" href="./tutorial.css?v=20d4a4db46">
   <link rel="stylesheet" href="./coach-marks.css?v=6352bd9ed1">
-  <link rel="stylesheet" href="./capture-hq.css?v=a88ddb4e5e">
+  <link rel="stylesheet" href="./capture-hq.css?v=c148a2a8fb">
   <link rel="stylesheet" href="./capture-intro.css?v=bc764c8a6e">
   <link rel="stylesheet" href="./home-finale.css?v=efeb37170c">
   <link rel="stylesheet" href="./home-campaign.css?v=b6b7ae5c3f">
   <link rel="stylesheet" href="./places.css?v=a17686560e">
-  <link rel="stylesheet" href="./map-modes.css?v=f1b91a708e">
+  <link rel="stylesheet" href="./map-modes.css?v=48650e32ce">
   <link rel="stylesheet" href="./availability.css?v=b7953f24ea">
   <link rel="stylesheet" href="./motion-kit.css?v=2d3acaecd7">
   </head>
@@ -449,17 +449,8 @@
           <button type="button" class="btn btn-secondary screen-guide map-help guide-btn" data-game-guide="map" aria-label="Как играть?"><span class="guide-q" aria-hidden="true">?</span></button>
         </div>
 
-        <!-- Захват и Дуэли свёрнуты в одну строку со счётом; панели рисуют capture.js и capture-duel.js. -->
-        <section class="map-game" id="mapGame" hidden>
-          <button type="button" class="map-game-toggle" id="mapGameToggle" aria-expanded="false" aria-controls="mapGameBody">
-            <span class="map-game-text"><b id="mapGameTitle">Захват кампуса</b><span id="mapGameScore"></span></span><span class="map-game-chev" aria-hidden="true">⌄</span>
-          </button>
-          <div class="map-game-body" id="mapGameBody"><div>
-            <section class="glass-card capture-hud" id="captureHud" aria-label="Захват кампуса" aria-live="polite" hidden></section>
-            <section class="glass-card capture-duel" id="captureDuel" aria-label="Дуэли" aria-live="polite" hidden></section>
-          </div></div>
-        </section>
-        <section class="glass-card beacon-panel" id="beaconPanel" aria-label="Метки на кампусе" aria-live="polite" hidden></section>
+        <!-- Захват: над картой — только кто вы и что делать. Всё остальное под картой. -->
+        <section class="capture-now" id="captureNow" aria-label="Что делать" aria-live="polite" hidden></section>
 
         <article class="campus-map" aria-label="Векторная карта кампуса">
           <div id="campusCanvas" class="campus-canvas"></div>
@@ -482,6 +473,14 @@
         </article>
 
         <p class="campus-status-line"><i aria-hidden="true"></i><span id="campusStatus" class="campus-status">GPS не запрошен</span></p>
+        <!-- Счёт, дуэли, копилка и панель вожатого открываются по кнопке; рисуют capture.js и capture-duel.js. -->
+        <section class="map-game" id="mapGame" hidden>
+          <div class="capture-tabs" id="captureTabs" role="group" aria-label="Разделы захвата"></div>
+          <section class="glass-card capture-hud" id="captureHud" aria-label="Захват кампуса" aria-live="polite" hidden></section>
+          <section class="glass-card capture-duel" id="captureDuel" aria-label="Дуэли" aria-live="polite" hidden></section>
+        </section>
+        <section class="glass-card beacon-panel" id="beaconPanel" aria-label="Метки на кампусе" aria-live="polite" hidden></section>
+
         <div class="campus-toolbar">
           <button id="campusBeaconScan" class="btn btn-secondary campus-beacon-scan" type="button"><span aria-hidden="true">&#x1F4F7;</span> Метка (QR)</button>
           <button id="campusMarkOpen" class="btn btn-secondary campus-mark-open" type="button" hidden>✦ Оставить метку</button>
@@ -1078,7 +1077,7 @@
             <button type="button" class="btn btn-primary ci-go" data-open-screen="campus-map" data-map-mode="capture">Открыть Захват</button>
             <button type="button" class="btn btn-secondary ci-train" data-capture-train>Потренироваться (учебная схема)</button>
           </div>
-          <div class="case-statusbar"><span>ФРАКЦИЯ ВЫДАЁТСЯ АВТОМАТИЧЕСКИ</span></div>
+          <div class="case-statusbar"><span>ДОМ ВЫДАЁТСЯ АВТОМАТИЧЕСКИ</span></div>
         </article>
 
         <article class="case-window" id="gameIntro" data-catalog="table">
@@ -1331,7 +1330,7 @@
     <div class="virus-popup-body"><span class="virus-popup-icon" aria-hidden="true">!</span><p id="virusPopupText"></p></div>
     <div class="virus-popup-actions"><button type="button" class="btn btn-primary" id="virusPopupCure">Лечиться</button><button type="button" class="btn btn-secondary" id="virusPopupOk">ОК</button></div>
   </div>
-  <script src="./campus-map.js?v=a6f471fd95" defer></script>
+  <script src="./campus-map.js?v=fbf427e8c7" defer></script>
   <script src="./campus-model.js?v=259a545c56" defer></script>
   <dialog id="caseResultDialog" class="case-dialog" aria-labelledby="caseResultTitle">
     <div class="case-titlebar"><span>Сигнал получен</span><button type="button" data-case-close aria-label="Закрыть результат">×</button></div>
@@ -1345,7 +1344,7 @@
   <script src="./case-play.js?v=6bbe3ceadc" defer></script>
   <script src="./implants.js?v=72b5aed98e" defer></script>
   <script src="./admin.js?v=34d15369d8" defer></script>
-  <script src="./games.js?v=41546d6902" defer></script>
+  <script src="./games.js?v=72799b8799" defer></script>
   <script src="./coach-marks.js?v=66d0aab7fa" defer></script>
   <script src="./tutorial.js?v=5696d73892" defer></script>
   <script src="./spy-stage.js?v=fd193c43d4" defer></script>
@@ -1384,19 +1383,19 @@
   <script src="./royale-studio.js?v=c7136f1679" defer></script>
   <script src="./royale.js?v=ba1dd7ae28" defer></script>
   <script src="./beacon.js?v=38599f0e61" defer></script>
-  <script src="./capture-events.js?v=20e8569df7" defer></script>
-  <script src="./capture-duel.js?v=6e1c97855e" defer></script>
-  <script src="./map-modes.js?v=4ca99e33dc" defer></script>
+  <script src="./capture-events.js?v=cb0a0131dd" defer></script>
+  <script src="./capture-duel.js?v=1b928b68b8" defer></script>
+  <script src="./map-modes.js?v=a7f42be46c" defer></script>
   <script src="./places.js?v=9b01d8af93" defer></script>
-  <script src="./capture.js?v=2e675a9cc3" defer></script>
-  <script src="./capture-training.js?v=ed53333cad" defer></script>
+  <script src="./capture.js?v=f5efd86735" defer></script>
+  <script src="./capture-training.js?v=7b12bc0e1f" defer></script>
   <script src="./capture-intro.js?v=723248df44" defer></script>
   <script src="./beacon-admin.js?v=50407a36ed" defer></script>
   <script src="./market.js?v=f1ea245661" defer></script>
   <script src="./sabotage.js?v=211276f546" defer></script>
   <script src="./agent.js?v=1708334a82" defer></script>
   <script src="./game-shell.js?v=9cf72e3609" defer></script>
-  <script src="./games-catalog.js?v=27dc93ee11" defer></script>
+  <script src="./games-catalog.js?v=5135353752" defer></script>
   <script src="./home-now.js?v=36e2d2b1bb" defer></script>
   <script src="./home-finale.js?v=487a6fce04" defer></script>
   <script src="./home-campaign.js?v=fa10f54b3f" defer></script>

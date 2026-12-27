@@ -50,6 +50,9 @@
   let ticker = null;
   let refreshVersion = 0;
   let fix = null;              // последняя известная позиция человека (только если GPS уже разрешён)
+  let tab = null;              // что открыто под картой: score | duels | pool | staff
+  let staffShown = false;      // вожатому панель открывается сама один раз
+  let duelBusy = false;        // идёт вызов или дуэль — она должна быть на виду
   let feed = [];               // «только что на карте»: без имён, только фракции и точки
   const dispatches = [];       // донесения, которые ещё не показаны
   let dispatchTimer = null;
@@ -660,7 +663,7 @@
       if (last && last.winners.includes(mine.code)) {
         const rew = node("div", "wr-reward");
         const text = node("div");
-        text.append(node("b", null, "Рамка «Кубок фракции»"), node("small", null, "выдана всем участникам победившего Дома — она уже в «Коллекции»"));
+        text.append(node("b", null, "Рамка «Кубок Дома»"), node("small", null, "выдана всем участникам победившего Дома — она уже в «Коллекции»"));
         rew.append(node("span", "wr-frame", "🏆"), text);
         box.append(rew);
       }
@@ -673,29 +676,47 @@
     return box;
   }
 
-  function drawHud() {
-    const hud = $("captureHud");
-    const wrap = $("mapGame");
-    if (!state || !state.season_id || (!state.you && !state.can_manage)) {
-      hud.hidden = true;
-      if (wrap) wrap.hidden = true;
-      return;
-    }
-    const parts = [];
-    const mine = state.you && faction(state.you.faction);
-    // Эпоха и часы: кто мы и сколько идёт окно захвата.
-    const era = node("div", "hq-era");
-    const who = node("div", "hq-era-who");
-    const names = node("div");
-    names.append(node("b", null, mine ? `${mine.ru} ${mine.zh}` : "Штаб"), node("small", null, `Война №${state.war.number} · 占领`));
-    who.append(flag(mine, " is-big"), names);
-    const open = state.enabled && state.window.open && !state.war.finished;
-    const clockChip = node("span", `hq-clock${open ? " is-open" : ""}`);
-    clockChip.append(node("i", "hq-dot"), node("span", null, state.war.finished ? "война окончена" : !state.enabled ? "выключен" : open ? `до ${clock(state.window.closes_at)} · ${windowShort().replace("ещё ", "")}` : state.window.opens_at ? `с ${clock(state.window.opens_at)}` : "закрыт"));
-    era.append(who, clockChip);
-    parts.push(era);
+  // Одна строка «что делать сейчас» над картой.
+  function hintText() {
+    const unconfirmed = state.points.filter((p) => !p.confirmed).length;
+    if (state.war.finished) return "Война окончена. Итоги — в разделе «Счёт».";
+    if (state.can_manage && unconfirmed) return `Не подтверждено точек: ${unconfirmed}. Встаньте у объекта, нажмите на его серый значок и подтвердите.`;
+    if (!state.enabled) return state.can_manage ? "Захват выключен. Включить — в разделе «Вожатому»." : "Захват пока выключен. Его включит вожатый.";
+    if (!state.window.open) return state.window.opens_at ? `Бои начнутся в ${clock(state.window.opens_at)}. Пока можно копить ★.` : "Бои на сегодня закончены.";
+    if (!state.points.some((p) => p.confirmed)) return "Точки ещё не открыты. Вожатый подтверждает их на месте.";
+    return "Подойдите к точке и нажмите на неё.";
+  }
 
-    // Лента ресурсов фракции, как верх экрана в стратегиях.
+  function drawNow(mine) {
+    const box = $("captureNow");
+    const who = node("div", "capture-now-who");
+    const chips = node("span", "hq-chips");
+    if (mine) chips.append(hqChip("Точки", `${mine.points}/${state.points.length}`));
+    chips.append(hqChip("Окно", windowShort()));
+    who.append(flag(mine), node("b", null, mine ? mine.ru : "Штаб"), chips);
+    box.classList.toggle("is-open", Boolean(state.enabled && state.window.open && !state.war.finished));
+    box.replaceChildren(who, node("p", "capture-now-hint", hintText()));
+    box.hidden = false;
+  }
+
+  function drawTabs(tabs) {
+    const bar = $("captureTabs");
+    bar.replaceChildren(...tabs.map(([key, label]) => {
+      const b = button(`btn btn-secondary capture-tab${tab === key ? " is-on" : ""}`, label, () => setTab(tab === key ? null : key));
+      b.dataset.tab = key;
+      b.setAttribute("aria-pressed", String(tab === key));
+      return b;
+    }));
+  }
+
+  function setTab(next) {
+    tab = next;
+    drawHud();
+  }
+
+  // Счёт: мои цифры, таблица Домов, донесения и кубки.
+  function scoreParts(mine) {
+    const parts = [];
     if (mine) {
       const res = node("div", "hq-res");
       const cell = (icon, value, label) => {
@@ -723,27 +744,15 @@
       const fill = node("i");
       fill.style.width = `${Math.round((f.score / top) * 100)}%`;
       meter.append(fill);
-      mid.append(node("b", null, f.ru), node("small", null, `${f.points} ${f.points === 1 ? "точка" : "точки"} · сегодня +${f.today}`), meter);
+      mid.append(node("b", null, f.ru), node("small", null, `точек: ${f.points} · сегодня +${f.today}`), meter);
       row.append(flag(f), mid, node("span", "hq-pt", String(f.score)), node("span", "hq-rank", `#${index + 1}`));
       board.append(row);
     });
-    if (state.war.finished) parts.push(warResults(ranked, mine));
-    else parts.push(board);
-
     if (state.war.finished) {
-      const next = node("p", "capture-meta hq-next", state.can_manage ? "Новую войну начинает вожатый — кнопка ниже" : "Новую войну объявит вожатый");
-      parts.push(next);
+      parts.push(warResults(ranked, mine), node("p", "capture-meta hq-next", state.can_manage ? "Новую войну начинает вожатый — в разделе «Вожатому»" : "Новую войну объявит вожатый"));
     } else {
       const reward = state.daily_reward;
-      parts.push(node("p", "capture-meta", `Лидер дня: +${reward.stars}★ и +${reward.rep} REP каждому, кто сегодня участвовал`));
-      let status;
-      if (!state.enabled) status = "Захват выключен вожатым";
-      else if (state.window.open) {
-        const left = minutesLeft(state.window.closes_at);
-        status = `Бои идут до ${clock(state.window.closes_at)} · осталось ${left >= 60 ? `${Math.floor(left / 60)} ч ${left % 60} мин` : `${left} мин`}`;
-      }
-      else status = state.window.opens_at ? `Следующее окно боёв — в ${clock(state.window.opens_at)}` : "Окно боёв закрыто";
-      parts.push(node("p", `capture-meta${state.enabled && state.window.open ? " is-open" : ""}`, status));
+      parts.push(board, node("p", "capture-meta", `Лидер дня: +${reward.stars}★ и +${reward.rep} REP каждому, кто сегодня участвовал`));
     }
     if (feed.length) {
       const list = node("ul", "capture-feed");
@@ -759,58 +768,73 @@
     if (cups.length && !state.war.finished) {
       parts.push(node("p", "capture-meta", cups.map((w) => `🏆 №${w.number}: ${w.winners.map((c) => faction(c)?.ru || c).join(", ") || "ничья"}`).join(" · ")));
     }
+    return parts;
+  }
 
-    if (mine && !state.war.finished) {
-      const board2 = node("div", "hq-decisions");
-      const bar = node("div", "dc-bar");
-      bar.append(node("span", "dc-title", "Решения Дома"), flag(mine));
-      board2.append(bar);
-      const wal = node("div", "dc-wal");
-      const cellOf = (label, value) => {
-        const c = node("div");
-        c.append(node("small", null, label), node("b", null, `★ ${value}`));
-        return c;
-      };
-      wal.append(cellOf("у вас", state.stars == null ? "—" : state.stars), cellOf("Дом вложил сегодня", state.house ? state.house.stars_today : 0));
-      board2.append(wal);
-      state.effects.filter((e) => !(e.ability === "fog" && !e.target)).forEach((e) => board2.append(abilityBlock(e.ability, e.target)));
-      state.pools.filter((pl) => !state.effects.some((e) => e.ability === pl.ability && (e.target || null) === (pl.target || null)) && !(pl.ability === "fog" && !pl.target))
-        .forEach((pl) => board2.append(abilityBlock(pl.ability, pl.target)));
-      board2.append(abilityBlock("fog", null));
-      parts.push(board2);
-    }
+  // Копилка Дома: способности складчиной.
+  function poolParts(mine) {
+    const board = node("div", "hq-decisions");
+    const bar = node("div", "dc-bar");
+    bar.append(node("span", "dc-title", "Решения Дома"), flag(mine));
+    board.append(bar);
+    const wal = node("div", "dc-wal");
+    const cellOf = (label, value) => {
+      const c = node("div");
+      c.append(node("small", null, label), node("b", null, `★ ${value}`));
+      return c;
+    };
+    wal.append(cellOf("у вас", state.stars == null ? "—" : state.stars), cellOf("Дом вложил сегодня", state.house ? state.house.stars_today : 0));
+    board.append(wal);
+    state.effects.filter((e) => !(e.ability === "fog" && !e.target)).forEach((e) => board.append(abilityBlock(e.ability, e.target)));
+    state.pools.filter((pl) => !state.effects.some((e) => e.ability === pl.ability && (e.target || null) === (pl.target || null)) && !(pl.ability === "fog" && !pl.target))
+      .forEach((pl) => board.append(abilityBlock(pl.ability, pl.target)));
+    board.append(abilityBlock("fog", null));
+    return [board];
+  }
 
-    if (state.can_manage) {
-      const actions = node("div", "capture-actions");
-      if (state.war.finished) {
-        actions.append(staffButton("new", "Начать новую войну", "Точно начать заново?", () => staffAction("/api/v4/capture/new-war", "Новая война: карта ничья. Включите захват, когда будете готовы")));
-      } else {
-        actions.append(staffButton("switch", state.enabled ? "Выключить захват" : "Включить захват",
-          state.enabled ? "Точно выключить?" : "Точно включить?",
-          () => staffAction("/api/v4/capture/switch", state.enabled ? "Захват выключен, очки замерли" : "Захват включён", { enabled: !state.enabled })));
-        actions.append(staffButton("finish", "Подвести итоги", "Точно завершить войну?", () => staffAction("/api/v4/capture/finish", "Итоги подведены — победитель получил кубок")));
-      }
-      parts.push(actions);
-      const unconfirmed = state.points.filter((p) => !p.confirmed).length;
-      parts.push(node("p", "capture-meta", unconfirmed
-        ? `Не подтверждено точек: ${unconfirmed}. Нажмите на серый ромб у объекта и подтвердите, стоя рядом`
-        : "Все точки подтверждены"));
+  function staffParts() {
+    const actions = node("div", "capture-actions");
+    if (state.war.finished) {
+      actions.append(staffButton("new", "Начать новую войну", "Точно начать заново?", () => staffAction("/api/v4/capture/new-war", "Новая война: карта ничья. Включите захват, когда будете готовы")));
+    } else {
+      actions.append(staffButton("switch", state.enabled ? "Выключить захват" : "Включить захват",
+        state.enabled ? "Точно выключить?" : "Точно включить?",
+        () => staffAction("/api/v4/capture/switch", state.enabled ? "Захват выключен, очки замерли" : "Захват включён", { enabled: !state.enabled })));
+      actions.append(staffButton("finish", "Подвести итоги", "Точно завершить войну?", () => staffAction("/api/v4/capture/finish", "Итоги подведены — победитель получил кубок")));
     }
-    parts.push(node("p", "case-message capture-hud-note", hudNote));
+    const unconfirmed = state.points.filter((p) => !p.confirmed).length;
+    return [actions, node("p", "capture-meta", unconfirmed ? `Не подтверждено точек: ${unconfirmed}` : "Все точки подтверждены")];
+  }
+
+  function drawHud() {
+    const hud = $("captureHud");
+    const wrap = $("mapGame");
+    const screen = document.querySelector('[data-screen="campus-map"]');
+    if (!state || !state.season_id || (!state.you && !state.can_manage)) {
+      hud.hidden = true;
+      $("captureNow").hidden = true;
+      if (wrap) wrap.hidden = true;
+      return;
+    }
+    const mine = state.you && faction(state.you.faction);
+    if (state.can_manage && !staffShown && (!state.enabled || state.points.some((p) => !p.confirmed))) {
+      staffShown = true;
+      if (!tab) tab = "staff";
+    }
+    const tabs = [["score", "🏆 Счёт"]];
+    if (state.you) tabs.push(["duels", "⚔ Дуэли"]);
+    if (mine && !state.war.finished) tabs.push(["pool", "★ Копилка"]);
+    if (state.can_manage) tabs.push(["staff", "Вожатому"]);
+    if (tab && !tabs.some(([key]) => key === tab)) tab = null;
+
+    drawNow(mine);
+    drawTabs(tabs);
+    if (screen) screen.dataset.captureTab = tab || "";
+    const parts = tab === "score" ? scoreParts(mine) : tab === "pool" ? poolParts(mine) : tab === "staff" ? staffParts() : [];
+    if (hudNote) parts.push(node("p", "case-message capture-hud-note", hudNote));
     hud.replaceChildren(...parts);
-    hud.hidden = false;
-    // Свёрнутая строка над картой: название и счёт команд (панели лежат под ней).
-    if (wrap) {
-      wrap.hidden = false;
-      wrap.classList.add("is-hq");
-      const title = $("mapGameTitle");
-      const chips = node("span", "hq-chips");
-      if (mine) chips.append(hqChip("Точки", `${mine.points}/${state.points.length}`));
-      chips.append(hqChip("Окно", windowShort()));
-      title.replaceChildren(flag(mine), node("span", "hq-name", mine ? mine.ru : `Война №${state.war.number}`), chips);
-      title.classList.toggle("is-open", Boolean(state.enabled && state.window.open && !state.war.finished));
-      $("mapGameScore").replaceChildren(provChain());
-    }
+    hud.hidden = !parts.length;
+    wrap.hidden = false;
   }
 
   async function staffAction(path, success, body) {
@@ -950,7 +974,7 @@
         if (state.war.finished) reason = "Война окончена — ждём новую";
         else if (!state.enabled) reason = "Захват выключен вожатым";
         else if (!state.window.open) reason = state.window.opens_at ? `Следующее окно боёв — в ${clock(state.window.opens_at)}` : "Окно боёв закрыто";
-        else if (!p.action) reason = "Точка вашей фракции укреплена до предела";
+        else if (!p.action) reason = "Точка вашего Дома укреплена до предела";
         else if (p.action === "attack" && p.shield_until) reason = "Точка под щитом";
         else if (wait) {
           reason = node("p", "capture-meta", "Точка ждёт вас через ");
@@ -978,7 +1002,7 @@
         else if (p.owner) abilities.append(abilityBlock("scout", code));
         if (abilities.childElementCount) {
           const fold = node("details", "capture-fold");
-          fold.append(node("summary", null, "Решения фракции · складчина"), abilities);
+          fold.append(node("summary", null, "Решения Дома · складчина"), abilities);
           parts.push(fold);
         }
       }
@@ -1029,6 +1053,7 @@
       if (error.status === 429 || error.status === 409) refresh();
     } finally {
       busy = false;
+      drawHud();   // кнопки под картой рисовались, пока шёл запрос, — вернуть им жизнь
       showCard(p.code);
     }
   }
@@ -1054,6 +1079,7 @@
       noteText = error.message;
     } finally {
       busy = false;
+      drawHud();
       showCard(code);
     }
   }
@@ -1073,6 +1099,7 @@
       noteText = error.message;
     } finally {
       busy = false;
+      drawHud();
       showCard(p.code);
     }
   }
@@ -1129,7 +1156,7 @@
       const name = p.name_ru || "точка";
       const me = after.you && after.you.faction;
       let text, kind;
-      if (!p.owner) { text = `${prev ? prev.ru : "Фракция"} потеряли «${name}»`; kind = "lost"; }
+      if (!p.owner) { text = `${prev ? prev.ru : "Соперники"} потеряли «${name}»`; kind = "lost"; }
       else if (!was.owner) { text = `${now.ru} захватили «${name}»`; kind = "capture"; }
       else if (was.owner !== p.owner) { text = `${now.ru} перехватили «${name}»`; kind = "flip"; }
       else if (p.level > was.level) { text = `${now.ru} укрепили «${name}» до ${p.level}`; kind = "reinforce"; }
@@ -1224,6 +1251,20 @@
   });
   window.addEventListener("zhidao:capture-point", (event) => showCard(event.detail));
   window.addEventListener("zhidao:capture-refresh", () => refresh());
+  // Дуэль за точку: лист точки не должен закрывать код вызова под картой.
+  window.addEventListener("zhidao:duel-offer", () => {
+    selected = null;
+    question = null;
+    $("capturePointCard").hidden = true;
+    document.querySelector('[data-screen="campus-map"]')?.classList.remove("has-capture-sheet");
+    setTab("duels");
+    draw();
+  });
+  window.addEventListener("zhidao:duel-state", (event) => {
+    const active = Boolean(event.detail);
+    if (active && !duelBusy) setTab("duels");
+    duelBusy = active;
+  });
   window.addEventListener("zhidao:auth", (event) => {
     refreshVersion++;
     session = event.detail;
@@ -1232,6 +1273,9 @@
     question = null;
     armed = null;
     hudNote = "";
+    tab = null;
+    staffShown = false;
+    duelBusy = false;
     cooldownUntil.clear();
     poolKeys.clear();
     $("capturePointCard").hidden = true;
