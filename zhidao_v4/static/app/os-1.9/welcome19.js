@@ -105,9 +105,14 @@ window.Welcome19 = (() => {
       show();
     });
     foot.append(skip, forward);
-    box.append(head, text, choices, foot);
+    const notices = node("button", "w19-btn");
+    notices.type = "button";
+    notices.hidden = true;
+    notices.dataset.tripNotices = "";
+    box.append(head, notices, text, choices, foot);
     dialog.className = "novel";
     dialog.replaceChildren(stage, box);
+    window.syncTripInbox?.();
 
     function finish() {
       clearInterval(typing);

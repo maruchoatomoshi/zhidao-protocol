@@ -165,10 +165,11 @@
         api(scope()+"passwords").catch(()=>({people:[]}))]);
       if(id!==generation)return;
       data=d;
-      bulletin.hidden=d.status!=="active";
+      bulletin.hidden=!["draft","active"].includes(d.status);
       logins=new Map(access.people.map(p=>[p.account_id,p]));
       draw();
-      put("notice",data.status==="active"?"":"Только просмотр. Награды доступны в активном сезоне.");
+      put("notice",d.status==="draft"?"До старта объявления получат только уже добавленные участники. Сезон останется закрытым.":
+        d.status==="active"?"":"Только просмотр. Награды доступны в активном сезоне.");
       return true;
     }catch(e){
       if(id===generation)put("notice",e.status?e.message:"Не удалось загрузить данные. Нажмите «Обновить».");
