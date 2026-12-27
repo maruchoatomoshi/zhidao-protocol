@@ -156,6 +156,13 @@ def run_check(api: MaxBotApi, backend: V4Backend) -> int:
 
 def run_loop(api: MaxBotApi, backend: V4Backend, bot: Bot, *, dump: bool = False) -> int:
     backend.login()
+    handoff = None
+    if not dump and os.environ.get("HAINAN_HANDOFF") == "yes":
+        try:
+            from .handoff import launch
+            handoff = launch(os.environ)
+        except Exception:
+            LOG.warning("Announcement handoff disabled")
     marker: int | None = None
     # Пауза после сбоя растёт, чтобы при недоступном MAX не долбить его
     # раз в секунду и не заполнять журнал одинаковыми строками.
@@ -184,6 +191,12 @@ def run_loop(api: MaxBotApi, backend: V4Backend, bot: Bot, *, dump: bool = False
                 # Одно неудачное сообщение не должно останавливать бота на
                 # весь остаток поездки. Пишем трассировку и живём дальше.
                 LOG.exception("handler failed for user %s", incoming.user_id)
+
+            if handoff is not None and incoming.update_type == "message_created" and not incoming.is_dialog:
+                try:
+                    handoff.offer(update)
+                except Exception:
+                    LOG.warning("Announcement handoff skipped")
 
         # Сдвигаем marker только после обработки: иначе падение на середине
         # пачки потеряет остаток событий безвозвратно.
