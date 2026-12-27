@@ -10,6 +10,7 @@ from fastapi import BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import utc_text
+from .cases import can_manage
 from .bot.max_api import MaxApiError, MaxBotApi
 from .campaigns import register_campaigns, visible
 from .db import connect_database, immediate_transaction
@@ -141,6 +142,24 @@ def register_notices(app, reader, writer, current, csrf):
                         people=[dict(id=r["id"],name=r["display_name"],linked=bool(binding(r))) for r in rows],
                         groups=[dict(id=k,name=v) for k,v in groups.items()], history=[dict(r) for r in history])
 
+    def check_staff(db, sid, user, cmd):
+        if not can_manage(db, user.account_id, sid):
+            raise HTTPException(403, "Нет прав вожатого в этой поездке")
+        if cmd.target != "all" or cmd.target_id is not None or cmd.via_max:
+            raise HTTPException(422, "Доступна только публикация всему сезону в приложении")
+
+    @app.post("/api/v4/seasons/{sid}/notices/preview")
+    def staff_preview(sid: int, cmd: Draft, user=Depends(csrf)):
+        with database() as db:
+            db.execute("BEGIN")
+            check_staff(db, sid, user, cmd)
+            return resolve(db, sid, cmd, None)[1]
+
+    @app.post("/api/v4/seasons/{sid}/notices/publish")
+    def staff_publish(sid: int, cmd: Publish, user=Depends(csrf),
+                      key: str = Header(alias="X-Idempotency-Key", pattern=r"^[a-zA-Z0-9_.:-]{8,128}$")):
+        return {"id": store(sid, cmd, user, key, None, staff=True)}
+
     @app.post("/api/v4/admin/notices/{sid}/preview")
     def preview(sid: int, cmd: Draft, user=Depends(writer)):
         with database() as db:
@@ -151,7 +170,15 @@ def register_notices(app, reader, writer, current, csrf):
     def publish(sid: int, cmd: Publish, tasks: BackgroundTasks, user=Depends(writer),
                 key: str = Header(alias="X-Idempotency-Key", pattern=r"^[a-zA-Z0-9_.:-]{8,128}$")):
         token = app.state.max_bot_token
+        nid = store(sid, cmd, user, key, token, staff=False)
+        if cmd.via_max:
+            tasks.add_task(deliver, app.state.db_path, token, nid)
+        return {"id":nid}
+
+    def store(sid, cmd, user, key, token, *, staff):
         with database() as db, immediate_transaction(db):
+            if staff:
+                check_staff(db, sid, user, cmd)
             prior = db.execute("SELECT id,fingerprint FROM v4_notices WHERE author_id=? AND request_key=?",
                                (user.account_id, key)).fetchone()
             fingerprint = digest([sid,cmd.model_dump()])
@@ -172,9 +199,7 @@ def register_notices(app, reader, writer, current, csrf):
                 db.execute("""INSERT INTO v4_audit_log(actor_account_id,season_id,action,entity_type,entity_id,after_json)
                     VALUES (?,?,'notice.publish','notice',?,?)""", (user.account_id,sid,str(nid),
                     json.dumps({"count":len(targets),"max":view["linked"]})))
-        if cmd.via_max:
-            tasks.add_task(deliver, app.state.db_path, token, nid)
-        return {"id":nid}
+        return nid
 
     @app.post("/api/v4/admin/notices/{sid}/{nid}/resume")
     def resume(sid: int, nid: int, tasks: BackgroundTasks, user=Depends(writer)):

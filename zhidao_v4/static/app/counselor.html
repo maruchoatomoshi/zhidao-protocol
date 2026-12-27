@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Вожатый · ZHIDAO</title>
   <link rel="stylesheet" href="./diaries.css">
-  <link rel="stylesheet" href="./counselor.css">
+  <link rel="stylesheet" href="./counselor.css?v=0ee291c9df">
   <link rel="stylesheet" href="./staff-os.css?v=ee071355">
-  <script defer src="./counselor.js"></script>
+  <script defer src="./counselor.js?v=70c6d6bab6"></script>
 </head>
 <body>
 <main>
@@ -31,6 +31,16 @@
       <a data-tool="season" id="season-tool"><img src="./os-1.9/desktop-archive.svg" alt=""><b>Сезон</b></a>
       <a data-tool="zero-staff" id="zero-tool"><img src="./os-1.9/desktop-info.svg" alt=""><b>ZERO</b></a>
     </div>
+    <details id="bulletin" hidden>
+      <summary>Объявление всей поездке</summary>
+      <form id="announcement">
+        <p>Все активные участники увидят текст в уведомлениях ZHIDAO. Без отправки в MAX. Не указывайте личные данные.</p>
+        <label>Заголовок<input id="announceTitle" maxlength="100" required></label>
+        <label>Текст<textarea id="announceBody" rows="4" maxlength="1800" required></textarea></label>
+        <p id="announceStatus" role="status"></p>
+        <button type="submit" id="announceSubmit">Проверить объявление</button>
+      </form>
+    </details>
     <div class="line"><h2>Участники</h2><strong id="size"></strong></div>
     <div class="filters">
       <select id="squad" aria-label="Отряд"></select>
