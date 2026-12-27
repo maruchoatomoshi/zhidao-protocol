@@ -17,11 +17,7 @@ from fastapi import FastAPI, Request, Response
 
 from zhidao_v4.db import connect_database, immediate_transaction
 
-MINUTE = 60000
-CLOCK = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
-NOTICE = re.compile(
-    rf"#орг ((?:Сбор в холле|Выезд|Завтрак|Обед|Ужин|Отбой) в {CLOCK}[.!]?)"
-)
+from zhidao_v4.bot.handoff import MINUTE, notice, positive
 
 
 def now():
@@ -32,21 +28,13 @@ def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
-def positive(value):
-    return type(value) is int and 0 < value < 2**63
-
-
-def empty(value):
-    return value is None or value == []
-
-
 class Relay:
     def __init__(self, env):
         self.group = int(env["MAX_GROUP"])
         self.target = int(env["TG_PRIVATE"])
         self.authors = json.loads(env["MAX_AUTHORS"])
         self.token = env["TG_TOKEN"]
-        self.keys = {"/max": env["MAX_SECRET"], "/tg": env["TG_SECRET"]}
+        self.keys = {"/internal/notice": env["BRIDGE_SECRET"], "/tg": env["TG_SECRET"]}
         self.until = int(env["END_UNIX"]) * 1000
         directory = Path(env["STATE_DIR"])
         if not (
@@ -119,33 +107,15 @@ class Relay:
                 WHERE code=? AND deadline>?""", (digest(msg["text"][7:]), now()))
 
     def enqueue(self, update):
-        if update.get("update_type") != "message_created":
-            return
-        msg = update.get("message")
-        if not isinstance(msg, dict):
-            return
-        sender, dest, body = (msg.get(k) for k in ("sender", "recipient", "body"))
-        if not all(isinstance(x, dict) for x in (sender, dest, body)):
-            return
-        uid, mid, stamp = sender.get("user_id"), body.get("mid"), msg.get("timestamp")
         t = now()
-        if not (
-            positive(uid) and str(uid) in self.authors and sender.get("is_bot") is False
-            and type(dest.get("chat_id")) is int and dest["chat_id"] == self.group
-            and dest.get("chat_type") == "chat" and dest.get("user_id") is None
-            and msg.get("link") is None and msg.get("forward") is None
-            and not msg.get("edited") and empty(body.get("attachments"))
-            and empty(body.get("markup")) and isinstance(mid, str) and 0 < len(mid) <= 256
-            and positive(update.get("timestamp")) and abs(t - update["timestamp"]) <= 5 * MINUTE
-            and positive(stamp) and t - 5 * MINUTE <= stamp <= t + 10000
-            and isinstance(body.get("text"), str)
-        ):
+        event = notice(update, self.group, self.authors, t)
+        if not event:
             return
-        match = NOTICE.fullmatch(body["text"])
-        if not match:
-            return
+        msg = event["message"]
+        uid, mid, stamp = msg["sender"]["user_id"], msg["body"]["mid"], msg["timestamp"]
+        text = msg["body"]["text"].removeprefix("#орг ")
         date = datetime.fromtimestamp(stamp / 1000, timezone(timedelta(hours=8)))
-        payload = f"{self.authors[str(uid)]} · {date:%d.%m.%Y %H:%M} UTC+8\n{match[1]}"
+        payload = f"{self.authors[str(uid)]} · {date:%d.%m.%Y %H:%M} UTC+8\n{text}"
         with self.write() as db:
             active = db.execute("SELECT active FROM binding").fetchone()[0]
             if not active or stamp < active:
@@ -219,11 +189,11 @@ def app_for(relay):
 
     app = FastAPI(lifespan=lifespan, openapi_url=None, docs_url=None, redoc_url=None)
 
-    @app.post("/max")
+    @app.post("/internal/notice")
     @app.post("/tg")
     async def receive(request: Request):
         path = request.scope["path"]
-        header = "x-max-bot-api-secret" if path == "/max" else "x-telegram-bot-api-secret-token"
+        header = "x-bridge-secret" if path == "/internal/notice" else "x-telegram-bot-api-secret-token"
         key = request.headers.get(header, "")
         if not key.isascii() or not secrets.compare_digest(key, relay.keys[path]):
             return Response(status_code=403)
@@ -240,7 +210,7 @@ def app_for(relay):
             return Response(status_code=400)
         if not isinstance(update, dict):
             return Response(status_code=400)
-        handler = relay.enqueue if path == "/max" else relay.start
+        handler = relay.enqueue if path == "/internal/notice" else relay.start
         return Response(status_code=handler(update) or 200)
 
     return app
@@ -263,6 +233,6 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["approve"]:
         print("Approved" if service.approve() else "No valid request")
     elif sys.argv[1:] == ["serve"]:
-        uvicorn.run(app_for(service), host="127.0.0.1", port=8788, access_log=False)
+        uvicorn.run(app_for(service), uds=os.environ["BRIDGE_SOCKET"], access_log=False)
     else:
         sys.exit("Use issue (private terminal), approve or serve")
