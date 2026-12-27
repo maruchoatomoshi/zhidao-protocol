@@ -3,8 +3,8 @@
 /* Живой проход тренировки «Контрабанда» против preview:
      python -m tools.preview_v4_cases --port 8784
      node tools/check_v4_tutorial_smuggle.cjs [http://127.0.0.1:8784] [папка для скринов]
-   Купец: блеф с чаем и жемчугом + взятка 2; таможенник: вскрыть, отметить,
-   пропустить; итоги и пьедестал. */
+   Купец: блеф с чаем и жемчугом + взятка 2; таможенник: пропустить, открыть,
+   открыть; итоги и пьедестал. */
 const { chromium } = require("playwright");
 const BASE = (process.argv[2] || "http://127.0.0.1:8784").replace(/\/$/, "");
 const OUT = process.argv[3] || "";
@@ -21,34 +21,39 @@ const OUT = process.argv[3] || "";
   await p.evaluate(() => window.showScreen("games")); await p.waitForTimeout(400);
   await p.click('.catalog-tile[data-key="table"]'); await p.waitForTimeout(800);
   const seen = [];
-  const stage = async () => { const v = await p.evaluate(() => document.querySelector(".tutor-coach")?.dataset.stage); if (seen[seen.length - 1] !== v) seen.push(v); return v; };
+  const stage = async () => { const v = await p.evaluate(() => window.ZhidaoTutorial.state()?.s.stage); if (seen[seen.length - 1] !== v) seen.push(v); return v; };
   const shot = async (n) => { if (OUT) await p.screenshot({ path: `${OUT}/${n}.png` }); };
-  const skip = async () => { for (let i = 0; i < 3; i += 1) { const sk = await p.$('button:has-text("Пропустить · коснитесь экрана")'); if (sk) await sk.click().catch(() => {}); await p.waitForTimeout(400); } };
+  // Ролик таможни закрывает экран: жмём «Пропустить», пока он не уйдёт.
+  const skip = async () => {
+    for (let i = 0; i < 12; i += 1) {
+      const film = p.locator("iframe.s3-film.s3-on, .filmskip").locator("visible=true");
+      if (!await film.count()) return;
+      await p.locator(".filmskip").locator("visible=true").first().click({ timeout: 700 }).catch(() => {});
+      await p.frameLocator("iframe.s3-film").locator("button.skip").click({ timeout: 700 }).catch(() => {});
+      await p.waitForTimeout(400);
+    }
+  };
   await p.click('[data-tutorial="smuggle"]'); await p.waitForTimeout(1000); await stage(); await shot("s1");
   await p.click("#gameRoomBody >> text=Начать партию"); await p.waitForTimeout(1500); await stage(); await shot("s2");
   // чай, чай, жемчуг -> блеф; в руке: tea, tea, pearl, ...
   const slots = p.locator(".sm-slot");
   await slots.nth(0).click(); await slots.nth(2).click();
-  await p.click(".sm-chip >> text=茶叶"); await p.click(".sm-pile"); await p.click(".sm-pile");
+  await p.click("#gameRoomBody .game-actionbar .btn-primary");
+  await p.click(".sm-chips .sm-chip >> text=茶叶"); await p.click(".sm-bribes .sm-chip >> text=2 💰");
   await p.waitForTimeout(400); await shot("s3");
   await p.click('#gameRoomBody button:has-text("Отдать сумку")'); await p.waitForTimeout(1500); await skip(); await stage(); await shot("s4");
-  await p.click(".tutor-choice >> text=Дальше"); await p.waitForTimeout(1500); await skip(); await stage(); await shot("s5");
-  await p.click(".sm-qbag >> nth=1"); await p.waitForTimeout(300);
-  await p.click("button:has-text('Вскрыть')"); await p.waitForTimeout(900); await stage();
-  await p.locator(".sm-oc").nth(1).click(); await p.waitForTimeout(300); await shot("s6");
-  await p.click("button:has-text('Вынести решение')"); await p.waitForTimeout(300);
-  await p.click("button:has-text('Вынести решение')").catch(() => {}); await p.waitForTimeout(1500); await skip(); await stage(); await shot("s7");
-  for (const i of [0, 2]) {
-    await p.click(`.sm-qbag >> nth=${i}`); await p.waitForTimeout(300);
-    await p.click("button:has-text('Пропустить')"); await p.waitForTimeout(300);
-    await p.click("button:has-text('Пропустить')").catch(() => {}); await p.waitForTimeout(1200); await skip(); await stage();
+  await p.click(".zc-btn >> text=Дальше"); await p.waitForTimeout(1500); await skip(); await stage(); await shot("s5");
+  // Решение в два касания: первое взводит кнопку, второе выполняет.
+  for (const [i, action] of [".is-pass", ".is-open", ".is-open"].entries()) {
+    await p.click(`.sm-decide${action}`); await p.waitForTimeout(300);
+    await p.click(`.sm-decide${action}`); await p.waitForTimeout(1500); await skip(); await stage(); await shot(`s${6 + i}`);
   }
-  await p.click(".tutor-choice >> text=Итоги"); await p.waitForTimeout(2500); await stage(); await shot("s8");
-  await p.click(".tutor-quit"); await p.waitForTimeout(600);
-  const left = await p.evaluate(() => Boolean(document.querySelector(".tutor-coach")));
+  await p.click(".zc-btn >> text=Итоги"); await p.waitForTimeout(2500); await stage(); await shot("s9");
+  await p.click(".zc-quit"); await p.waitForTimeout(600);
+  const left = await p.evaluate(() => Boolean(document.querySelector(".zc")));
   console.log("stages:", seen.join(" > "));
   console.log("coach removed:", !left, "errors:", errs);
-  const want = ["lobby", "M-pack", "M-pass", "O-open", "O-marks", "O-done", "over"];
+  const want = ["lobby", "M-pack", "M-pass", "O-open", "O-done", "over"];
   const ok = want.every((w) => seen.includes(w)) && !left && !errs.length;
   console.log(ok ? "OK" : "FAIL");
   await b.close();

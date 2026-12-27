@@ -206,11 +206,53 @@ class SpyGameTests(unittest.TestCase):
     def test_a_wrong_guess_gives_every_agent_a_point(self):
         code = self.start()
         state, spy_name, agents = self.roles(code)
-        wrong = next(pid for pid in spy.locations_by_id() if pid != state["location"])
+        wrong = next(pid for pid in state["places"] if pid != state["location"])
         self.ok(self.post(spy_name, f"/api/v4/games/rooms/{code}/spy/guess", {"location_id": wrong}))
         scores, _ = self.scores(code)
         self.assertEqual({name: scores[name] for name in agents}, {name: 1 for name in agents})
         self.assertEqual(scores[spy_name], 0)
+
+    # --- двенадцать мест и очередь вопросов ----------------------------------------
+
+    def test_a_round_offers_twelve_places_and_the_real_one_is_among_them(self):
+        code = self.start()
+        state, spy_name, _ = self.roles(code)
+        self.assertEqual(len(state["places"]), spy.PLACES_PER_ROUND)
+        self.assertIn(state["location"], state["places"])
+        listing = self.ok(self.get(spy_name, f"/api/v4/games/rooms/{code}"))["game"]["locations"]
+        self.assertEqual({item["id"] for item in listing}, set(state["places"]))
+        outside = next(pid for pid in spy.locations_by_id() if pid not in state["places"])
+        response = self.post(spy_name, f"/api/v4/games/rooms/{code}/spy/guess", {"location_id": outside})
+        self.assertEqual(response.status_code, 400, response.text)
+
+    def test_the_asked_one_asks_next_but_not_the_one_who_asked(self):
+        code = self.start()
+        turn = self.state(code)["turn"]
+        self.assertNotEqual(turn["asker"], turn["target"])
+        seen = self.ok(self.get("kid1", f"/api/v4/games/rooms/{code}"))["game"]["round"]["turn"]
+        self.assertEqual(len(seen["questions"]), spy.QUESTIONS_PER_TURN)
+        self.assertEqual(set(seen["questions"][0]), {"zh", "pinyin", "ru"})
+        outsider = next(pid for pid in self.state(code)["participants"]
+                        if pid not in (turn["asker"], turn["target"], self.ids["kid1"]))
+        self.assertEqual(self.post(self.who(outsider), f"/api/v4/games/rooms/{code}/spy/next", {"n": 1}).status_code, 403)
+        self.ok(self.post(self.who(turn["target"]), f"/api/v4/games/rooms/{code}/spy/next", {"n": 1}))
+        after = self.state(code)["turn"]
+        self.assertEqual((after["n"], after["asker"]), (2, turn["target"]))
+        self.assertNotIn(after["target"], (turn["asker"], turn["target"]))
+        # Второе «Ответили» с того же хода очередь не двигает.
+        self.ok(self.post(self.who(turn["asker"]), f"/api/v4/games/rooms/{code}/spy/next", {"n": 1}))
+        self.assertEqual(self.state(code)["turn"], after)
+
+    def test_a_turn_moves_on_when_the_one_speaking_leaves(self):
+        code = self.start(5)
+        state = self.state(code)
+        gone = next(pid for pid in (state["turn"]["asker"], state["turn"]["target"]) if pid != state["spy"])
+        self.ok(self.post(self.who(gone), f"/api/v4/games/rooms/{code}/leave"))
+        stay = next(pid for pid in state["participants"] if pid != gone)
+        view = self.ok(self.get(self.who(stay), f"/api/v4/games/rooms/{code}"))
+        turn = view["game"]["round"]["turn"]
+        self.assertNotIn(gone, (turn["asker"], turn["target"]))
+        self.assertNotEqual(turn["asker"], turn["target"])
 
     def test_only_the_spy_may_name_the_place(self):
         code = self.start()
@@ -358,6 +400,10 @@ class SpyContentTests(unittest.TestCase):
         self.assertGreaterEqual(len(places), 20)
         for place in places:
             self.assertGreaterEqual(len(set(place["roles"])), rooms.MAX_PLAYERS - 1, place["id"])
+            self.assertGreaterEqual(len(place["clues"]), 2, place["id"])
+        for question in spy.content()["questions"]:
+            self.assertTrue(question["zh"].endswith("？"), question)
+            self.assertGreaterEqual(len(question["answers"]), 2, question)
 
     def test_content_is_marked_unreviewed_until_a_human_checks_the_chinese(self):
         # Флаг снимает человек, знающий язык. Этот тест упадёт, когда флаг

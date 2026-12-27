@@ -34,5 +34,5 @@ def test_fx_font_floor() -> None:
 def test_game_module_calls_fx_and_marks_nodes() -> None:
     js = read("game-smuggle.js")
     assert "ZhidaoSmuggleFx.run" in js
-    for token in ("seat.dataset.pid", "box.dataset.pid", "chip.dataset.code", "smuggle-total"):
+    for token in ("sm-hud", "box.dataset.pid", "money.dataset.money", "smuggle-total"):
         assert token in js

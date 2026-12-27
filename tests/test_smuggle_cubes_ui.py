@@ -44,20 +44,19 @@ def test_every_good_has_a_cube_colour() -> None:
         assert f".g-{good['code']}" in css, good["code"]
 
 
-def test_hanzi_cards_never_get_a_colour_from_the_code() -> None:
-    # Во вскрытой сумке у таможенника нет code/ru: цвет кубика выдал бы перевод.
+def test_goods_stay_three_dimensional_cubes() -> None:
+    # Пользователь 2026-12-27: «3д надо оставить» — кубики на полке, в чемодане и у таможенника.
     js = read("game-smuggle.js")
-    body = js[js.index("function cubeCode"):js.index("function cube(")]
-    assert 'return "unknown"' in body
-    assert "card.code" in body and "card.ru" in body
+    assert js.count("cube(c, ") >= 3
+    assert "ZhidaoSmuggleScene" in read("smuggle-fx.js")
 
 
 def test_hooks_used_by_fx_and_games_js_survive() -> None:
     js = read("game-smuggle.js")
-    for hook in ("smuggle-seat", "smuggle-bag", "smuggle-money", "smuggle-chip", "smuggle-hand", "smuggle-card",
-                 "smuggle-stamp", "smuggle-beam", "dataset.money", "dataset.code", "dataset.n", "dataset.pid"):
+    for hook in ("smuggle-bag", "smuggle-money", "smuggle-hand", "smuggle-card", "smuggle-stamp", "smuggle-scores",
+                 "dataset.money", "dataset.pid"):
         assert hook in js or hook in read("smuggle-fx.js") or hook in read("games.js"), hook
-    assert js.count("dataset.pid") >= 3
+    assert js.count("dataset.pid") >= 2
 
 
 def test_no_network_or_inline_style_markup_added() -> None:

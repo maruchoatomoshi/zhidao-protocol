@@ -152,13 +152,13 @@ class Brain:
     def __init__(self, catalog: dict, rng: random.Random, cheat: float, clumsy: float):
         self.goods = {g["code"]: g for g in catalog["goods"]}
         self.by_zh = {g["zh"]: g["code"] for g in catalog["goods"]}
-        self.max_bag, self.typhoon_bag, self.lantern_bribe = catalog["max_bag"], catalog["typhoon_bag"], catalog["lantern_bribe"]
+        self.max_bag, self.bribes = catalog["max_bag"], catalog["bribe_options"]
         self.rng, self.cheat, self.clumsy = rng, cheat, clumsy
 
     def pack(self, game: dict) -> dict | None:
         you = game["you"]
         hand = you["hand"]
-        limit = self.typhoon_bag if game.get("event") == "typhoon" else self.max_bag
+        limit = self.max_bag
         money = game["table"][str(self.me_id(game))]["money"] if "table" in game else 0
         legal = [i for i, card in enumerate(hand) if card["legal"]]
         if not legal:
@@ -189,24 +189,17 @@ class Brain:
             code = declared
         else:
             return honest
-        cap = self.lantern_bribe if game.get("event") == "lantern" else 4
-        return {"cards": cards, "declared": code, "bribe": self.rng.randint(0, max(0, min(money, cap)))}
+        return {"cards": cards, "declared": code, "bribe": self.rng.choice([b for b in self.bribes if b <= money])}
 
     @staticmethod
     def me_id(game: dict) -> int:
         return game["__me"]
 
-    def inspect(self, game: dict, opened_budget: int) -> tuple[str, dict] | None:
+    def inspect(self, game: dict) -> tuple[str, dict] | None:
         you = game["you"]
         decisions = game.get("decisions") or {}
-        inspecting = you.get("inspecting") or {}
-        for pid, cards in inspecting.items():
+        for pid in game["bags"]:
             if pid in decisions:
-                continue
-            declared_zh = self.goods[game["bags"][pid]["declared"]]["zh"]
-            return "judge", {"merchant": int(pid), "marks": [i for i, card in enumerate(cards) if card.get("zh") != declared_zh]}
-        for pid, bag in game["bags"].items():
-            if pid in decisions or pid in (game.get("opened") or []):
                 continue
             manifest = (you.get("manifest") or {}).get(pid)
             bribe = (you.get("bribes") or {}).get(pid, 0)
@@ -214,9 +207,7 @@ class Brain:
                 chance = 0.9
             else:
                 chance = 0.15 if bribe >= 3 else 0.3
-            if opened_budget > 0 and self.rng.random() < chance:
-                return "open", {"merchant": int(pid)}
-            return "pass", {"merchant": int(pid)}
+            return ("open" if self.rng.random() < chance else "pass"), {"merchant": int(pid)}
         return None
 
 
@@ -261,7 +252,6 @@ def play(args: argparse.Namespace) -> int:
     print(f"Боты за столом: {len(bots)}. Жду игроков (старт при {start_when}), Ctrl+C -- остановить.", flush=True)
 
     started, last_round, finished = False, None, False
-    opens = {}
     while not finished:
         time.sleep(args.pace)
         for bot in bots:
@@ -290,8 +280,7 @@ def play(args: argparse.Namespace) -> int:
             round_key = (game.get("game"), game.get("round"))
             if round_key != last_round:
                 last_round = round_key
-                opens = {}
-                print(f"-- Раунд {game['round']} из {game['rounds']}, событие: {game.get('event')}, тара {game.get('tare', 0)}", flush=True)
+                print(f"-- Раунд {game['round']} из {game['rounds']}", flush=True)
             you = game.get("you")
             if not you:
                 continue
@@ -301,15 +290,9 @@ def play(args: argparse.Namespace) -> int:
                 if move:
                     bot.act(code, "pack", move)
             elif phase == "inspect" and you["officer"]:
-                budget = 1 - opens.get("n", 0) if game.get("event") == "dutyfree" else 99
-                choice = brain.inspect(game, budget)
+                choice = brain.inspect(game)
                 if choice:
-                    action, body = choice
-                    status, _ = bot.act(code, action, body)
-                    if status >= 300 and action == "open":
-                        bot.act(code, "pass", body)
-                    elif status < 300 and action == "open":
-                        opens["n"] = opens.get("n", 0) + 1
+                    bot.act(code, *choice)
     return 0
 
 
@@ -321,7 +304,7 @@ def print_result(game: dict, labels: list[str]) -> None:
         return
     for pid, row in sorted(result["scores"].items(), key=lambda item: -item[1]["total"]):
         crown = "  <- победа" if int(pid) in result["winners"] else ""
-        print(f"игрок {pid}: {row['total']} (юани {row['money']}, товары {row['goods']}, короли {row['king']}, наборы {row['sets']}){crown}")
+        print(f"игрок {pid}: {row['total']} (юани {row['money']}, товары {row['goods']}){crown}")
 
 
 def main(argv: list[str] | None = None) -> int:

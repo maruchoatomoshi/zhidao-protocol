@@ -42,11 +42,16 @@
     if (round.final_vote) c.setTimer("final", round.final_vote.seconds_left);
   }
 
-  function drawLobby(c, round) {
-    const { node, button, room } = c;
-    const wrap = node("div", "spy-actions");
-    wrap.append(c.codePlate());
+  const RULES = [
+    ["🕵️", "Все знают, где вы. Кроме шпиона."],
+    ["💬", "Спрашивайте по очереди. Отвечайте так, чтобы свои поняли, а шпион не догадался."],
+    ["🏆", "Найдите шпиона. Шпиону — угадать место."],
+  ];
+
+  function drawSettings(c) {
+    const { node, room } = c;
     const { settings } = room;
+    const wrap = node("div", "spy-actions");
     if (room.is_host) {
       const box = node("div", "spy-settings");
       box.append(node("span", "spy-label", "Режим"));
@@ -66,8 +71,21 @@
     } else {
       wrap.append(node("p", "spy-lead", `${MODE_NAMES[settings.mode]} · ${settings.minutes} минут. Раунд запускает ведущий.`));
     }
-    if (settings.mode === "hanzi") {
-      wrap.append(node("p", "spy-hint", "Место показывается только иероглифами. Не узнали слово — блефуйте, как шпион."));
+    return wrap;
+  }
+
+  function drawLobby(c, round) {
+    const { node, button, room } = c;
+    const wrap = node("div", "spy-actions");
+    if (!round) {
+      wrap.append(c.codePlate(), c.rules(RULES), drawSettings(c));
+    } else {
+      // Между раундами правила и настройки не нужны — спрятаны под одну строку.
+      const details = node("details", "spy-places");
+      details.open = Boolean(c.local.setupOpen);
+      details.addEventListener("toggle", () => { c.local.setupOpen = details.open; });
+      details.append(node("summary", null, `Настройки и код ${room.code}`), c.codePlate(), drawSettings(c));
+      wrap.append(details);
     }
     const count = c.view.players.length;
     if (room.is_host) {
@@ -86,21 +104,22 @@
      иначе карточка захлопнулась бы посреди чтения. */
   function drawCard(c, you) {
     const { node } = c;
-    const card = node("button", "spy-card sp-dossier");
+    const card = node("button", "spy-card sp-dossier sp-mini");
     card.type = "button";
     const inner = node("span", "sp-dos");
     const cover = node("span", "sp-dos-face sp-dos-cover");
-    cover.append(node("b", null, "ДОСЬЕ"), document.createTextNode("Удерживайте, чтобы увидеть свою карточку"));
+    cover.append(document.createTextNode("Держите палец: где вы?"));
     const face = node("span", `sp-dos-face sp-dos-front${you.spy ? " is-spy" : ""}`);
     face.setAttribute("aria-hidden", "true");
     if (you.spy) {
-      face.append(node("b", "spy-verdict", "ВЫ ШПИОН"),
-        node("span", "spy-role", "Места вы не знаете. Слушайте вопросы, не выдайте себя и попробуйте угадать, где все."));
+      face.append(node("b", "spy-verdict", "ВЫ ШПИОН"), node("span", "spy-role", "Угадайте, где все"));
     } else {
-      face.append(node("span", "sp-stamp", "СЕКРЕТНО"), node("b", "spy-zh", you.location.zh));
-      if (you.location.pinyin) face.append(node("span", "spy-pinyin", you.location.pinyin));
-      if (you.location.ru) face.append(node("span", "spy-ru", you.location.ru));
-      face.append(node("span", "spy-role", `Ваша роль: ${you.role}`));
+      face.append(node("b", "spy-zh", you.location.zh));
+      const lines = node("span", "sp-mini-text");
+      if (you.location.pinyin) lines.append(node("span", "spy-pinyin", you.location.pinyin));
+      if (you.location.ru) lines.append(node("span", "spy-ru", you.location.ru));
+      lines.append(node("span", "spy-role", `Вы: ${you.role}`));
+      face.append(lines);
     }
     inner.append(cover, face);
     card.append(inner);
@@ -142,34 +161,78 @@
 
   function togglePick(c, kind) {
     c.local.pick = c.local.pick === kind ? null : kind;
+    c.local.placesOpen = false;
     c.disarm();
-    if (kind === "guess") c.local.placesOpen = c.local.pick === "guess";
     c.redraw();
+  }
+
+  const bubble = (c, lead, text, sub) => {
+    const box = c.node("div", "sp-say");
+    box.append(c.node("small", null, lead), c.node("b", null, text));
+    if (sub) box.append(c.node("small", null, sub));
+    return box;
+  };
+
+  /* Чей сейчас вопрос. Боты вслух не говорят: их слова приходят с сервера. */
+  function drawTurn(c, turn) {
+    const { node, button, local } = c;
+    const said = c.game.bot_say || {};
+    const asker = c.nameOf(turn.asker);
+    const target = c.nameOf(turn.target);
+    const box = node("div", "spy-actions sp-turn");
+    if (turn.asker === c.you) {
+      box.append(node("h3", "sp-turn-title", `Спросите вслух: ${target}`));
+      const asked = local.asked && local.asked.n === turn.n ? local.asked.i : null;
+      turn.questions.forEach((question, i) => {
+        const item = button(`sp-question${asked === i ? " is-on" : ""}`, "", () => { local.asked = { n: turn.n, i }; c.redraw(); });
+        item.append(node("b", null, question.zh), node("small", null, `${question.pinyin} · ${question.ru}`));
+        // Ответ бота — прямо под вопросом: не нужно искать его ниже экрана.
+        if (said.answers && asked === i) item.append(node("em", null, `${target}: «${said.answers[i]}»`));
+        box.append(item);
+      });
+    } else if (said.question) {
+      box.append(node("h3", "sp-turn-title", turn.target === c.you ? `${asker} спрашивает вас` : `${asker} → ${target}`));
+      box.append(bubble(c, said.question.pinyin, said.question.zh, said.question.ru));
+      if (said.answer) box.append(bubble(c, `${target} отвечает:`, `«${said.answer}»`));
+      else if (turn.target === c.you) box.append(node("p", "spy-hint", "Ответьте вслух, потом нажмите «Ответили»"));
+    } else {
+      box.append(node("h3", "sp-turn-title", turn.target === c.you ? `${asker} спрашивает вас` : `${asker} → ${target}`));
+      box.append(node("p", "spy-hint", turn.target === c.you ? "Отвечайте вслух. Не выдайте место шпиону" : "Слушайте ответ"));
+    }
+    return box;
   }
 
   function drawDiscussion(c, round) {
     const { node, button, local } = c;
-    const items = [];
-    if (!round.you) {
-      items.push(node("p", "spy-lead", "Вы подсели между раундами — сыграете в следующем."));
-      return items;
-    }
-    items.push(drawCard(c, round.you));
-    const actions = node("div", "spy-actions game-actionbar");
-    if (round.can_accuse) {
-      actions.append(button(local.pick === "accuse" ? "btn btn-primary" : "btn btn-secondary",
-        local.pick === "accuse" ? "Отменить обвинение" : "Обвинить игрока", () => togglePick(c, "accuse")));
-    } else {
-      actions.append(node("p", "spy-progress", "Своё обвинение в этом раунде вы уже использовали."));
-    }
-    if (round.you.spy) {
-      actions.append(button(local.pick === "guess" ? "btn btn-primary" : "btn btn-action",
-        local.pick === "guess" ? "Отмена" : "Я знаю место", () => togglePick(c, "guess")));
-    }
-    if (local.pick === "accuse") actions.append(c.banner("Коснитесь игрока за столом. Голосуют все остальные: одно «нет» — и обвинение снято."));
-    if (local.pick === "guess") actions.append(c.banner("Коснитесь места в списке «Возможные места». Ошибётесь — раунд за агентами."));
+    if (!round.you) return [node("p", "spy-lead", "Вы подсели между раундами — сыграете в следующем.")];
+    const turn = round.turn;
+    // Когда спрашиваете вы, место на экране нужно вопросам.
+    const asking = Boolean(turn && turn.asker === c.you && !local.pick && !local.placesOpen);
+    const items = [asking ? null : c.goal("🕵️ Один из вас не знает, где вы. Найдите его"), drawCard(c, round.you)].filter(Boolean);
     const armed = c.armedBanner("accuse:") || c.armedBanner("place:");
-    if (armed) actions.append(armed);
+    if (local.pick === "accuse") {
+      items.push(c.banner("Нажмите на шпиона за столом. Голосуют все: одно «нет» — и обвинение снято."));
+    } else if (local.pick === "guess") {
+      items.push(c.banner("Где все? Нажмите на место. Ошибётесь — проиграете."), drawPlaces(c, round));
+    } else if (local.placesOpen) {
+      items.push(drawPlaces(c, round));
+    } else if (turn) {
+      items.push(drawTurn(c, turn));
+    }
+    if (armed) items.push(armed);
+    const actions = node("div", "spy-actions game-actionbar sp-actions");
+    if (local.pick || local.placesOpen) {
+      actions.append(button("btn btn-secondary", "Назад", () => { local.pick = null; local.placesOpen = false; c.disarm(); c.redraw(); }));
+    } else {
+      if (turn && (turn.asker === c.you || turn.target === c.you)) {
+        actions.append(button("btn btn-primary sp-next", "Ответили →", () => c.act("next", { n: turn.n })));
+      } else if (turn && c.room.is_host) {
+        actions.append(button("btn btn-secondary sp-next", "Дальше →", () => c.act("next", { n: turn.n })));
+      }
+      actions.append(button("btn btn-secondary", "Места", () => { local.placesOpen = true; c.redraw(); }));
+      if (round.can_accuse) actions.append(button("btn btn-secondary sp-accuse", "Обвинить", () => togglePick(c, "accuse")));
+      if (round.you.spy) actions.append(button("btn btn-secondary", "Знаю место", () => togglePick(c, "guess")));
+    }
     items.push(actions);
     return items;
   }
@@ -197,7 +260,7 @@
     lamps.setAttribute("aria-label", `За: ${vote.yes} из ${vote.required}`);
     for (let i = 0; i < vote.required; i += 1) lamps.append(node("i", i < vote.yes ? "is-on" : null));
     items.push(lamps);
-    const progress = node("p", "spy-progress", `За: ${vote.yes} из ${vote.required} · не успевших ждём `);
+    const progress = node("p", "spy-progress", `Да: ${vote.yes} из ${vote.required} · `);
     const clock = node("span", null);
     clock.dataset.timer = "vote";
     clock.append(document.createTextNode(c.format(vote.seconds_left)));
@@ -209,10 +272,10 @@
   function drawFinal(c, round) {
     const { node } = c;
     const final = round.final_vote;
-    const items = [c.banner("Время вышло. Кто шпион? Голосуют все, решает большинство стола.")];
+    const items = [c.banner("Время вышло! Кто шпион? Решает большинство.")];
     const armed = c.armedBanner("final:");
     if (armed) items.push(armed);
-    if (round.you && final.your_vote == null) items.push(node("p", "spy-lead", "Коснитесь игрока за столом."));
+    if (round.you && final.your_vote == null) items.push(node("p", "spy-lead", "Нажмите на игрока за столом."));
     else if (final.your_vote != null) items.push(node("p", "spy-lead", `Ваш голос: ${c.nameOf(final.your_vote)}.`));
     items.push(node("p", "spy-progress", `Проголосовали ${final.voted} из ${final.expected}`));
     return items;
@@ -232,8 +295,7 @@
     }
   }
 
-  /* Выбор игрока: касанием за столом или строкой списка — один и тот же
-     жест, одно и то же подтверждение вторым касанием. */
+  /* Выбор игрока касанием за столом, подтверждение вторым касанием. */
   function selection(c, round) {
     const live = Boolean(round) && round.phase !== "reveal";
     const inRound = live ? new Set(round.participants) : new Set();
@@ -255,30 +317,18 @@
   }
 
   function drawPlayers(c, round) {
-    const { live, inRound, selecting, prefix } = selection(c, round);
+    const inRound = round && round.phase !== "reveal" ? new Set(round.participants) : null;
     return c.playersList({
-      selectable: (p) => selecting && p.account_id !== c.you && inRound.has(p.account_id),
-      keyFor: (p) => `${prefix}${p.account_id}`,
-      onPick: (p) => choosePlayer(c, round, p.account_id),
-      tags: (p) => (live && !inRound.has(p.account_id) ? ["ждёт следующего раунда"] : []),
+      tags: (p) => (inRound && !inRound.has(p.account_id) ? ["ждёт следующего раунда"] : []),
     });
   }
 
   function drawPlaces(c, round) {
     const { node } = c;
-    const places = c.game.locations;
-    const details = node("details", "spy-places");
-    details.open = Boolean(c.local.placesOpen || c.local.pick === "guess");
-    details.addEventListener("toggle", () => { c.local.placesOpen = details.open; });
-    details.append(node("summary", null, `Возможные места · ${places.length}`));
-    const banner = c.armedBanner("place:");
-    if (banner) {
-      banner.classList.add("spy-banner-inset");
-      details.append(banner);
-    }
-    const grid = node("div", "spy-place-grid");
+    const wrap = node("div", "spy-actions");
+    const grid = node("div", "spy-place-grid sp-places");
     const guessing = c.local.pick === "guess" && round.phase === "discussion" && round.you && round.you.spy;
-    for (const place of places) {
+    for (const place of c.game.locations) {
       const cell = node(guessing ? "button" : "div", "spy-place");
       if (guessing) {
         cell.type = "button";
@@ -293,8 +343,8 @@
       if (place.ru) cell.append(node("span", null, place.ru));
       grid.append(cell);
     }
-    details.append(grid);
-    return details;
+    wrap.append(grid);
+    return wrap;
   }
 
   function drawResult(c, round) {
@@ -316,17 +366,6 @@
     } else {
       card.append(node("p", "spy-progress", "Очков в этом раунде никто не получил."));
     }
-    // Роли за столом: на табличках подпись может переноситься, здесь — целиком.
-    const roles = Object.entries(result.roles || {}).filter(([id]) => Number(id) !== result.spy);
-    if (roles.length) {
-      const list = node("ul", "spy-roles");
-      for (const [id, role] of roles) {
-        const row = node("li");
-        row.append(node("b", null, c.nameOf(id)), node("span", null, role));
-        list.append(row);
-      }
-      card.append(list);
-    }
     return card;
   }
 
@@ -336,7 +375,7 @@
     if (round) parts.push(drawStage(c, round)); else window.ZhidaoSpyStage.drop();
     if (!round || round.phase === "reveal") {
       if (round && round.result) parts.push(drawResult(c, round));
-      parts.push(drawLobby(c, round));
+      parts.push(drawLobby(c, round), drawPlayers(c, round));
     } else if (round.phase === "discussion") {
       parts.push(...drawDiscussion(c, round));
     } else if (round.phase === "vote") {
@@ -344,8 +383,6 @@
     } else if (round.phase === "final_vote") {
       parts.push(...drawFinal(c, round));
     }
-    parts.push(drawPlayers(c, round));
-    if (round && round.phase !== "reveal") parts.push(drawPlaces(c, round));
     return parts;
   }
 
@@ -356,7 +393,14 @@
   function cue(prev, next, you) {
     const a = (prev && prev.round) || {};
     const b = (next && next.round) || {};
-    if (!b.phase || (b.phase === a.phase && b.number === a.number)) return null;
+    if (!b.phase) return null;
+    if (b.phase === a.phase && b.number === a.number) {
+      // Очередь вопросов: сигнал тому, кому пора говорить.
+      if (b.turn && a.turn && a.turn.n !== b.turn.n && (b.turn.asker === you || b.turn.target === you)) {
+        return { name: "turn", title: b.turn.asker === you ? "Ваш вопрос" : "Вас спрашивают", sub: "" };
+      }
+      return null;
+    }
     if (b.phase === "discussion" && a.number !== b.number) {
       return { name: "start", title: `Раунд ${b.number}`, sub: "Держите карточку, чтобы увидеть место" };
     }
@@ -368,5 +412,5 @@
     if (b.phase === "final_vote") return { name: "turn", title: "Кто шпион?", sub: "Время вышло — голосует весь стол" };
     return null;
   }
-  window.ZhidaoGames.register("spy", { phaseKey, phaseName, sync, draw, finished, cue, ownFinale: true });
+  window.ZhidaoGames.register("spy", { phaseKey, phaseName, sync, draw, finished, cue, ownFinale: true, ownBotSay: true });
 }());

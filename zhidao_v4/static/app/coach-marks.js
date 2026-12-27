@@ -181,7 +181,10 @@
     if (target !== lastTarget) { lastTarget = target; state.fresh = true; }
     let r = target.getBoundingClientRect();
     const bh = box.offsetHeight || 120;
-    const top = inner ? 8 : 56, bottom = vh - 12;
+    const top = inner ? 8 : 56;
+    // Прилипшая панель с главной кнопкой тоже «низ экрана»: поверх неё не садимся.
+    const bar = state.root?.querySelector(".game-actionbar");
+    const bottom = bar && visible(bar) && !bar.contains(target) ? Math.min(vh - 12, bar.getBoundingClientRect().top - oy - 4) : vh - 12;
     if (state.fresh && (r.top - oy < top || r.bottom - oy > bottom - bh - 8)) {
       state.fresh = false;
       target.scrollIntoView({ block: "center", behavior: "auto" });
@@ -198,7 +201,7 @@
     const rTop = r.top - oy, rBottom = r.bottom - oy;
     const below = rBottom + 14 + bh <= bottom;
     const above = rTop - 14 - bh >= top;
-    const side = below ? "below" : above ? "above" : "dock";
+    const side = state.prefer === "above" && above ? "above" : below ? "below" : above ? "above" : "dock";
     box.dataset.side = side;
     if (side === "dock") { box.style.setProperty("--zc-y", "auto"); box.style.removeProperty("--zc-ax"); return; }
     const cx = r.left - ox + r.width / 2;

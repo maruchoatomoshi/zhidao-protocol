@@ -29,6 +29,8 @@ NAMES = ("Ли", "Чжан", "Ван", "Лю", "Чэнь", "Ян", "Чжао", "
 # Пауза после последнего изменения в комнате, прежде чем бот сделает ход.
 DELAY = {"spy": 1.5, "cipher": 2.5, "outage": 4.0, "smuggle": 1.5}
 CHEAT, CLUMSY = 0.45, 0.3  # как часто бот-купец жульничает и как часто неловко
+CLUE = 0.7        # как часто бот-житель проговаривается о месте
+CHATTER = 6.0     # секунд на то, чтобы человек прочитал разговор двух ботов
 
 _rng = random.SystemRandom()
 
@@ -108,6 +110,7 @@ def _spy(state, settings, bots, seats, now):
                     target = _rng.choice(others)
                 return pid, "final-vote", {"target_account_id": target}, {}
         return None
+    turn = state.get("turn")
     total = int(settings.get("minutes", spy.DEFAULT_SETTINGS["minutes"])) * 60
     passed = 1 - (rooms.parse(state["ends_at"]) - now).total_seconds() / total
     # Один раз за раунд кто-то из ботов-жителей кого-нибудь обвиняет — в середине.
@@ -120,9 +123,13 @@ def _spy(state, settings, bots, seats, now):
             return actor, "accuse", {"target_account_id": target}, {}
     # Бот-шпион под конец рискует назвать место.
     if passed >= 0.75 and spy_id in mine:
-        places = [item["id"] for item in spy.content()["locations"]]
+        places = state.get("places") or [item["id"] for item in spy.content()["locations"]]
         place = state["location"] if _rng.random() < 0.25 else _rng.choice(places)
         return spy_id, "guess", {"location_id": place}, {}
+    # Два бота поговорили — передают очередь. Человеку «Ответил» нажимать самому.
+    if (turn and turn["asker"] in mine and turn["target"] in mine
+            and (now - rooms.parse(turn["since"])).total_seconds() >= CHATTER):
+        return turn["asker"], "next", {"n": turn["n"]}, {}
     return None
 
 
@@ -218,7 +225,9 @@ def _pack(game: dict, me: str) -> dict | None:
     content = smuggle.content()
     weights = {item["code"]: item["weight"] for item in content["goods"]}
     hand = game["you"]["hand"]
-    limit = content["typhoon_bag"] if game.get("event") == "typhoon" else content["max_bag"]
+    limit = content["max_bag"]
+    money = game["table"][me]["money"]
+    bribes = [b for b in content["bribe_options"] if b <= money]
     legal = [i for i, card in enumerate(hand) if card["legal"]]
     if not legal:
         # Честно везти нечего: заявляет разрешённый товар, везёт что есть.
@@ -246,31 +255,21 @@ def _pack(game: dict, me: str) -> dict | None:
         cards = _rng.sample(bad, 1) + best[:1]
     else:
         return honest
-    cap = content["lantern_bribe"] if game.get("event") == "lantern" else 4
-    money = game["table"][me]["money"]
-    return {"cards": cards, "declared": declared, "bribe": _rng.randint(0, max(0, min(money, cap)))}
+    return {"cards": cards, "declared": declared, "bribe": _rng.choice(bribes)}
 
 
 def _inspect(game: dict) -> tuple[str, dict] | None:
-    goods = {item["code"]: item for item in smuggle.content()["goods"]}
     you = game["you"]
     decisions = game.get("decisions") or {}
-    for pid, cards in (you.get("inspecting") or {}).items():
-        if pid not in decisions:
-            declared = goods[game["bags"][pid]["declared"]]["zh"]
-            marks = [i for i, card in enumerate(cards) if card.get("zh") != declared]
-            return "judge", {"merchant": int(pid), "marks": marks}
-    opened = game.get("opened") or []
     for pid in game["bags"]:
-        if pid in decisions or int(pid) in opened:
+        if pid in decisions:
             continue
         manifest = (you.get("manifest") or {}).get(pid)
         if manifest and manifest["weight"] != manifest["expected"]:
             chance = 0.9
         else:
             chance = 0.15 if (you.get("bribes") or {}).get(pid, 0) >= 3 else 0.3
-        may_open = not (game.get("event") == "dutyfree" and opened)
-        action = "open" if may_open and _rng.random() < chance else "pass"
+        action = "open" if _rng.random() < chance else "pass"
         return action, {"merchant": int(pid)}
     return None
 
@@ -290,6 +289,8 @@ def say(game: str, state: dict, viewer: int, bots: set[int], names: dict[int, st
         return _say_outage(state, viewer, bots, names)
     if game == "cipher":
         return _say_cipher(state, viewer, bots, names)
+    if game == "spy":
+        return _say_spy(state, viewer, bots)
     return []
 
 
@@ -330,3 +331,27 @@ def _say_cipher(state, viewer, bots, names):
         return []
     return [f"{names.get(captain, 'Бот')}: {len(letters)}. Перевод начинается на "
             + ", ".join(f"«{letter}»" for letter in letters) + "."]
+
+
+def _bot_answer(state: dict, bot: int, question: int) -> str:
+    """Ответ бота. Один и тот же при каждом опросе, поэтому жребий от хода."""
+    dice = random.Random(f"{state['round']}:{state['location']}:{state['turn']['n']}:{bot}:{question}")
+    if bot != state["spy"] and dice.random() < CLUE:
+        return f"Ну… {dice.choice(spy.locations_by_id()[state['location']]['clues'])}."
+    return dice.choice(spy.content()["questions"][question]["answers"])
+
+
+def _say_spy(state, viewer, bots):
+    turn = state.get("turn")
+    if state.get("phase") != "discussion" or not turn:
+        return []
+    asker, target = turn["asker"], turn["target"]
+    if asker == viewer and target in bots:
+        return {"answers": [_bot_answer(state, target, q) for q in turn["q"]]}
+    if asker not in bots:
+        return []
+    question = turn["q"][0]
+    said = {"question": {k: spy.content()["questions"][question][k] for k in ("zh", "pinyin", "ru")}}
+    if target in bots:
+        said["answer"] = _bot_answer(state, target, question)
+    return said

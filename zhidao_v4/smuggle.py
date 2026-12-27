@@ -4,32 +4,25 @@
 BlueJoy. В каждом раунде один игрок — таможенник, остальные — купцы. Купец
 тайно кладёт в сумку от одного до пяти товаров и заявляет вслух и в приложении
 один разрешённый товар: «везу три манго». Количество всегда честное, тип — как
-повезёт. К сумке можно приложить взятку. Таможенник смотрит в глаза и решает:
+повезёт. К сумке можно приложить взятку (0, 2 или 5). Таможенник смотрит в
+глаза, на весы и решает:
 
 - пропустить — взятка его, все товары уходят купцу на прилавок;
-- вскрыть — если сумка честная, таможенник сам платит штрафы за каждый товар;
-  если нет, он отмечает, какие карты не совпадают с заявленным. Отмеченная
-  запрещёнка конфискуется, купец платит штраф; неотмеченная проскальзывает;
-  честный товар, отмеченный зря, стоит таможеннику штрафа.
+- открыть — приложение само сверяет сумку с заявлением. Всё честно: таможенник
+  платит купцу штрафы за каждый товар. Соврал: то, что не заявлено,
+  конфискуется, купец платит за это штраф, остальное уходит на прилавок.
+
+Победитель — у кого в конце больше «юани + стоимость товаров на прилавке».
+Ролей, событий дня и бонусов за наборы нет: убраны 2026-12-27 по решению
+пользователя после пробной игры («слишком много текста, непонятно, как
+выиграть»).
 
 Решения пользователя 2026-09-13: платят **игровыми юанями** — они живут в
 комнате и сгорают, настоящие ★ получает только победитель (**10★, один раз в
 день**, в партиях от четырёх игроков); сначала игра за столом, рынок на весь
-кампус — вторым этапом; расширения — все четыре:
-
-- **иероглифы на товарах**: в режиме «Иероглифы» таможенник видит во вскрытой
-  сумке только знаки и должен прочитать, что там на самом деле;
-- **роли** со способностью раз за партию: осведомитель подсматривает карту,
-  контрабандист-виртуоз прячет запрещёнку двойным дном, инспектор NetWatch
-  удваивает штрафы, хакер BlueJoy заставляет таможню пропустить сумку;
-- **события рынка** в начале раунда: тайфун, рейд, праздник фонарей, чёрный
-  рынок, день без пошлин;
-- **сеты**: больше всех одного разрешённого товара — «король рынка» (+8 元),
-  второй — «королева» (+4 元), каждый полный набор всех разрешённых — +6 元.
-
-Итог: юани + стоимость товаров на прилавке + бонусы. Свободного текста нет:
-торг идёт голосом за столом, в приложение — только выбор и числа. Чужая рука,
-содержимое сумок и провезённая запрещёнка не уходят на чужой телефон.
+кампус — вторым этапом. Свободного текста нет: торг идёт голосом за столом, в
+приложение — только выбор и числа. Чужая рука, содержимое сумок и провезённая
+запрещёнка не уходят на чужой телефон.
 """
 
 from __future__ import annotations
@@ -49,11 +42,7 @@ from .rooms import GameError
 GAME = "smuggle"
 CONTENT = Path(__file__).resolve().parent / "static" / "app" / "assets" / "games" / "smuggle.json"
 MIN_PLAYERS = 3
-MODES = ("hanzi", "translated")
-DEFAULT_SETTINGS = {"mode": "hanzi"}
-ROLES = ("informant", "virtuoso", "inspector", "hacker")
-MERCHANT_TRICKS = {"compartment": "virtuoso", "hack": "hacker"}
-OFFICER_TRICKS = {"peek": "informant", "double": "inspector"}
+DEFAULT_SETTINGS: dict = {}
 PRIZE_OPERATION = "smuggle.prize"
 PRIZES_PER_WEEK = 3       # за любые семь дней подряд (решение владельца 2026-12-24)
 WIN_POINTS = 1
@@ -77,12 +66,15 @@ def content() -> dict:
                 raise RuntimeError(f"smuggle.json: {good['code']}.{key} — положительное целое")
     if sum(1 for g in data["goods"] if g["legal"]) < 3 or sum(1 for g in data["goods"] if not g["legal"]) < 2:
         raise RuntimeError("smuggle.json: нужно хотя бы 3 разрешённых и 2 запрещённых товара")
-    if {r["code"] for r in data["roles"]} != set(ROLES):
-        raise RuntimeError("smuggle.json: роли — ровно informant, virtuoso, inspector, hacker")
-    if not data["tare_options"] or any(type(t) is not int or t < 0 for t in data["tare_options"]) or 0 not in data["tare_options"]:
-        raise RuntimeError("smuggle.json: tare_options — неотрицательные целые, среди них 0")
-    if not data["events"] or data["events"][0]["code"] != "calm":
-        raise RuntimeError("smuggle.json: первое событие — спокойный день")
+    for good in data["goods"]:
+        # Фразу «везу три манго» приложение собирает из счётного слова.
+        if good["legal"] and not all(str((good.get("counter") or {}).get(k) or "").strip() for k in ("zh", "pinyin", "one")):
+            raise RuntimeError(f"smuggle.json: {good['code']}.counter — счётное слово (zh, pinyin, one)")
+        if good["legal"] and len(good.get("ru_count") or []) != 3:
+            raise RuntimeError(f"smuggle.json: {good['code']}.ru_count — три формы числа")
+    options = data.get("bribe_options") or []
+    if not options or options[0] != 0 or any(type(b) is not int or b < 0 for b in options):
+        raise RuntimeError("smuggle.json: bribe_options — неотрицательные целые, первым 0")
     return data
 
 
@@ -95,10 +87,8 @@ def legal_codes() -> list[str]:
 
 
 def settings_from(body: dict | None) -> dict:
-    mode = rooms.text_field(body, "mode", 16)
-    if mode not in MODES:
-        raise GameError("Неизвестный режим.")
-    return {"mode": mode}
+    del body
+    raise GameError("В этой игре нет настроек.", 409)
 
 
 def in_round(state: dict) -> bool:
@@ -136,8 +126,7 @@ def _pay(state: dict, payer: str, receiver: str, amount: int) -> int:
 
 
 def _to_stall(state: dict, pid: str, code: str) -> None:
-    bonus = content()["blackmarket_bonus"] if state["event"] == "blackmarket" and not goods()[code]["legal"] else 0
-    state["players"][pid]["stall"].append({"code": code, "bonus": bonus})
+    state["players"][pid]["stall"].append({"code": code})
 
 
 def _merchants(state: dict) -> list[str]:
@@ -154,8 +143,6 @@ def _start(state: dict, seated: set[int]) -> None:
     _rng.shuffle(order)
     deck = _shipment()
     _rng.shuffle(deck)
-    roles = list(ROLES)
-    _rng.shuffle(roles)
     number = int(state.get("game") or 0) + 1
     state.clear()
     state.update({
@@ -167,8 +154,7 @@ def _start(state: dict, seated: set[int]) -> None:
         "starters": len(order),
         "deck": deck,
         "discard": [],
-        "players": {pid: {"hand": [], "stall": [], "money": data["start_money"], "role": roles[i % len(roles)],
-                          "role_used": False} for i, pid in enumerate(order)},
+        "players": {pid: {"hand": [], "stall": [], "money": data["start_money"]} for pid in order},
         "last_round": None,
         "result": None,
     })
@@ -178,14 +164,10 @@ def _start(state: dict, seated: set[int]) -> None:
 def _begin_round(state: dict) -> None:
     state["round"] += 1
     state["officer"] = state["order"][(state["round"] - 1) % len(state["order"])]
-    events = [e["code"] for e in content()["events"]]
-    state["event"] = "calm" if state["round"] == 1 else _rng.choice(events)
-    # Тара мешка: правило дня для весов. В первом раунде её нет -- сначала привыкнуть.
-    state["tare"] = 0 if state["round"] == 1 else _rng.choice(content()["tare_options"])
     for pid in state["order"]:
         hand = state["players"][pid]["hand"]
         hand.extend(_draw(state, content()["hand"] - len(hand)))
-    state.update(phase="pack", bags={}, decisions={}, opened=[], peek={}, double=[], opens_used=0)
+    state.update(phase="pack", bags={}, decisions={})
 
 
 def _end_round(state: dict) -> dict[int, int]:
@@ -195,7 +177,7 @@ def _end_round(state: dict) -> dict[int, int]:
             for code in bag["cards"]:
                 _to_stall(state, pid, code)
             state["decisions"][pid] = {"kind": "pass", "count": len(bag["cards"]), "bribe": 0}
-    state["last_round"] = {"round": state["round"], "officer": state["officer"], "event": state["event"],
+    state["last_round"] = {"round": state["round"], "officer": state["officer"],
                            "declared": {pid: {"declared": b["declared"], "count": len(b["cards"])} for pid, b in state["bags"].items()},
                            "decisions": state["decisions"]}
     if state["round"] >= state["rounds"]:
@@ -205,32 +187,19 @@ def _end_round(state: dict) -> dict[int, int]:
 
 
 def _scores(state: dict) -> dict[str, dict]:
-    bonuses = content()["bonuses"]
+    catalog = goods()
     table = {}
-    counts = {pid: {code: 0 for code in legal_codes()} for pid in state["order"]}
     for pid in state["order"]:
         player = state["players"][pid]
-        goods_value = sum(goods()[item["code"]]["value"] + item["bonus"] for item in player["stall"])
-        for item in player["stall"]:
-            if item["code"] in counts[pid]:
-                counts[pid][item["code"]] += 1
-        sets = min(counts[pid].values()) if counts[pid] else 0
-        table[pid] = {"money": player["money"], "goods": goods_value, "king": 0, "sets": sets * bonuses["set"],
-                      "contraband": sum(1 for item in player["stall"] if not goods()[item["code"]]["legal"])}
-    for code in legal_codes():
-        values = sorted({counts[pid][code] for pid in state["order"] if counts[pid][code] > 0}, reverse=True)
-        if not values:
-            continue
-        kings = [pid for pid in state["order"] if counts[pid][code] == values[0]]
-        for pid in kings:
-            table[pid]["king"] += bonuses["king"]
-        if len(kings) == 1 and len(values) > 1:
-            for pid in state["order"]:
-                if counts[pid][code] == values[1]:
-                    table[pid]["king"] += bonuses["queen"]
-    for pid, row in table.items():
-        row["total"] = row["money"] + row["goods"] + row["king"] + row["sets"]
+        value = _stall_value(player)
+        table[pid] = {"money": player["money"], "goods": value, "total": player["money"] + value,
+                      "contraband": sum(1 for item in player["stall"] if not catalog[item["code"]]["legal"])}
     return table
+
+
+def _stall_value(player: dict) -> int:
+    # «bonus» остался в партиях, начатых до 2026-12-27.
+    return sum(goods()[item["code"]]["value"] + item.get("bonus", 0) for item in player["stall"])
 
 
 def _finish(state: dict, reason: str) -> dict[int, int]:
@@ -290,88 +259,56 @@ def _pack(state: dict, me: str, body: dict | None) -> None:
     if me in state["bags"]:
         raise GameError("Сумка уже собрана.", 409)
     player = state["players"][me]
-    limit = data["typhoon_bag"] if state["event"] == "typhoon" else data["max_bag"]
-    cards = _int_list(body, "cards", limit, len(player["hand"]))
+    cards = _int_list(body, "cards", data["max_bag"], len(player["hand"]))
     if not cards:
         raise GameError("Положите в сумку хотя бы один товар.")
     declared = rooms.text_field(body, "declared", 20)
     if declared not in goods() or not goods()[declared]["legal"]:
         raise GameError("Заявить можно только разрешённый товар.")
     bribe = rooms.int_field(body, "bribe", 0, 999)
+    if bribe not in data["bribe_options"]:
+        raise GameError("Такой взятки нет.")
     if bribe > player["money"]:
         raise GameError("Столько юаней у вас нет.", 409)
-    if state["event"] == "lantern" and bribe > data["lantern_bribe"]:
-        raise GameError(f"Праздник фонарей: взятка не больше {data['lantern_bribe']} 元.", 409)
-    trick = (body or {}).get("trick")
-    if trick is not None:
-        if trick not in MERCHANT_TRICKS:
-            raise GameError("Такой способности нет.")
-        if player["role"] != MERCHANT_TRICKS[trick] or player["role_used"]:
-            raise GameError("Эта способность вам недоступна.", 409)
-        player["role_used"] = True
     chosen = set(cards)
     bag = [player["hand"][i] for i in cards]
     player["hand"] = [code for i, code in enumerate(player["hand"]) if i not in chosen]
-    state["bags"][me] = {"cards": bag, "declared": declared, "bribe": bribe,
-                         "hack": trick == "hack", "compartment": trick == "compartment"}
+    state["bags"][me] = {"cards": bag, "declared": declared, "bribe": bribe}
 
 
-def _disguised(bag: dict) -> int | None:
-    """Номер запрещёнки под двойным дном: она выглядит как заявленный товар."""
-    if not bag["compartment"]:
-        return None
-    return next((i for i, code in enumerate(bag["cards"]) if not goods()[code]["legal"]), None)
+def _bag_weight(bag: dict) -> int:
+    """Сколько показывают весы."""
+    return sum(goods()[code]["weight"] for code in bag["cards"])
 
 
-def _bag_weight(bag: dict, tare: int) -> int:
-    """Сколько показывают весы: вес товаров плюс тара. Под двойным дном вес как у заявленного."""
-    disguised = _disguised(bag)
-    return tare + sum(goods()[bag["declared"] if i == disguised else code]["weight"]
-                      for i, code in enumerate(bag["cards"]))
-
-
-def _expected_weight(bag: dict, tare: int) -> int:
+def _expected_weight(bag: dict) -> int:
     """Сколько должны показать весы, если сумка честная."""
-    return tare + len(bag["cards"]) * goods()[bag["declared"]]["weight"]
+    return len(bag["cards"]) * goods()[bag["declared"]]["weight"]
 
 
 def _pass(state: dict, target: str) -> None:
     bag = state["bags"][target]
-    paid = 0 if bag["hack"] else _pay(state, target, state["officer"], bag["bribe"])
+    paid = _pay(state, target, state["officer"], bag["bribe"])
     for code in bag["cards"]:
         _to_stall(state, target, code)
-    state["decisions"][target] = {"kind": "hacked" if bag["hack"] else "pass", "count": len(bag["cards"]), "bribe": paid}
+    state["decisions"][target] = {"kind": "pass", "count": len(bag["cards"]), "bribe": paid}
 
 
-def _judge(state: dict, target: str, marks: list[int]) -> None:
+def _inspect(state: dict, target: str) -> None:
+    """Открытая сумка: приложение само сверяет карты с заявлением."""
     bag = state["bags"][target]
     officer = state["officer"]
-    declared = bag["declared"]
-    disguised = _disguised(bag)
-    mismatched = [i for i, code in enumerate(bag["cards"]) if code != declared and i != disguised]
-    factor = (2 if state["event"] == "raid" else 1) * (2 if target in state["double"] else 1)
-    decision = {"kind": "inspect", "count": len(bag["cards"]), "honest": not mismatched, "confiscated": [],
-                "fine": 0, "officer_paid": 0, "slipped": 0}
-    if not mismatched:
-        owed = sum(goods()[code]["penalty"] for code in bag["cards"])
-        decision["officer_paid"] = _pay(state, officer, target, owed)
-        for code in bag["cards"]:
-            _to_stall(state, target, code)
+    mismatched = [code for code in bag["cards"] if code != bag["declared"]]
+    decision = {"kind": "inspect", "count": len(bag["cards"]), "honest": not mismatched,
+                "confiscated": mismatched, "fine": 0, "officer_paid": 0}
+    if mismatched:
+        state["discard"].extend(mismatched)
+        decision["fine"] = _pay(state, target, officer, sum(goods()[code]["penalty"] for code in mismatched))
     else:
-        fine = false_marks = 0
-        for i, code in enumerate(bag["cards"]):
-            if i in mismatched and i in marks:
-                decision["confiscated"].append(code)
-                state["discard"].append(code)
-                fine += goods()[code]["penalty"] * factor
-            else:
-                if i in mismatched:
-                    decision["slipped"] += 1
-                elif i in marks:
-                    false_marks += goods()[code]["penalty"]
-                _to_stall(state, target, code)
-        decision["fine"] = _pay(state, target, officer, fine)
-        decision["officer_paid"] = _pay(state, officer, target, false_marks)
+        decision["officer_paid"] = _pay(state, officer, target, sum(goods()[code]["penalty"] for code in bag["cards"]))
+    for code in bag["cards"]:
+        if code == bag["declared"]:
+            _to_stall(state, target, code)
     state["decisions"][target] = decision
 
 
@@ -379,9 +316,6 @@ def _advance(state: dict) -> dict[int, int]:
     merchants = _merchants(state)
     if state["phase"] == "pack" and merchants and all(pid in state["bags"] for pid in merchants):
         state["phase"] = "inspect"
-        for pid in merchants:
-            if state["bags"][pid]["hack"]:
-                _pass(state, pid)
     if state["phase"] == "inspect" and all(pid in state["decisions"] for pid in merchants):
         return _end_round(state)
     return {}
@@ -409,21 +343,7 @@ def act(action: str, state: dict, actor: int, body: dict | None, *,
             raise GameError("Нечего разбирать.", 409)
         bag = state["bags"].pop(me)
         state["players"][me]["hand"].extend(bag["cards"])
-    elif action in OFFICER_TRICKS:
-        if state["phase"] != "inspect" or me != state["officer"]:
-            raise GameError("Эта способность — у таможенника во время досмотра.", 403)
-        player = state["players"][me]
-        if player["role"] != OFFICER_TRICKS[action] or player["role_used"]:
-            raise GameError("Эта способность вам недоступна.", 409)
-        target = _merchant_of(state, body)
-        if target in state["decisions"] or target in state["opened"]:
-            raise GameError("По этой сумке уже решено.", 409)
-        player["role_used"] = True
-        if action == "peek":
-            state["peek"][target] = _rng.randrange(len(state["bags"][target]["cards"]))
-        else:
-            state["double"].append(target)
-    elif action in ("pass", "open", "judge"):
+    elif action in ("pass", "open"):
         if state["phase"] != "inspect":
             raise GameError("Досмотр ещё не начался.", 409)
         if me != state["officer"]:
@@ -433,18 +353,8 @@ def act(action: str, state: dict, actor: int, body: dict | None, *,
             raise GameError("По этой сумке уже решено.", 409)
         if action == "pass":
             _pass(state, target)
-        elif action == "open":
-            if target in state["opened"]:
-                raise GameError("Сумка уже вскрыта.", 409)
-            if state["event"] == "dutyfree" and state["opens_used"] >= 1:
-                raise GameError("День без пошлин: вскрыть можно только одну сумку.", 409)
-            state["opened"].append(target)
-            state["opens_used"] += 1
         else:
-            if target not in state["opened"]:
-                raise GameError("Сначала вскройте сумку.", 409)
-            cards = state["bags"][target]["cards"]
-            _judge(state, target, _int_list(body, "marks", len(cards), len(cards)))
+            _inspect(state, target)
     else:
         raise GameError("Такого действия в игре нет.", 404)
     return None, _advance(state)
@@ -515,31 +425,16 @@ def _card(code: str) -> dict:
     return {k: g[k] for k in ("code", "zh", "pinyin", "ru", "legal", "value", "penalty", "weight")}
 
 
-def _seen_card(code: str, mode: str) -> dict:
-    """Карта во вскрытой сумке глазами таможенника: в режиме «Иероглифы» — только знаки."""
-    g = goods()[code]
-    return {"zh": g["zh"]} if mode == "hanzi" else {"zh": g["zh"], "pinyin": g["pinyin"], "ru": g["ru"]}
-
-
-def _decision_view(decision: dict, owner: bool) -> dict:
-    view = {k: v for k, v in decision.items() if k != "slipped"}
-    if owner and "slipped" in decision:
-        view["slipped"] = decision["slipped"]
-    return view
-
-
 def view(state: dict, viewer: int, settings: dict, seated: set[int], now: datetime) -> dict:
-    del seated, now
-    mode = settings.get("mode", DEFAULT_SETTINGS["mode"])
+    del settings, seated, now
     phase = state.get("phase") or "lobby"
-    out = {"phase": phase, "game": int(state.get("game") or 0), "mode": mode, "round": state.get("round", 0),
+    out = {"phase": phase, "game": int(state.get("game") or 0), "round": state.get("round", 0),
            "rounds": state.get("rounds", 0)}
     if "players" not in state:
         return out
     me = str(viewer)
     officer = state.get("officer")
-    out.update(officer=int(officer) if officer else None, event=state.get("event"), tare=state.get("tare", 0),
-               order=[int(pid) for pid in state["order"]])
+    out.update(officer=int(officer) if officer else None, order=[int(pid) for pid in state["order"]])
     out["table"] = {}
     for pid in state["order"]:
         stall = state["players"][pid]["stall"]
@@ -551,33 +446,26 @@ def view(state: dict, viewer: int, settings: dict, seated: set[int], now: dateti
                              "hidden": sum(1 for item in stall if not goods()[item["code"]]["legal"])}
     if state.get("last_round"):
         last = state["last_round"]
-        out["last_round"] = {**{k: last[k] for k in ("round", "officer", "event", "declared")},
-                             "decisions": {pid: _decision_view(d, pid == me or last["officer"] == me)
-                                           for pid, d in last["decisions"].items()}}
+        out["last_round"] = {k: last[k] for k in ("round", "officer", "declared", "decisions")}
+    mine = state["players"].get(me)
+    if mine is not None:
+        # Стоимость своего прилавка — чтобы видеть, сколько набрано; чужая скрыта.
+        out["worth"] = _stall_value(mine)
     if in_round(state):
         out["bags"] = {pid: {"declared": bag["declared"], "count": len(bag["cards"])} for pid, bag in state["bags"].items()}
         out["waiting"] = [int(pid) for pid in _merchants(state) if pid not in state["bags"]]
-        out["decisions"] = {pid: _decision_view(d, pid == me or officer == me) for pid, d in state["decisions"].items()}
-        out["opened"] = [int(pid) for pid in state["opened"]]
-        mine = state["players"].get(me)
+        out["decisions"] = state["decisions"]
         if mine is not None:
-            you = {"hand": [_card(code) for code in mine["hand"]], "role": mine["role"], "role_used": mine["role_used"],
-                   "officer": me == officer}
+            you = {"hand": [_card(code) for code in mine["hand"]], "officer": me == officer}
             bag = state["bags"].get(me)
             if bag:
                 you["bag"] = {"cards": [_card(code) for code in bag["cards"]], "declared": bag["declared"],
-                              "bribe": bag["bribe"], "hack": bag["hack"], "compartment": bag["compartment"]}
+                              "bribe": bag["bribe"]}
             if me == officer and state["phase"] == "inspect":
                 you["bribes"] = {pid: bag["bribe"] for pid, bag in state["bags"].items()}
-                # Накладная: показание весов и ожидаемый вес по заявлению -- видит только таможенник.
-                tare = state.get("tare", 0)
-                you["manifest"] = {pid: {"weight": _bag_weight(bag, tare), "expected": _expected_weight(bag, tare)}
+                # Весы: показание и ожидаемый вес по заявлению — только таможеннику.
+                you["manifest"] = {pid: {"weight": _bag_weight(bag), "expected": _expected_weight(bag)}
                                    for pid, bag in state["bags"].items()}
-                you["inspecting"] = {pid: [_seen_card(code, mode) for code in state["bags"][pid]["cards"]]
-                                     for pid in state["opened"] if pid not in state["decisions"]}
-                you["peek"] = {pid: {"index": index, "card": _seen_card(state["bags"][pid]["cards"][index], mode)}
-                               for pid, index in state["peek"].items()}
-                you["double"] = [int(pid) for pid in state["double"]]
             out["you"] = you
     result = state.get("result")
     if result:

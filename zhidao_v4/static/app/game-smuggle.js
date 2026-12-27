@@ -4,41 +4,46 @@
    подтверждения — в games.js.
 
    Порт Хайнаня, таможня BlueJoy. Купец тайно собирает сумку и заявляет один
-   разрешённый товар, таможенник пропускает или вскрывает. Торг идёт голосом за
-   столом: в приложении — только выбор карт, товар из списка и число юаней.
+   разрешённый товар, таможенник пропускает или открывает. Открытую сумку
+   сервер проверяет сам. Торг идёт голосом за столом.
+
+   Переделано 2026-12-27 после пробной игры («слишком много текста, непонятно,
+   как выиграть»): на экране один шаг за раз, сверху — что принесёт победу.
 
    Чужая рука, содержимое сумок и провезённая запрещёнка приходят с сервера
-   только тем, кому положены. В режиме «Иероглифы» во вскрытой сумке у
-   таможенника есть только знаки — перевода в ответе сервера нет вовсе.
-   Названия товаров, ролей и событий берём из assets/games/smuggle.json. */
+   только тем, кому положены. Названия товаров — из assets/games/smuggle.json. */
 
 (function () {
   const PHASES = { lobby: "ЛОББИ", pack: "СБОРКА СУМОК", inspect: "ДОСМОТР", over: "ИТОГ" };
-  const MODES = [["hanzi", "Иероглифы у таможни"], ["translated", "С переводом"]];
-  const MODE_NAMES = Object.fromEntries(MODES);
-  const MERCHANT_TRICKS = { virtuoso: "compartment", hacker: "hack" };
+  // Числа по-китайски перед счётным словом: «два» здесь — 两, а не 二.
+  const NUMBERS = { 1: ["一", ""], 2: ["两", "liǎng"], 3: ["三", "sān"], 4: ["四", "sì"], 5: ["五", "wǔ"] };
+  const RULES = [
+    ["🎒", "Купцы прячут товар в сумку и говорят, что там. Можно врать!"],
+    ["👮", "Таможенник (все по очереди) решает: поверить или открыть."],
+    ["🏆", "Победит тот, у кого в конце больше\u00a0💰\u00a0+\u00a0📦"],
+  ];
   let catalog = null;
 
   const inRound = (game) => game.phase === "pack" || game.phase === "inspect";
   const phaseKey = (game) => `${game.game || 0}:${game.round || 0}:${game.phase || "lobby"}`;
   const phaseName = (game) => PHASES[game.phase || "lobby"];
   const good = (code) => (catalog ? catalog.goods.find((g) => g.code === code) : null);
-  const roleOf = (code) => (catalog ? catalog.roles.find((r) => r.code === code) : null);
-  const eventOf = (code) => (catalog ? catalog.events.find((e) => e.code === code) : null);
-  const goodName = (code) => {
-    const g = good(code);
-    return g ? `${g.zh} ${g.ru}` : code;
-  };
+  const form = (n) => (n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);
 
-  /* Кубик товара: цвет по коду. Таможеннику в режиме «Иероглифы» код не приходит,
-     и красить кубик нельзя -- цвет выдал бы перевод. Там кубик нейтральный. */
+  /* Что купец говорит вслух: «我带两个芒果». */
+  function phrase(code, n) {
+    const g = good(code);
+    if (!g || !g.counter || !NUMBERS[n]) return null;
+    const [num, numPinyin] = NUMBERS[n];
+    return {
+      zh: `我带${num}${g.counter.zh}${g.zh}`,
+      pinyin: `wǒ dài ${n === 1 ? g.counter.one : `${numPinyin} ${g.counter.pinyin}`} ${g.pinyin}`,
+      ru: `${n} ${g.ru_count[form(n)]}`,
+    };
+  }
+
   function cubeCode(card) {
-    if (card.code) return card.code;
-    if (card.ru && catalog) {
-      const g = catalog.goods.find((item) => item.zh === card.zh);
-      if (g) return g.code;
-    }
-    return "unknown";
+    return card.code || "unknown";
   }
 
   function cube(c, card, extra) {
@@ -49,95 +54,39 @@
     return el;
   }
 
-  function cardEl(c, card, opts = {}) {
-    const classes = ["smuggle-card"];
-    if (card.legal === true) classes.push("is-legal");
-    if (card.legal === false) classes.push("is-contraband");
-    if (opts.picked) classes.push("is-picked");
-    if (opts.marked) classes.push("is-marked");
-    if (opts.className) classes.push(opts.className);
-    const el = c.node(opts.onClick ? "button" : "div", classes.join(" "));
-    if (opts.onClick) {
-      el.type = "button";
-      el.setAttribute("aria-pressed", String(Boolean(opts.picked || opts.marked)));
-      el.addEventListener("click", opts.onClick);
-    }
-    el.setAttribute("aria-label", [card.zh, card.ru].filter(Boolean).join(" "));
-    el.append(cube(c, card), c.node("b", null, card.zh));
-    if (card.pinyin) el.append(c.node("small", null, card.pinyin));
-    if (card.ru) el.append(c.node("small", "smuggle-ru", card.ru));
-    if (card.value) el.append(c.node("span", "smuggle-price", `${card.weight ? `${card.weight} кг · ` : ""}${card.value} 元 · штраф ${card.penalty}`));
+  function cardEl(c, card, picked, onClick) {
+    const classes = ["smuggle-card", "sm-slot", card.legal ? "is-legal" : "is-contraband"];
+    if (picked) classes.push("is-picked");
+    const el = c.node("button", classes.join(" "));
+    el.type = "button";
+    el.setAttribute("aria-pressed", String(picked));
+    el.addEventListener("click", onClick);
+    el.setAttribute("aria-label", `${card.zh} ${card.ru}, цена ${card.value}${card.legal ? "" : ", запрещено"}`);
+    el.append(cube(c, card), c.node("b", null, card.zh), c.node("small", null, card.pinyin),
+      c.node("small", "smuggle-ru", card.ru), c.node("span", "smuggle-price", `📦 ${card.value}`));
+    if (!card.legal) el.append(c.node("em", "sm-ban", "запрещено"));
     return el;
   }
 
-  // --- весы и накладная (слой 2) ---------------------------------------------------------
-  // Вес товара берётся из справочника; тару раунда присылает сервер. Сходится вес
-  // с заявленным -- это ещё не честная сумка: запрещёнку можно подобрать по весу.
-  const weightOf = (code) => {
-    const g = good(code);
-    return g && g.weight ? g.weight : 0;
-  };
-
-  function weightsRef(c) {
-    if (!catalog || !catalog.goods.some((g) => g.weight)) return null;
-    const details = c.node("details", "smuggle-weights");
-    details.append(c.node("summary", null, "Справочник весов"));
-    const row = c.node("div", "smuggle-weights-list");
-    catalog.goods.forEach((g) => row.append(c.node("span", `smuggle-chip${g.legal ? "" : " is-hidden"}`, `${g.zh} ${g.ru} · ${g.weight} кг`)));
-    details.append(row, c.node("p", "spy-hint", "Вес сошёлся — ещё не значит, что сумка честная: запрещёнку можно подобрать по весу."));
-    return details;
-  }
-
-  function verdictEl(c, weight, expected) {
-    const diff = weight - expected;
-    return c.node("span", `smuggle-verdict ${diff === 0 ? "is-ok" : "is-bad"}`,
-      diff === 0 ? "Вес сходится" : `Расхождение ${diff > 0 ? "+" : ""}${diff} кг`);
-  }
-
-  function manifestEl(c, bag, manifest, tare) {
-    const box = c.node("div", "smuggle-manifest");
-    const unit = weightOf(bag.declared);
-    const rows = [
-      ["Заявлено", `${bag.count} × ${goodName(bag.declared)}`],
-      ["Должно быть", `${bag.count} × ${unit} кг${tare ? ` + тара ${tare}` : ""} = ${manifest.expected} кг`],
-      ["Весы показали", `${manifest.weight} кг`],
-    ];
-    rows.forEach(([label, value]) => box.append(c.node("span", "smuggle-manifest-label", label), c.node("b", null, value)));
-    box.append(verdictEl(c, manifest.weight, manifest.expected));
-    return box;
-  }
-
-  /* Весы: коромысло наклоняется к тому, чего больше. Наклон считает
-     только эта функция; плавный переход от прошлого угла — в smuggle-fx.js. */
-  function scaleEl(c, weight, expected) {
-    const diff = weight - expected;
-    const box = c.node("div", `smuggle-scale ${diff === 0 ? "is-ok" : "is-bad"}`);
-    box.setAttribute("aria-hidden", "true"); // то же самое сказано словами строкой выше
-    const beam = c.node("div", "smuggle-beam");
-    beam.dataset.tilt = String(Math.max(-22, Math.min(22, diff * 7)));
-    beam.style.setProperty("--tilt", `${beam.dataset.tilt}deg`);
-    beam.append(c.node("span", "smuggle-pan is-want", `${expected}`), c.node("span", "smuggle-pan is-got", `${weight}`));
-    box.append(beam, c.node("span", "smuggle-pivot"), c.node("span", "smuggle-scale-cap", "слева — по заявлению, справа — показали весы"));
-    return box;
-  }
-
-  function stampPassed(d) {
-    return d.kind === "hacked" || d.kind === "pass" || Boolean(d.honest);
-  }
+  const stampPassed = (d) => d.kind === "pass" || Boolean(d.honest);
 
   function stampEl(c, d) {
     const passed = stampPassed(d);
     return c.node("div", `smuggle-stamp ${passed ? "is-pass" : "is-caught"}`, passed ? "ПРОПУЩЕНО" : "ЗАДЕРЖАНО");
   }
 
-  function decisionText(d) {
-    if (d.kind === "hacked") return "Сканер взломан — сумка прошла без досмотра";
-    if (d.kind === "pass") return d.bribe ? `Пропущено · взятка ${d.bribe} 元` : "Пропущено";
-    if (d.honest) return `Вскрыто: всё честно · таможня заплатила ${d.officer_paid} 元`;
-    let text = `Вскрыто: конфисковано ${d.confiscated.length ? d.confiscated.map(goodName).join(", ") : "ничего"} · штраф ${d.fine} 元`;
-    if (d.officer_paid) text += ` · за ложные отметки таможня заплатила ${d.officer_paid} 元`;
-    if (d.slipped) text += ` · проскользнуло: ${d.slipped}`;
-    return text;
+  /* Чем кончился досмотр — глазами купца. */
+  function merchantLine(d) {
+    if (d.kind === "pass") return `Вас пропустили, товар ваш${d.bribe ? `. Взятка −${d.bribe} 💰` : ""}`;
+    if (d.honest) return `Открыли, а всё честно! Таможня платит вам +${d.officer_paid} 💰`;
+    return `Поймали! Штраф −${d.fine} 💰, лишнее отобрали`;
+  }
+
+  /* ...и глазами таможенника. */
+  function officerLine(name, d) {
+    if (d.kind === "pass") return `${name}: пропущено${d.bribe ? `, вам +${d.bribe} 💰` : ""}`;
+    if (d.honest) return `${name}: всё было честно, с вас ${d.officer_paid} 💰`;
+    return `${name}: обман! Вам +${d.fine} 💰`;
   }
 
   // --- лобби и итоги ---------------------------------------------------------------------
@@ -145,23 +94,36 @@
   function drawLobby(c) {
     const { node, button, room, game } = c;
     const wrap = node("div", "spy-actions");
-    wrap.append(c.codePlate());
-    if (room.is_host) {
-      wrap.append(node("span", "spy-label", "Что видит таможенник во вскрытой сумке"));
-      wrap.append(c.segmented(MODES, room.settings.mode, (mode) => c.settings({ mode })));
+    const stars = room.prize_stars ?? 10;
+    const about = () => [c.codePlate(), c.rules(RULES),
+      node("p", "spy-hint", stars ? `Победитель партии от 4 игроков получает ${stars}★` : "Эта партия без награды ★")];
+    if (game.phase === "over") {
+      // Партия сыграна: правила спрятаны под одну строку.
+      const details = node("details", "spy-places");
+      details.open = Boolean(c.local.setupOpen);
+      details.addEventListener("toggle", () => { c.local.setupOpen = details.open; });
+      details.append(node("summary", null, `Правила и код ${room.code}`), ...about());
+      wrap.append(details);
     } else {
-      wrap.append(node("p", "spy-lead", `Режим: ${(MODE_NAMES[room.settings.mode] || "").toLowerCase()}. Партию запускает ведущий.`));
+      wrap.append(...about());
     }
-    wrap.append(node("p", "spy-hint",
-      "Купцы тайно собирают сумки и заявляют разрешённый товар. Таможенник пропускает за взятку или вскрывает. Юани — только на эту партию; " + ((room.prize_stars ?? 10) ? "победитель партии от 4 игроков получает " + (room.prize_stars ?? 10) + "★ раз в день" : "партия без награды ★")));
     const count = c.view.players.length;
     if (room.is_host) {
       const start = button("btn btn-primary", game.phase === "over" ? "Новая партия" : "Начать партию", () => c.act("start"));
       start.disabled = count < room.min_players;
       wrap.append(c.bar(start));
+    } else {
+      wrap.append(node("p", "spy-lead", "Партию запускает ведущий."));
     }
     if (count < room.min_players) wrap.append(node("p", "spy-progress", `За столом ${count}, нужно минимум ${room.min_players}`));
     return wrap;
+  }
+
+  // Человечек-палочник на пьедестале.
+  function stick(c) {
+    const el = c.node("span", "sm-stick");
+    el.setAttribute("aria-hidden", "true");
+    return el;
   }
 
   // Пьедестал: трое лучших, порядок 2-1-3, высота ступени по очкам. Картинка:
@@ -179,7 +141,7 @@
       const col = node("div", `sm-place is-${place + 1}${winner ? " is-winner" : ""}`);
       const who = node("div", "sm-who");
       if (winner) who.append(node("i", "sm-crown", "♛"));
-      who.append(stick(c, false), node("b", null, c.nameOf(pid)), node("em", null, `${s.total}`));
+      who.append(stick(c), node("b", null, c.nameOf(pid)), node("em", null, `${s.total}`));
       const step = node("div", "sm-step", String(place + 1));
       step.style.setProperty("--h", `${44 + Math.round(76 * Math.max(0, s.total) / max)}px`);
       col.append(who, step);
@@ -208,8 +170,7 @@
       total.dataset.total = String(s.total);
       title.append(total);
       if (result.winners.includes(Number(pid)) || result.winners.includes(pid)) item.classList.add("is-winner");
-      item.append(title,
-        node("small", null, `юани ${s.money} · товары ${s.goods} · короли рынка ${s.king} · наборы ${s.sets} · запрещёнки ${s.contraband}`));
+      item.append(title, node("small", null, `💰 ${s.money} + 📦 ${s.goods}`));
       if (result.prizes[pid] === "granted") item.append(node("span", "smuggle-prize", "+" + (result.stars ?? 10) + "★"));
       else if (result.prizes[pid] === "limited") item.append(node("span", "spy-hint", "приз сегодня уже был"));
       else if (result.prizes[pid] === "weekly") item.append(node("span", "spy-hint", "уже три приза за неделю"));
@@ -221,361 +182,216 @@
 
   // --- раунд ---------------------------------------------------------------------------------
 
-  function drawHeader(c) {
+  /* Кто вы и сколько набрано. Всё, что решает победу, — в двух плашках. */
+  function drawHud(c) {
     const { node, game } = c;
-    const wrap = node("div", "spy-actions");
-    wrap.append(c.banner(`Раунд ${game.round} из ${game.rounds} · таможенник: ${c.nameOf(game.officer)}`));
-    const event = eventOf(game.event);
-    if (event) {
-      const card = node("div", `smuggle-event is-${event.code}`);
-      card.append(node("b", null, `${event.zh} ${event.ru}`), node("span", null, event.note_ru));
-      wrap.append(card);
-    }
-    if (game.tare > 0) {
-      wrap.append(c.node("p", "smuggle-tare", `⚖ Тара мешка сегодня: +${game.tare} кг к показанию весов`));
-    }
-    const refs = weightsRef(c);
-    if (refs) wrap.append(refs);
     const you = game.you;
-    const role = you && roleOf(you.role);
-    if (role) {
-      wrap.append(node("p", "spy-hint", `Ваша роль: ${role.zh} ${role.ru} — ${role.note_ru}${you.role_used ? " Уже использована." : ""}`));
+    const box = node("div", "sm-hud");
+    box.dataset.pid = String(c.you);
+    const role = !you ? `таможенник: ${c.nameOf(game.officer)}` : you.officer ? "вы таможенник" : "вы купец";
+    box.append(node("span", "sm-round", `Раунд ${game.round} из ${game.rounds} · ${role}`));
+    const mine = game.table[String(c.you)];
+    if (mine) {
+      const money = node("span", "smuggle-money", `💰 ${mine.money}`);
+      money.dataset.money = String(mine.money);
+      money.setAttribute("aria-label", `Юани: ${mine.money}`);
+      const worth = node("span", "sm-worth", `📦 ${game.worth}`);
+      worth.setAttribute("aria-label", `Товары на прилавке: ${game.worth}`);
+      box.append(money, worth);
     }
-    return wrap;
-  }
-
-  // Человечек-палочник у ларька и у ворот. Таможенник -- в фуражке.
-  function stick(c, officer) {
-    const el = c.node("span", `sm-stick${officer ? " is-officer" : ""}`);
-    el.setAttribute("aria-hidden", "true");
-    if (officer) el.append(c.node("i", "sm-cap"));
-    return el;
-  }
-
-  // Ворота таможни и лента: сумки едут к таможеннику, решённые уезжают с ленты.
-  function drawGate(c) {
-    const { node, game } = c;
-    const box = node("div", "sm-gate");
-    const arch = node("div", "sm-arch");
-    arch.append(node("i", "sm-led"), stick(c, true), node("span", "sm-plate", `海关 · ${c.nameOf(game.officer)}`));
-    const belt = node("div", "sm-belt");
-    belt.setAttribute("aria-hidden", "true");
-    Object.keys(game.bags || {}).forEach((pid) => {
-      if (game.decisions && game.decisions[pid]) return;
-      const bag = node("i", `sm-belt-bag${game.opened && game.opened.includes(Number(pid)) ? " is-open" : ""}`, (c.nameOf(pid) || "?").slice(0, 1));
-      bag.dataset.pid = String(pid);
-      belt.append(bag);
-    });
-    if (!belt.childElementCount) belt.append(node("span", "sm-belt-empty", "лента пуста"));
-    box.append(arch, belt);
     return box;
   }
 
-  function drawTable(c) {
-    const { node, game } = c;
-    const wrap = node("div", "smuggle-table sm-bazaar");
-    for (const id of game.order) {
-      const info = game.table[String(id)];
-      const seat = node("div", `smuggle-seat${id === game.officer ? " is-officer" : ""}${id === c.you ? " is-me" : ""}`);
-      seat.dataset.pid = String(id);
-      const head = node("div", "smuggle-seat-head");
-      const money = node("span", "smuggle-money", `${info.money} 元`);
-      money.dataset.money = String(info.money);
-      head.append(stick(c, id === game.officer), node("b", null, c.nameOf(id)), money);
-      if (id === game.officer) head.append(node("small", "smuggle-badge", "таможня"));
-      seat.append(head);
-      // Башня монет: одна монета на каждые 4 юаня, не больше 14 -- это картинка, точная сумма в подписи.
-      const tower = node("span", "sm-tower");
-      tower.setAttribute("aria-hidden", "true");
-      for (let i = 0; i < Math.min(14, Math.round(info.money / 4)); i += 1) tower.append(node("i"));
-      const stall = node("div", "smuggle-stall");
-      Object.entries(info.legal).forEach(([code, n]) => {
-        const g = good(code);
-        const chip = node("span", "smuggle-chip sm-heap");
-        chip.dataset.code = code;
-        chip.dataset.n = String(n);
-        chip.append(cube(c, { code, zh: g ? g.zh : code }, "is-mini"), node("em", null, `×${n}`));
-        chip.setAttribute("aria-label", `${g ? `${g.zh} ${g.ru}` : code} ×${n}`);
-        stall.append(chip);
-      });
-      if (info.hidden) {
-        const hid = node("span", "smuggle-chip sm-heap is-hidden");
-        hid.append(cube(c, { zh: "?" }, "is-mini"), node("em", null, `×${info.hidden}`));
-        hid.setAttribute("aria-label", `спрятано ×${info.hidden}`);
-        stall.append(hid);
-      }
-      if (!stall.childElementCount) stall.append(node("span", "smuggle-chip is-empty", "прилавок пуст"));
-      seat.append(tower, stall);
-      const bag = game.bags && game.bags[String(id)];
-      if (bag) seat.append(node("p", "spy-hint", `Заявил: ${bag.count} × ${goodName(bag.declared)}`));
-      const decision = game.decisions && game.decisions[String(id)];
-      if (decision) {
-        seat.classList.add("is-decided");
-        seat.append(stampEl(c, decision), node("p", "spy-progress", decisionText(decision)));
-      }
-      wrap.append(seat);
-    }
-    return wrap;
-  }
-
-  // Монеты взятки: гора в кошельке и конверт с «пузырём» по размеру взятки.
-  function bribeEl(c, cap) {
-    const { node, button, local } = c;
-    const box = node("div", "smuggle-bribe sm-bribe");
-    const pile = button("sm-pile", "", () => { local.bribe = Math.min(cap, local.bribe + 1); c.redraw(); });
-    pile.setAttribute("aria-label", "Положить монету в конверт");
-    pile.disabled = local.bribe >= cap;
-    for (let i = 0; i < Math.min(10, cap - local.bribe); i += 1) pile.append(node("i", "sm-coin", "元"));
-    const env = button("sm-env", "", () => { local.bribe = Math.max(0, local.bribe - 1); c.redraw(); });
-    env.setAttribute("aria-label", "Достать монету из конверта");
-    env.disabled = local.bribe <= 0;
-    const bulge = node("i", "sm-bulge");
-    bulge.style.setProperty("--h", `${8 + local.bribe * 5}px`);
-    env.append(bulge, node("span", null, local.bribe ? `Взятка ${local.bribe} 元` : "без взятки"));
-    box.append(pile, env);
+  function steps(c, now) {
+    const box = c.node("div", "sm-steps");
+    box.setAttribute("aria-hidden", "true");
+    for (let i = 1; i <= 2; i += 1) box.append(c.node("i", i <= now ? "on" : ""));
     return box;
   }
 
-  function drawPack(c) {
+  /* Что случилось с вашей сумкой в прошлом раунде — одной строкой. */
+  function lastLine(c) {
+    const d = c.game.last_round && c.game.last_round.decisions[String(c.you)];
+    return d ? c.node("p", `sm-last ${d.kind === "inspect" && !d.honest ? "is-bad" : "is-good"}`, `Прошлый раунд: ${merchantLine(d)}`) : null;
+  }
+
+  function drawSent(c) {
     const { node, button, game, local } = c;
     const you = game.you;
-    const wrap = node("div", "spy-actions sm-pack");
-    if (you.bag) {
-      // Сумка отдана: чемодан уезжает, ждём остальных купцов.
-      const sent = node("div", "sm-sent");
-      const kase = node("div", "sm-case is-sent");
-      const tray = node("div", "sm-tray");
-      you.bag.cards.forEach((card) => { const cell = node("div", "sm-cell"); cell.append(cube(c, card)); tray.append(cell); });
-      kase.append(tray);
+    const sent = node("div", "sm-sent");
+    const kase = node("div", "sm-case is-sent");
+    const tray = node("div", "sm-tray");
+    you.bag.cards.forEach((card) => { const cell = node("div", "sm-cell"); cell.append(cube(c, card)); tray.append(cell); });
+    kase.append(tray);
+    sent.append(kase);
+    const say = phrase(you.bag.declared, you.bag.cards.length);
+    const decision = game.decisions[String(c.you)];
+    if (decision) {
+      sent.append(stampEl(c, decision), node("h3", null, merchantLine(decision)));
+    } else if (game.phase === "pack") {
       const total = Math.max(1, game.order.length - 1);
       const here = Math.max(0, total - game.waiting.length);
       const prog = node("div", "sm-prog");
       prog.setAttribute("aria-hidden", "true");
       for (let i = 0; i < total; i += 1) prog.append(node("i", i < here ? "on" : ""));
-      sent.append(kase,
-        node("h3", null, game.phase === "pack" ? "Сумка поехала к таможеннику" : "Сумка на таможне"),
-        node("p", "spy-progress", game.phase === "pack" ? `Ждём остальных: ${here} из ${total}` : "Смотрите таможеннику в глаза"),
-        prog);
-      const extras = [you.bag.hack ? "сканер взломан" : null, you.bag.compartment ? "двойное дно" : null].filter(Boolean);
-      sent.append(node("p", "spy-hint",
-        `Заявлено: ${you.bag.cards.length} × ${goodName(you.bag.declared)} · взятка ${you.bag.bribe} 元${extras.length ? ` · ${extras.join(" · ")}` : ""}`));
-      wrap.append(sent);
-      if (game.phase === "pack") {
-        wrap.append(button("btn btn-secondary", "Разобрать сумку", () => {
-          local.pick = [];
-          c.act("unpack");
-        }));
-      }
-      return wrap;
+      sent.append(node("h3", null, "Сумка поехала к таможеннику"), node("p", "spy-progress", `Ждём остальных: ${here} из ${total}`), prog);
+    } else {
+      sent.append(node("h3", null, `${c.nameOf(game.officer)} решает…`), node("p", "spy-progress", "Смотрите таможеннику в глаза"));
     }
-    if (game.phase !== "pack") return wrap;
-    const limit = game.event === "typhoon" ? (catalog ? catalog.typhoon_bag : 3) : (catalog ? catalog.max_bag : 5);
-    local.pick = local.pick || [];
-    wrap.append(node("span", "spy-label", "Ваша полка · коснитесь товара — он ляжет в сумку"));
+    if (say && !decision) {
+      sent.append(node("p", "spy-hint", `Вы сказали: ${say.zh} — ${say.ru}${you.bag.bribe ? ` · взятка ${you.bag.bribe} 💰` : ""}`));
+    }
+    const box = node("div", "spy-actions sm-pack");
+    box.append(sent);
+    if (game.phase === "pack") {
+      box.append(button("btn btn-secondary", "Разобрать сумку", () => {
+        local.pick = [];
+        local.step = 1;
+        c.act("unpack");
+      }));
+    }
+    return box;
+  }
+
+  // Шаг 1: что кладём в сумку. Последним в списке — панель с кнопкой.
+  function drawCards(c) {
+    const { node, button, game, local } = c;
+    const limit = catalog ? catalog.max_bag : 5;
     const shelf = node("div", "smuggle-hand sm-shelf");
-    you.hand.forEach((card, index) => {
+    game.you.hand.forEach((card, index) => {
       const picked = local.pick.includes(index);
-      shelf.append(cardEl(c, card, {
-        picked,
-        className: "sm-slot",
-        onClick: () => {
-          if (picked) local.pick = local.pick.filter((i) => i !== index);
-          else if (local.pick.length < limit) local.pick = [...local.pick, index];
-          c.redraw();
-        },
+      shelf.append(cardEl(c, card, picked, () => {
+        if (picked) local.pick = local.pick.filter((i) => i !== index);
+        else if (local.pick.length < limit) local.pick = [...local.pick, index];
+        c.redraw();
       }));
     });
-    wrap.append(shelf);
+    const next = button("btn btn-primary", local.pick.length ? `Дальше · в сумке ${local.pick.length}` : "Выберите товары",
+      () => { local.step = 2; c.redraw(); });
+    next.disabled = !local.pick.length;
+    return [steps(c, 1), node("h3", "sm-title", "1. Что везёте?"), shelf,
+      node("p", "spy-hint", "Запрещённое стоит дорого, но за него штраф, если поймают"), c.bar(next)];
+  }
 
-    // Чемодан: лоток на пять ячеек, бирка с заявлением, весы.
-    const kase = node("div", "sm-case");
-    const tag = node("div", "sm-tag");
-    tag.hidden = !(local.pick.length && local.declared);
-    if (!tag.hidden) {
-      const g = good(local.declared);
-      tag.append(`заявлено: ${local.pick.length} × `, node("b", null, g ? g.zh : local.declared));
-    }
-    kase.append(tag, node("span", "spy-label", `Сумка · ${local.pick.length} из ${limit}`));
-    const tray = node("div", "sm-tray");
-    for (let slot = 0; slot < limit; slot += 1) {
-      const cell = node("div", "sm-cell");
-      const index = local.pick[slot];
-      if (index != null) {
-        const back = button("sm-back", "", () => { local.pick = local.pick.filter((i) => i !== index); c.redraw(); });
-        back.setAttribute("aria-label", `Достать из сумки: ${you.hand[index].zh}`);
-        back.append(cube(c, you.hand[index]));
-        cell.append(back);
-      }
-      tray.append(cell);
-    }
-    kase.append(tray);
-    wrap.append(kase);
-
-    wrap.append(node("span", "spy-label", "Что заявляете вслух"));
-    const legal = catalog ? catalog.goods.filter((g) => g.legal) : [];
+  // Шаг 2: что говорим таможне и сколько кладём в конверт.
+  function drawClaim(c) {
+    const { node, button, game, local } = c;
+    const cards = local.pick.map((index) => game.you.hand[index]);
+    const items = [steps(c, 2), node("h3", "sm-title", "2. Что скажете таможне?")];
     const chips = node("div", "sm-chips");
-    legal.forEach((g) => {
+    (catalog ? catalog.goods.filter((g) => g.legal) : []).forEach((g) => {
       const chip = button("sm-chip", "", () => { local.declared = g.code; c.redraw(); });
       chip.setAttribute("aria-pressed", String(local.declared === g.code));
-      chip.append(node("b", null, g.zh), g.ru);
+      chip.append(node("b", null, g.zh), node("small", null, g.ru));
       if (local.declared === g.code) chip.classList.add("is-on");
       chips.append(chip);
     });
-    wrap.append(chips);
-
-    const money = game.table[String(c.you)] ? game.table[String(c.you)].money : 0;
-    const cap = game.event === "lantern" ? Math.min(money, catalog ? catalog.lantern_bribe : 5) : money;
-    local.bribe = Math.min(local.bribe || 0, cap);
-    wrap.append(node("span", "spy-label", "Взятка · монеты — в конверт"), bribeEl(c, cap));
-
-    const trick = MERCHANT_TRICKS[you.role];
-    if (local.pick.length && local.declared) {
-      const tare = game.tare || 0;
-      const cards = local.pick.map((index) => you.hand[index]);
-      const disguised = local.trick && trick === "compartment" ? cards.findIndex((card) => card.legal === false) : -1;
-      const weight = tare + cards.reduce((sum, card, index) => sum + (index === disguised ? weightOf(local.declared) : (card.weight || 0)), 0);
-      const expected = tare + cards.length * weightOf(local.declared);
-      const preview = node("p", "smuggle-preview");
-      preview.append(`⚖ Весы покажут ${weight} кг, по заявлению должно быть ${expected} кг${tare ? ` (тара ${tare})` : ""} `, verdictEl(c, weight, expected));
-      kase.append(preview, scaleEl(c, weight, expected));
+    items.push(chips);
+    const say = local.declared ? phrase(local.declared, cards.length) : null;
+    if (say) {
+      const box = node("div", "sm-sayit");
+      box.append(node("small", null, "Скажите вслух:"), node("b", null, say.zh), node("small", null, `${say.pinyin} · «я везу ${say.ru}»`));
+      const diff = cards.reduce((sum, card) => sum + card.weight, 0) - cards.length * good(local.declared).weight;
+      items.push(box, node("p", `smuggle-verdict ${diff ? "is-bad" : "is-ok"}`,
+        diff ? `⚠ Весы покажут: сумка ${diff > 0 ? "тяжелее" : "легче"} на ${Math.abs(diff)} кг` : "✓ Весы ничего не заметят"));
     }
-    if (trick && !you.role_used) {
-      const role = roleOf(you.role);
-      const toggle = button("btn btn-secondary", `${local.trick ? "✓ " : ""}${role ? role.ru : "Способность роли"}: применить к этой сумке`,
-        () => { local.trick = !local.trick; c.redraw(); });
-      toggle.setAttribute("aria-pressed", String(Boolean(local.trick)));
-      wrap.append(toggle);
-    }
-
-    const send = button("btn btn-primary",
-      local.pick.length ? `Отдать сумку: ${local.pick.length} × ${local.declared ? goodName(local.declared) : "…"}` : "Выберите товары",
-      () => {
-        const body = { cards: local.pick, declared: local.declared, bribe: local.bribe };
-        if (local.trick && trick) body.trick = trick;
-        c.act("pack", body);
-      });
-    send.disabled = !local.pick.length || !local.declared;
-    wrap.append(c.bar(send));
-    wrap.append(node("p", "spy-hint", "Число товаров в заявлении всегда честное, а тип — как решите. Торгуйтесь голосом"));
-    return wrap;
+    const money = game.table[String(c.you)].money;
+    const options = catalog ? catalog.bribe_options : [0];
+    if (!options.includes(local.bribe) || local.bribe > money) local.bribe = 0;
+    const row = node("div", "sm-bribes");
+    options.forEach((sum) => {
+      const item = button(`sm-chip${local.bribe === sum ? " is-on" : ""}`, sum ? `${sum} 💰` : "без взятки",
+        () => { local.bribe = sum; c.redraw(); });
+      item.setAttribute("aria-pressed", String(local.bribe === sum));
+      item.disabled = sum > money;
+      row.append(item);
+    });
+    items.push(node("span", "spy-label", "Взятка таможеннику"), row);
+    const two = node("div", "sm-two");
+    const send = button("btn btn-primary", "Отдать сумку",
+      () => c.act("pack", { cards: local.pick, declared: local.declared, bribe: local.bribe }));
+    send.disabled = !say;
+    two.append(button("btn btn-secondary", "Назад", () => { local.step = 1; c.redraw(); }), send);
+    items.push(c.bar(two));
+    return items;
   }
 
+  function drawPack(c) {
+    const { game, local } = c;
+    if (game.you.bag) return [drawSent(c)];
+    local.pick = local.pick || [];
+    const items = local.step === 2 && local.pick.length ? drawClaim(c) : drawCards(c);
+    const bar = items.pop();
+    const wrap = c.node("div", "spy-actions sm-pack");
+    wrap.append(...[lastLine(c), ...items].filter(Boolean));
+    return [wrap, bar];
+  }
+
+  // Досмотр: по одной сумке, два решения.
   function drawInspect(c) {
-    const { node, button, game, local } = c;
+    const { node, button, game } = c;
     const you = game.you;
     const wrap = node("div", "spy-actions sm-inspect");
     if (game.phase === "pack") {
       const waiting = game.waiting.map((id) => c.nameOf(id)).join(", ");
-      wrap.append(node("p", "spy-progress", `Вы таможенник. Ждём сумки: ${waiting || "все готовы"}`));
+      wrap.append(node("h3", "sm-title", "Вы на таможне"),
+        node("p", "spy-lead", "Купцы собирают сумки. Потом по каждой решите: поверить или открыть."),
+        node("p", "spy-progress", `Ждём: ${waiting || "все готовы"}`));
       return wrap;
     }
-    const banner = c.armedBanner("smuggle:");
-    if (banner) wrap.append(banner);
-    local.marks = local.marks || {};
     const pids = Object.keys(game.bags);
-    // Выбранная сумка: та, что тронули; иначе первая нерешённая.
-    if (!pids.includes(String(local.sel))) local.sel = pids.find((pid) => !game.decisions[pid]) || pids[0];
-    const sel = String(local.sel);
-
-    wrap.append(node("span", "spy-label", "Очередь на досмотр · коснитесь сумки"));
-    const queue = node("div", "sm-queue");
-    pids.forEach((pid) => {
-      const bag = game.bags[pid];
-      const decision = game.decisions[pid];
-      const item = button(`sm-qbag${pid === sel ? " is-sel" : ""}${decision ? " is-done" : ""}`, "", () => { local.sel = pid; c.redraw(); });
-      item.setAttribute("aria-pressed", String(pid === sel));
-      item.append(node("i", "sm-suit"), node("b", null, c.nameOf(pid)), node("small", null, `${bag.count} × ${(good(bag.declared) || {}).zh || bag.declared}`));
-      if (decision) item.append(node("em", `sm-qmark ${stampPassed(decision) ? "is-pass" : "is-caught"}`, stampPassed(decision) ? "ПРОП." : "ЗАД."));
-      queue.append(item);
-    });
-    wrap.append(queue);
-
-    const bag = game.bags[sel];
-    const box = node("div", "smuggle-bag sm-xray");
-    box.dataset.pid = sel;
-    const declared = good(bag.declared) || { code: bag.declared, zh: bag.declared };
-    const head = node("div", "smuggle-seat-head sm-decl");
-    head.append(cube(c, declared), node("b", null, `${c.nameOf(sel)}: ${bag.count} × ${goodName(bag.declared)}`),
-      node("span", "smuggle-money", `взятка ${(you.bribes && you.bribes[sel]) || 0} 元`));
-    box.append(head);
-    const decision = game.decisions[sel];
-    if (decision) {
-      box.classList.add("is-decided");
-      box.append(stampEl(c, decision), node("p", "spy-progress", decisionText(decision)));
-      wrap.append(box);
-      return wrap;
+    const left = pids.filter((pid) => !game.decisions[pid]);
+    const done = pids.filter((pid) => game.decisions[pid]);
+    if (done.length) {
+      const pid = done[done.length - 1];
+      const d = game.decisions[pid];
+      wrap.append(node("p", `sm-last ${d.honest ? "is-bad" : "is-good"}`, officerLine(c.nameOf(pid), d)));
     }
-    const manifest = you.manifest && you.manifest[sel];
-    if (manifest) box.append(manifestEl(c, bag, manifest, game.tare || 0));
-    const envelope = node("p", "sm-minienv");
-    envelope.append(node("i", "sm-coin", "元"), `взятка ${(you.bribes && you.bribes[sel]) || 0} 元 в конверте`);
-    box.append(envelope);
-    if (you.double && you.double.includes(Number(sel))) box.append(node("p", "spy-hint", "Инспектор NetWatch: штрафы с этого купца вдвое"));
-    const peek = you.peek && you.peek[sel];
-    if (peek) box.append(node("p", "spy-hint", `Осведомитель: карта №${peek.index + 1} — ${peek.card.zh}${peek.card.ru ? ` (${peek.card.ru})` : ""}`));
-    const opened = you.inspecting && you.inspecting[sel];
-    if (opened) {
-      const marks = local.marks[sel] || [];
-      box.append(node("p", "spy-hint", "Отметьте карты, которые НЕ совпадают с заявленным. Ложная отметка стоит таможне штрафа"));
-      const grid = node("div", "smuggle-hand sm-opened");
-      opened.forEach((card, index) => grid.append(cardEl(c, card, {
-        marked: marks.includes(index),
-        className: "sm-oc",
-        onClick: () => {
-          local.marks[sel] = marks.includes(index) ? marks.filter((i) => i !== index) : [...marks, index];
-          c.redraw();
-        },
-      })));
-      box.append(grid);
-      box.append(button("btn btn-primary", `Вынести решение · отмечено ${marks.length}`,
-        () => c.confirmTwice(`smuggle:judge:${sel}`, `решение по сумке ${c.nameOf(sel)}`,
-          () => c.act("judge", { merchant: Number(sel), marks }))));
-    } else {
-      box.classList.add("is-scanning");
-      const row = node("div", "spy-vote-buttons");
-      row.append(
-        button("btn btn-secondary", "Пропустить", () => c.confirmTwice(`smuggle:pass:${sel}`, `пропустить сумку ${c.nameOf(sel)}`,
-          () => c.act("pass", { merchant: Number(sel) }))),
-        button("btn btn-primary", "Вскрыть", () => c.act("open", { merchant: Number(sel) })));
-      box.append(row);
-      if (!you.role_used && you.role === "informant" && !peek) {
-        box.append(button("btn btn-secondary", "👁 Подсмотреть одну карту", () => c.act("peek", { merchant: Number(sel) })));
-      }
-      if (!you.role_used && you.role === "inspector") {
-        box.append(button("btn btn-secondary", "×2 штрафы с этого купца", () => c.act("double", { merchant: Number(sel) })));
-      }
-    }
+    if (!left.length) return wrap;
+    const pid = left[0];
+    const bag = game.bags[pid];
+    const manifest = you.manifest[pid];
+    const bribe = you.bribes[pid] || 0;
+    const declared = good(bag.declared) || { zh: bag.declared };
+    const say = phrase(bag.declared, bag.count);
+    const box = node("div", "smuggle-bag sm-xray is-scanning");
+    box.dataset.pid = pid;
+    box.append(node("span", "sm-count", `Сумка ${done.length + 1} из ${pids.length}`), cube(c, { code: bag.declared, zh: declared.zh }),
+      node("p", "sm-says", `${c.nameOf(pid)} говорит:`), node("b", "sm-claim", say ? `«Везу ${say.ru}»` : `${bag.count} × ${declared.zh}`));
+    if (say) box.append(node("small", "sm-claim-zh", `${say.zh} · ${say.pinyin}`));
+    const diff = manifest.weight - manifest.expected;
+    box.append(node("p", `smuggle-verdict ${diff ? "is-bad" : "is-ok"}`,
+      diff ? `⚖ Вес не сходится: ${diff > 0 ? "тяжелее" : "легче"} на ${Math.abs(diff)} кг` : "⚖ Вес сходится"));
+    if (bribe) box.append(node("p", "sm-envelope", `✉ В конверте ${bribe} 💰`));
     wrap.append(box);
-    return wrap;
-  }
 
-  function drawLastRound(c) {
-    const { node, game } = c;
-    const last = game.last_round;
-    if (!last || !inRound(game)) return null;
-    const details = node("details", "spy-places");
-    details.append(node("summary", null, `Итоги раунда ${last.round}`));
-    for (const [pid, decision] of Object.entries(last.decisions)) {
-      const declared = last.declared[pid];
-      details.append(node("p", "spy-hint",
-        `${c.nameOf(pid)}: ${declared ? `${declared.count} × ${goodName(declared.declared)} — ` : ""}${decisionText(decision)}`));
-    }
-    return details;
+    // Решение в два касания: первое взводит кнопку, второе — выполняет.
+    const decide = (action, className, title, sub) => {
+      const key = `smuggle:${action}:${pid}`;
+      const item = button(`btn sm-decide ${className}${c.armed() === key ? " is-armed" : ""}`, "",
+        () => c.confirmTwice(key, title, () => c.act(action, { merchant: Number(pid) })));
+      item.append(node("b", null, c.armed() === key ? "Нажмите ещё раз" : title), node("small", null, sub));
+      return item;
+    };
+    const penalty = bag.count * (declared.penalty || 0);
+    wrap.append(
+      decide("pass", "is-pass", bribe ? `Пропустить · взять ${bribe} 💰` : "Пропустить", "Поверить на слово"),
+      decide("open", "is-open", "Открыть сумку", `Врёт — платит вам. Не врёт — платите вы ${penalty} 💰`));
+    return wrap;
   }
 
   function draw(c) {
     const game = c.game;
     const parts = [];
     if (inRound(game)) {
-      parts.push(drawHeader(c));
-      if (game.you) parts.push(game.you.officer ? drawInspect(c) : drawPack(c));
-      else parts.push(c.node("p", "spy-progress", "Партия уже идёт — вы смотрите со стороны"));
-      parts.push(drawGate(c), drawTable(c), drawLastRound(c));
+      parts.push(drawHud(c), c.goal("🏆 Победит тот, у кого в конце больше\u00a0💰\u00a0+\u00a0📦"));
+      if (!game.you) parts.push(c.node("p", "spy-progress", "Партия уже идёт — вы смотрите со стороны"));
+      else if (game.you.officer) parts.push(drawInspect(c));
+      else parts.push(...drawPack(c));
     } else {
       if (game.result) parts.push(drawResult(c));
-      parts.push(drawLobby(c));
+      parts.push(drawLobby(c), c.playersList());
     }
-    parts.push(c.playersList({ tags: (p) => (inRound(game) && p.account_id === game.officer ? ["таможенник"] : []) }));
     // После вставки узлов: анимацию считаем по разнице с прошлым состоянием.
     if (window.ZhidaoSmuggleFx) requestAnimationFrame(() => window.ZhidaoSmuggleFx.run(c, { good }));
     return parts;
@@ -596,7 +412,7 @@
       return { name: "start", title: `Раунд ${next.round} из ${next.rounds}`, sub: officer ? "Вы на таможне" : "Собирайте сумку" };
     }
     if (next.phase === "inspect" && prev.phase !== "inspect" && next.you && next.you.officer) {
-      return { name: "turn", title: "Досмотр!", sub: "Пропустить или вскрыть" };
+      return { name: "turn", title: "Досмотр!", sub: "Пропустить или открыть" };
     }
     return null;
   };

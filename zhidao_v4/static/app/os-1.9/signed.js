@@ -1963,7 +1963,7 @@ function openLiveFrame(title,go,homeLabel,disc){
    if(id)play19(id)
    if(['market','capture'].includes(e.detail))mix19?.background(e.detail==='market'?'market':'campus')
   })
-  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=3521edb2';d.head.append(css);d.documentElement.dataset.theme='dark'
+  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=e040f6dc';d.head.append(css);d.documentElement.dataset.theme='dark'
   // Рынок, Захват и Саботаж: вид OS 1.9 и 3D-витрина.
   const look=d.createElement('link');look.rel='stylesheet';look.href='os-1.9/campus19.css?v=77f6eb4e';d.head.append(look)
   const hero=d.createElement('script');hero.src='os-1.9/campus19.js?v=f9c4592e';d.head.append(hero)

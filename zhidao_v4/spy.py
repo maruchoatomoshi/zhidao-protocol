@@ -2,7 +2,10 @@
 
 По мотивам Spyfall (V4_GAMES.md §4.9). Всем за столом приходит одно место и
 роль в нём, одному — «ты шпион». Дальше играют голосом, а телефон держит
-тайну, таймер и голосование.
+тайну, таймер и голосование. Чтобы за столом не молчали, телефон ещё ведёт
+очередь «кто кого спрашивает» (спрошенный спрашивает следующим, но не того, кто
+спросил его) и предлагает три готовых вопроса на китайском. В раунде — не весь
+список мест, а двенадцать: среди них настоящее.
 
 Главное правило модуля: тайна не покидает сервер. Функция `view` собирает
 для каждого игрока только его собственный экран; у шпиона в ответе нет места
@@ -36,6 +39,8 @@ VOTE_SECONDS = 60
 FINAL_VOTE_SECONDS = 90
 MODES = ("translated", "hanzi")
 MINUTES = (5, 12)
+PLACES_PER_ROUND = 12
+QUESTIONS_PER_TURN = 3
 DEFAULT_SETTINGS = {"mode": "translated", "minutes": 8}
 
 # Очки из оригинальных правил. Живут только внутри вечера: ни в ★, ни в REP
@@ -66,8 +71,16 @@ def content() -> dict:
         # «повара» за одним столом сразу выдали бы друг друга.
         if len(set(roles)) != len(roles) or len(roles) < rooms.MAX_PLAYERS - 1:
             raise RuntimeError(f"spy.json: у места {item['id']} мало разных ролей")
-    if len(locations) < 10:
+        if len(item.get("clues") or []) < 2:
+            raise RuntimeError(f"spy.json: у места {item['id']} меньше двух подсказок для ботов")
+    if len(locations) < PLACES_PER_ROUND:
         raise RuntimeError("spy.json: слишком мало мест для игры")
+    questions = data.get("questions") or []
+    if len(questions) < QUESTIONS_PER_TURN:
+        raise RuntimeError("spy.json: слишком мало вопросов")
+    for question in questions:
+        if not all(str(question.get(key) or "").strip() for key in ("zh", "pinyin", "ru")) or len(question.get("answers") or []) < 2:
+            raise RuntimeError(f"spy.json: вопрос заполнен не полностью: {question!r}")
     return data
 
 
@@ -98,6 +111,9 @@ def act(action: str, state: dict, actor: int, body: dict | None, *,
         state.clear()
         state.update(fresh)
         return "playing", {}
+    if action == "next":
+        next_turn(state, actor, rooms.int_field(body, "n", 1), host, seated, now)
+        return None, {}
     if action == "accuse":
         accuse(state, actor, rooms.int_field(body, "target_account_id", 1), seated, now)
         return None, {}
@@ -141,12 +157,18 @@ def start_round(state: dict, player_ids: list[int], settings: dict, now: datetim
     spy = _rng.choice(player_ids)
     agents = [pid for pid in player_ids if pid != spy]
     roles = _rng.sample(place["roles"], len(agents))
+    others = _rng.sample([p["id"] for p in places if p["id"] != place["id"]], PLACES_PER_ROUND - 1)
+    shortlist = set(others) | {place["id"]}
+    asker = _rng.choice(player_ids)
+    target = _rng.choice([pid for pid in player_ids if pid != asker])
     return {
         "round": int(state.get("round") or 0) + 1,
         "phase": "discussion",
         "participants": list(player_ids),
         "spy": spy,
         "location": place["id"],
+        "places": [p["id"] for p in places if p["id"] in shortlist],
+        "turn": _turn(1, asker, target, now),
         "roles": {str(pid): role for pid, role in zip(agents, roles)},
         "ends_at": rooms.iso(now + timedelta(minutes=int(settings["minutes"]))),
         "remaining": None,
@@ -156,6 +178,31 @@ def start_round(state: dict, player_ids: list[int], settings: dict, now: datetim
         "final_deadline": None,
         "result": None,
     }
+
+
+def _turn(number: int, asker: int, target: int, now: datetime) -> dict:
+    return {"n": number, "asker": asker, "target": target, "since": rooms.iso(now),
+            "q": _rng.sample(range(len(content()["questions"])), QUESTIONS_PER_TURN)}
+
+
+def _pass_turn(state: dict, asker: int, in_room: list[int], avoid: int | None, now: datetime) -> None:
+    """Следующий вопрос задаёт `asker` — по возможности не тому, кто спросил его."""
+    choices = [pid for pid in in_room if pid not in (asker, avoid)] or [pid for pid in in_room if pid != asker]
+    state["turn"] = _turn(int(state["turn"]["n"]) + 1, asker, _rng.choice(choices), now)
+
+
+def next_turn(state: dict, actor: int, number: int, host: int, seated: set[int], now: datetime) -> None:
+    turn = state.get("turn")
+    if state.get("phase") != "discussion" or not turn:
+        raise GameError("Сейчас вопросов не задают.", 409)
+    # Двое нажали «Ответил» разом — очередь двигается один раз.
+    if number != turn["n"]:
+        return
+    if actor not in (turn["asker"], turn["target"], host):
+        raise GameError("Дальше передают те, кто сейчас говорит.", 403)
+    in_room = [pid for pid in state["participants"] if pid in seated]
+    asker = turn["target"] if turn["target"] in in_room else _rng.choice(in_room)
+    _pass_turn(state, asker, in_room, turn["asker"], now)
 
 
 def _finish(state: dict, winner: str, reason: str, points: dict[int, int]) -> dict[int, int]:
@@ -210,6 +257,10 @@ def tick(state: dict, seated: set[int], now: datetime) -> dict[int, int]:
         return _finish(state, "void", "spy_left", {})
     if len(in_room) < MIN_TO_CONTINUE:
         return _finish(state, "void", "too_few", {})
+
+    turn = state.get("turn")
+    if turn and (turn["asker"] not in in_room or turn["target"] not in in_room):
+        _pass_turn(state, turn["asker"] if turn["asker"] in in_room else min(in_room), sorted(in_room), None, now)
 
     if state["phase"] == "discussion" and now >= rooms.parse(state["ends_at"]):
         state["phase"] = "final_vote"
@@ -290,7 +341,7 @@ def guess(state: dict, actor: int, location_id: str, seated: set[int]) -> dict[i
     _seated_participant(state, actor, seated)
     if actor != state["spy"]:
         raise GameError("Назвать место может только шпион.", 403)
-    if location_id not in locations_by_id():
+    if location_id not in state.get("places", locations_by_id()):
         raise GameError("Такого места нет в списке.")
     if location_id == state["location"]:
         return _finish(state, "spy", "guessed", {actor: SPY_GUESSED})
@@ -328,7 +379,9 @@ def _seconds_left(until: str | None, now: datetime) -> int | None:
 def view(state: dict, viewer: int, settings: dict, seated: set[int], now: datetime) -> dict:
     mode = settings.get("mode", "translated")
     places = locations_by_id()
-    listing = [_place(item, mode) for item in content()["locations"]]
+    # В раунде показываем только его двенадцать мест.
+    shortlist = set(state.get("places") or places)
+    listing = [_place(item, mode) for item in content()["locations"] if item["id"] in shortlist]
     if not state.get("phase"):
         return {"locations": listing, "round": None}
 
@@ -356,6 +409,11 @@ def view(state: dict, viewer: int, settings: dict, seated: set[int], now: dateti
 
     if phase == "discussion":
         body["seconds_left"] = _seconds_left(state["ends_at"], now)
+        turn = state.get("turn")
+        if turn:
+            questions = content()["questions"]
+            body["turn"] = {"n": turn["n"], "asker": turn["asker"], "target": turn["target"],
+                            "questions": [{k: questions[i][k] for k in ("zh", "pinyin", "ru")} for i in turn["q"]]}
     elif phase == "vote":
         vote_state = state["vote"]
         target = int(vote_state["target"])

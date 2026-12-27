@@ -189,6 +189,34 @@ class GameBotTests(unittest.TestCase):
             self.assertTrue(self.state()["result"]["training"])
             self.assert_no_trace()
 
+    def test_spy_bots_talk_and_keep_the_turn_moving(self):
+        with self.assertNoLogs(LOGGER, "WARNING"):
+            self.open_room("spy", 3)
+            self.act("start")
+            asked = answered = 0
+            turns = set()
+            for _ in range(60):
+                room = self.wait(8)
+                view = room["game"]["round"]
+                if view["phase"] != "discussion":
+                    break
+                me, turn, said = room["you"], view["turn"], room["game"].get("bot_say") or {}
+                turns.add(turn["n"])
+                if turn["asker"] == me:
+                    self.assertEqual(len(said["answers"]), 3)      # по ответу на каждый из трёх вопросов
+                    answered += 1
+                    self.act("next", {"n": turn["n"]})
+                else:
+                    self.assertIn("zh", said["question"])
+                    asked += 1
+                    if turn["target"] == me:
+                        self.assertNotIn("answer", said)          # за человека бот не отвечает
+                        self.act("next", {"n": turn["n"]})
+                    else:
+                        self.assertTrue(said["answer"])           # двое ботов: очередь пойдёт сама
+            self.assertGreaterEqual(len(turns), 3)
+            self.assertTrue(asked or answered)
+
     def test_cipher_bots_clue_and_guess_while_the_human_is_a_captain(self):
         with self.assertNoLogs(LOGGER, "WARNING"):
             self.open_room("cipher", 3)

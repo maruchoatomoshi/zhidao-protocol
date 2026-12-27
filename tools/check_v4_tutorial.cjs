@@ -20,23 +20,27 @@ const BASE = (process.argv[2] || "http://127.0.0.1:8784").replace(/\/$/, "");
   await p.evaluate(() => window.showScreen("games")); await p.waitForTimeout(400);
   await p.click('.catalog-tile[data-key="table"]'); await p.waitForTimeout(800);
   const seen = [];
-  const stage = async () => { const v = await p.evaluate(() => document.querySelector(".tutor-coach")?.dataset.stage); if (seen[seen.length - 1] !== v) seen.push(v); return v; };
+  const stage = async () => { const v = await p.evaluate(() => window.ZhidaoTutorial.state()?.s.stage); if (seen[seen.length - 1] !== v) seen.push(v); return v; };
   const shot = async () => {};
   await p.click('[data-tutorial="spy"]'); await p.waitForTimeout(900); await stage(); await shot("1");
   await p.click("#gameRoomBody >> text=Начать раунд"); await p.waitForTimeout(1200); await stage();
   const card = p.locator(".spy-card"); const box = await card.boundingBox();
   await p.mouse.move(box.x + 50, box.y + 30); await p.mouse.down(); await p.waitForTimeout(500); await shot("2"); await p.mouse.up();
-  await p.waitForTimeout(3500); await stage(); await shot("3");
+  await p.waitForTimeout(2500); await stage();
+  // Свой вопрос: выбрать, увидеть ответ бота, передать ход.
+  await p.click(".sp-question >> nth=1"); await p.waitForTimeout(700); await shot("2b");
+  await p.click("#gameRoomBody .sp-next"); await p.waitForTimeout(2500); await stage(); await shot("3");
   await p.click("#gameRoomBody >> text=Нет"); await p.waitForTimeout(2500); await stage();
-  await p.click("#gameRoomBody >> text=Обвинить игрока"); await p.click('button.spy-player:has-text("Лиса")'); await p.waitForTimeout(300);
-  await p.click('button.spy-player:has-text("Лиса")'); await p.waitForTimeout(2500); await stage(); await shot("4");
+  // Выбор шпиона — касанием за столом, дважды.
+  await p.click("#gameRoomBody >> text=Обвинить"); await p.click('.sp-seat:has-text("Лиса")', { force: true }); await p.waitForTimeout(300);
+  await p.click('.sp-seat:has-text("Лиса")', { force: true }); await p.waitForTimeout(2500); await stage(); await shot("4");
   await p.click("#gameRoomBody >> text=Следующий раунд"); await p.waitForTimeout(1500); await stage();
-  await p.click("#gameRoomBody >> text=Я знаю место"); await p.waitForTimeout(300);
+  await p.click("#gameRoomBody >> text=Знаю место"); await p.waitForTimeout(300);
   await p.click('.spy-place:has-text("Пляж")'); await p.waitForTimeout(300); await p.click('.spy-place:has-text("Пляж")'); await p.waitForTimeout(2500);
   await stage(); await shot("5");
-  await p.click(".tutor-quit"); await p.waitForTimeout(800);
-  if (await p.evaluate(() => Boolean(document.querySelector(".tutor-coach")) || document.getElementById("gameIntro").hidden)) errs.push("панель осталась после выхода");
-  const want = ["lobby","card","vote","accuse","agent-done","spy","done"];
+  await p.click(".zc-quit"); await p.waitForTimeout(800);
+  if (await p.evaluate(() => Boolean(document.querySelector(".zc")) || document.getElementById("gameIntro").hidden)) errs.push("панель осталась после выхода");
+  const want = ["lobby","card","ask","vote","accuse","agent-done","spy","done"];
   const ok = JSON.stringify(seen) === JSON.stringify(want) && errs.length === 0;
   await b.close();
   if (!ok) { console.log("ПРОВАЛ", seen, errs); process.exit(1); }

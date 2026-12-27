@@ -565,6 +565,9 @@
       item.handler = selectable ? () => opts.onPick(id) : null;
       const accused = round.phase === "vote" && round.vote && round.vote.target === id;
       const accuser = round.phase === "vote" && round.vote && round.vote.accuser === id;
+      const turn = round.phase === "discussion" ? round.turn : null;
+      const asking = Boolean(turn && turn.asker === id);
+      const asked = Boolean(turn && turn.target === id);
       const open = s.dressed.has(id) && Boolean(revealing);
       const spy = open && round.result.spy === id;
       const won = revealing && (round.result.winner === "spy") === (round.result.spy === id);
@@ -572,12 +575,15 @@
       set("sp-pick", selectable);
       set("sp-armed", opts.armedId === id);
       set("sp-target", accused);
+      set("sp-asking", asking);
+      set("sp-asked", asked);
       set("sp-focus", spotOn && s.spotId === id);
       set("sp-open", open);
       set("sp-isspy", spy);
       set("sp-win", s.step >= 3 && Boolean(won));
       set("sp-lose", s.step >= 3 && Boolean(revealing) && !won);
-      const tag = opts.armedId === id ? "ещё раз" : accused ? "обвиняют" : accuser ? "обвиняет" : id === ctx.you ? "это вы" : selectable ? "выбрать" : "за столом";
+      const tag = opts.armedId === id ? "ещё раз" : accused ? "обвиняют" : accuser ? "обвиняет" : selectable ? "выбрать"
+        : asking ? "вопрос" : asked ? "отвечает" : id === ctx.you ? "это вы" : "за столом";
       item.tag.textContent = tag;
       item.who.textContent = item.name.textContent;
       item.role.textContent = open ? (spy ? "ШПИОН" : (round.result.roles && round.result.roles[id]) || "агент") : "";
@@ -596,23 +602,25 @@
      ваш собственный голос. Чужие финальные голоса сервер не показывает. */
   function syncBeams(s, round, you) {
     const want = [];
+    // Золотая нить — вопрос, красная — обвинение.
+    if (round.phase === "discussion" && round.turn) want.push([round.turn.asker, round.turn.target, "sp-ask"]);
     if (round.phase === "vote" && round.vote) want.push([round.vote.accuser, round.vote.target]);
     if (round.phase === "final_vote" && round.final_vote && round.final_vote.your_vote != null) {
       want.push([you, round.final_vote.your_vote]);
     }
     const keys = new Set();
-    for (const [from, to] of want) {
+    for (const [from, to, kind] of want) {
       const a = s.pos.get(from);
       const b = s.pos.get(to);
       if (!a || !b) continue;
-      const key = `${from}>${to}`;
+      const key = `${kind || "vote"}:${from}>${to}`;
       keys.add(key);
       if (s.beams.has(key)) continue;
       const x1 = a.sx * W;
       const y1 = a.sy * H;
       const x2 = b.sx * W;
       const y2 = b.sy * H;
-      const g = svg("g", { class: "sp-beam" });
+      const g = svg("g", { class: kind ? `sp-beam ${kind}` : "sp-beam" });
       const d = `M${x1} ${y1} Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + 34} ${x2} ${y2}`;
       g.append(svg("path", { d, class: "sp-thread", pathLength: "1" }),
         svg("circle", { cx: x1, cy: y1, r: 5, class: "sp-pin" }),

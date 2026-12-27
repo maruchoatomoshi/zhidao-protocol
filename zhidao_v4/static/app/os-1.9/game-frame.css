@@ -118,11 +118,11 @@ html.table19 #gameRoom #gameRoomBody :is(.spy-player,.spy-place,.btn).is-armed{
 }
 html.table19 #gameRoom #gameRoomBody .spy-vote-buttons{display:flex;flex-wrap:wrap;gap:8px}
 html.table19 #gameRoom #gameRoomBody .spy-vote-buttons>.btn{flex:1 1 110px}
-html.table19 #gameRoom #gameRoomBody :is(.spy-banner,.spy-places,.spy-reveal,.cs-poster,.out-fin,.smuggle-event,.cipher-team,.smuggle-seat){
+html.table19 #gameRoom #gameRoomBody :is(.spy-banner,.spy-places,.spy-reveal,.cs-poster,.out-fin,.cipher-team,.sm-xray){
   background:var(--pane19);border:1px solid #97d6ff;border-radius:16px;color:white;
   box-shadow:inset 0 2px 2px #fff6,0 3px 8px #00142c80;padding:12px;overflow-wrap:anywhere
 }
-html.table19 #gameRoom #gameRoomBody :is(.spy-banner,.spy-lead,.spy-hint,.spy-progress,.cs-poster-line,.cs-poster-sub,.smuggle-event span,.spy-label){
+html.table19 #gameRoom #gameRoomBody :is(.spy-banner,.spy-lead,.spy-hint,.spy-progress,.cs-poster-line,.cs-poster-sub,.spy-label){
   font:bold 15px/1.28 deskPT,Arial;letter-spacing:normal;text-transform:none;text-shadow:0 1px 2px #002043;color:#e4f6ff;margin:0
 }
 html.table19 #gameRoom #gameRoomBody :is(.spy-banner,.spy-progress,.spy-label){color:#ffed9f}
@@ -160,8 +160,7 @@ html.table19 #gameRoom #gameRoomBody .out-fin.is-win{--pane19:linear-gradient(14
 html.table19 #gameRoom #gameRoomBody .out-fin.is-lose{--pane19:linear-gradient(145deg,#114dbe,#061779 70%);border-color:#ffae77}
 
 /* Customs controls sit outside the inspection scene. */
-html.table19 #gameRoom[data-game=smuggle] #gameRoomBody :is(.spy-label,.spy-banner,.smuggle-event)::before{display:none}
-html.table19 #gameRoom[data-game=smuggle] #gameRoomBody .smuggle-event b{color:#ffe79b;font:bold 17px deskPT,Arial}
+html.table19 #gameRoom[data-game=smuggle] #gameRoomBody :is(.spy-label,.spy-banner)::before{display:none}
 html.table19 #gameRoom[data-game=smuggle] #gameRoomBody .smuggle-scores li{border-radius:12px;padding:9px;background:#001a39ab;color:white}
 html.table19 #gameRoom[data-game=smuggle] #gameRoomBody .smuggle-scores small{font:bold 14px deskPT,Arial;color:#ceecff}
 html.table19 #gameRoom[data-game=smuggle] #gameRoomBody .smuggle-scores li.is-winner{border:1px solid #ffda59;color:#ffe580}
@@ -176,19 +175,23 @@ html.table19 #gameRoom #gameRoomBody .out-hud{border-radius:16px;background:var(
 html.table19 #gameRoom #gameRoomBody :is(.out-clock,.out-ghost){font-size:clamp(29px,9.4vw,44px);white-space:nowrap}
 html.table19 #gameRoom #gameRoomBody .out-lamps{gap:6px}
 html.table19 #gameRoom #gameRoomBody .out-lamp{width:clamp(30px,10vw,38px);height:clamp(30px,10vw,38px)}
-html.table19 #gameRoom #gameRoomBody :is(.smuggle-weights,.sm-chip,.sm-qbag){
-  border:1px solid #93ceff;border-radius:13px;background:var(--blue19);color:#fff;font:bold 15px deskPT,Arial
-}
-html.table19 #gameRoom #gameRoomBody .smuggle-weights{padding:0 12px}
-html.table19 #gameRoom #gameRoomBody .smuggle-weights summary{
-  font:bold 16px/44px deskPT,Arial;color:white;text-transform:none;letter-spacing:normal
+html.table19 #gameRoom #gameRoomBody .sm-chip{
+  border:1px solid #93ceff;border-radius:13px;background:var(--blue19);color:#fff;font:bold 15px deskPT,Arial;min-height:48px
 }
 html.table19 #gameRoom #gameRoomBody .sm-chip.is-on{background:var(--gold19);color:#502605;border-color:#fff78c}
-html.table19 #gameRoom #gameRoomBody .sm-qbag.is-sel{background:var(--pane19);border-color:#ffe476;box-shadow:inset 0 0 0 2px #ffbb24}
-html.table19 #gameRoom #gameRoomBody .sm-qbag small{color:#d6efff}
-html.table19 #gameRoom #gameRoomBody .sm-xray{background:var(--pane19);border:1px solid #92d7ff;border-radius:16px}
 html.table19 #gameRoom #gameRoomBody .sm-xray::before{display:none}
-html.table19 #gameRoom #gameRoomBody .smuggle-manifest{background:#001839a8;border:1px solid #65a0cc;border-radius:12px}
+html.table19 #gameRoom #gameRoomBody :is(.sm-round,.sm-says,.sm-count,.sm-claim-zh){font-family:deskPT,Arial;color:#d6efff;margin:0}
+html.table19 #gameRoom #gameRoomBody :is(.sm-hud .smuggle-money,.sm-worth){background:#021d44;border-color:#ffd55e;border-radius:20px;color:#fff0ac;font:600 20px deskCond,Arial}
+html.table19 #gameRoom #gameRoomBody .sm-title{font:600 22px/1.2 deskCond,Arial;color:#fff5b9;text-transform:none;letter-spacing:normal;background:none;border:0;padding:0;margin:0;text-shadow:0 2px 2px #00183b}
+html.table19 #gameRoom #gameRoomBody .sm-claim{font:600 29px/1.2 deskCond,Arial;color:#fff}
+html.table19 #gameRoom #gameRoomBody .sm-envelope{color:#ffe79b;font:bold 16px deskPT,Arial}
+html.table19 #gameRoom #gameRoomBody .sm-last{font:bold 15px/1.3 deskPT,Arial;color:#fff;background:#021d44}
+html.table19 #gameRoom #gameRoomBody .sm-last.is-good{border-color:#6dffc0}
+html.table19 #gameRoom #gameRoomBody .sm-last.is-bad{border-color:#ff8f86}
+html.table19 #gameRoom #gameRoomBody .btn.sm-decide{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;color:#fff}
+html.table19 #gameRoom #gameRoomBody .btn.sm-decide.is-pass{background:linear-gradient(#7ee6a8,#1f9d5c 52%,#0d6b3b);border-color:#b9ffd6}
+html.table19 #gameRoom #gameRoomBody .btn.sm-decide.is-open{background:linear-gradient(#ff9a84,#e2472b 52%,#a92510);border-color:#ffc3b6}
+html.table19 #gameRoom #gameRoomBody .sm-two{display:grid;grid-template-columns:1fr 2fr;gap:8px}
 html.table19 #gameRoom #gameRoomBody .out-leds{flex-wrap:wrap}
 html.table19 #gameRoom #gameRoomBody .out-led{flex:1 0 80px;padding:0 5px;gap:4px;letter-spacing:0;font:bold 13px deskPT,Arial;text-transform:none}
 
@@ -351,3 +354,14 @@ html[data-design] .capture-card .capture-question .capture-options .btn.btn.btn-
 html[data-design] :is(.capture-card,.capture-duel,.capture-training) .capture-question.capture-question :is(.capture-label,.capture-meta,.capture-pinyin){color:#4a4590}
 html[data-design] :is(.capture-hud,.capture-card,.capture-duel) input.input,html[data-design] :is(.capture-hud,.capture-duel) input{background:#fff!important;color:#1d1850!important;-webkit-text-fill-color:#1d1850}
 html[data-design] :is(.capture-hud,.capture-duel) input::placeholder{color:#6d6896;-webkit-text-fill-color:#6d6896}
+
+/* Цель, правила и очередь вопросов (2026-12-27). */
+html.table19 #gameRoom #gameRoomBody .gm-goal{font:bold 15px/1.3 deskPT,Arial;color:#fff0ac;background:#3d300055;border-color:#ffd55e}
+html.table19 #gameRoom #gameRoomBody .gm-rules li{background:var(--pane19);border:1px solid #97d6ff;font:bold 15px/1.3 deskPT,Arial;color:#fff}
+html.table19 #gameRoom #gameRoomBody :is(.sp-turn-title,.sp-say b,.sp-question b){font-family:deskPT,Arial}
+html.table19 #gameRoom #gameRoomBody .sp-turn-title{color:#fff5b9;text-transform:none;letter-spacing:normal;background:none;border:0;padding:0;margin:0}
+html.table19 #gameRoom #gameRoomBody .sp-question:not(.is-on){background:var(--blue19)}
+html.table19 #gameRoom #gameRoomBody .sp-actions{flex-wrap:nowrap;gap:6px}
+html.table19 #gameRoom #gameRoomBody .sp-actions>.btn{flex:1 1 0;padding-left:4px;padding-right:4px;font-size:15px;line-height:1.15}
+html.table19 #gameRoom #gameRoomBody .sp-actions>.btn.sp-next{flex:1.35 1 0}
+html.table19 #gameRoom #gameRoomBody .sp-actions>.btn.sp-accuse{background:linear-gradient(#ff9a84,#e2472b 52%,#a92510);border-color:#ffc3b6;color:#fff}

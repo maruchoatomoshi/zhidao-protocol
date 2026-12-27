@@ -22,14 +22,13 @@ KIDS = ("kid1", "kid2", "kid3", "kid4")
 class SmuggleTests(unittest.TestCase):
     """Контрабанда (V4_GAMES.md §4.12).
 
-    Обещания (решения пользователя 2026-09-13): рука и сумка видны только
-    владельцу; в режиме «Иероглифы» таможенник во вскрытой сумке видит только
-    знаки; заявить можно только разрешённый товар, число товаров честное;
-    пропуск отдаёт взятку, вскрытая честная сумка стоит таможеннику штрафов,
-    отмеченная запрещёнка конфискуется, неотмеченная проскальзывает, ложная
-    отметка стоит таможеннику; роли и события меняют правила; в итоге юани,
-    товары, короли рынка и сеты; победитель партии от четырёх игроков получает
-    10★, но не чаще раза в день; юани — только в комнате.
+    Обещания (решения пользователя 2026-09-13 и 2026-12-27): рука и сумка видны
+    только владельцу; заявить можно только разрешённый товар, число товаров
+    честное; взятка — одна из трёх сумм; пропуск отдаёт взятку и все товары;
+    открытую сумку сервер проверяет сам — за ложь платит купец, за зря открытую
+    сумку таможенник; ролей, событий и бонусов нет; побеждает тот, у кого
+    больше «юани + товары»; победитель партии от четырёх игроков получает 10★,
+    но не чаще раза в день; юани — только в комнате.
     """
 
     def setUp(self):
@@ -101,38 +100,32 @@ class SmuggleTests(unittest.TestCase):
     def pid(self, who):
         return str(self.ids[who])
 
-    def table(self, players=KIDS, mode=None):
+    def table(self, players=KIDS):
         host, *others = players
         self.code = self.ok(self.post(host, "/api/v4/games/rooms", {"game": "smuggle"}))["room"]["code"]
         for who in others:
             self.ok(self.post(who, "/api/v4/games/rooms/join", {"code": self.code}))
-        if mode:
-            self.ok(self.post(host, f"/api/v4/games/rooms/{self.code}/settings", {"mode": mode}))
         self.ok(self.act(host, "start"))
 
-    def rig(self, players=KIDS, officer="kid1", event="calm", hands=None, roles=None, stalls=None, rounds=None, tare=0):
-        """Раскладывает раунд по-своему: кто таможенник, что на руках, какие роли."""
+    def rig(self, players=KIDS, officer="kid1", hands=None, stalls=None, rounds=None):
+        """Раскладывает раунд по-своему: кто таможенник и что на руках."""
         state = self.state()
-        hands, roles, stalls = hands or {}, roles or {}, stalls or {}
+        hands, stalls = hands or {}, stalls or {}
         state["order"] = [self.pid(p) for p in players]
         state["officer"] = self.pid(officer)
-        state["event"] = event
-        state["tare"] = tare
         state["round"] = 1
         state["rounds"] = rounds or len(players)
         for who in players:
             state["players"][self.pid(who)].update(hand=list(hands.get(who, ["mango"] * 6)), money=30,
-                                                   stall=[{"code": c, "bonus": 0} for c in stalls.get(who, [])],
-                                                   role=roles.get(who, "informant"), role_used=False)
-        state.update(phase="pack", bags={}, decisions={}, opened=[], peek={}, double=[], opens_used=0,
-                     last_round=None, result=None)
+                                                   stall=[{"code": c} for c in stalls.get(who, [])])
+        state.update(phase="pack", bags={}, decisions={}, last_round=None, result=None)
         self.write_state(state)
 
-    def pack(self, who, cards=(0,), declared="mango", bribe=0, trick=None):
-        body = {"cards": list(cards), "declared": declared, "bribe": bribe}
-        if trick:
-            body["trick"] = trick
-        return self.act(who, "pack", body)
+    def pack(self, who, cards=(0,), declared="mango", bribe=0):
+        return self.act(who, "pack", {"cards": list(cards), "declared": declared, "bribe": bribe})
+
+    def decide(self, action, who, officer="kid1"):
+        return self.act(officer, action, {"merchant": self.ids[who]})
 
     def money(self, who):
         return self.state()["players"][self.pid(who)]["money"]
@@ -158,32 +151,27 @@ class SmuggleTests(unittest.TestCase):
 
     # --- тайны --------------------------------------------------------------------------
 
-    def test_hands_and_bags_stay_private_and_hanzi_mode_hides_the_translation(self):
+    def test_hands_and_bags_stay_private(self):
         self.table()
         self.rig(hands={"kid2": ["pearl", "mango", "mango", "rice", "tea", "tea"]})
         self.assertEqual(len(self.seen("kid2")["you"]["hand"]), 6)
-        self.ok(self.pack("kid2", cards=(0, 1), bribe=4))
+        self.ok(self.pack("kid2", cards=(0, 1), bribe=5))
         self.ok(self.pack("kid3"))
         self.ok(self.pack("kid4"))
-        rival = json.dumps(self.seen("kid3"))
+        rival = json.dumps(self.seen("kid3"), ensure_ascii=False)
         self.assertNotIn("pearl", rival)
         self.assertNotIn("珍珠", rival)
         officer = self.seen("kid1")
         self.assertEqual(officer["bags"][self.pid("kid2")], {"declared": "mango", "count": 2})
-        self.assertEqual(officer["you"]["bribes"][self.pid("kid2")], 4)
-        self.assertEqual(officer["you"]["inspecting"], {})
-        self.ok(self.act("kid1", "open", {"merchant": self.ids["kid2"]}))
-        inspecting = self.seen("kid1")["you"]["inspecting"][self.pid("kid2")]
-        self.assertEqual(inspecting, [{"zh": "珍珠"}, {"zh": "芒果"}])
-        self.assertNotIn("inspecting", self.seen("kid3").get("you", {}))
+        self.assertEqual(officer["you"]["bribes"][self.pid("kid2")], 5)
+        self.assertNotIn("pearl", json.dumps(officer))
 
-    def test_translated_mode_shows_the_officer_the_translation(self):
-        self.table(mode="translated")
-        self.rig()
-        for who in ("kid2", "kid3", "kid4"):
-            self.ok(self.pack(who))
-        self.ok(self.act("kid1", "open", {"merchant": self.ids["kid2"]}))
-        self.assertEqual(self.seen("kid1")["you"]["inspecting"][self.pid("kid2")][0]["ru"], "манго")
+    def test_only_your_own_stall_value_is_shown(self):
+        self.table()
+        self.rig(stalls={"kid2": ["pearl", "mango"], "kid3": ["mango"]})
+        self.assertEqual(self.seen("kid2")["worth"], 10)
+        self.assertEqual(self.seen("kid3")["worth"], 2)
+        self.assertEqual(self.seen("kid3")["table"][self.pid("kid2")], {"money": 30, "legal": {"mango": 1}, "hidden": 1})
 
     # --- сумка ------------------------------------------------------------------------------
 
@@ -193,22 +181,27 @@ class SmuggleTests(unittest.TestCase):
         self.assertEqual(self.pack("kid2", declared="pearl").status_code, 400)
         self.assertEqual(self.pack("kid2", cards=()).status_code, 400)
         self.assertEqual(self.pack("kid2", cards=(0, 1, 2, 3, 4, 5)).status_code, 400)
-        self.assertEqual(self.pack("kid2", bribe=31).status_code, 409)
+        self.assertEqual(self.pack("kid2", bribe=3).status_code, 400)               # только 0, 2 или 5
         self.assertEqual(self.pack("kid1").status_code, 403)                        # таможенник
-        self.assertEqual(self.pack("kid2", trick="hack").status_code, 409)          # не его роль
         self.ok(self.pack("kid2"))
         self.assertEqual(self.pack("kid2").status_code, 409)
         self.ok(self.act("kid2", "unpack"))
         self.assertEqual(len(self.seen("kid2")["you"]["hand"]), 6)
+        state = self.state()
+        state["players"][self.pid("kid2")]["money"] = 1
+        self.write_state(state)
+        self.assertEqual(self.pack("kid2", bribe=2).status_code, 409)
 
-    def test_events_typhoon_and_lantern_limit_the_bag_and_the_bribe(self):
+    def test_there_are_no_settings_roles_or_events(self):
         self.table()
-        self.rig(event="typhoon")
-        self.assertEqual(self.pack("kid2", cards=(0, 1, 2, 3)).status_code, 400)
-        self.ok(self.pack("kid2", cards=(0, 1, 2)))
-        self.rig(event="lantern")
-        self.assertEqual(self.pack("kid2", bribe=6).status_code, 409)
-        self.ok(self.pack("kid2", bribe=5))
+        game = self.seen("kid2")
+        for key in ("mode", "event", "tare"):
+            self.assertNotIn(key, game)
+        self.assertNotIn("role", game["you"])
+        response = self.post("kid1", f"/api/v4/games/rooms/{self.code}/settings", {"mode": "hanzi"})
+        self.assertEqual(response.status_code, 409)
+        for action in ("peek", "double", "judge"):
+            self.assertEqual(self.act("kid1", action, {"merchant": self.ids["kid2"]}).status_code, 404, action)
 
     # --- досмотр ------------------------------------------------------------------------------
 
@@ -216,11 +209,14 @@ class SmuggleTests(unittest.TestCase):
         self.table()
         self.rig(hands={"kid2": ["pearl", "mango"] + ["rice"] * 4})
         self.ok(self.pack("kid2", cards=(0, 1), bribe=5))
+        self.assertEqual(self.decide("pass", "kid2").status_code, 409)              # ещё не все сдали сумки
         self.ok(self.pack("kid3"))
         self.ok(self.pack("kid4"))
-        self.ok(self.act("kid1", "pass", {"merchant": self.ids["kid2"]}))
+        self.assertEqual(self.act("kid2", "pass", {"merchant": self.ids["kid3"]}).status_code, 403)
+        self.ok(self.decide("pass", "kid2"))
         self.assertEqual((self.money("kid2"), self.money("kid1")), (25, 35))
         self.assertEqual(sorted(self.stall("kid2")), ["mango", "pearl"])
+        self.assertEqual(self.decide("open", "kid2").status_code, 409)
 
     def test_an_honest_bag_that_was_opened_costs_the_officer(self):
         self.table()
@@ -228,81 +224,79 @@ class SmuggleTests(unittest.TestCase):
         self.ok(self.pack("kid2", cards=(0, 1, 2)))
         self.ok(self.pack("kid3"))
         self.ok(self.pack("kid4"))
-        self.ok(self.act("kid1", "open", {"merchant": self.ids["kid2"]}))
-        self.ok(self.act("kid1", "judge", {"merchant": self.ids["kid2"], "marks": []}))
+        self.ok(self.decide("open", "kid2"))
         self.assertEqual((self.money("kid2"), self.money("kid1")), (36, 24))
         self.assertEqual(self.stall("kid2"), ["mango"] * 3)
+        self.assertTrue(self.seen("kid1")["decisions"][self.pid("kid2")]["honest"])
 
-    def test_marked_contraband_is_confiscated_unmarked_slips_and_a_false_mark_costs(self):
+    def test_opening_a_lie_takes_everything_that_was_not_declared(self):
         self.table()
         self.rig(hands={"kid2": ["pearl", "disc", "mango", "rice", "rice", "tea"]})
-        self.ok(self.pack("kid2", cards=(0, 1, 2)))
+        self.ok(self.pack("kid2", cards=(0, 1, 2), bribe=2))
         self.ok(self.pack("kid3"))
         self.ok(self.pack("kid4"))
-        self.assertEqual(self.act("kid1", "judge", {"merchant": self.ids["kid2"], "marks": [0]}).status_code, 409)
-        self.ok(self.act("kid1", "open", {"merchant": self.ids["kid2"]}))
-        self.ok(self.act("kid1", "judge", {"merchant": self.ids["kid2"], "marks": [0, 2]}))
-        self.assertEqual((self.money("kid2"), self.money("kid1")), (30 - 5 + 2, 30 + 5 - 2))
-        self.assertEqual(sorted(self.stall("kid2")), ["disc", "mango"])
-        self.ok(self.act("kid1", "pass", {"merchant": self.ids["kid3"]}))
-        self.ok(self.act("kid1", "pass", {"merchant": self.ids["kid4"]}))
-        merchant = self.seen("kid2")["last_round"]["decisions"][self.pid("kid2")]
-        public = self.seen("kid3")["last_round"]["decisions"][self.pid("kid2")]
-        self.assertEqual((merchant["confiscated"], merchant["slipped"]), (["pearl"], 1))
-        self.assertNotIn("slipped", public)
+        self.ok(self.decide("open", "kid2"))
+        self.assertEqual((self.money("kid2"), self.money("kid1")), (30 - 9, 30 + 9))   # взятка не в счёт
+        self.assertEqual(self.stall("kid2"), ["mango"])
+        self.ok(self.decide("pass", "kid3"))
+        self.ok(self.decide("pass", "kid4"))
+        decision = self.seen("kid3")["last_round"]["decisions"][self.pid("kid2")]
+        self.assertEqual((decision["confiscated"], decision["fine"]), (["pearl", "disc"], 9))
         self.assertEqual(self.seen("kid3")["round"], 2)
 
-    def test_raid_doubles_fines_and_duty_free_allows_one_opening(self):
+    # --- весы и накладная -----------------------------------------------------------------
+
+    def test_the_manifest_shows_the_scale_and_the_expected_weight_only_to_the_officer(self):
         self.table()
-        self.rig(event="raid", hands={"kid2": ["phone"] + ["mango"] * 5})
-        self.ok(self.pack("kid2", cards=(0,)))
-        self.ok(self.pack("kid3"))
-        self.ok(self.pack("kid4"))
-        self.ok(self.act("kid1", "open", {"merchant": self.ids["kid2"]}))
-        self.ok(self.act("kid1", "judge", {"merchant": self.ids["kid2"], "marks": [0]}))
-        self.assertEqual(self.money("kid2"), 30 - 10)
-        self.rig(event="dutyfree")
+        # манго 2 кг, жемчуг 1 кг: манго+жемчуг под видом двух манго весят 3 вместо 4
+        self.rig(hands={"kid3": ["mango", "pearl", "mango"], "kid4": ["disc", "disc", "tea"]})
+        self.ok(self.pack("kid2", cards=(0, 1)))
+        self.ok(self.pack("kid3", cards=(0, 1)))
+        self.ok(self.pack("kid4", cards=(0, 1), declared="tea"))
+        manifest = self.seen("kid1")["you"]["manifest"]
+        self.assertEqual(manifest[self.pid("kid2")], {"weight": 4, "expected": 4})
+        self.assertEqual(manifest[self.pid("kid3")], {"weight": 3, "expected": 4})      # расхождение -- улика
+        self.assertEqual(manifest[self.pid("kid4")], {"weight": 2, "expected": 2})      # диски весят как чай
         for who in ("kid2", "kid3", "kid4"):
-            self.ok(self.pack(who))
-        self.ok(self.act("kid1", "open", {"merchant": self.ids["kid2"]}))
-        self.assertEqual(self.act("kid1", "open", {"merchant": self.ids["kid3"]}).status_code, 409)
+            self.assertNotIn("manifest", json.dumps(self.seen(who)))
+        self.ok(self.decide("open", "kid4"))
+        self.assertEqual(self.stall("kid4"), [])                              # вес сошёлся, а запрещёнка поймана
 
-    # --- роли ---------------------------------------------------------------------------------
+    def test_every_good_has_a_weight_and_the_phrase_words(self):
+        for good in smuggle.content()["goods"]:
+            self.assertGreater(good["weight"], 0)
+            if good["legal"]:
+                self.assertEqual(len(good["ru_count"]), 3)
+                self.assertEqual(set(good["counter"]), {"zh", "pinyin", "one"})
+        self.assertEqual(smuggle.content()["bribe_options"], [0, 2, 5])
 
-    def test_merchant_roles_double_bottom_and_hack(self):
-        self.table()
-        self.rig(roles={"kid2": "virtuoso", "kid3": "hacker"},
-                 hands={"kid2": ["pearl", "mango"] + ["rice"] * 4, "kid3": ["phone"] + ["tea"] * 5})
-        self.ok(self.pack("kid2", cards=(0, 1), trick="compartment"))
-        self.ok(self.pack("kid3", cards=(0,), declared="tea", bribe=10, trick="hack"))
-        self.ok(self.pack("kid4"))
-        hacked = self.seen("kid1")["decisions"][self.pid("kid3")]
-        self.assertEqual((hacked["kind"], hacked["bribe"]), ("hacked", 0))
-        self.assertEqual(self.act("kid1", "open", {"merchant": self.ids["kid3"]}).status_code, 409)
-        self.assertEqual(self.stall("kid3"), ["phone"])
-        self.ok(self.act("kid1", "open", {"merchant": self.ids["kid2"]}))
-        self.ok(self.act("kid1", "judge", {"merchant": self.ids["kid2"], "marks": []}))
-        self.assertEqual(sorted(self.stall("kid2")), ["mango", "pearl"])       # двойное дно: сумка «честная»
-        self.assertEqual(self.money("kid1"), 30 - (5 + 2))
+    # --- колода и стол --------------------------------------------------------------------
 
-    def test_officer_roles_peek_and_double_fines_once(self):
-        self.table()
-        self.rig(roles={"kid1": "inspector"}, hands={"kid4": ["phone"] + ["rice"] * 5})
-        for who in ("kid2", "kid3"):
-            self.ok(self.pack(who))
-        self.ok(self.pack("kid4", cards=(0,), declared="rice"))
-        self.assertEqual(self.act("kid1", "peek", {"merchant": self.ids["kid2"]}).status_code, 409)   # не его роль
-        self.ok(self.act("kid1", "double", {"merchant": self.ids["kid4"]}))
-        self.assertEqual(self.act("kid1", "double", {"merchant": self.ids["kid3"]}).status_code, 409)
-        self.ok(self.act("kid1", "open", {"merchant": self.ids["kid4"]}))
-        self.ok(self.act("kid1", "judge", {"merchant": self.ids["kid4"], "marks": [0]}))
-        self.assertEqual(self.money("kid4"), 30 - 10)
-        self.rig(roles={"kid1": "informant"})
-        for who in ("kid2", "kid3", "kid4"):
-            self.ok(self.pack(who))
-        self.ok(self.act("kid1", "peek", {"merchant": self.ids["kid2"]}))
-        self.assertEqual(self.seen("kid1")["you"]["peek"][self.pid("kid2")]["card"], {"zh": "芒果"})
-        self.assertNotIn("peek", self.seen("kid2")["you"])
+    def test_the_deck_never_runs_dry_so_a_full_table_reaches_the_end(self):
+        # Живая находка 2026-12-25: впятером-вшестером колода кончалась к 4–6 раунду,
+        # у купцов пустели руки, сумку собрать было не из чего, и партия вставала.
+        now = rooms.utcnow()
+        for players in range(3, 9):
+            for _ in range(15):
+                state, seated = {}, set(range(1, players + 1))
+                common = {"seated": seated, "host": 1, "now": now, "settings": {}}
+                smuggle.act("start", state, 1, {}, **common)
+                while smuggle.in_round(state):
+                    merchants = [pid for pid in state["order"] if pid != state["officer"]]
+                    if state["phase"] == "pack":
+                        for pid in merchants:
+                            self.assertEqual(len(state["players"][pid]["hand"]), smuggle.content()["hand"])
+                            cards = list(range(smuggle.content()["max_bag"]))
+                            smuggle.act("pack", state, int(pid), {"cards": cards, "declared": "mango", "bribe": 0}, **common)
+                    else:
+                        waiting = next(pid for pid in merchants if pid not in state["decisions"])
+                        smuggle.act("pass", state, int(state["officer"]), {"merchant": int(waiting)}, **common)
+                self.assertEqual(state["result"]["reason"], "done")
+
+    def test_a_table_seats_six_unless_the_organizer_says_otherwise(self):
+        self.assertEqual(games_admin.limit({}, "smuggle"), 6)
+        self.assertEqual(games_admin.limit({"seats": {"smuggle": 8}}, "smuggle"), 8)
+        self.assertEqual(games_admin.limit({}, "spy"), 8)
 
     # --- итоги и приз ----------------------------------------------------------------------------
 
@@ -314,13 +308,13 @@ class SmuggleTests(unittest.TestCase):
             self.ok(self.act("kid1", "pass", {"merchant": self.ids[who]}))
         return self.seen("kid2")
 
-    def test_the_final_score_counts_money_goods_kings_and_the_winner_gets_ten_stars_once_a_day(self):
+    def test_the_final_score_is_money_plus_goods_and_the_winner_gets_ten_stars_once_a_day(self):
         self.table()
         game = self.finish_with_kid2_ahead()
         self.assertEqual(game["phase"], "over")
         scores = game["result"]["scores"]
-        self.assertEqual(scores[self.pid("kid2")], {"money": 30, "goods": 8, "king": 8, "sets": 0, "contraband": 0, "total": 46})
-        self.assertEqual(scores[self.pid("kid3")]["king"], 4)                     # королева рынка
+        self.assertEqual(scores[self.pid("kid2")], {"money": 30, "goods": 8, "contraband": 0, "total": 38})
+        self.assertEqual(scores[self.pid("kid3")]["total"], 34)
         self.assertEqual(game["result"]["winners"], [self.ids["kid2"]])
         self.assertEqual(game["result"]["prizes"], {self.pid("kid2"): "granted"})
         self.assertEqual(self.wallet("kid2"), 10)
@@ -375,82 +369,6 @@ class SmuggleTests(unittest.TestCase):
         self.ok(self.post("kid3", f"/api/v4/games/rooms/{self.code}/leave"))
         game = self.seen("kid1")
         self.assertEqual((game["phase"], game["result"]["reason"]), ("over", "too_few"))
-
-    # --- весы и накладная (слой 2: проверка документов) ----------------------------------
-
-    def test_the_deck_never_runs_dry_so_a_full_table_reaches_the_end(self):
-        # Живая находка 2026-12-25: впятером-вшестером колода кончалась к 4–6 раунду,
-        # у купцов пустели руки, сумку собрать было не из чего, и партия вставала.
-        now = rooms.utcnow()
-        for players in range(3, 9):
-            for _ in range(15):
-                state, seated = {}, set(range(1, players + 1))
-                common = {"seated": seated, "host": 1, "now": now, "settings": dict(smuggle.DEFAULT_SETTINGS)}
-                smuggle.act("start", state, 1, {}, **common)
-                while smuggle.in_round(state):
-                    merchants = [pid for pid in state["order"] if pid != state["officer"]]
-                    if state["phase"] == "pack":
-                        for pid in merchants:
-                            hand = state["players"][pid]["hand"]
-                            self.assertEqual(len(hand), smuggle.content()["hand"])
-                            size = smuggle.content()["typhoon_bag" if state["event"] == "typhoon" else "max_bag"]
-                            smuggle.act("pack", state, int(pid), {"cards": list(range(size)), "declared": "mango", "bribe": 0}, **common)
-                    else:
-                        waiting = next(pid for pid in merchants if pid not in state["decisions"])
-                        smuggle.act("pass", state, int(state["officer"]), {"merchant": int(waiting)}, **common)
-                self.assertEqual(state["result"]["reason"], "done")
-
-    def test_a_table_seats_six_unless_the_organizer_says_otherwise(self):
-        self.assertEqual(games_admin.limit({}, "smuggle"), 6)
-        self.assertEqual(games_admin.limit({"seats": {"smuggle": 8}}, "smuggle"), 8)
-        self.assertEqual(games_admin.limit({}, "spy"), 8)
-
-    def test_every_good_has_a_weight_and_round_one_has_no_tare(self):
-        for good in smuggle.content()["goods"]:
-            self.assertIsInstance(good["weight"], int)
-            self.assertGreater(good["weight"], 0)
-        self.assertIn(0, smuggle.content()["tare_options"])
-        self.table()
-        self.assertEqual(self.seen("kid1")["tare"], 0)
-        self.assertEqual(self.seen("kid2")["you"]["hand"][0]["weight"], smuggle.goods()[self.seen("kid2")["you"]["hand"][0]["code"]]["weight"])
-
-    def test_the_manifest_shows_the_scale_and_the_expected_weight_only_to_the_officer(self):
-        self.table()
-        # манго 2 кг, жемчуг 1 кг; тара +2: честные два манго = 2*2+2 = 6; манго+жемчуг под видом двух манго = 2+1+2 = 5
-        self.rig(tare=2, hands={"kid2": ["mango", "mango", "mango"], "kid3": ["mango", "pearl", "mango"], "kid4": ["tea", "tea", "tea"]})
-        self.ok(self.pack("kid2", cards=(0, 1)))
-        self.ok(self.pack("kid3", cards=(0, 1)))
-        self.ok(self.pack("kid4", cards=(0, 1), declared="tea"))
-        manifest = self.seen("kid1")["you"]["manifest"]
-        self.assertEqual(manifest[self.pid("kid2")], {"weight": 6, "expected": 6})
-        self.assertEqual(manifest[self.pid("kid3")], {"weight": 5, "expected": 6})      # расхождение -- улика
-        self.assertEqual(manifest[self.pid("kid4")], {"weight": 4, "expected": 4})      # чай 1 кг + тара 2 = 2*1+2
-        self.assertEqual(self.seen("kid1")["tare"], 2)
-        for who in ("kid2", "kid3", "kid4"):
-            self.assertNotIn("manifest", self.seen(who).get("you", {}))
-        self.assertNotIn("manifest", json.dumps(self.seen("kid2")))
-
-    def test_the_double_bottom_weighs_like_the_declared_good(self):
-        self.table()
-        self.rig(roles={"kid2": "virtuoso"}, hands={"kid2": ["pearl", "mango", "mango"]})
-        self.ok(self.pack("kid2", cards=(0, 1), trick="compartment"))      # жемчуг 1 кг выдаёт себя за манго 2 кг
-        self.ok(self.pack("kid3"))
-        self.ok(self.pack("kid4"))
-        manifest = self.seen("kid1")["you"]["manifest"]
-        self.assertEqual(manifest[self.pid("kid2")], {"weight": 4, "expected": 4})
-
-    def test_a_weight_clue_never_decides_for_the_officer(self):
-        self.table()
-        # Весы сошлись, хотя в сумке запрещёнка: диск 1 кг + диск 1 кг = два чая по 1 кг.
-        self.rig(hands={"kid2": ["disc", "disc", "tea"]})
-        self.ok(self.pack("kid2", cards=(0, 1), declared="tea"))
-        self.ok(self.pack("kid3"))
-        self.ok(self.pack("kid4"))
-        manifest = self.seen("kid1")["you"]["manifest"][self.pid("kid2")]
-        self.assertEqual(manifest["weight"], manifest["expected"])
-        self.ok(self.act("kid1", "open", {"merchant": self.ids["kid2"]}))
-        self.ok(self.act("kid1", "judge", {"merchant": self.ids["kid2"], "marks": [0, 1]}))
-        self.assertEqual(self.stall("kid2"), [])                              # запрещёнка всё равно поймана при вскрытии
 
 
 if __name__ == "__main__":

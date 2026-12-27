@@ -74,7 +74,7 @@
       badge: "ТРЕНИРОВКА", portrait: "./assets/guide/julia-explaining.png",
       step: info.step, total: info.total,
       text: info.text, talk: info.talk, buttons,
-      target: info.target || null,
+      target: info.target || null, prefer: info.prefer,
       root: document.getElementById("gameRoom"),
       note: "★ и REP не меняются",
       quit: info.done ? "Закончить" : "Выйти",
