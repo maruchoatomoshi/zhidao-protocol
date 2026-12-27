@@ -99,9 +99,9 @@ html:not([data-motion="full"]) .sp-dossier.is-open .sp-dos-cover{visibility:hidd
 .sp-asked .sp-front{box-shadow:0 0 0 2px #7fe3ff,0 0 16px #7fe3ffaa}
 .sp-ask .sp-thread{stroke:#ffcc66}
 .sp-ask .sp-pin{fill:#ffcc66;stroke:#fff3d0}
-.sp-turn{display:flex;flex-direction:column;gap:7px}
-.sp-turn-title{margin:0;text-align:center;font:700 19px/1.2 system-ui}
-.sp-question{display:block;width:100%;padding:6px 12px;text-align:left;border-radius:13px;border:1px solid #7fd4ff;background:#08325f;color:#fff;font:inherit;cursor:pointer}
+.sp-turn{display:flex;flex-direction:column;gap:5px}
+.sp-turn-title{margin:0;text-align:center;font:700 17px/1.15 system-ui}
+.sp-question{display:block;width:100%;padding:3px 12px;text-align:left;border-radius:13px;border:1px solid #7fd4ff;background:#08325f;color:#fff;font:inherit;cursor:pointer}
 .sp-question b{display:block;font:700 19px/1.25 "Noto Sans SC","PingFang SC",sans-serif}
 .sp-question small{display:block;font:13px/1.25 system-ui;color:#bfe4ff}
 .sp-question.is-on{background:#fff;color:#08294d;border-color:#ffd24a}
@@ -116,7 +116,7 @@ html:not([data-motion="full"]) .sp-dossier.is-open .sp-dos-cover{visibility:hidd
 .sp-stage:has(~ .sp-actions) :is(.sp-front,.sp-back){padding:5px 2px 4px;min-height:42px}
 .sp-stage:has(~ .sp-actions) :is(.sp-front,.sp-back) b{font-size:13px}
 /* Маленькое досье: держать палец, не занимая пол-экрана. */
-html .games-screen .spy-card.sp-dossier.sp-dossier.sp-mini{width:100%;height:62px;min-height:62px;margin:0}
+html .games-screen .spy-card.sp-dossier.sp-dossier.sp-mini{width:100%;height:52px;min-height:52px;margin:0}
 .sp-mini .sp-dos-cover{flex-direction:row;gap:12px}
 .sp-mini .sp-dos-cover:before{margin:0;flex:none}
 .sp-mini .sp-dos-front{flex-direction:row;gap:14px;padding:6px 10px}
