@@ -2774,7 +2774,16 @@ const stereo18=(()=>{
   ['Ночной рынок','夜市','Yèshì','market.mp3','label-market.webp','#ffb45c',51.875,96],
   ['Лунный свет','月光','Yuèguāng','moon.mp3',editionArt[4],'#b3a5ff',52.895,76],
   ['Голубая бухта','蓝色海湾','Lánsè hǎiwān',song.src,landscapes[2],'#43ffe6',17.143,112],
-  ['Чемпион','冠军','Guànjūn',podiumTrack.src,editionArt[3],'#ffe85e',8.60,150]
+  ['Стеклянный прилив','玻璃潮','Bōli cháo','aero/glass-tide.mp3','aero/glass-tide.webp','#54efff',96,0],
+  ['Ангел связи','拨号天使','Bōhào tiānshǐ','aero/dial-up-angel.mp3','aero/dial-up-angel.webp','#eca5ff',96,0],
+  ['Нефритовый сад','翡翠花园','Fěicuì huāyuán','aero/jade-garden.mp3','aero/jade-garden.webp','#98ff93',96,0],
+  ['Санья онлайн','三亚在线','Sānyà zàixiàn','aero/sanya-hyperlink.mp3','aero/sanya-hyperlink.webp','#ff9873',96,0],
+  ['Спящий режим','睡眠模式','Shuìmián móshì','aero/sleep-mode.mp3','aero/sleep-mode.webp','#9aafff',96,0],
+  ['Неоновый дождь','霓虹雨','Níhóng yǔ','aero/neon-rain.mp3','aero/neon-rain.webp','#ff83cc',104,0],
+  ['Последний монорельс','末班单轨列车','Mòbān dānguǐ lièchē','aero/last-monorail.mp3','aero/last-monorail.webp','#6bfaff',108,0],
+  ['Коралловый кеш','珊瑚缓存','Shānhú huǎncún','aero/coral-cache.mp3','aero/coral-cache.webp','#b5ff86',100,0],
+  ['Невесомость','失重','Shīzhòng','aero/zero-gravity.mp3','aero/zero-gravity.webp','#ba97ff',106,0],
+  ['Рассвет.exe','日出','Rìchū','aero/sunrise-exe.mp3','aero/sunrise-exe.webp','#ffb37a',110,0]
  ]
  const presets=[['Ровно',0,0,0,0,0],['Бас',6,3,-1,0,1],['Поп',-1,2,4,2,1],['Электро',4,1,-2,2,5]]
  const freq=[80,250,1000,4000,12000]
@@ -2789,9 +2798,16 @@ const stereo18=(()=>{
  }
  const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="i18 '+k+'"><path d="'+paths[k]+'"/></svg>'
  const key=(k,txt,name,attr='')=>'<button type="button" data-mu="'+k+'" '+(name?'aria-label="'+name+'"':'')+' '+attr+'>'+txt+'</button>'
+ const builtIn=discs.length
  const settings=load('player18',{}),a=new Audio()
+ // Before Aero, slot 5 held the podium cue and later slots were seasonal.
+ if(settings.aero===true && settings.id>=10){settings.id=0;settings.at=0}
+ if(!settings.aero){
+  if(settings.id>=5){settings.id=0;settings.at=0}
+  settings.likes=(settings.likes||[]).filter(n=>n<5)
+ }
  let id=discs[settings.id]?settings.id:0,take=discs[settings.id]?Number(settings.at)||0:0,vol=settings.vol??64,restore=vol||64,mode=settings.mode||0,
-     likes=new Set((settings.likes||[]).filter(n=>n<6)),gains=settings.gains||[0,0,0,0,0],style=settings.style||0,
+     likes=new Set((settings.likes||[]).filter(n=>n<builtIn)),gains=settings.gains||[0,0,0,0,0],style=settings.style||0,
      tab='deck',only=false,intent=false,pending=false,graph=false,eq=[],meter,bands,gain,frame=0,lastPaint=0,
      peaks=Array(32).fill(0),lastSave=0,history=[],bag=[],version=0
  const title=()=>discs[id][0],dur=()=>Number.isFinite(a.duration)?a.duration:discs[id][6]
@@ -2800,8 +2816,8 @@ const stereo18=(()=>{
  let hushed=false
  const pausedByOS=()=>hushed||document.hidden||game||!cfg.sound||page==='events'||page==='rating'&&arenaMode==='show'
  const store=()=>{
-  if(albumKey)save(albumKey,[...likes].filter(n=>n>=6).map(n=>discs[n][3]))
-  save('player18',{id,at:at(),vol,mode,likes:[...likes].filter(n=>n<6),gains,style})
+  if(albumKey)save(albumKey,[...likes].filter(n=>n>=builtIn).map(n=>discs[n][3]))
+  save('player18',{aero:2,id:id<builtIn?id:0,at:id<builtIn?at():0,vol,mode,likes:[...likes].filter(n=>n<builtIn),gains,style})
  }
  const cover=i=>'background-image:url('+discs[i][4]+')'
  const all=(s,f)=>document.querySelectorAll(s).forEach(f)
@@ -2884,7 +2900,7 @@ const stereo18=(()=>{
   store()
  }
  function step(delta,automatic=false){
-  if(id>=6 && mode===0){choose(6+(id-6+delta+discs.length-6)%(discs.length-6),false);return}
+  if(id>=builtIn && mode===0){const count=discs.length-builtIn;choose(builtIn+(id-builtIn+delta+count)%count,false);return}
   let i=(id+delta+discs.length)%discs.length
   if(mode===1&&automatic)i=id
   else if(mode===2){
@@ -2967,7 +2983,7 @@ const stereo18=(()=>{
     $('disc18').innerHTML=discArt(id)
     $('t18').textContent=title();$('cn18').textContent=discs[id][1]+'　'+discs[id][2]
     $('count18').textContent='CD '+pad(id+1)+' / '+pad(discs.length)
-    $('bpm18').textContent=id<6?discs[id][7]+' BPM':'MP3'
+    $('bpm18').textContent=discs[id][7]?discs[id][7]+' BPM':'MP3'
     $('disc18').setAttribute('aria-label','Открыть коллекцию дисков. '+title())
     if(tab==='library')library()
    }
@@ -3065,11 +3081,11 @@ const stereo18=(()=>{
   const next=JSON.stringify([sid,album])
   if(signature===next)return
   signature=next
-  if(albumKey)save(albumKey,[...likes].filter(n=>n>=6).map(n=>discs[n][3]))
-  if(id>=6){intent=false;id=0;take=0;setSrc()}
+  if(albumKey)save(albumKey,[...likes].filter(n=>n>=builtIn).map(n=>discs[n][3]))
+  if(id>=builtIn){intent=false;id=0;take=0;setSrc()}
   bag=[];history=[]
-  discs.length=6
-  likes=new Set([...likes].filter(n=>n<6))
+  discs.length=builtIn
+  likes=new Set([...likes].filter(n=>n<builtIn))
   albumKey=sid?'season-likes-'+sid:''
   const saved=new Set(albumKey?load(albumKey,[]):[])
   for(const t of album.tracks){
@@ -3082,7 +3098,7 @@ const stereo18=(()=>{
   if($('unit18'))delete $('unit18').dataset.track
   reflect()
  }
- a.addEventListener('error',()=>{if(id>=6){intent=false;reflect();toast('Трек недоступен. Обнови профиль.')}})
+ a.addEventListener('error',()=>{if(id>=builtIn){intent=false;reflect();toast('Трек недоступен. Обнови профиль.')}})
  return {view,mount,sync,click,close,title,back,seasonAlbum}
 })()
 
