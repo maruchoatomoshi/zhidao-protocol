@@ -2789,7 +2789,8 @@ const stereo18=(()=>{
  const title=()=>discs[id][0],dur=()=>Number.isFinite(a.duration)?a.duration:discs[id][6]
  const at=()=>take||a.currentTime||0
  const clock=n=>pad(Math.floor(n/60))+':'+pad(Math.floor(n)%60)
- const pausedByOS=()=>document.hidden||game||!cfg.sound||page==='events'||page==='rating'&&arenaMode==='show'
+ let hushed=false
+ const pausedByOS=()=>hushed||document.hidden||game||!cfg.sound||page==='events'||page==='rating'&&arenaMode==='show'
  const store=()=>{
   if(albumKey)save(albumKey,[...likes].filter(n=>n>=6).map(n=>discs[n][3]))
   save('player18',{id,at:at(),vol,mode,likes:[...likes].filter(n=>n<6),gains,style})
@@ -2893,6 +2894,8 @@ const stereo18=(()=>{
  a.onpause=()=>{if(!a.ended)reflect()}
  window.addEventListener('pagehide',store)
  document.addEventListener('visibilitychange',sync)
+ // Пока открыт Rewind, плеер молчит, потом играет дальше.
+ window.addEventListener('rewind19',e=>{hushed=e.detail;sync()})
  reduced.addEventListener('change',()=>reflect())
  function progress(){
   let v=at(),max=dur(),pc=Math.min(100,v/max*100)

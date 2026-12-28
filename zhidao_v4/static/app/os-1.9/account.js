@@ -411,7 +411,12 @@ window.account19 = (() => {
     const sid=current?.id
     if(sid&&user)window.Dossier19.open({name:user.account.display_name,load:()=>api('seasons/'+sid+'/dossier')})
   }
-  const openRecap=()=>{const sid=current?.id;if(sid&&user)window.Recap19.open({load:()=>api('seasons/'+sid+'/recap')})}
+  // Участника Rewind называет по имени, как и главный экран: карточку могут показать другим.
+  const openRecap=()=>{const sid=current?.id;if(sid&&user)window.Recap19.open({load:async()=>{
+    const data=await api('seasons/'+sid+'/recap')
+    if(user.roles.every(r=>r.code==='participant'))data.name=data.name.trim().split(/\s+/)[0]
+    return data
+  }})}
   document.addEventListener('click',e=>{
     if(e.target.closest?.('[data-gift19]'))openGift()
     if(e.target.closest?.('[data-recap19]'))openRecap()
@@ -866,7 +871,7 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=9e6ab913c1'
+      script.src='signed.js?v=9c9fc43901'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1109,7 +1114,7 @@ window.account19 = (() => {
         ['data-together="hq"','icons19/megaphone.webp','Штаб'],
         // Вожатый, перешедший в «Игрока», возвращается на свой стол одним нажатием.
         ...(!all&&current?.can_manage?[['data-mode19="staff"','icons19/shield.webp','Вожатый']]:[]),
-        ...(all?[['data-open="rating"','icons19/rating.webp','Рейтинг'],['data-open="files"','icons19/collection.webp','Мои вещи'],['data-open="events"','nav-events.png?v=efba7ffa6e','Ивенты'],['data-laundry19','icons19/laundry.webp','Стирка'],['data-gift19','icons19/gift.webp','Код'],...(recapReady?[['data-recap19','icons19/collection.webp','Итоги']]:[])]:[])
+        ...(all?[['data-open="rating"','icons19/rating.webp','Рейтинг'],['data-open="files"','icons19/collection.webp','Мои вещи'],['data-open="events"','nav-events.png?v=efba7ffa6e','Ивенты'],['data-laundry19','icons19/laundry.webp','Стирка'],['data-gift19','icons19/gift.webp','Код'],...(recapReady||current?.can_manage&&current?.is_member?[['data-recap19','icons19/collection.webp','Итоги']]:[])]:[])
       ].map(([attr,img,label])=>{
         const tag=attr.startsWith('href')?'a':'button'
         return '<'+tag+' class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></'+tag+'>'

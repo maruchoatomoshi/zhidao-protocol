@@ -1,0 +1,31 @@
+/* ZHIDAO Rewind: оформление внутри теневого дерева recap19.js. Цвет слайда — --h. */
+.stage{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:white;font:16px Arial,sans-serif;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+main,header,footer,button,nav{display:flex;align-items:center;justify-content:center}
+main{flex-direction:column;text-align:center}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:hue-rotate(calc((var(--h) - 200)*1deg));transition:filter .9s}
+header,footer{position:absolute;left:4%;right:4%;gap:8px;z-index:1}
+header{top:max(12px,env(safe-area-inset-top));font-size:12px;letter-spacing:.08em}
+header b{margin-right:auto;white-space:nowrap}header span{color:#b7d6ff}
+footer{bottom:max(16px,env(safe-area-inset-bottom))}
+nav{gap:4px;flex:1;max-width:270px}
+i{background:#ffffff69;height:4px;flex:1;max-width:7px;border-radius:6px;transition:.3s}
+i.on{background:white;flex:4;max-width:26px;box-shadow:0 0 8px white}
+button{font:20px Arial,sans-serif;color:white;border:1px solid #ffffff40;border-radius:40px;background:#02082090;min-width:40px;height:40px;cursor:pointer}
+button:disabled{opacity:.35}
+header button{font-size:15px;padding:0}
+main{position:relative;width:91%;height:calc(100% - 150px);gap:min(2.4vh,22px);overflow-wrap:anywhere}
+small{font-size:clamp(13px,2vh,19px);letter-spacing:0;color:hsl(var(--h) 95% 81%)}
+h1,p{margin:0;text-wrap:balance;max-width:24em;font-weight:400}
+h1{font-size:min(7vw,5vh,54px);letter-spacing:-.04em;line-height:1.2}
+strong{font-size:min(24vw,21vh,160px);letter-spacing:-.055em;line-height:1.05;background:linear-gradient(white 25%,hsl(var(--h) 100% 75%));-webkit-background-clip:text;background-clip:text;color:transparent;max-width:100%;padding:0 .08em .1em}
+strong.long{font-size:min(11vw,10vh,88px)}
+p{font-size:min(5vw,3vh,25px);text-shadow:0 2px 8px #000;line-height:1.3}
+main button{background:white;color:#041035;font:bold 15px Arial,sans-serif;height:50px;padding:0 26px;flex:none}
+main .orb{width:min(28vw,16vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 25% 22%,white,transparent 35%),radial-gradient(ellipse at 65% 90%,#0201c7,transparent 45%),linear-gradient(33deg,#244eff 18%,#00caff 44%,#b9fcff 58%,white 72%);box-shadow:inset 0 -4px 10px #7dfaff,inset 0 0 16px white,0 0 55px #004bff88;animation:float 4s infinite alternate}
+main .poster{position:static;display:block;height:auto;max-height:calc(100% - 64px);width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:15px;box-shadow:0 0 0 1px #b7eeff55,0 6px 32px #001d6070}
+main .intro{font-size:min(8vw,6vh,76px);letter-spacing:-.055em}
+@keyframes float{to{transform:translateY(-8px) rotate(40deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:no-preference){main>*{animation:rise .45s both}main strong{animation-delay:.55s}main p{animation-delay:1.1s}}
+@media(max-height:450px){main{height:calc(100% - 106px);gap:5px}header{top:5px}footer{bottom:5px}}
+@media(max-width:460px){header{font-size:11px;gap:4px}header button{min-width:35px;height:35px}}
