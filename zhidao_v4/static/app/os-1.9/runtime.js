@@ -1477,7 +1477,11 @@ const stereo18=(()=>{
   ['Ночной рынок','夜市','Yèshì','market.mp3',editionArt[7],'#ffb45c',51.875,96],
   ['Лунный свет','月光','Yuèguāng','moon.mp3',editionArt[4],'#b3a5ff',52.895,76],
   ['Голубая бухта','蓝色海湾','Lánsè hǎiwān',song.src,landscapes[2],'#43ffe6',17.143,112],
-  ['Чемпион','冠军','Guànjūn',podiumTrack.src,editionArt[3],'#ffe85e',8.60,150]
+  ['Стеклянный прилив','玻璃潮','Bōli cháo','aero/glass-tide.mp3','aero/glass-tide.webp','#54efff',96,0],
+  ['Ангел связи','拨号天使','Bōhào tiānshǐ','aero/dial-up-angel.mp3','aero/dial-up-angel.webp','#eca5ff',96,0],
+  ['Нефритовый сад','翡翠花园','Fěicuì huāyuán','aero/jade-garden.mp3','aero/jade-garden.webp','#98ff93',96,0],
+  ['Санья онлайн','三亚在线','Sānyà zàixiàn','aero/sanya-hyperlink.mp3','aero/sanya-hyperlink.webp','#ff9873',96,0],
+  ['Спящий режим','睡眠模式','Shuìmián móshì','aero/sleep-mode.mp3','aero/sleep-mode.webp','#9aafff',96,0]
  ]
  const presets=[['Ровно',0,0,0,0,0],['Бас',6,3,-1,0,1],['Поп',-1,2,4,2,1],['Электро',4,1,-2,2,5]]
  const freq=[80,250,1000,4000,12000]
@@ -1492,7 +1496,13 @@ const stereo18=(()=>{
  }
  const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="i18 '+k+'"><path d="'+paths[k]+'"/></svg>'
  const key=(k,txt,name,attr='')=>'<button type="button" data-mu="'+k+'" '+(name?'aria-label="'+name+'"':'')+' '+attr+'>'+txt+'</button>'
+ const builtIn=discs.length
  const settings=load('player18',{}),a=new Audio()
+ // Before Aero, slot 5 held the podium cue and later slots were seasonal.
+ if(!settings.aero){
+  if(settings.id>=5){settings.id=0;settings.at=0}
+  settings.likes=(settings.likes||[]).filter(n=>n<5)
+ }
  let id=discs[settings.id]?settings.id:0,take=Number(settings.at)||0,vol=settings.vol??64,restore=vol||64,mode=settings.mode||0,
      likes=new Set(settings.likes||[]),gains=settings.gains||[0,0,0,0,0],style=settings.style||0,
      tab='deck',only=false,intent=false,pending=false,graph=false,eq=[],meter,bands,gain,frame=0,lastPaint=0,
@@ -1501,7 +1511,7 @@ const stereo18=(()=>{
  const at=()=>take||a.currentTime||0
  const clock=n=>pad(Math.floor(n/60))+':'+pad(Math.floor(n)%60)
  const pausedByOS=()=>document.hidden||game||!cfg.sound||page==='events'||page==='rating'&&arenaMode==='show'
- const store=()=>save('player18',{id,at:at(),vol,mode,likes:[...likes],gains,style})
+ const store=()=>save('player18',{aero:true,id,at:at(),vol,mode,likes:[...likes],gains,style})
  const cover=i=>'background-image:url('+discs[i][4]+')'
  const all=(s,f)=>document.querySelectorAll(s).forEach(f)
  function plug(){
@@ -1660,7 +1670,7 @@ const stereo18=(()=>{
     $('disc18').innerHTML=discArt(id)
     $('t18').textContent=title();$('cn18').textContent=discs[id][1]+'　'+discs[id][2]
     $('count18').textContent='CD '+pad(id+1)+' / 06'
-    $('bpm18').textContent=discs[id][7]+' BPM'
+    $('bpm18').textContent=discs[id][7]?discs[id][7]+' BPM':'MP3'
     $('disc18').setAttribute('aria-label','Открыть коллекцию дисков. '+title())
     if(tab==='library')library()
    }
