@@ -122,12 +122,26 @@
   try{const k=localStorage.getItem(themeKey);if(['dawn','prism'].includes(k))return k}catch{}
   return 'boot'
  }
+ // Заставка (intro.js): ready() заранее грузит мелодию, play() отдаёт её часы —
+ // сколько секунд уже слышно. Часов нет — звука не будет, картинка идёт сама.
  window.ZhidaoIntroSound={session(){
   try{
    if(new URLSearchParams(location.search).get('introSound')==='off'||localStorage.getItem('zhidao.v4.sounds.muted')==='1')return null
   }catch{}
-  const key=theme(),end=()=>stop(key)
-  return {play(){if(ctx?.state==='running')play(key)},end,leave:end,stop:end}
+  const key=theme(),stopTheme=()=>stop(key)
+  return {theme:key,stop:stopTheme,
+   async ready(){
+    if(!volume('music'))return
+    unlock()
+    // Без касания браузер может держать звук закрытым — тогда не ждём и не качаем.
+    for(let i=0;i<6&&ctx&&ctx.state!=='running';i++)await new Promise(r=>setTimeout(r,50))
+    if(ctx?.state==='running')await load(bank[key][0])
+   },
+   async play(){
+    if(ctx?.state!=='running'||!buffers.has(bank[key][0])||!await play(key))return null
+    const v=[...voices].find(x=>x.key===key)
+    return ()=>v&&voices.has(v)&&ctx.state==='running'?ctx.currentTime-v.start-Math.min(ctx.outputLatency||0,.4):null
+   }}
  }}
  function background(key){
   if(key!==ambient){stopChannel('air');ambient=key}

@@ -1,353 +1,238 @@
 "use strict";
 
-/* Заставка при запуске — пара к intro.css и intro-schedule.js.
+/* Заставка ZHIDAO OS 1.9 — в духе включения Windows 7 (просьба пользователя
+   2026-12-28). Чёрный экран, четыре огонька слетаются в центр, вспышка —
+   логотип, потом голубое сияние с «欢迎 / Добро пожаловать» и рабочий стол.
 
-   Две сцены (решение пользователя 2026-12-07, расписание — в
-   intro-schedule.js):
-   - «stamp» («В · Штамп»): маршрут на бумаге, пин у 18°19′N, штамп 到了!
-     с ударом, затем логотип;
-   - «boot» («Б · Загрузка»): терминал, блочный индикатор, экран
-     схлопывается в точку, логотип собирается пикселями, приложение
-     раскрывается кругом.
+   Главное правило: картинка идёт по часам музыки. Каждый кадр — чистая
+   функция времени t (секунды от начала мелодии), а t берётся у самого звука
+   (session.play() в sound19.js). Подтормозил телефон — кадр пропустится, но
+   вспышка всё равно придётся на свою ноту. Нет звука (выключен, канал музыки
+   на нуле, браузер не разрешил без касания) — те же тайминги по таймеру.
 
-   Подключается в <head> обычным (не defer) скриптом: решение «играть или
-   нет» принимается до первой отрисовки, иначе приложение мелькнуло бы под
-   заставкой. Решение — атрибут data-intro на <html> (inline-стили запрещены
-   политикой безопасности; атрибуты и CSSOM — нет, поэтому разметка сцен
-   строится здесь, а геометрия ставится через element.style):
+   NOTES — удары нот в audio19/boot.mp3, измерены по записи. Поменяли мелодию —
+   надо перемерить и поправить здесь.
 
-   - "stamp" | "boot" — показать эту сцену: один раз за запуск
-     (sessionStorage), только при включённых анимациях и без системного
-     ограничения движения;
-   - нет атрибута — заставки нет, приложение открывается сразу.
-
-   Предпросмотр: ?intro=stamp или ?intro=boot играет нужную сцену в любой
-   день и не запоминает «уже видел»; ?introSpeed=0.3 замедляет её втрое.
-
-   Сцена ждёт, пока загрузятся логотип и шрифты (не дольше LOAD_LIMIT_MS):
-   если сеть медленная, заставка тихо уступает приложению, а не держит его.
-   Касание или клавиша пропускают. В конце логотип улетает туда, где он
-   виден в приложении: в шапку или на экран входа. Хореография каждой
-   сцены записана временем в миллисекундах от старта — читается сверху вниз.
-   Звуки сцен — intro-sound.js (синтез, молчат без разрешения браузера).
-   Всё это только косметика: ни запроса, ни решения за сервер. */
+   Показ — один раз за запуск (sessionStorage), касание или клавиша пропускают,
+   при выключенных анимациях и «уменьшить движение» заставки нет. Атрибут
+   data-intro на <html> ставится до первой отрисовки, чтобы приложение не
+   мелькнуло. ?intro=1 играет заставку всегда, ?introAt=2.2 замораживает кадр. */
 
 (function () {
-  const SEEN_KEY = "zhidao.os.intro-seen";
-  const LOAD_LIMIT_MS = 1500;
-  const root = document.documentElement;
-  const Kit = window.ZhidaoKit;
-  const Schedule = window.ZhidaoIntroSchedule;
-  const Sound = window.ZhidaoIntroSound;
-  const query = new URLSearchParams(location.search);
-  const forced = Schedule && Schedule.SCENES.includes(query.get("intro")) ? query.get("intro") : "";
-  const K = 1 / (Math.min(Math.max(parseFloat(query.get("introSpeed")) || 1, 0.1), 1));
+  //        четыре огонька          вспышка     «欢迎»      рабочий стол открыт
+  const NOTES = {
+    boot:  { lights: [0.65, 1.00, 1.40, 1.70], merge: 2.15, hello: 2.50, end: 4.0 },
+    dawn:  { lights: [0.55, 1.25, 1.65, 2.07], merge: 2.47, hello: 2.95, end: 4.6 },
+    prism: { lights: [0.20, 0.45, 0.75, 1.00], merge: 1.25, hello: 2.50, end: 4.0 },
+  };
+  const COLORS = [[255, 92, 70], [70, 226, 130], [255, 200, 60], [60, 176, 255]];
+  const SEEN_KEY = "zhidao.os.intro-seen", LOAD_LIMIT_MS = 2000, OUT = 0.75;
+  const root = document.documentElement, query = new URLSearchParams(location.search);
+  const forced = query.has("intro"), frozen = parseFloat(query.get("introAt"));
+  const replay = document.currentScript?.hasAttribute("data-replay");
 
   function shouldPlay() {
     try {
-      if (!forced && !document.currentScript?.hasAttribute('data-replay') && sessionStorage.getItem(SEEN_KEY)) return false;
+      if (!forced && !replay && sessionStorage.getItem(SEEN_KEY)) return false;
       if (localStorage.getItem("zhidao.v4.motion") === "off") return false;
-    } catch (err) {
-      /* Хранилище недоступно — показать можно, запомнить нельзя. */
-    }
+    } catch (err) { /* Хранилище недоступно — показать можно, запомнить нельзя. */ }
     return !matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
-
   if (!shouldPlay()) {
     const drop = () => document.getElementById("appIntro")?.remove();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", drop, { once: true });
     else drop();
     return;
   }
-  const sceneName = forced || (Schedule ? Schedule.pick(Date.now()) : "stamp");
-  root.dataset.intro = sceneName;
+  root.dataset.intro = "lights";
   if (!forced) { try { sessionStorage.setItem(SEEN_KEY, "1"); } catch (err) { /* см. выше */ } }
+  const picture = new Image();
+  picture.src = "./assets/intro/logo.webp"; picture.alt = "";
 
-  // Логотип начинает грузиться сразу, ещё до разбора <body>, — и только
-  // когда заставка действительно будет играть.
-  const preload = document.createElement("link");
-  preload.rel = "preload"; preload.as = "image"; preload.type = "image/webp"; preload.href = "./assets/intro/logo.webp";
-  document.head.append(preload);
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const ramp = (t, a, b) => clamp((t - a) / (b - a));
+  const soft = (q) => q * q * (3 - 2 * q);
+  const out = (q) => 1 - Math.pow(1 - q, 3);
+  const back = (q) => 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2);
 
-  /* ——— пружины: motion-kit.js, а без него — близкая кубическая кривая ——— */
-  function spr(stiffness, damping) {
-    if (Kit && Kit.spring) { const s = Kit.spring({ stiffness, damping }); return { easing: s.easing, ms: s.duration }; }
-    return { easing: "cubic-bezier(.34, 1.56, .64, 1)", ms: 520 };
-  }
-
-  /* ——— обвязка анимаций одного запуска ——— */
-  let anims = [], timers = [], raf = 0;
-  function an(node, keyframes, { sp, d, delay = 0, ease, fill = "backwards" } = {}) {
-    let dur = d, easing = ease || "ease-out";
-    if (sp) { const s = spr(sp[0], sp[1]); dur = d || s.ms; easing = ease || s.easing; }
-    const a = node.animate(keyframes, { duration: dur * K, delay: delay * K, easing, fill });
-    anims.push(a);
-    return a;
-  }
-  const at = (ms, fn) => timers.push(setTimeout(fn, ms * K));
-  function cancelAll() { anims.forEach((a) => a.cancel()); anims = []; timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); }
-  const rng = (seed) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-
-  function visible(el) {
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > innerHeight) return null;
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return hit && (hit === el || el.contains(hit) || hit.closest(".app-intro")) ? r : null;
-  }
-  // Куда лететь: логотип на экране входа, пока он открыт, иначе — в шапке.
-  function target() {
-    const gate = document.getElementById("authGate");
-    const onGate = gate && !gate.hidden && getComputedStyle(gate).display !== "none";
-    return visible(onGate ? gate.querySelector(".auth-logo") : document.querySelector("#hub img"));
+  function glow(rgb) {
+    const c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = c.height = 128;
+    const f = g.createRadialGradient(64, 64, 0, 64, 64, 64), [r, gr, b] = rgb;
+    f.addColorStop(0, "#fff"); f.addColorStop(.1, "rgba(255,255,255,.95)");
+    f.addColorStop(.22, `rgba(${r},${gr},${b},.75)`); f.addColorStop(.5, `rgba(${r},${gr},${b},.2)`);
+    f.addColorStop(1, `rgba(${r},${gr},${b},0)`);
+    g.fillStyle = f; g.fillRect(0, 0, 128, 128);
+    return c;
   }
 
   function start() {
     const intro = document.getElementById("appIntro");
     if (!intro) { delete root.dataset.intro; return; }
-    const W = intro.clientWidth, H = intro.clientHeight;
-    const S = Math.min(W * 0.78, H * 0.46, 340), LY = H * 0.42;
-    intro.style.setProperty("--ai-s", S + "px");
-    intro.style.setProperty("--ai-ly", LY + "px");
-    const bg = add("ai-bg ai-bg-" + sceneName, intro);
-    const stage = add("ai-stage", intro);
-    let done = false, leaving = false, scene = null;
-    // Звук сцены (intro-sound.js): молчит, если выключен или не разрешён браузером.
-    const voice = Sound ? Sound.session({ scene: sceneName, k: K }) : null;
-
-    function add(cls, parent, tag = "div", html = "") {
+    const add = (cls, parent, tag = "div", text = "") => {
       const n = document.createElement(tag);
-      n.className = cls;
-      if (html) n.innerHTML = html;
-      parent.append(n);
+      n.className = cls; n.textContent = text; parent.append(n);
       return n;
-    }
-    function logo() {
-      const box = add("ai-logo", stage);
-      const final = new Image();
-      final.src = "./assets/intro/logo.webp"; final.alt = ""; final.className = "ai-final"; final.decoding = "async";
-      box.append(final);
-      const sheen = add("ai-sheen", box);
-      return { box, final, sheen };
-    }
-    function hello(tone, zh, py) {
-      const h = add("ai-hello ai-tone-" + tone, stage);
-      h.style.top = `${LY + S / 2 + 22}px`;
-      const row = add("ai-zh", h);
-      row.lang = "zh-Hans";
-      [...zh].forEach((c) => { add("", row, "span").textContent = c; });
-      add("ai-py", h).textContent = py;
-      return h;
-    }
-    function helloIn(h, delay) {
-      [...h.querySelectorAll(".ai-zh span")].forEach((s, i) => {
-        an(s, [{ opacity: 0, transform: `translateY(26px) scale(.6) rotate(${i ? 9 : -9}deg)` }, { opacity: 1, transform: "none" }], { sp: [320, 17], delay: delay + i * 90, fill: "both" });
-      });
-      an(h.querySelector(".ai-py"), [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { d: 360, delay: delay + 260, fill: "both" });
-    }
-    const sheen = (p, delay) => an(p.sheen, [{ backgroundPosition: "130% 0" }, { backgroundPosition: "-30% 0" }], { d: 700, delay, ease: "cubic-bezier(.4,0,.2,1)" });
-    const swap = (p, delay) => an(p.final, [{ opacity: 0 }, { opacity: 1 }], { d: 140, delay, ease: "linear" });
+    };
+    const night = add("ai-night", intro), sky = add("ai-sky", intro);
+    const canvas = add("ai-canvas", intro, "canvas"), g = canvas.getContext("2d");
+    const starting = add("ai-starting", intro);
+    add("", starting, "b", "Запуск ZHIDAO");
+    add("", starting, "span", "海南 · Хайнань 2027").lang = "zh-Hans";
+    const logo = add("ai-logo", intro);
+    logo.append(picture);
+    const sheen = add("ai-sheen", logo);
+    const hello = add("ai-hello", intro);
+    add("ai-zh", hello, "div", "欢迎").lang = "zh-Hans";
+    const line = add("ai-line", hello), ring = add("ai-ring", line, "i");
+    add("", line, "span", "Добро пожаловать");
 
-    /* ——— В · Штамп ——— */
-    function sceneStamp() {
-      const NS = "http://www.w3.org/2000/svg";
-      add("ai-grid", bg);
-      const svg = document.createElementNS(NS, "svg");
-      svg.setAttribute("class", "ai-route"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("aria-hidden", "true");
-      stage.append(svg);
-      const d = `M -20 ${H * .94} C ${W * .32} ${H * .87}, ${W * .02} ${H * .73}, ${W * .3} ${H * .67} C ${W * .62} ${H * .6}, ${W * .96} ${H * .6}, ${W * .84} ${H * .5} C ${W * .74} ${H * .43}, ${W * .6} ${LY + 90}, ${W * .5} ${LY}`;
-      const path = document.createElementNS(NS, "path");
-      path.setAttribute("d", d); path.setAttribute("pathLength", "1"); path.setAttribute("class", "ai-route-line");
-      const mask = document.createElementNS(NS, "mask");
-      mask.id = "ai-route-mask"; mask.setAttribute("maskUnits", "userSpaceOnUse");
-      mask.setAttribute("x", -60); mask.setAttribute("y", 0); mask.setAttribute("width", W + 120); mask.setAttribute("height", H);
-      const reveal = document.createElementNS(NS, "path");
-      reveal.setAttribute("d", d); reveal.setAttribute("pathLength", "1"); reveal.setAttribute("class", "ai-route-reveal");
-      mask.append(reveal); svg.append(mask, path);
-      path.setAttribute("mask", "url(#ai-route-mask)");
-      an(svg, [{ opacity: 1 }, { opacity: 1 }], { d: 1, fill: "both" });
-      an(reveal, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 780, delay: 120, ease: "cubic-bezier(.45,.05,.3,1)", fill: "both" });
-      an(svg, [{ opacity: 1 }, { opacity: 0 }], { d: 300, delay: 1250, fill: "forwards" });
+    let W, H, S, X, Y;
+    function measure() {
+      const k = Math.min(devicePixelRatio || 1, 2);
+      W = intro.clientWidth; H = intro.clientHeight;
+      S = Math.min(W * .62, H * .38, 300); X = W / 2; Y = H * .42;
+      canvas.width = W * k; canvas.height = H * k;
+      g.setTransform(k, 0, 0, k, 0, 0);
+      intro.style.setProperty("--ai-s", S + "px");
+      intro.style.setProperty("--ai-y", Y + "px");
+    }
+    measure();
+    addEventListener("resize", measure);
 
-      // Координата катится вверх: 00°00′N → 18°19′N.
-      const co = add("ai-coord", stage);
-      const num = document.createTextNode("00°00′N");
-      co.append(num);
-      add("", co, "small").textContent = "КУРС · 航线";
-      const t0 = performance.now() + 120 * K, dur = 780 * K, pad = (n) => String(n).padStart(2, "0");
-      const tick = (now) => {
-        const q = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - q, 3);
-        num.nodeValue = `${pad(Math.round(18 * e))}°${pad(Math.round(19 * e))}′N`;
-        if (q < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-      an(co, [{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { d: 300, delay: 60, fill: "both" });
-      an(co, [{ opacity: 1 }, { opacity: 0 }], { d: 260, delay: 1250, fill: "forwards" });
+    const session = window.ZhidaoIntroSound?.session?.() || null;
+    const cue = NOTES[session?.theme] || NOTES.boot;
+    const sprites = COLORS.map(glow), white = glow([190, 235, 255]);
+    const dot = (img, x, y, r, a) => {
+      if (a <= 0 || r <= 0) return;
+      g.globalAlpha = Math.min(1, a);
+      g.drawImage(img, x - r, y - r, r * 2, r * 2);
+    };
 
-      // Пин падает в точку прибытия.
-      const pin = add("ai-pin", stage, "div", `<svg viewBox="0 0 34 44" width="34" height="44" aria-hidden="true"><defs><radialGradient id="ai-pin-grad" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#bff3ff"/><stop offset=".55" stop-color="#087ee8"/><stop offset="1" stop-color="#0754ae"/></radialGradient></defs><path d="M17 43 C 6 29 2 23 2 16 A15 15 0 0 1 32 16 C 32 23 28 29 17 43Z" fill="url(#ai-pin-grad)" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>`);
-      an(pin, [{ opacity: 0, transform: "translateY(-70px) scale(1.15,.9)" }, { opacity: 1, transform: "none" }], { sp: [380, 15], delay: 760, fill: "both" });
-      an(pin, [{ opacity: 1 }, { opacity: 0 }], { d: 120, delay: 920, fill: "forwards" });
-      [0, 140].forEach((o) => { const r = add("ai-ring", stage); an(r, [{ opacity: .6, transform: "scale(.4)" }, { opacity: 0, transform: "scale(4.2)" }], { d: 700, delay: 800 + o, ease: "ease-out", fill: "forwards" }); });
+    // Огонёк влетает из-за края, кружит с остальными и по спирали падает в центр.
+    function spot(i, t) {
+      const born = cue.lights[i] - .45, far = Math.hypot(W, H) * .56, orbit = S * .52;
+      const fly = out(ramp(t, born, cue.lights[i] + .12)), fall = ramp(t, cue.lights[3], cue.merge);
+      const r = (far + (orbit - far) * fly) * (1 - fall * fall * fall);
+      const a = i * Math.PI / 2 - 2.5 + 2.1 * t + 5.5 * fall * fall;
+      return [X + Math.cos(a) * r, Y + Math.sin(a) * r * .82 + Math.sin(t * 3 + i * 2) * S * .03 * (1 - fall)];
+    }
 
-      // Штамп: замах — удар — отдача.
-      const st = add("ai-stamp", stage, "div", `<svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true"><defs>
-        <filter id="ai-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2 1.8" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
-        <path id="ai-arc-top" d="M 24 100 a 76 76 0 1 1 152 0"/><path id="ai-arc-bottom" d="M 14 100 a 86 86 0 0 0 172 0"/></defs>
-        <g filter="url(#ai-rough)" fill="currentColor" stroke="currentColor">
-          <circle cx="100" cy="100" r="94" fill="none" stroke-width="5"/><circle cx="100" cy="100" r="67" fill="none" stroke-width="2"/>
-          <text font-family="Courier New,monospace" font-weight="700" font-size="14.5" letter-spacing="4.2" stroke="none"><textPath href="#ai-arc-top" startOffset="50%" text-anchor="middle">ZHIDAO PROTOCOL</textPath></text>
-          <text font-family="Courier New,monospace" font-weight="700" font-size="13.5" letter-spacing="3.2" stroke="none" dominant-baseline="hanging"><textPath href="#ai-arc-bottom" startOffset="50%" text-anchor="middle">HAINAN · 海南 ·</textPath></text>
-          <text x="100" y="120" text-anchor="middle" lang="zh-Hans" font-family="PingFang SC,Noto Sans SC,Microsoft YaHei,sans-serif" font-weight="700" font-size="46" stroke="none">到了!</text>
-          <path d="M58 132 H142" stroke-width="2" fill="none"/>
-          <text x="100" y="150" text-anchor="middle" font-family="Trebuchet MS,sans-serif" font-weight="700" font-size="13" letter-spacing="3" stroke="none">ПРИБЫЛИ</text>
-        </g>
-        <text x="100" y="72" text-anchor="middle" font-family="Courier New,monospace" font-weight="700" font-size="12" letter-spacing="3" fill="currentColor">dào le</text></svg>`);
-      an(st, [{ opacity: 0, transform: "scale(2.4) rotate(-14deg)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { sp: [900, 38], delay: 1000, fill: "both" });
-      an(st, [{ opacity: 1 }, { opacity: 0, transform: "scale(1.1)", filter: "blur(3px)" }], { d: 260, delay: 1450, fill: "forwards" });
-      const ink = add("ai-ink", stage);
-      an(ink, [{ opacity: .6, transform: "scale(.96)" }, { opacity: 0, transform: "scale(1.45)" }], { d: 520, delay: 1110, ease: "ease-out", fill: "forwards" });
-      const F = rng(9);
-      for (let i = 0; i < 9; i++) {
-        const f = add("ai-fleck", stage), ang = F() * 6.283, r0 = S * .48, r1 = S * (.58 + F() * .22), sz = 3 + F() * 5;
-        f.style.left = `${W / 2}px`; f.style.top = `${LY}px`; f.style.width = f.style.height = `${sz}px`; f.style.margin = `${-sz / 2}px`;
-        an(f, [{ opacity: .9, translate: `${Math.cos(ang) * r0}px ${Math.sin(ang) * r0}px` }, { opacity: 0, translate: `${Math.cos(ang) * r1}px ${Math.sin(ang) * r1}px` }], { d: 420, delay: 1110, ease: "ease-out", fill: "forwards" });
+    function lights(t) {
+      for (let i = 0; i < 4; i++) {
+        const note = cue.lights[i];
+        if (t < note - .45) continue;
+        const shown = ramp(t, note - .45, note - .1), gone = 1 - ramp(t, cue.merge, cue.merge + .12);
+        const beat = t < note ? 0 : Math.exp(-(t - note) * 5);
+        for (let n = 36; n > 0; n--) {
+          const [x, y] = spot(i, t - n * .007);
+          dot(sprites[i], x, y, S * .1 * (1 - n / 44), .11 * (1 - n / 37) * shown * gone);
+        }
+        const [x, y] = spot(i, t);
+        dot(sprites[i], x, y, S * (.15 + .3 * beat), (.6 + .4 * beat) * shown * gone);
       }
-      // Удар: экран вздрагивает, телефон — тоже (где вибрация разрешена).
-      an(stage, [{ translate: "0 0" }, { translate: "-3px 3px" }, { translate: "3px -2px" }, { translate: "-2px 1px" }, { translate: "0 0" }], { d: 170, delay: 1110, ease: "linear", fill: "none" });
-      at(1110, () => { try { if (!Kit || Kit.on()) navigator.vibrate && navigator.vibrate(18); } catch (err) { /* без вибрации */ } });
-
-      const p = logo();
-      an(p.box, [{ opacity: 0, transform: "scale(.55)" }, { opacity: 1, transform: "none" }], { sp: [300, 17], delay: 1500 });
-      sheen(p, 1750);
-      const h = hello("sky", "欢迎", "huānyíng · Добро пожаловать");
-      helloIn(h, 1650);
-      return { logo: p.box, leaveAt: 2250, fade: [h], iris: false };
     }
 
-    /* ——— Б · Загрузка ——— */
-    function sceneBoot() {
-      const crt = add("ai-crt", stage);
-      const lines = [["hd", "ZHIDAO PROTOCOL  v4 // HAINAN", 0], ["", "> поиск сети .......... <em>ок</em>", 220], ["", "> загрузка сезона ..... <em>ок</em>", 440], ["", "> <u>你好</u>, путешественник", 660]];
-      const lns = lines.map(([c, t]) => {
-        const n = add("ai-ln " + c, crt, "span", t);
-        const u = n.querySelector("u"); if (u) u.lang = "zh-Hans";
-        return n;
-      });
-      const prog = add("ai-prog", crt);
-      for (let i = 0; i < 16; i++) add("", prog, "i");
-      an(crt, [{ opacity: 1 }, { opacity: 1 }], { d: 1, fill: "both" });
-      // Экран схлопывается в линию, затем в точку.
-      an(crt, [{ transform: "scaleY(1)", filter: "brightness(1)" }, { transform: "scale(1.02,.012)", filter: "brightness(3)", offset: .7 }, { transform: "scale(0,.012)", filter: "brightness(6)" }], { d: 340, delay: 1250, ease: "cubic-bezier(.6,0,.9,.5)", fill: "both" });
-      lns.forEach((l, i) => {
-        const n = [...l.textContent].length;
-        an(l, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { d: 16 * n + 90, delay: 80 + lines[i][2], ease: `steps(${n},end)`, fill: "both" });
-      });
-      [...prog.children].forEach((b, i) => an(b, [{ opacity: 0, transform: "scaleY(.2)" }, { opacity: 1, transform: "none" }], { d: 90, delay: 700 + i * 32, ease: "steps(2,end)", fill: "both" }));
-      const dot = add("ai-dot", stage);
-      an(dot, [{ opacity: 0, transform: "scale(.02)" }, { opacity: 1, transform: "scale(.28)", offset: .3 }, { opacity: 0, transform: "scale(1.15)" }], { d: 520, delay: 1480, fill: "both" });
-      // Логотип из пикселей — волной от центра.
-      const N = 6, tiles = add("ai-tiles", stage), R = rng(3);
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        const t = add("", tiles, "i");
-        t.style.backgroundPosition = `${x / (N - 1) * 100}% ${y / (N - 1) * 100}%`;
-        const dist = Math.hypot(x - (N - 1) / 2, y - (N - 1) / 2) / ((N - 1) * .7071), dl = 1540 + dist * 230 + R() * 70;
-        an(t, [{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "none" }], { sp: [330, 17], delay: dl, fill: "both" });
-        an(t, [{ opacity: 0 }, { opacity: 1, offset: .5 }, { opacity: .4, offset: .62 }, { opacity: 1 }], { d: 220, delay: dl, ease: "steps(4,end)", fill: "both" });
+    // Сияние: широкие мягкие лучи, как на экране приветствия.
+    function beams(t, a) {
+      for (let i = 0; i < 4; i++) {
+        const y = H * (.3 + i * .16), sway = Math.sin(t * .9 + i * 1.7) * H * .05;
+        g.globalAlpha = a * (.1 + .035 * i);
+        g.beginPath();
+        g.moveTo(-20, y + H * .16 + sway);
+        g.bezierCurveTo(W * .3, y - H * .1, W * .65, y + H * .2 - sway, W + 20, y - H * .16);
+        g.lineTo(W + 20, y - H * .02);
+        g.bezierCurveTo(W * .7, y + H * .26 - sway, W * .3, y + H * .02, -20, y + H * .2 + sway);
+        g.fillStyle = i % 2 ? "#7fe9ff" : "#d9fbff";
+        g.fill();
       }
-      const p = logo();
-      swap(p, 1850); sheen(p, 1900);
-      an(tiles, [{ opacity: 1 }, { opacity: 0 }], { d: 1, delay: 2000, fill: "forwards" });
-      an(dot, [{ opacity: 0 }, { opacity: 0 }], { d: 1, delay: 2000, fill: "forwards" });
-      const h = hello("dark", "你好", "nǐ hǎo, путешественник");
-      helloIn(h, 1800);
-      return { logo: p.box, leaveAt: 2400, fade: [h], iris: true };
     }
 
-    /* ——— уход: логотип летит на своё место, сцена растворяется ——— */
+    function draw(t) {
+      const { merge, hello: hi, end } = cue, leave = soft(ramp(t, end - OUT, end));
+      const bloom = ramp(t, merge, hi + .35), day = soft(ramp(t, merge + .05, hi + .25));
+      night.style.opacity = 1 - leave;
+      sky.style.opacity = day * (1 - leave);
+      starting.style.opacity = soft(ramp(t, 0, .4)) * (1 - ramp(t, merge - .15, merge + .1));
+      canvas.style.opacity = 1 - leave;
+
+      g.clearRect(0, 0, W, H);
+      g.globalCompositeOperation = "lighter";
+      if (day > 0) beams(t, day);
+      if (t < merge + .15) lights(t);
+      if (t >= merge) {
+        const age = t - merge, hit = Math.exp(-age * 4.5);
+        dot(white, X, Y, S * (.7 + 2.4 * out(clamp(age / .5))), hit);
+        const breath = .5 + .5 * Math.sin((t - hi) * 2.6);
+        sprites.forEach((s, i) => {   // четыре цвета остаются ореолом за логотипом
+          const a = i * Math.PI / 2 - .8 + age * .35, r = S * .3 * out(clamp(age / .6));
+          dot(s, X + Math.cos(a) * r, Y + Math.sin(a) * r, S * .72, (.2 + .07 * breath) * bloom * (1 - .45 * day));
+        });
+        g.globalAlpha = hit * .8;
+        g.lineWidth = 2.5; g.strokeStyle = "#c9f6ff";
+        g.beginPath(); g.arc(X, Y, S * (.4 + 1.5 * out(clamp(age / .8))), 0, 7); g.stroke();
+      }
+
+      const born = ramp(t, merge - .03, merge + .42);
+      logo.style.opacity = clamp(born * 4) * (1 - leave);
+      logo.style.transform = `scale(${(born ? .7 + .3 * back(born) : .7) + .1 * leave})`;
+      logo.style.filter = t > merge && t < merge + .7 ? `brightness(${1 + 2.2 * Math.exp(-(t - merge) * 7)})` : "";
+      sheen.style.backgroundPosition = `${130 - 160 * soft(ramp(t, hi, hi + .7))}% 0`;
+      const h = out(ramp(t, hi - .04, hi + .4));
+      hello.style.opacity = h * (1 - ramp(leave, 0, .7));
+      hello.style.transform = `translateY(${18 * (1 - h)}px)`;
+      ring.style.transform = `rotate(${Math.round(t * 330)}deg)`;
+      if (leave > 0) intro.classList.add("is-leaving");
+    }
+
+    let done = false, raf = 0, clock = null, from = 0, begun = false;
     function finish() {
       if (done) return;
       done = true;
-      if (voice) voice.end();
-      cancelAll();
+      cancelAnimationFrame(raf);
+      removeEventListener("resize", measure);
+      removeEventListener("keydown", skip);
       intro.remove();
-      delete root.dataset.intro;
+      if (root.dataset.intro) delete root.dataset.intro;
     }
-
-    // Круглое «окно» из заставки в приложение. Радиус — зарегистрированное
-    // свойство (иначе градиент не анимируется); где регистрации нет —
-    // обычное растворение.
-    let irisReady = false;
-    try {
-      if (window.CSS && CSS.registerProperty) {
-        CSS.registerProperty({ name: "--ai-r", syntax: "<length>", inherits: false, initialValue: "0px" });
-        irisReady = true;
-      }
-    } catch (err) { irisReady = Boolean(window.CSS && CSS.registerProperty); }
-
-    function leave(fast) {
-      if (done || leaving || !scene) return;
-      leaving = true;
-      if (voice) { if (fast) voice.stop(); else voice.leave(); }
-      timers.forEach(clearTimeout); timers = [];
-      if (fast) { anims.forEach((a) => a.cancel()); anims = []; cancelAnimationFrame(raf); }
-      intro.classList.add("is-leaving");
-      const box = scene.logo, from = box.getBoundingClientRect(), to = !fast && target();
-      const glide = spr(190, 22), duration = fast ? 260 : Math.min(glide.ms, 900);
-      let flight;
-      if (to) {
-        const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-        const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-        const k = to.width / from.width;
-        flight = box.animate([{ transform: "none" }, { transform: `translate(${dx}px, ${dy}px) scale(${k})` }], { duration: duration * K, easing: glide.easing, fill: "forwards" });
-        box.animate([{ opacity: 1 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: duration * K, fill: "forwards" });
-      } else {
-        flight = box.animate([{ transform: "none", opacity: 1 }, { transform: "scale(.86)", opacity: 0 }], { duration: (fast ? 260 : 560) * K, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" });
-      }
-      scene.fade.forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 * K, fill: "forwards" }));
-      const cx = from.left + from.width / 2, cy = from.top + from.height / 2;
-      if (scene.iris && irisReady) {
-        bg.classList.add("ai-iris");
-        bg.style.setProperty("--ai-cx", cx + "px"); bg.style.setProperty("--ai-cy", cy + "px");
-        bg.animate([{ "--ai-r": "0px" }, { "--ai-r": Math.hypot(W, H) + "px" }], { duration: (fast ? 300 : 760) * K, delay: (fast ? 0 : 60) * K, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
-      } else {
-        bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: (fast ? 200 : 360) * K, delay: (fast ? 0 : 120) * K, fill: "forwards" });
-      }
-      flight.finished.then(finish, finish);
-      setTimeout(finish, ((fast ? 300 : 900) + 500) * K);   // страховка, если анимация не отчиталась
-    }
-
-    function run() {
-      if (done || intro.classList.contains("is-running")) return;
-      intro.classList.add("is-running");
-      if (voice) voice.play();
-      scene = sceneName === "boot" ? sceneBoot() : sceneStamp();
-      at(scene.leaveAt, () => leave(false));
-    }
-
-    // Касание до готовности сцены — просто без заставки; после — быстрый уход.
-    const skip = () => { if (scene) leave(true); else finish(); };
-    intro.addEventListener("pointerdown", skip);
-    addEventListener("keydown", skip, { once: true });
-
-    // Ждём логотип и шрифты сцены: заставка с недогруженным логотипом или
-    // с мигающим шрифтом хуже, чем её отсутствие. Сцену строим заранее, а
-    // играть начинаем, когда всё готово, — иначе первые кадры были бы пустыми.
-    const probe = new Image();
-    probe.src = "./assets/intro/logo.webp";
-    const wanted = sceneName === "boot"
-      ? ['400 15px "Courier New"', '700 15px "Courier New"', '400 13px "Trebuchet MS"']
-      : ['700 15px "Courier New"', '700 13px "Trebuchet MS"'];
-    const fontReady = document.fonts && document.fonts.load
-      ? Promise.all(wanted.map((f) => document.fonts.load(f, "ZHIDAO поиск сети ПРИБЫЛИ ок").catch(() => null)))
-      : Promise.resolve();
-    const ready = Promise.all([(probe.decode ? probe.decode() : Promise.resolve()).catch(() => null), fontReady]);
-    const limit = new Promise((resolve) => setTimeout(() => resolve("late"), LOAD_LIMIT_MS));
-    Promise.race([ready.then(() => "ok"), limit]).then((result) => {
+    function skip() {
       if (done) return;
-      if (result === "ok") run();
-      else { scene = { logo: stage, fade: [] }; leave(true); }
-    });
+      session?.stop();
+      done = true; cancelAnimationFrame(raf);
+      removeEventListener("keydown", skip);
+      intro.classList.add("is-leaving");
+      const fade = intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+      const drop = () => { done = false; finish(); };
+      fade.finished.then(drop, drop);
+    }
+    function frame(now) {
+      if (done) return;
+      let t = (now - from) / 1000;
+      const heard = clock?.();
+      // Звук — ведущий: расхождение больше кадра сразу выбираем.
+      if (heard != null && Math.abs(heard - t) > .02) { from = now - heard * 1000; t = heard; }
+      if (t >= cue.end) return finish();
+      draw(Math.max(0, t));
+      raf = requestAnimationFrame(frame);
+    }
+    async function run() {
+      if (done || begun) return;
+      begun = true;
+      if (Number.isFinite(frozen)) return draw(frozen);
+      clock = await session?.play() || null;
+      if (done) return;
+      from = performance.now();
+      raf = requestAnimationFrame(frame);
+      setTimeout(finish, cue.end * 1000 + 2500);   // страховка: заставка не должна запереть приложение
+    }
+
+    intro.addEventListener("pointerdown", skip);
+    addEventListener("keydown", skip);
+    draw(0);
+    // Сначала загрузка картинки и мелодии, потом старт — вместе. Не успели за
+    // две секунды: без мелодии играем молча, без логотипа уступаем приложению.
+    const wait = (p) => Promise.race([Promise.resolve(p).then(() => true, () => false), new Promise((r) => setTimeout(r, LOAD_LIMIT_MS, false))]);
+    Promise.all([wait(picture.decode()), wait(session?.ready())]).then(([seen]) => seen ? run() : skip());
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });

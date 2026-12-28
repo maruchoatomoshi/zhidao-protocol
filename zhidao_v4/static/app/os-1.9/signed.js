@@ -3255,7 +3255,7 @@ function boot(){
   document.body.prepend(layer)
   const script = document.createElement('script')
   script.dataset.replay = '1'
-  script.src = 'intro.js'
+  script.src = 'intro.js?v=012472bb'
   script.onload = () => script.remove()
   script.onerror = () => { layer.remove(); script.remove(); toast('Заставка недоступна') }
   document.head.append(script)
