@@ -64,3 +64,9 @@ h3{font-size:16px}
 #photo{display:flex;align-items:center;gap:12px;margin:8px 0}
 #photo[hidden]{display:none}
 #photoImg{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #9fe8ff}
+
+#bulletin{padding:12px;margin-bottom:14px;border-radius:14px}
+#bulletin summary{font-weight:700;cursor:pointer}
+#announcement label,#announcement input,#announcement textarea{display:block;width:100%;margin-top:8px}
+#announcement textarea{font:inherit;padding:10px;border-radius:12px;resize:vertical}
+#announceStatus{overflow-wrap:anywhere}

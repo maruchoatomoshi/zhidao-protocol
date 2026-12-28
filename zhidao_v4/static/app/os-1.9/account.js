@@ -346,7 +346,7 @@ window.account19 = (() => {
   departure.setAttribute('aria-label','До поездки')
   departure.innerHTML='<button type="button" class="x19" aria-label="Закрыть">×</button><div class="departure19" data-countdown><section data-counting><small>出发　·　ДО ПОЕЗДКИ НА ХАЙНАНЬ</small><div class="cells19">'+
     [['days','дней'],['hours','часов'],['minutes','минут'],['seconds','секунд']].map(([k,w])=>'<span><b data-left="'+k+'">00</b><small'+(k==='days'?' data-left="dayWord"':'')+'>'+w+'</small></span>').join('')+
-    '</div></section><section data-arrived hidden><strong>Летим на Хайнань!</strong></section><p><b></b><span></span></p><button type="button" class="more19" data-welcome="quiz">Квиз о Хайнане</button><button type="button" class="more19" data-welcome="novel">Знакомство с вожатыми</button><button type="button" class="ok19">Понятно</button></div>'
+    '</div></section><section data-arrived hidden><strong>Летим на Хайнань!</strong></section><p><b></b><span></span></p><button type="button" class="more19" data-trip-notices hidden></button><button type="button" class="more19" data-welcome="quiz">Квиз о Хайнане</button><button type="button" class="more19" data-welcome="novel">Знакомство с вожатыми</button><button type="button" class="ok19">Понятно</button></div>'
   document.body.append(departure)
   departure.addEventListener('click',e=>{
     e.stopPropagation()
@@ -511,7 +511,7 @@ window.account19 = (() => {
     const [,month,day]=trip.from.split('-')
     departure.querySelector('p b').textContent=+day+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][+month-1]
     departure.querySelector('p span').textContent=section?'Раздел «'+section+'» откроется, когда '+(trip.at>Date.now()?'начнётся поездка.':'Марк Альбертович запустит поездку.'):
-      closed()?'Пропуск, музыка и обои уже открыты. Остальное — когда начнётся поездка.':
+      closed()?'Объявления, пропуск, музыка и обои уже открыты. Остальное — когда начнётся поездка.':
       trip.status==='draft'?'Так отсчёт видят дети. Вам все разделы открыты.':''
     paintDeparture()
     if(!departure.open)departure.showModal()
@@ -535,6 +535,7 @@ window.account19 = (() => {
   function setTrip(value){
     const unlocked=closed()&&value?.status==='active'&&trip.id!=null&&trip.id===value.id
     trip=value
+    window.syncTripInbox?.()
     if(unlocked)window.Sound19?.play('unlock')
     markClosed()
     el('weather17').hidden=trip?.status==='draft'||(!next.hidden&&!window.liveWeather19)

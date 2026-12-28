@@ -113,7 +113,49 @@
     showPeople();
     $("desk").hidden=false;
   }
+  const bulletin=$("bulletin"), form=$("announcement"), submit=$("announceSubmit");
+  let draftNotice=null;
+  function resetNotice(){
+    draftNotice=null;
+    submit.textContent="Проверить объявление";
+    put("announceStatus","");
+  }
+  form.oninput=resetNotice;
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(submit.disabled||bulletin.hidden)return;
+    const id=generation, draft=draftNotice;
+    const text={title:$("announceTitle").value.trim(),body:$("announceBody").value.trim(),target:"all"};
+    const base=scope()+"notices/";
+    submit.disabled=true;
+    $("announceTitle").readOnly=$("announceBody").readOnly=true;
+    try{
+      if(!draft){
+        const view=await api(base+"preview",text,crypto.randomUUID());
+        if(id!==generation)return;
+        draftNotice={payload:{...text,preview:view.preview},key:crypto.randomUUID()};
+        put("announceStatus",data.name+" · получателей: "+view.count+". Только в ZHIDAO.");
+        submit.textContent="Опубликовать всем";
+      }else{
+        await api(base+"publish",draft.payload,draft.key);
+        if(id!==generation)return;
+        form.reset();
+        resetNotice();
+        put("announceStatus","Опубликовано в уведомлениях поездки.");
+      }
+    }catch(e){
+      if(id!==generation)return;
+      if(e.status&&e.status<500){resetNotice();put("announceStatus",e.message);}
+      else put("announceStatus","Нет подтверждения. Повторите без изменения текста.");
+    }finally{
+      submit.disabled=false;
+      $("announceTitle").readOnly=$("announceBody").readOnly=false;
+    }
+  };
   async function load(){
+    bulletin.open=false;
+    form.reset();
+    resetNotice();
     const id=++generation;
     $("desk").hidden=true;
     put("notice","Обновляю данные…");
@@ -123,9 +165,11 @@
         api(scope()+"passwords").catch(()=>({people:[]}))]);
       if(id!==generation)return;
       data=d;
+      bulletin.hidden=!["draft","active"].includes(d.status);
       logins=new Map(access.people.map(p=>[p.account_id,p]));
       draw();
-      put("notice",data.status==="active"?"":"Только просмотр. Награды доступны в активном сезоне.");
+      put("notice",d.status==="draft"?"До старта объявления получат только уже добавленные участники. Сезон останется закрытым.":
+        d.status==="active"?"":"Только просмотр. Награды доступны в активном сезоне.");
       return true;
     }catch(e){
       if(id===generation)put("notice",e.status?e.message:"Не удалось загрузить данные. Нажмите «Обновить».");
