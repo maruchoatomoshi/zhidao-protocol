@@ -98,8 +98,8 @@
   const now=ctx.currentTime
   if(v.start>now){v.source.stop();return}
   v.gain.gain.cancelScheduledValues(now)
-  v.gain.gain.setTargetAtTime(0,now,(v.loop||v.channel==='music') ? .055 : .009)
-  v.source.stop(now+((v.loop||v.channel==='music') ? .28 : .045))
+  v.gain.gain.setTargetAtTime(0,now,(v.loop||v.tune) ? .055 : .009)
+  v.source.stop(now+((v.loop||v.tune) ? .28 : .045))
  }
  function cancel(test){
   for(const [key,v] of pending)if(test(v)){
@@ -131,7 +131,7 @@
   const key=theme(),stopTheme=()=>stop(key)
   return {theme:key,stop:stopTheme,
    async ready(){
-    if(!volume('music'))return
+    if(!volume('system'))return
     unlock()
     // Без касания браузер может держать звук закрытым — тогда не ждём и не качаем.
     for(let i=0;i<6&&ctx&&ctx.state!=='running';i++)await new Promise(r=>setTimeout(r,50))
@@ -220,23 +220,25 @@
   const row=clip?[null,0,0,"voice","speech"]:Object.prototype.hasOwnProperty.call(bank,key)?bank[key]:null,now=performance.now()
   if(!row||!ctx||document.hidden)return false
   let [url,at,duration,ch,group]=row,channel=preview?'manual':ch,loop=ch==='air'&&!preview
+  // Мелодия заставки идёт в канале «Система» (он включён сразу), но ведёт себя как музыка.
+  const tune=ch==='music'||group==='boot'
   const priority=clip||preview||key.startsWith('blackout') ? 5
    : group==='dark'||ch==='voice' ? 4
-   : ch==='music'||group==='rewards' ? 3 : loop ? 0 : 2
+   : tune||group==='rewards' ? 3 : loop ? 0 : 2
   if(!preview&&priority<5&&[...pending.values(),...voices].some(v=>v.priority===5&&!v.loop))return false
   if(!volume(channel)||(!preview&&(now-(last.get(key)??-Infinity)<(loop?0:140)||priority<3&&!loop&&now<focusUntil)))return false
   last.set(key,now)
   if(preview)scene()
-  if(ch==='music'&&!preview&&[...voices,...pending.values()].some(v=>v.priority>=4))return false
+  if(tune&&!preview&&[...voices,...pending.values()].some(v=>v.priority>=4))return false
   if(priority>=4){
    cancel(v=>!v.loop&&(priority>=5||v.priority<=priority))
    focusUntil=now+600
   }
   if(ch==='music'||ch==='voice')stopChannel(ch)
-  if(!preview&&!loop&&ch!=='music')cancel(x=>x.channel===channel&&!x.loop&&x.priority<=priority)
+  if(!preview&&!loop&&!tune)cancel(x=>x.channel===channel&&!x.loop&&x.priority<=priority)
   stop(key)
   const due=ctx.currentTime+delay
-  const v={key,channel,loop,priority}
+  const v={key,channel,loop,priority,tune}
   if(clip){v.controller=new AbortController();v.notify=clip.done}
   const abort=()=>cancel(x=>x===v)
   signal?.addEventListener('abort',abort,{once:true})
@@ -258,11 +260,11 @@
    source.buffer=buffer
    source.connect(gain).connect(output)
    gain.gain.setValueAtTime(0,t)
-   gain.gain.linearRampToValueAtTime((prefs[channel]??100)/100,t+(loop ? .5 : ch==='music' ? .12 : .003))
+   gain.gain.linearRampToValueAtTime((prefs[channel]??100)/100,t+(loop ? .5 : tune ? .12 : .003))
    source.onended=()=>{v.finish?.();signal?.removeEventListener('abort',abort);voices.delete(v);source.disconnect();gain.disconnect()}
    if(loop){source.loop=true;source.loopStart=at+.08;source.loopEnd=at+duration;source.start(0,at)}
    else {
-    if(ch==='music'){
+    if(tune){
      gain.gain.setValueAtTime((prefs[channel]??100)/100,t+duration-.3)
      gain.gain.linearRampToValueAtTime(0,t+duration)
     }
@@ -297,7 +299,7 @@
   '<label>Сигнал подтверждения<select data-accent>'+['confirm','jade','halo'].map(id=>'<option value="'+id+'" '+(id===accent()?'selected':'')+'>'+bank[id][5]+'</option>').join('')+'</select></label>'+
   '<label>Атмосфера в окнах системы<select data-landscape><option value="">Без фона</option>'+
   Object.keys(bank).filter(k=>bank[k][3]==='air').map(k=>'<option value="'+k+'" '+(landscape()===k?'selected':'')+'>'+bank[k][5]+'</option>').join('')+
-  '</select></label><button data-mix="reset">Сбросить настройки</button><label>Заставка · канал музыки<select data-boot-theme>'+['boot','dawn','prism'].map(id=>'<option value="'+id+'" '+(theme()===id?'selected':'')+'>'+bank[id][5]+'</option>').join('')+'</select></label><small role="status"></small></details>'
+  '</select></label><button data-mix="reset">Сбросить настройки</button><label>Мелодия заставки<select data-boot-theme>'+['boot','dawn','prism'].map(id=>'<option value="'+id+'" '+(theme()===id?'selected':'')+'>'+bank[id][5]+'</option>').join('')+'</select></label><small role="status"></small></details>'
  }
  document.addEventListener('change',e=>{
   if(e.target.matches('[data-accent]')){

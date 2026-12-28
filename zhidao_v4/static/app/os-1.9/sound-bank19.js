@@ -971,7 +971,7 @@ window.SoundBank19 = {
   "audio19/boot.mp3?v=15f59428",
   0.0,
   7.0,
-  "music",
+  "system",
   "boot",
   "Jade Tide"
  ],
@@ -979,7 +979,7 @@ window.SoundBank19 = {
   "audio19/boot.mp3?v=15f59428",
   7.1,
   7.0,
-  "music",
+  "system",
   "boot",
   "Dawn Halo"
  ],
@@ -987,7 +987,7 @@ window.SoundBank19 = {
   "audio19/boot.mp3?v=15f59428",
   14.2,
   7.0,
-  "music",
+  "system",
   "boot",
   "Prism Lift"
  ],

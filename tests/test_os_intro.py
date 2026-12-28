@@ -28,6 +28,8 @@ def test_every_theme_has_ordered_marks_inside_its_recording() -> None:
         assert len(cue["lights"]) == 4
         assert line == sorted(set(line)), theme
         assert cue["end"] <= bank[theme][2], theme
+        # «Музыка» у всех по умолчанию 0 %, а мелодия должна звучать сразу.
+        assert bank[theme][3] == "system", theme
 
 
 def test_picture_follows_the_audio_clock() -> None:
@@ -36,7 +38,7 @@ def test_picture_follows_the_audio_clock() -> None:
     # Сначала загрузка, потом старт; громкость и выключатели уважаются.
     assert "await load(bank[key][0])" in body and "buffers.has" in body
     assert "ctx.currentTime-v.start" in body
-    assert "if(!volume('music'))return" in body
+    assert "if(!volume('system'))return" in body
 
 
 def test_plays_once_respects_motion_and_fits_the_csp() -> None:
