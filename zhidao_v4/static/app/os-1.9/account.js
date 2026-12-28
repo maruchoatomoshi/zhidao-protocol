@@ -881,13 +881,13 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=4cd286f95b'
+      script.src='signed.js?v=4a5e99b9c3'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
     })
     const notices=document.createElement('script')
-    notices.src='../inbox.js?v=1'
+    notices.src='../inbox.js?v=214bc7e2e1'
     notices.onload=()=>{window.mountInbox?.(user?.account.id);const skin=document.createElement('link');skin.rel='stylesheet';skin.href='windows-os.css?v=7e2f50e0';document.head.append(skin)}
     document.body.append(notices)
     loaded=true
