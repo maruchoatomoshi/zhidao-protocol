@@ -49,7 +49,7 @@
         add(card,"b","Метка "+g.label+(g.lonely?" · пара не набралась":""),g.lonely?"lonely":"");
         for(const p of g.members){
           add(card,"span",p.name+" · "+(faction[p.faction]||p.faction)+" · часть "+p.part+" · цвет "+(p.colour==="red"?"красный":"синий")+
-            " · ключ "+(p.key?"✓":"—")+" · история "+(p.story?"✓":"—")+" · сегодня "+(p.today?"✓":"—"),"who");
+            " · ключ\u00a0"+(p.key?"✓":"—")+" · история\u00a0"+(p.story?"✓":"—")+" · сегодня\u00a0"+(p.today?"✓":"—"),"who");
         }
       }
       if(!m.groups.length)add(host,"p","Пока никто не открыл «Сигнал 00».");

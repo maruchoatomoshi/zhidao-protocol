@@ -4,8 +4,8 @@
    design/spy-table/mockup.html; детали: V4_DESIGN.md. */
 .sp-stage{position:relative;width:100%;max-width:390px;margin:0 auto 10px;border-radius:14px;overflow:hidden;background:#03060d;box-shadow:0 8px 24px #0008}
 .sp-ring{position:relative;z-index:2;text-align:center;padding:7px 0 8px;pointer-events:none}
-.sp-ring span{display:flex;align-items:baseline;justify-content:center;gap:10px;font:700 30px/1 "Oswald",system-ui;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#ffe2a8;text-shadow:0 2px 10px #000}
-.sp-ring small{font:700 12px/1 system-ui;letter-spacing:.14em;color:#9fc4e8}
+.sp-ring span{display:flex;align-items:baseline;justify-content:center;gap:10px;font:700 30px/1 "Oswald",Arial, system-ui;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#ffe2a8;text-shadow:0 2px 10px #000}
+.sp-ring small{font:700 12px/1 Arial, system-ui;letter-spacing:.14em;color:#9fc4e8}
 .sp-time{position:absolute;left:50%;bottom:0;height:3px;width:calc(var(--p,0)*2.4px);transform:translateX(-50%);border-radius:3px;background:#ffcc66;box-shadow:0 0 10px #ffcc66aa}
 .sp-ring.sp-paused span{color:#b8c6e4}
 .sp-ring.sp-paused .sp-time{background:#8ea2c8;box-shadow:none}
@@ -24,8 +24,8 @@
 .sp-plate{display:grid;transform-style:preserve-3d}
 .sp-front,.sp-back{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;box-sizing:border-box;padding:7px 3px 5px;border-radius:5px;border-top:5px solid var(--pc);background:linear-gradient(#f6ecd8,#dccaa4);box-shadow:0 0 0 1px #8a6a38,inset 0 0 0 3px #f6ecd8,inset 0 0 0 4px #8a6a3855,0 8px 14px #000b;color:#24160c;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .sp-back{transform:rotateX(180deg)}
-.sp-front b,.sp-back b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 15px/1.1 system-ui}
-.sp-front small,.sp-back small{font:700 12px/1.15 system-ui;color:#6e5128;overflow-wrap:break-word;hyphens:auto;text-align:center}
+.sp-front b,.sp-back b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 15px/1.1 Arial, system-ui}
+.sp-front small,.sp-back small{font:700 12px/1.15 Arial, system-ui;color:#6e5128;overflow-wrap:break-word;hyphens:auto;text-align:center}
 .sp-me .sp-front{background:linear-gradient(#ffe7a6,#f0bd55)}
 .sp-open .sp-plate{transform:rotateX(180deg)}
 .sp-seat.sp-open{width:28%;z-index:4}
@@ -69,17 +69,17 @@
 html .games-screen .spy-card.sp-dossier.sp-dossier{display:block;width:250px;max-width:100%;height:168px;min-height:0;margin:2px auto;padding:0;border:0;background:none;box-shadow:none;perspective:700px;touch-action:none;user-select:none;-webkit-user-select:none}
 .sp-dos{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d}
 .sp-dos-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px;box-sizing:border-box;border-radius:12px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.sp-dos-cover{background:linear-gradient(160deg,#3a2517,#160e0a);box-shadow:inset 0 0 0 1px #c9a46a77,inset 0 0 0 5px #00000044,0 8px 18px #000a;color:#e9dccb;font:700 14px/1.3 system-ui}
-.sp-dos-cover b{font:800 12px/1 system-ui;letter-spacing:.2em;color:#c9a46a}
+.sp-dos-cover{background:linear-gradient(160deg,#3a2517,#160e0a);box-shadow:inset 0 0 0 1px #c9a46a77,inset 0 0 0 5px #00000044,0 8px 18px #000a;color:#e9dccb;font:700 14px/1.3 Arial, system-ui}
+.sp-dos-cover b{font:800 12px/1 Arial, system-ui;letter-spacing:.2em;color:#c9a46a}
 .sp-dos-cover:before{content:"密";display:grid;place-items:center;width:40px;height:40px;margin-bottom:4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8503f,#7c1712 70%);box-shadow:inset 0 0 0 4px #9c2a20,0 3px 8px #000a;color:#ffd9b8;font:20px/1 serif}
 .sp-dos-front{transform:rotateY(180deg);background:#f4ecd6;color:#1d1a12;box-shadow:0 8px 18px #000a}
 .sp-dos-front .spy-zh{font:800 40px/1 "Noto Sans SC","PingFang SC",sans-serif;color:#1d1a12}
 .sp-dos-front .spy-pinyin{font:15px/1.2 Georgia,serif;color:#5b4d35}
-.sp-dos-front .spy-ru{font:700 16px/1.2 system-ui;color:#1d1a12}
-.sp-dos-front .spy-role{color:#1d1a12;font:700 12px/1.35 system-ui}
+.sp-dos-front .spy-ru{font:700 16px/1.2 Arial, system-ui;color:#1d1a12}
+.sp-dos-front .spy-role{color:#1d1a12;font:700 12px/1.35 Arial, system-ui}
 .sp-dos-front.is-spy{background:#220b0e;color:#ff6b5e;box-shadow:inset 0 0 0 2px #c43a2f,0 8px 18px #000a}
 .sp-dos-front.is-spy .spy-verdict{font:900 26px/1.1 "Courier New",monospace;letter-spacing:.06em;color:#ff6b5e}
-.sp-dos-front.is-spy .spy-role{color:#f3b4ad;font:13px/1.4 system-ui}
+.sp-dos-front.is-spy .spy-role{color:#f3b4ad;font:13px/1.4 Arial, system-ui}
 .sp-stamp{position:absolute;right:10px;top:8px;font:900 12px/1 "Courier New",monospace;color:#b3261a;border:2px double #b3261a;padding:2px 5px;transform:rotate(8deg);letter-spacing:.06em}
 /* Без движения карточка просто меняет лицо. */
 html:not([data-motion="full"]) .sp-dossier .sp-dos-front{transform:none;visibility:hidden}
@@ -89,7 +89,7 @@ html:not([data-motion="full"]) .sp-dossier.is-open .sp-dos-cover{visibility:hidd
 :root[data-motion="full"] .sp-dossier.is-open .sp-dos{transform:rotateY(180deg) scale(1.06)}
 :root[data-motion="full"] .sp-dos-front.is-spy .spy-verdict{animation:sp-glitch 2.2s steps(1) infinite}
 @keyframes sp-glitch{0%,92%,100%{transform:none}94%{transform:translateX(3px);text-shadow:-3px 0 #00e5ff}96%{transform:translateX(-3px);text-shadow:3px 0 #ff00c8}}
-.spy-roles{display:grid;gap:3px;margin:8px 0 0;padding:0;list-style:none;text-align:left;font:13px/1.35 system-ui;width:100%;max-width:340px}
+.spy-roles{display:grid;gap:3px;margin:8px 0 0;padding:0;list-style:none;text-align:left;font:13px/1.35 Arial, system-ui;width:100%;max-width:340px}
 .spy-roles li{display:flex;gap:8px;justify-content:space-between;padding:3px 8px;border-radius:6px;background:#0000000d}
 .spy-roles b{flex:none;font-weight:700}
 .spy-roles span{text-align:right;opacity:.85}
@@ -100,16 +100,16 @@ html:not([data-motion="full"]) .sp-dossier.is-open .sp-dos-cover{visibility:hidd
 .sp-ask .sp-thread{stroke:#ffcc66}
 .sp-ask .sp-pin{fill:#ffcc66;stroke:#fff3d0}
 .sp-turn{display:flex;flex-direction:column;gap:5px}
-.sp-turn-title{margin:0;text-align:center;font:700 17px/1.15 system-ui}
+.sp-turn-title{margin:0;text-align:center;font:700 17px/1.15 Arial, system-ui}
 .sp-question{display:block;width:100%;padding:3px 12px;text-align:left;border-radius:13px;border:1px solid #7fd4ff;background:#08325f;color:#fff;font:inherit;cursor:pointer}
 .sp-question b{display:block;font:700 19px/1.25 "Noto Sans SC","PingFang SC",sans-serif}
-.sp-question small{display:block;font:13px/1.25 system-ui;color:#bfe4ff}
+.sp-question small{display:block;font:13px/1.25 Arial, system-ui;color:#bfe4ff}
 .sp-question.is-on{background:#fff;color:#08294d;border-color:#ffd24a}
 .sp-question.is-on small{color:#3d5d80}
-.sp-question em{display:block;margin-top:3px;font:700 15px/1.3 system-ui;font-style:normal;color:#9a4b00}
+.sp-question em{display:block;margin-top:3px;font:700 15px/1.3 Arial, system-ui;font-style:normal;color:#9a4b00}
 .sp-say{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:14px;background:#fff;color:#08294d;text-align:center}
-.sp-say b{font:700 18px/1.25 system-ui}
-.sp-say small{font:13px/1.25 system-ui;color:#3d5d80}
+.sp-say b{font:700 18px/1.25 Arial, system-ui}
+.sp-say small{font:13px/1.25 Arial, system-ui;color:#3d5d80}
 .sp-places{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* Во время обсуждения стол меньше: вопросы должны помещаться на экран. */
 .sp-stage:has(~ .sp-actions){max-width:270px;margin-bottom:6px}

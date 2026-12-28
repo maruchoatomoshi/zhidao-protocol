@@ -6,7 +6,9 @@
 ol{padding-left:20px;margin:8px 0 0}
 li{margin:8px 0}
 summary{min-height:44px;display:flex;align-items:center}
+/* В diaries.css #marks — сетка из четырёх оценок; здесь это список пар. */
+#marks{display:block}
 #marks article{display:block}
 #marks .who{display:block;font-size:14px;margin:3px 0}
-#marks .lonely{color:#a53617}
+#marks .lonely{color:#ffb08a}
 #marks p{margin:10px 0 0;font-size:14px}

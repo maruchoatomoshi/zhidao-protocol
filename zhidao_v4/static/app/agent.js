@@ -133,7 +133,7 @@
       const frame = document.createElement("iframe");
       frame.className = "agent-station";
       frame.title = "Тайный агент";
-      frame.src = "./agent-station.html?v=fbc4baf3a1";
+      frame.src = "./agent-station.html?v=c8147ee7c2";
       frame.setAttribute("allow", "fullscreen");
       frame.setAttribute("loading", "eager");
       window.addEventListener("message", onStationMessage);

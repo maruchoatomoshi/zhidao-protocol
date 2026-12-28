@@ -1,3 +1,4 @@
+@import "os-1.9/fonts19.css";
 
 @font-face{font-family:cn;src:url(os-1.9/cn.otf)}@font-face{font-family:cond;src:url(os-1.9/oswald-cyrillic.woff2);font-weight:200 700}@font-face{font-family:cond;src:url(os-1.9/oswald-latin.woff2);font-weight:200 700;unicode-range:U+0000-00FF}
 *{box-sizing:border-box}body{margin:0;font:16px Arial;color:#fff;background:linear-gradient(#01132822,#04225270 31%,#020e27 54%),url(os-1.9/cover-royale.webp) center top/auto 51vh no-repeat,#020e27;text-align:center}main{display:flex;flex-direction:column;justify-content:center;margin:auto;padding:10px 15px;min-height:100dvh;gap:13px;max-width:475px}

@@ -88,7 +88,7 @@
       day.max=sheet.latest;
       $("prev").disabled=day.value===day.min;
       $("next").disabled=day.value>=day.max;
-      put("zone","Время поездки · "+sheet.timezone);
+      put("zone",sheet.timezone==="Asia/Shanghai"?"Время китайское":"Время поездки · "+sheet.timezone);
       put("notice",message||(sheet.season_status==="active"?"":"Сезон не активен. Доступен только просмотр."));
       put("attempt",rules.scan_for_three_stars?"Первая тройка за день даёт попытку капсулы при запасе меньше "+sheet.scan_cap+". Повторная тройка её не добавляет.":"");
       const group=$("group"), current=group.value;

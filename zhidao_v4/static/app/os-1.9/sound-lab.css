@@ -1,10 +1,10 @@
-.mix19,.lab19{font:500 14px/1.4 system-ui,sans-serif;color:#0a4166}
+.mix19,.lab19{font:500 14px/1.4 Arial,system-ui,sans-serif;color:#0a4166}
 .mix19{margin:10px 0;padding:8px 12px;background:linear-gradient(#fff,#dcf2fc);border:1px solid #8fb8d3;border-radius:16px;text-align:left}
 .mix19 summary{cursor:pointer;font-weight:700;padding:6px}
 .mix19 label{display:inline-block;width:calc(100% - 52px);margin-top:10px;font-size:12px}
 .mix19 output{float:right;color:#21597e}
 .mix19 input{display:block;width:95%;height:30px;margin:0;accent-color:#007fba}
-.mix19 a,.mix19 button,.lab19 button{display:inline-block;cursor:pointer;border:1px solid #8cb8d1;border-radius:12px;padding:8px;color:#063960;background:linear-gradient(white,#ceecff);font:600 13px system-ui;min-width:40px;min-height:40px;box-sizing:border-box;text-align:center;margin:3px 2px;vertical-align:bottom}
+.mix19 a,.mix19 button,.lab19 button{display:inline-block;cursor:pointer;border:1px solid #8cb8d1;border-radius:12px;padding:8px;color:#063960;background:linear-gradient(white,#ceecff);font:600 13px Arial,system-ui;min-width:40px;min-height:40px;box-sizing:border-box;text-align:center;margin:3px 2px;vertical-align:bottom}
 .mix19 small{display:block}
 .lab19{margin:0;background:linear-gradient(#82d2ef,#e5f9ff 380px) fixed}
 .lab19 main{max-width:820px;margin:auto;padding:16px}

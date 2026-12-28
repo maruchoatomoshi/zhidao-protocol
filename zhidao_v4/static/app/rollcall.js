@@ -168,7 +168,7 @@
       for(const d of new Set([data.today,...data.dates])){
         $("date").add(new Option((d===data.today?"Сегодня · ":"")+date(d),d,false,d===data.day));
       }
-      put("zone","Время поездки · "+data.timezone);
+      put("zone",data.timezone==="Asia/Shanghai"?"Время китайское":"Время поездки · "+data.timezone);
       $("new").disabled=!data.can_start;
       show(id);
       $("panel").hidden=false;

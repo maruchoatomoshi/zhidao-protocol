@@ -179,7 +179,7 @@ window.account19 = (() => {
           count===3?'Все три задания выполнены. Печать в коллекции!':
           data.correct===false?'Попробуй ещё раз. Прогресс сохранён.':
           (data.correct?'Верно! ':'')+'Выполнено '+count+' из 3. Собери печать дня.'
-        medalNode(body,'small',data.name+' · '+data.day.split('-').reverse().join('.')+' · '+data.timezone)
+        medalNode(body,'small',data.name+' · '+data.day.split('-').reverse().join('.'))
         medalNode(body,'h2',data.theme||'Моя коллекция')
         medalNode(body,'p','Дней подряд · '+data.streak+'     Рекорд · '+data.best)
         const task=data.tasks.findIndex(t=>!t.done)
@@ -599,7 +599,7 @@ window.account19 = (() => {
       const close=add(agenda,'button','Закрыть ×')
       close.onclick=()=>agenda.close()
       add(agenda,'h2',data.name)
-      add(agenda,'small','Время поездки · '+data.timezone)
+      add(agenda,'small',data.timezone==='Asia/Shanghai'?'Время в расписании — китайское':'Время поездки · '+data.timezone)
       if(promo.events.length){
         add(agenda,'h3','Праздники и акции')
         const stamp=s=>s.slice(8,10)+'.'+s.slice(5,7)+' '+s.slice(11)
@@ -880,14 +880,14 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=c3150b86f0'
+      script.src='signed.js?v=489d83995f'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
     })
     const notices=document.createElement('script')
     notices.src='../inbox.js?v=1'
-    notices.onload=()=>{window.mountInbox?.(user?.account.id);const skin=document.createElement('link');skin.rel='stylesheet';skin.href='windows-os.css?v=aebe3bd6';document.head.append(skin)}
+    notices.onload=()=>{window.mountInbox?.(user?.account.id);const skin=document.createElement('link');skin.rel='stylesheet';skin.href='windows-os.css?v=7e2f50e0';document.head.append(skin)}
     document.body.append(notices)
     loaded=true
     gate.hidden=true
@@ -1053,7 +1053,7 @@ window.account19 = (() => {
       dialog.id='travel19'
       frame.title='Паспорт путешественника'
       frame.onload=()=>{if(dialog.open)frame.contentWindow.render(model)}
-      frame.src='travel.html?v=c6d0d310'
+      frame.src='travel.html?v=14ce5a37'
       dialog.onclose=()=>dialog.remove()
       dialog.append(frame)
       document.body.append(dialog)

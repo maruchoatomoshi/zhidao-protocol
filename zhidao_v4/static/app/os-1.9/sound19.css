@@ -1,5 +1,6 @@
-.mix19{padding:10px 12px;color:#fff;background:#062957;border-radius:12px;margin:10px 0}
+.mix19{padding:4px 12px;color:#fff;background:#062957;border-radius:12px;margin:10px 0}
 .mix19 summary,.mix19 button,.mix19 select{min-height:44px;cursor:pointer}
+.mix19 summary{line-height:44px}
 .mix19 label{display:block;margin:10px 0 0}
 .mix19 input{display:block;width:100%;accent-color:#58d4fc}
 .mix19 output{float:right}

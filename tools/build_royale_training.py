@@ -56,7 +56,7 @@ def build() -> dict[str, str]:
         if js.count(old) != 1:
             raise SystemExit(f"Не нашёл ровно одно место для замены: {old[:60]!r} (нашёл {js.count(old)})")
         js = js.replace(old, new)
-    css = (OS / "royale.css").read_text(encoding="utf-8")
+    css = '@import "os-1.9/fonts19.css";\n' + (OS / "royale.css").read_text(encoding="utf-8")
     for name in ("cn.otf", "oswald-cyrillic.woff2", "oswald-latin.woff2", "cover-royale.webp"):
         assert css.count(f"url({name})") >= 1, name
         css = css.replace(f"url({name})", f"url(os-1.9/{name})")

@@ -61,7 +61,7 @@
 
   function drawSeason(){
     const draft=season.status==="draft",phase=cal?cal.phase:season.status;
-    put("stamp",season.code+" · "+(phases[phase]||phase)+" · "+(season.timezone||""));
+    put("stamp",season.code+" · "+(phases[phase]||phase)+" · "+(season.timezone==="Asia/Shanghai"?"время китайское":season.timezone||""));
     $("code").value=season.code;
     $("name").value=season.name;
     $("starts").value=season.starts_on||"";

@@ -77,7 +77,7 @@
       if (!owned && !offer) continue;
       const b = document.createElement("button"), sub = document.createElement("small");
       b.dataset.skin = code; b.type = "button"; b.textContent = NAMES[code]; b.setAttribute("aria-pressed", String(code === worn));
-      sub.textContent = code === worn ? "Надета" : owned ? "Надеть" : offer.remaining > 0 ? "Примерить · " + offer.price + "★" : "Завтра";
+      sub.textContent = code === worn ? "Надета" : owned ? "Надеть" : offer.remaining > 0 ? "Примерить " + offer.price + "\u00a0★" : "Завтра";
       b.append(sub);
       b.disabled = busy || code === worn || (!owned && offer.remaining <= 0);
       b.onclick = () => (owned ? wear(code) : preview(code, offer, b));

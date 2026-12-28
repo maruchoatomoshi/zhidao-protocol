@@ -1,3 +1,4 @@
+@import "os-1.9/fonts19.css";
 /* Counsellor tools in the look of ZHIDAO OS: dark glass, aqua edge, gold action.
    Loaded after diaries/counselor/rollcall CSS; only overrides colour and surface. */
 @font-face{font-family:"Oswald OS";font-weight:200 700;font-display:swap;src:url(./os-1.9/oswald-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -40,3 +41,6 @@ article strong,#size,#members span+span{color:#7bf7d2}
 #bonus{accent-color:#ffb700}
 progress{background:#ffffff26}
 #season,#refresh{color:var(--ink)}
+/* Тот же шрифт, что у детей, вместо системного. */
+body,input,select,textarea,button{font-family:Arial,sans-serif}
+select{text-overflow:ellipsis}

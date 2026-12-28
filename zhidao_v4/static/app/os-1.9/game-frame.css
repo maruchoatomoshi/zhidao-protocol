@@ -365,3 +365,6 @@ html.table19 #gameRoom #gameRoomBody .sp-actions{flex-wrap:nowrap;gap:6px}
 html.table19 #gameRoom #gameRoomBody .sp-actions>.btn{flex:1 1 0;padding-left:4px;padding-right:4px;font-size:15px;line-height:1.15}
 html.table19 #gameRoom #gameRoomBody .sp-actions>.btn.sp-next{flex:1.35 1 0}
 html.table19 #gameRoom #gameRoomBody .sp-actions>.btn.sp-accuse{background:linear-gradient(#ff9a84,#e2472b 52%,#a92510);border-color:#ffc3b6;color:#fff}
+/* Окна «Как играть?», кнопки и подсказки — тем же шрифтом, что вся OS 1.9. */
+html:root:root:root{--font-ui:Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
+#gameGuideTitle{font:600 19px/1.2 deskCond,Arial,sans-serif}

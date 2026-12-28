@@ -1080,3 +1080,9 @@ header { padding: calc(var(--top) + 8px) 12px 3px; gap: 8px }
 #device[data-frame=fr_legend_terra]{--gem:#ff9a2e}
 @keyframes legend19{from{box-shadow:0 0 0 2px var(--gem),0 0 6px var(--gem)}to{box-shadow:0 0 0 3px #ffe37a,0 0 18px 5px var(--gem)}}
 @media(prefers-reduced-motion:reduce){.rim19.legend19 .crest,#device[data-frame^=fr_legend] :is(.art,.drive15>div,#pilot img){animation:none}}
+
+/* paint.js пропускает не все свойства: место картинки и подписи задаётся здесь. */
+.swatch button{position:relative}.swatch canvas{position:absolute;inset:0;width:100%;height:100%}.swatch span{position:relative}
+/* Узкий экран: стрелка не отрывается от «Настроить», имена на пьедестале по центру. */
+.open17 i{flex:none;margin-left:8px;white-space:nowrap}
+.block16 strong,.block16 small{max-width:100%;padding:0 3px;text-align:center;text-wrap:balance}

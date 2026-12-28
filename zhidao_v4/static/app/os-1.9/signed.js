@@ -503,6 +503,8 @@ function quick(){
  for(const [code,label] of account19.actions()){
   const b=add(box,'button',label);b.dataset.quick=code;b.onclick=()=>account19.run(code)
  }
+ const pairs=box.querySelectorAll('button:not([data-quick=staff],[data-quick=console])')
+ if(pairs.length%2)pairs[pairs.length-1].classList.add('wide19')   // последняя без пары — на всю ширину
 }
 function front(){
  const user=account19.identity(),i=trial??info.cards?.active
@@ -612,7 +614,7 @@ function passView(){
  '</span></button></div>'+
  '<div class="passnav"><button id="previous" aria-label="Назад" '+(!flipped?'hidden':'')+'>‹</button><button id="turn">'+turnIcon+'<span>'+(flipped?'К пропуску':'Перевернуть')+'</span></button><button id="next" aria-label="Дальше" '+(!flipped?'hidden':'')+'>›</button></div>'+
  '<div id="room19" hidden><img alt="" src="icons19/room.webp"><b></b><span></span></div>'+
- '<div class="passButtons"><button id="openDiary">旅行　Мой паспорт</button><button id="looks">Мои обложки</button></div><div id="quick19"></div><div id="passNote" role="status"></div><section id="covers" hidden></section>'+pinned16()+'<section class="personal">'+cn('徽章　 /　 МОЯ ЭМБЛЕМА')+
+ '<div class="passButtons"><button id="openDiary">旅行 Мой паспорт</button><button id="looks">Мои обложки</button></div><div id="quick19"></div><div id="passNote" role="status"></div><section id="covers" hidden></section>'+pinned16()+'<section class="personal">'+cn('徽章　 /　 МОЯ ЭМБЛЕМА')+
  '<div class="selection">'+insignia.map((it,n)=>'<button class="choose" aria-label="'+it[2]+'" data-symbol="'+n+'" aria-pressed="'+(n===symbol)+'">'+badge(n)+'</button>').join('')+'</div>'+
  '<div id="description"><span lang="zh-Hans">'+item[0]+'</span> '+item[1]+'　·　'+item[2]+'</div></section>'+
  '<button class="line bezel" data-open="stock"><img alt="" src="icons19/shop.webp">Мои рамки<span>'+(catalog[equip().frame]?.name_ru||'Инвентарь')+' ›</span></button>'+action('prefs','Оформление и звук')+'<button id="myAccount">Аккаунт и смена сезона</button>'
@@ -1999,7 +2001,8 @@ function openLiveFrame(title,go,homeLabel,disc){
    if(id)play19(id)
    if(['market','capture'].includes(e.detail))mix19?.background(e.detail==='market'?'market':'campus')
   })
-  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=e040f6dc';d.head.append(css);d.documentElement.dataset.theme='dark'
+  const type=d.createElement('link');type.rel='stylesheet';type.href='os-1.9/fonts19.css?v=f66b3bbe';d.head.append(type)
+  const css=d.createElement('link');css.rel='stylesheet';css.href='os-1.9/game-frame.css?v=9f0347b6';d.head.append(css);d.documentElement.dataset.theme='dark'
   // Рынок, Захват и Саботаж: вид OS 1.9 и 3D-витрина.
   const look=d.createElement('link');look.rel='stylesheet';look.href='os-1.9/campus19.css?v=e8995ff2';d.head.append(look)
   const hero=d.createElement('script');hero.src='os-1.9/campus19.js?v=f9c4592e';d.head.append(hero)
@@ -2141,6 +2144,11 @@ function platform16(){
  return `<div class="arena16">${stadium16()}<div class="stageName16"><span>海南杯</span> ХАЙНАНЬ${live?'':'　/　04 <span>ДЕМО</span>'}</div>
  <div class="floor16"></div><div class="pod16">${live?podiumLive():keys16}</div></div>`
 }
+function climb16(me,best){
+ if(me.next_rep>me.rep)return 'До следующего места ещё '+(me.next_rep-me.rep)+' REP'
+ if(!best)return 'Первые REP ещё ни у кого'
+ return me.rep>=best?'Ты впереди всех':'Заработай REP — и поднимешься выше'
+}
 function standingsLive(){
  const rows=repLive.rows(),me=repLive.me()
  let prev=0,body=''
@@ -2150,7 +2158,7 @@ function standingsLive(){
   body+=`<div class="rank16 ${r.is_you?'mine16':''}"><i>${pad(r.rank)}</i>${crestLive(r)}<span>${esc16(r.display_name)} ${r.is_you?'<small>ЭТО ТЫ</small>':''}</span><b>${rep16(r.rep)}</b></div>`
  })
  if(!rows.length)body='<div class="rank16 gap19"><i></i><span>Пока никто не набрал REP</span><b></b></div>'
- const foot=me?btn16('me',crestLive({is_you:1,rank:me.rank})+`<span>${me.rank}-е место из ${repLive.total()}<small>${me.next_rep?'До следующего места ещё '+Math.max(0,me.next_rep-me.rep)+' REP':me.rep?'Ты впереди всех':'Первые REP ещё ни у кого'}</small></span><b>${rep16(me.rep)} <small>REP</small></b>`,'mySpot16','Показать моё место в таблице'):''
+ const foot=me?btn16('me',crestLive({is_you:1,rank:me.rank})+`<span>${me.rank}-е место из ${repLive.total()}<small>${climb16(me,rows[0]?.rep||0)}</small></span><b>${rep16(me.rep)} <small>REP</small></b>`,'mySpot16','Показать моё место в таблице'):''
  return `<div class="standings16">${platform16()}
  <div class="table16"><div class="trhead16"><span>Место</span><b>Участник</b><span>REP</span></div><div id="teams16">${body}</div></div>${foot}</div>`
 }
@@ -2585,7 +2593,7 @@ const sym17=n=>'<span class="symbol17 type'+n+'"><i></i><b></b><u></u></span>'
 const wallName17=()=>isLive(equip().wallpaper)?catalog[equip().wallpaper]?.name_ru||'Живые обои':'Живая бухта'
 function studioLink17(){
  const own=isLive(equip().wallpaper)
- return '<button class="open17'+(own?' own19':'')+'" data-climate="open">'+(own?'<canvas data-card19 width="360" height="110"></canvas>':'')+'<span>'+wallName17()+'<small>'+(isLive(equip().wallpaper)||(!equip().wallpaper&&cfg.base===3)?'На рабочем столе':'Живые обои')+' · '+themes17[cfg.theme||0]+'</small></span><i>Настроить ›</i></button>'+(own?'<button class="line bezel" data-open="base3">Вернуть Живую бухту<span>›</span></button>':'')
+ return '<button class="open17'+(own?' own19':'')+'" data-climate="open">'+(own?'<canvas data-card19 width="360" height="110"></canvas>':'')+'<span>'+wallName17()+'<small>'+(isLive(equip().wallpaper)||(!equip().wallpaper&&cfg.base===3)?'На рабочем столе':'Живые обои')+'\u00a0· '+themes17[cfg.theme||0]+'</small></span><i>Настроить ›</i></button>'+(own?'<button class="line bezel" data-open="base3">Вернуть Живую бухту<span>›</span></button>':'')
 }
 function syncClimate17(){
  const d=draft17||cfg,show=!!draft17||!scene
@@ -3199,7 +3207,7 @@ function launchNow(k){
  let html=new TextDecoder().decode(Uint8Array.from(atob(apps[name]),c=>c.charCodeAt(0)))
  if(name==='cases')html=html.replaceAll('localStorage','parent.capsuleStore')
  if(name==='royale')html=html.replace('if(!ok||index===6){', 'if(ok&&index===6)parent.winSix();if(!ok||index===6){')
- html=html.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="color-scheme" content="only light">')
+ html=html.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="color-scheme" content="only light"><link rel="stylesheet" href="fonts19.css?v=f66b3bbe">')
  if(name==='mart')html=html.replaceAll('localStorage','parent.shopStore')
  if(name==='mart'&&shopLive.active())html=html.replace('<body>','<link rel="stylesheet" href="shop-live.css"><body>')
  f.onload=async()=>{try{

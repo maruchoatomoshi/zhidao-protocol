@@ -31,10 +31,11 @@
 .seasonStats strong{font-size:calc(5 * 1cqw)}.seasonStats>span{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:calc(3.4 * 1cqw)}
 .seasonStats b{display:block;color:#ffdf8e;font-size:calc(5.5 * 1cqw)}
 .seasonStats small,.seasonStats em{font:600 calc(3.8 * 1cqw) pt,Arial;color:#bfffff}.seasonStats em{text-align:center}
-.passButtons{display:flex;margin:8px 0 12px}
+.passButtons{display:flex;margin:8px 0 7px}
 .passButtons button+button{margin-left:7px}
 #quick19{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
 #quick19:empty{display:none}
+#quick19 .wide19{grid-column:1/-1}
 #quick19 [data-quick=staff],#quick19 [data-quick=console]{grid-column:1/-1;background:linear-gradient(#ffe69e,#f4b548);color:#16243a;border-color:#ffd79f}
 #quick19 button,.passButtons button,.applyLook,#myAccount{flex:1;min-height:43px;border-radius:12px;background:var(--glass);border:1px solid #81ccff;box-shadow:inset 0 1px 3px #d8ffff78;font:700 14px pt,Arial;color:white}
 #myAccount,.applyLook{width:100%;margin-bottom:9px}
@@ -81,7 +82,7 @@
 .pc19-skins [data-skin=wave]::before{background:linear-gradient(160deg,#ffe19a,#ff9678 48%,#23bfde 50%,#024781)}
 .card19 .pc19-skins button[aria-pressed=true]{background:#dffaff;border-color:white;color:#073561;text-shadow:none;opacity:1}
 .card19 .pc19-skins button[data-sure]{background:#ffdb7e;color:#442206;text-shadow:none}
-.card19 .pc19-skins button small{display:block;font:11px/1.35 sans-serif}
+.card19 .pc19-skins button small{display:block;font:11px/1.35 Arial,sans-serif}
 .passDuo{background-image:url(os-1.9/pass-duo.webp?v=ea3559ef);background-size:100% 201%;background-position:top}
 .passDuo.s34{background-position:bottom}
 .passArt .s34 i{background:#efffff;box-shadow:0 0 6px 2px #e793ff}

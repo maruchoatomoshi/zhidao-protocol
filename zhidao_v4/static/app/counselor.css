@@ -38,7 +38,7 @@ h2{font-size:19px;margin:6px 0}
 #password{display:block;margin:8px 0 6px;padding:10px;border-radius:10px;background:#010d26;color:#fff;font-size:19px;text-align:center;user-select:all;overflow-wrap:anywhere}
 #status:empty{margin:0}
 #fields label{display:block}
-#fields input,#fields select,#fields textarea{width:100%;display:block;margin:4px 0 0;font:400 16px system-ui;color:#123955}
+#fields input,#fields select,#fields textarea{width:100%;display:block;margin:4px 0 0;font:400 16px Arial,sans-serif;color:#123955}
 #fields textarea{min-height:64px;border:1px solid #acd1df;border-radius:12px;padding:9px}
 #scans{margin-top:12px}
 #result{margin:12px 0;font-size:14px;white-space:pre-line}

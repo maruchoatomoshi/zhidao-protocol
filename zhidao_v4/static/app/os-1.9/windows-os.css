@@ -34,3 +34,6 @@
 #medals19 progress::-moz-progress-bar{background:#ffb700}
 
 #ribbon.game19>span:last-child{visibility:hidden}
+/* Тот же шрифт, что во всей системе, вместо системного. */
+#medals19,#daily19,#noticeInbox{font-family:Arial,sans-serif}
+#medals19 :is(button,small,span,p),#daily19 :is(button,small,p,output),#noticeInbox :is(button,summary,p,small){font-family:Arial,sans-serif}
