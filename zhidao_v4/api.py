@@ -259,7 +259,9 @@ def create_app(
     resolved_db_path = _resolve_db_path(db_path)
     apply_migrations(resolved_db_path)
 
-    app = FastAPI(title="ZHIDAO Protocol V4 API", version="4.0.0-foundation")
+    # Страницы /docs и /openapi.json показывали бы любому список всех адресов сервера.
+    app = FastAPI(title="ZHIDAO Protocol V4 API", version="4.0.0-foundation",
+                  docs_url=None, redoc_url=None, openapi_url=None)
     app.state.db_path = resolved_db_path
     app.state.cookie_secure = (
         _env_bool("ZHIDAO_V4_COOKIE_SECURE", True)
