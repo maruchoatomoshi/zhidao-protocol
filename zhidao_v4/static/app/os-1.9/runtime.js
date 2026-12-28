@@ -1481,7 +1481,12 @@ const stereo18=(()=>{
   ['Ангел связи','拨号天使','Bōhào tiānshǐ','aero/dial-up-angel.mp3','aero/dial-up-angel.webp','#eca5ff',96,0],
   ['Нефритовый сад','翡翠花园','Fěicuì huāyuán','aero/jade-garden.mp3','aero/jade-garden.webp','#98ff93',96,0],
   ['Санья онлайн','三亚在线','Sānyà zàixiàn','aero/sanya-hyperlink.mp3','aero/sanya-hyperlink.webp','#ff9873',96,0],
-  ['Спящий режим','睡眠模式','Shuìmián móshì','aero/sleep-mode.mp3','aero/sleep-mode.webp','#9aafff',96,0]
+  ['Спящий режим','睡眠模式','Shuìmián móshì','aero/sleep-mode.mp3','aero/sleep-mode.webp','#9aafff',96,0],
+  ['Неоновый дождь','霓虹雨','Níhóng yǔ','aero/neon-rain.mp3','aero/neon-rain.webp','#ff83cc',104,0],
+  ['Последний монорельс','末班单轨列车','Mòbān dānguǐ lièchē','aero/last-monorail.mp3','aero/last-monorail.webp','#6bfaff',108,0],
+  ['Коралловый кеш','珊瑚缓存','Shānhú huǎncún','aero/coral-cache.mp3','aero/coral-cache.webp','#b5ff86',100,0],
+  ['Невесомость','失重','Shīzhòng','aero/zero-gravity.mp3','aero/zero-gravity.webp','#ba97ff',106,0],
+  ['Рассвет.exe','日出','Rìchū','aero/sunrise-exe.mp3','aero/sunrise-exe.webp','#ffb37a',110,0]
  ]
  const presets=[['Ровно',0,0,0,0,0],['Бас',6,3,-1,0,1],['Поп',-1,2,4,2,1],['Электро',4,1,-2,2,5]]
  const freq=[80,250,1000,4000,12000]
@@ -1499,6 +1504,7 @@ const stereo18=(()=>{
  const builtIn=discs.length
  const settings=load('player18',{}),a=new Audio()
  // Before Aero, slot 5 held the podium cue and later slots were seasonal.
+ if(settings.aero===true && settings.id>=10){settings.id=0;settings.at=0}
  if(!settings.aero){
   if(settings.id>=5){settings.id=0;settings.at=0}
   settings.likes=(settings.likes||[]).filter(n=>n<5)
@@ -1511,7 +1517,7 @@ const stereo18=(()=>{
  const at=()=>take||a.currentTime||0
  const clock=n=>pad(Math.floor(n/60))+':'+pad(Math.floor(n)%60)
  const pausedByOS=()=>document.hidden||game||!cfg.sound||page==='events'||page==='rating'&&arenaMode==='show'
- const store=()=>save('player18',{aero:true,id,at:at(),vol,mode,likes:[...likes],gains,style})
+ const store=()=>save('player18',{aero:2,id:id<builtIn?id:0,at:id<builtIn?at():0,vol,mode,likes:[...likes],gains,style})
  const cover=i=>'background-image:url('+discs[i][4]+')'
  const all=(s,f)=>document.querySelectorAll(s).forEach(f)
  function plug(){
