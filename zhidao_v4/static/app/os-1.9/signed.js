@@ -62,6 +62,20 @@ function liveWall(canvas,code,t,refresh){
   if(!draw)wallDraws.set(canvas,draw=LiveWalls.make(canvas))
   draw(code.slice(8),minute17()/60,draft17?.weather??weather,t,refresh)
 }
+// Обои с часами и значками поверх: видно, что это фон экрана.
+const shot19=document.createElement('canvas')
+function phoneWall19(canvas,code,t){
+  if(isLive(code))liveWall(canvas,code,t)
+  const c=canvas.getContext('2d')
+  c.fillStyle='#0007';c.fillRect(0,0,360,28)
+  c.fillStyle='#fff';c.font='bold 16px Arial';c.textBaseline='middle';c.textAlign='left';c.fillText('12:00',14,15)
+  ;[['玩','Игры','#ff7a45'],['盒','Капсулы','#7a6cff'],['榜','REP','#e0a100'],['店','Магазин','#1f9d63']].forEach(([mark,name,color],i)=>{
+    const x=22+i*84
+    c.fillStyle=color;c.beginPath();c.roundRect(x,540,64,64,16);c.fill()
+    c.fillStyle='#fff';c.textAlign='center';c.font='30px SC, sans-serif';c.fillText(mark,x+32,573)
+    c.font='bold 14px Arial';c.shadowColor='#000c';c.shadowBlur=4;c.fillText(name,x+32,621);c.shadowBlur=0
+  })
+}
 // Украшения рамок: контекст уже в центре кольца, s — радиус.
 function paintFrame19(c,code,s){
   const dot=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
@@ -203,6 +217,28 @@ const shopLive=(()=>{
       box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}})
     },
     paint(c,code){if(!isLive(code))return false;liveWall(c.canvas,code,6);return true},
+    // Обои в витрине и примерке — целиком, экраном телефона: на широком холсте
+    // живой рисунок показывал только узкую полосу.
+    screen(canvas,code){
+      const c=canvas.getContext('2d'),tall=canvas.height-12,wide=Math.round(tall*9/16),x=Math.round((canvas.width-wide)/2)
+      c.fillStyle='#061a3c';c.fillRect(0,0,canvas.width,canvas.height)
+      shot19.width=360;shot19.height=640
+      phoneWall19(shot19,code,6)
+      c.save();c.beginPath();c.roundRect(x,6,wide,tall,14);c.clip();c.drawImage(shot19,x,6,wide,tall);c.restore()
+      c.strokeStyle='#bfeaff';c.lineWidth=4;c.beginPath();c.roundRect(x,6,wide,tall,14);c.stroke()
+    },
+    // Большая примерка: тот же экран в движении, пока открыто окно.
+    phone(canvas,code){
+      const token=canvas.try19=(canvas.try19||0)+1,began=performance.now()
+      canvas.width=360;canvas.height=640
+      const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+      const step=()=>{
+        if(canvas.try19!==token||canvas.width!==360||!canvas.closest('dialog')?.open)return
+        phoneWall19(canvas,code,6+(performance.now()-began)/1000)
+        if(!still)setTimeout(step,120)
+      }
+      step()
+    },
     frame(c,code,s){paintFrame19(c,code,s)},
     // Примерка показывает самого ребёнка: имя с главной и его аватарку.
     who:()=>document.getElementById('name19')?.textContent||'Игрок',

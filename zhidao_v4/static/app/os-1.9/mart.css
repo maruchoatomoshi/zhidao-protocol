@@ -691,7 +691,7 @@ aside {
   #sample {
     height: 100%;
     object-fit: cover;
-    object-position: 24% center;
+    object-position: center;
   }
   #icon {
     font-size: 11px;
@@ -821,7 +821,7 @@ aside {
     font-size: 18px;
   }
   #sample {
-    object-position: 19% center;
+    object-position: center;
   }
 }
 @media (min-aspect-ratio: 113/100) and (max-height: 570px) {
@@ -931,3 +931,8 @@ aside {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Примерка обоев — экран телефона целиком. */
+#fit[data-kind="wallpaper"] #big{width:auto;height:min(56dvh,520px);aspect-ratio:9/16;margin:0 auto}
+#caption strong{display:block;font-size:16px;color:#fff;margin:2px 0 6px}
+#sample[data-kind="coupon"]{object-fit:contain;object-position:center}
