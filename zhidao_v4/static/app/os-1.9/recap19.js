@@ -282,7 +282,7 @@ window.Recap19 = (() => {
   };
   dialog.onclick = e => e.stopPropagation();
   // Музыка из плеера не должна звучать поверх.
-  const hush = on => window.dispatchEvent(new CustomEvent("rewind19", { detail: on }));
+  const hush = on => window.dispatchEvent(new CustomEvent("hush19", { detail: on }));
   function cleanup() {
     ticket++; music.pause(); music.currentTime = 0; musicStarted = false; release?.(); release = null; music.volume = .85;
     if (expanded && document.fullscreenElement) document.exitFullscreen().catch(() => {});

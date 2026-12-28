@@ -420,6 +420,7 @@ window.account19 = (() => {
   document.addEventListener('click',e=>{
     if(e.target.closest?.('[data-gift19]'))openGift()
     if(e.target.closest?.('[data-recap19]'))openRecap()
+    if(e.target.closest?.('[data-trailer19]'))window.Trailer19.open()
   })
   // Раз в полминуты: не объявлен ли код, не пора ли спать, не готовы ли итоги.
   let recapReady=false, beating=false
@@ -522,6 +523,11 @@ window.account19 = (() => {
   async function greet(){
     if(!trip)return
     if(document.getElementById('appIntro'))return setTimeout(greet,300)
+    // Первым участник видит трейлер, за ним — отсчёт и знакомство.
+    if(trip.member&&!trip.manage){
+      await window.Trailer19?.offer(user.account.id)
+      if(!trip||!user)return
+    }
     await loadIntro()
     if(unseen())openWelcome('novel',showDeparture)
     else showDeparture()
@@ -636,6 +642,7 @@ window.account19 = (() => {
     window.Gift19?.close()
     window.Add19?.close()
     window.Recap19?.close()
+    window.Trailer19?.close()
     window.Dossier19?.close()
     el('dossierbtn19').hidden=true
     recapReady=false
@@ -852,6 +859,8 @@ window.account19 = (() => {
       await loadTrip(key)
       if(key!==revision)return
       await wallet()
+      // Поездка уже идёт (отсчёта нет), а трейлер участник ещё не видел.
+      if(current?.is_member&&!current.can_manage&&['draft','active'].includes(current.status))window.Trailer19?.offer(user.account.id)
       window.dressUp19?.()
     }catch(e){
       if(key!==revision)return
@@ -871,7 +880,7 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=9c9fc43901'
+      script.src='signed.js?v=c3150b86f0'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1114,7 +1123,7 @@ window.account19 = (() => {
         ['data-together="hq"','icons19/megaphone.webp','Штаб'],
         // Вожатый, перешедший в «Игрока», возвращается на свой стол одним нажатием.
         ...(!all&&current?.can_manage?[['data-mode19="staff"','icons19/shield.webp','Вожатый']]:[]),
-        ...(all?[['data-open="rating"','icons19/rating.webp','Рейтинг'],['data-open="files"','icons19/collection.webp','Мои вещи'],['data-open="events"','nav-events.png?v=efba7ffa6e','Ивенты'],['data-laundry19','icons19/laundry.webp','Стирка'],['data-gift19','icons19/gift.webp','Код'],...(recapReady||current?.can_manage&&current?.is_member?[['data-recap19','icons19/collection.webp','Итоги']]:[])]:[])
+        ...(all?[['data-open="rating"','icons19/rating.webp','Рейтинг'],['data-open="files"','icons19/collection.webp','Мои вещи'],['data-open="events"','nav-events.png?v=efba7ffa6e','Ивенты'],['data-laundry19','icons19/laundry.webp','Стирка'],['data-trailer19','icons19/trailer.svg','Трейлер'],['data-gift19','icons19/gift.webp','Код'],...(recapReady||current?.can_manage&&current?.is_member?[['data-recap19','icons19/collection.webp','Итоги']]:[])]:[])
       ].map(([attr,img,label])=>{
         const tag=attr.startsWith('href')?'a':'button'
         return '<'+tag+' class="short" '+attr+'><img alt="" src="'+img+'"><span>'+label+'</span></'+tag+'>'

@@ -4,6 +4,9 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
 const URL = process.env.ZH_URL || 'http://127.0.0.1:8788/app/os-1.9/', OUT = path.join(__dirname, 'captures', 'clips')
 const W = (ms) => new Promise((r) => setTimeout(r, ms))
 const INIT = () => {
+  // Трейлер в самом трейлере не показываем.
+  const get = Storage.prototype.getItem
+  Storage.prototype.getItem = function (k) { return /^zhidao\.(trailer19|guide)\./.test(k) ? '1' : get.call(this, k) }
   addEventListener('pointerdown', (e) => {
     const d = document.createElement('div'), s = d.style
     Object.assign(s, { position: 'fixed', left: e.clientX - 28 + 'px', top: e.clientY - 28 + 'px', width: '56px', height: '56px', borderRadius: '50%', border: '3px solid #fff', background: '#ffffff55', boxShadow: '0 0 18px #6fe8ff', pointerEvents: 'none', zIndex: 2147483647 })
@@ -19,7 +22,8 @@ const INIT = () => {
   fs.mkdirSync(OUT, { recursive: true })
   const b = await chromium.launch({ args: ['--force-device-scale-factor=2', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const open = async (user) => {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: false })
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: false, timezoneId: 'Asia/Shanghai' })
+    await c.clock.install({ time: new Date('2027-01-05T06:10:00Z') })   // те же часы, что у стенда
     await c.addInitScript(INIT); const p = await c.newPage()
     await p.goto(URL); await W(1800); await p.evaluate(() => document.getElementById('appIntro')?.remove())
     await p.fill('#local19 [name=username]', user); await p.fill('#local19 [name=password]', 'preview-only-passphrase'); await p.click('#local19 button'); await W(3800)
@@ -66,7 +70,7 @@ const INIT = () => {
     for (const d of code) await fb.tap(`#codePanel19 [data-key="${d}"]`, 90)
     await W(4200); await fa.stop(); await fb.stop(); await a.c.close(); await o.c.close()
   }
-  await clip('cases', async (p, tap) => { await tap(icon('Кейсы'), 2500); const f = p.frameLocator('#inner iframe'); await tap(f.locator('#go'), 9000) })
+  await clip('cases', async (p, tap) => { await tap(icon('Капсулы'), 2500); const f = p.frameLocator('#inner iframe'); await tap(f.locator('#go'), 9000) })
   await clip('workshop', async (p, tap) => { await tap('#icons [data-open="together"]', 700); await tap('[data-together="workshop"]', 1300); await tap('#social19 button:enabled:has-text("Переплавить")', 700); await tap('#social19 button:has-text("Подтвердить")', 2500) })
   await clip('shelf', async (p, tap) => { await tap('text=МЕНЮ', 700); await tap('#sheet [data-open="events"]', 1600); for (let i = 0; i < 5; i++) await tap('#sheet [aria-label*="ледующ"], #sheet button:has-text("›"):not(:has-text("Играть"))', 750) })
   for (const g of ['royale', 'capture', 'agent', 'table']) await clip('game-' + g, async (p, tap) => {
@@ -78,8 +82,11 @@ const INIT = () => {
     if (g === 'agent') await W(3500)
     if (g === 'table') await W(2500)
   })
-  await clip('shop', async (p, tap) => { await tap(icon('Магазин'), 2500); const f = p.frameLocator('#inner iframe'); for (let i = 0; i < 4; i++) await tap(f.locator('#next'), 750); await tap(f.locator('#zoom'), 1800) })
-  await clip('pass', async (p, tap) => { await tap(icon('Пропуск'), 1500); for (const n of ['Фонари', 'Орбита', 'Южное']) await tap(`button:has-text("${n}")`, 800); await tap('.pc19', 1500) })
+  await clip('shop', async (p, tap) => {
+    await tap(icon('Магазин'), 2200); await tap('button:has-text("К автомату")', 3000)
+    let f; for (const x of p.frames()) if (await x.locator('#fit').count()) f = x
+    for (let i = 0; i < 4; i++) await tap(f.locator('#next'), 900); await tap(f.locator('#look'), 3000) })
+  await clip('pass', async (p, tap) => { await tap(icon('Пропуск'), 1800); await tap('#turn', 1500); await tap('#turn', 900); for (const n of [1, 2, 3]) await tap(`[data-symbol="${n}"]`, 800) })
   await clip('zero', async (p, tap) => { await tap('text=Сигнал 00', 2200); const z = p.frameLocator('iframe[src*="zero"]'); await tap(z.locator('.zx-row'), 3500); await tap(z.locator('.zx-chip, .zx-choices button'), 4500) })
   await b.close()
 })()
