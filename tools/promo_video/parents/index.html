@@ -1,17 +1,25 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><title>ZHIDAO Protocol — родителям</title>
 <style>
+@font-face{font-family:cond;src:url(/zhidao_v4/static/app/os-1.9/oswald-latin.woff2);font-weight:200 700}
+@font-face{font-family:cond;src:url(/zhidao_v4/static/app/os-1.9/oswald-cyrillic.woff2);font-weight:200 700;unicode-range:U+0400-04FF}
 @font-face{font-family:pt;src:url(/zhidao_v4/static/app/os-1.9/pt-sans-700-latin.woff2);font-weight:bold}
 @font-face{font-family:pt;src:url(/zhidao_v4/static/app/os-1.9/pt-sans-700-cyrillic.woff2);font-weight:bold;unicode-range:U+0400-04FF}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:1920px;overflow:hidden;background:#f3f5f8}
-#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f3f5f8;color:#10263f;font-family:pt,"Noto Sans CJK SC",sans-serif;font-weight:bold;text-align:center}
-.cap,.note,.big,.sub,.logo{position:absolute;left:70px;width:940px;opacity:0}
-.cap{top:100px;height:250px;display:flex;align-items:center;justify-content:center;font-size:66px;line-height:1.2}
-.note{top:1815px;font-size:40px;color:#4a5d75}
-.big{top:1040px;font-size:104px}
-.sub{top:1210px;font-size:54px;line-height:1.35;color:#3a4f6a}
-.logo{left:240px;top:340px;width:600px}
-.phone{position:absolute;left:210px;top:370px;width:660px;height:1400px;border:14px solid #15202f;border-radius:70px;background:#15202f;overflow:hidden;box-shadow:0 30px 60px #10263f2e;opacity:0}
-.phone img{display:block;width:100%;height:100%;object-fit:cover;border-radius:56px;transform-origin:50% 20%}
-</style></head><body><div id="stage"></div><script src="/tools/promo_video/parents/timeline.js"></script></body></html>
+html,body{width:1080px;height:1920px;overflow:hidden;background:#04213f}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:pt,"Noto Sans CJK SC",sans-serif;font-weight:bold;color:#fff;text-align:center}
+#stage canvas{position:absolute;left:0;top:0}
+#phones,#texts{position:absolute;inset:0;isolation:isolate}
+.phone{position:absolute;left:0;top:0;width:434px;height:912px;border-radius:56px;background:#05070d;border:12px solid #0d1626;box-shadow:0 0 0 4px #e9fbff,0 0 0 9px #3fb6ee,0 44px 70px #01213f99,0 0 90px #7fe4ff88;overflow:hidden;visibility:hidden}
+.phone canvas{width:410px;height:888px;border-radius:44px}
+.phone i{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff30 0,#ffffff0c 24%,transparent 25%)}
+.t{position:absolute;left:0;width:1080px;opacity:0;white-space:nowrap}
+.pill{display:inline-block;min-width:760px;padding:30px 54px 36px;border-radius:70px;font:700 72px/1.14 cond;letter-spacing:.5px;background:linear-gradient(#8fe2ff 0,#37adf0 48%,#0f7fd4 52%,#1f9be6 100%);border:5px solid #eafaff;box-shadow:0 18px 40px #02294d80,inset 0 5px 0 #ffffffcc;text-shadow:0 4px 0 #04508f,0 0 18px #04508f88;position:relative}
+.pill::before{content:"";position:absolute;left:34px;right:34px;top:9px;height:36%;border-radius:60px;background:linear-gradient(#ffffffb8,#ffffff1a)}
+.pill span{position:relative}
+.zh{font:700 250px/1 "Noto Sans CJK SC";color:#ffffff;letter-spacing:30px}
+.big{font:700 150px/1.05 cond;letter-spacing:3px;text-shadow:0 8px 0 #04508f,0 0 50px #022a4eaa}
+.mid{font:700 76px/1.25 cond;text-shadow:0 5px 0 #04508f,0 0 30px #022a4ecc}
+.note{display:inline-block;padding:16px 40px;border-radius:50px;background:#032b52d9;border:3px solid #ffd34f;color:#ffe27a;font-size:44px}
+.logo{position:absolute;left:0;top:0;width:720px;opacity:0}
+</style></head><body><div id="stage"><canvas id="bg" width="1080" height="1920"></canvas><div id="phones"></div><div id="texts"></div><canvas id="fx" width="1080" height="1920" style="pointer-events:none"></canvas></div><script src="/tools/promo_video/parents/timeline.js"></script></body></html>
