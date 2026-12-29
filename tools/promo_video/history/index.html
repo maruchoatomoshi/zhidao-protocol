@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>ZHIDAO Protocol — история проекта</title>
+<style>
+@font-face{font-family:cond;src:url(/zhidao_v4/static/app/os-1.9/oswald-latin.woff2);font-weight:200 700}
+@font-face{font-family:cond;src:url(/zhidao_v4/static/app/os-1.9/oswald-cyrillic.woff2);font-weight:200 700;unicode-range:U+0400-04FF}
+@font-face{font-family:pt;src:url(/zhidao_v4/static/app/os-1.9/pt-sans-700-latin.woff2);font-weight:bold}
+@font-face{font-family:pt;src:url(/zhidao_v4/static/app/os-1.9/pt-sans-700-cyrillic.woff2);font-weight:bold;unicode-range:U+0400-04FF}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:pt,"Noto Sans CJK SC",sans-serif;font-weight:bold;color:#fff}
+#cam,#phones,#texts{position:absolute;inset:0;isolation:isolate}
+#stage canvas{position:absolute;left:0;top:0}
+.phone{position:absolute;left:0;top:0;width:434px;height:912px;border-radius:52px;background:#05070d;border:12px solid #10141f;box-shadow:0 0 0 3px var(--rim,#5c6b86),0 50px 90px #000b,0 0 110px var(--glow,#0000);overflow:hidden;transform-origin:50% 50%;visibility:hidden}
+.phone canvas{border-radius:40px}
+.phone i{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff24 0,#ffffff08 26%,transparent 27%)}
+.t{position:absolute;white-space:nowrap;opacity:0;transform-origin:0 50%}
+.h{font:700 118px/1.04 cond,"Noto Sans CJK SC";letter-spacing:1px}
+.s{font-size:46px;line-height:1.3}
+.m{font:700 40px/1.4 "JetBrains Mono","DejaVu Sans Mono",monospace}
+.c{text-align:center;transform-origin:50% 50%}
+.zh{font:900 300px/1 "Noto Sans CJK SC";opacity:0}
+.lab{position:absolute;font:700 34px cond;white-space:nowrap;text-align:center;width:300px;opacity:0;letter-spacing:1px}
+.num{font:700 150px/1 cond}
+#hud{position:absolute;left:96px;right:96px;bottom:44px;height:64px;font:700 32px cond;letter-spacing:2px;opacity:0}
+#hud b{position:absolute;left:0;top:0}#hud u{position:absolute;right:0;top:0;text-decoration:none}
+#hud i{position:absolute;left:0;right:0;top:54px;height:3px;background:#ffffff30}
+#hud em{position:absolute;left:0;top:52px;height:7px;border-radius:4px;background:var(--acc,#fff);box-shadow:0 0 18px var(--acc,#fff)}
+.logo{position:absolute;opacity:0}
+#white,#black{position:absolute;inset:0;opacity:0}
+#white{background:#fff}#black{background:#000}
+</style></head><body><div id="stage"><div id="cam"><canvas id="bg" width="1920" height="1080"></canvas><div id="phones"></div><div id="texts"></div></div><div id="hud"><b></b><u></u><i></i><em></em></div><canvas id="fx" width="1920" height="1080"></canvas><div id="white"></div><div id="black"></div></div>
+<script src="/tools/promo_video/history/timeline.js"></script></body></html>
