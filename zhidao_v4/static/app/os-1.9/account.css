@@ -98,4 +98,4 @@ body.scans19:not(.locked19) :is(#icons,#content) .short[data-open="cases"]::afte
 /* до начала сезона: ни плеера, ни оформления */
 body.locked19 :is(#looks,#covers,.personal),body.locked19 .mix19 label:has(select) { display:none !important; }
 body.locked19 #discKey,body.locked19 #weather17 { filter:grayscale(.85) brightness(.75); }
-body.locked19 #content :is([data-open="stock"],.line[data-open="prefs"]),body.locked19 #sheet[data-window="prefs"] :is(.open17,.swatch,.kicker) { display:none !important; }
+body.locked19 [data-arena="profilecup"],body.locked19 #content :is([data-open="stock"],.line[data-open="prefs"]),body.locked19 #sheet[data-window="prefs"] :is(.open17,.swatch,.kicker) { display:none !important; }

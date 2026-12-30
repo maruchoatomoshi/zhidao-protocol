@@ -121,7 +121,7 @@ def protected(route):
 
 # Сезон, запущенный раньше своего первого дня: сезонное закрыто до этой даты и открывается само.
 # Закрыты игры, покупки, капсулы, надевание украшений, обмен и «Сигнал 00».
-HELD_SEASON = ("shop/buy", "shop/equip", "shop/street", "cases/open", "trade", "workshop", "virus", "meet", "puzzles")
+HELD_SEASON = ("shop/buy", "shop/equip", "shop/street", "cases/open", "trade", "workshop", "virus", "meet", "puzzles", "daily-chinese")
 
 
 def held_route(route, method):

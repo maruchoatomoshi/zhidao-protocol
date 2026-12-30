@@ -9,7 +9,7 @@ def test_held_routes_are_entertainment_only():
     s = "/api/v4/seasons/{season_id}/"
     for route, method in ((s + "shop/buy", "POST"), (s + "shop/equip", "POST"), (s + "shop/street", "POST"), (s + "cases/open", "POST"),
                           (s + "trade", "GET"), (s + "workshop/craft", "POST"), (s + "meet/offer", "POST"),
-                          (s + "virus/release", "POST"), ("/api/v4/games/spy", "GET"), ("/api/v4/story", "GET"),
+                          (s + "virus/release", "POST"), (s + "daily-chinese", "GET"), ("/api/v4/games/spy", "GET"), ("/api/v4/story", "GET"),
                           ("/api/v4/zero", "GET"), ("/api/v4/zero/answer", "POST"), ("/api/v4/capture", "GET")):
         assert availability.held_route(route, method), route
     for route, method in ((s + "shop", "GET"), (s + "shop/street", "GET"),

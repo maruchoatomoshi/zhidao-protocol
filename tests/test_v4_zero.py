@@ -672,7 +672,6 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(self.get("kid1").json()["stamps"], [])
         self.post("kid1", "/answer", {"event": "d2_reply", "option": "see"})
         self.assertEqual([st["code"] for st in self.get("kid1").json()["stamps"]], ["first_contact"])
-        self.now = JAN(4)
         self.post("kid1", "/answer", {"event": "d1_track", "option": "listened"})
         self.assertEqual([st["code"] for st in self.get("kid1").json()["stamps"]], ["signal00", "first_contact"])
         self.now = JAN(5)
