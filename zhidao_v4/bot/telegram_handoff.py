@@ -51,6 +51,10 @@ class Handoff:
 def launch():
     if os.getenv("RELAY_ENABLED") != "yes":
         return None
-    result = Handoff(os.environ)
+    try:
+        result = Handoff(os.environ)
+    except (ValueError, KeyError):
+        print("Telegram MAX handoff unavailable: invalid configuration",flush=True)
+        return None
     threading.Thread(target=result.run,daemon=True,name="telegram-handoff").start()
     return result
