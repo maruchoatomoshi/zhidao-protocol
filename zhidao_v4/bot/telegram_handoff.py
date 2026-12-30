@@ -16,7 +16,7 @@ class Handoff:
         self.authors = ids(env,"RELAY_MAX_AUTHORS",4)
         self.end = int(env["RELAY_END_UNIX"])
         self.secret = env["RELAY_INGEST_SECRET"]
-        self.url = env.get("RELAY_LOCAL_API","http://127.0.0.1:8443")
+        self.url = env.get("RELAY_LOCAL_API","http://127.0.0.1:8770")
         if (env.get("RELAY_STAFF_INFORMED") != "yes" or self.group >= 0
             or not re.fullmatch(SECRET,self.secret)
             or not re.fullmatch(r"http://127\.0\.0\.1:[0-9]{1,5}",self.url)):
