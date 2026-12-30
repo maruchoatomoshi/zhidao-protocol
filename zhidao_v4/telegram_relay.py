@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 import hmac
+import logging
+import sys
 import os
 import re
 import secrets
@@ -157,8 +159,8 @@ class Relay:
             raise ValueError("not an eligible account")
         code = secrets.token_urlsafe(24)
         with self.db() as db:
-            old = db.execute("SELECT status FROM recipients WHERE account=?", (account,)).fetchone()
-            if old and old[0] in ("active","pending"):
+            old = db.execute("SELECT status,expires FROM recipients WHERE account=?", (account,)).fetchone()
+            if old and (old[0] == "active" or (old[0] == "pending" and old[1] > time.time())):
                 raise ValueError("stop existing pairing first")
             db.execute("""INSERT INTO recipients(account,status,code,expires)
                 VALUES(?,'issued',?,?) ON CONFLICT(account) DO UPDATE SET
@@ -277,8 +279,12 @@ class Relay:
 def register_relay(app):
     if os.getenv("RELAY_ENABLED") != "yes":
         return
-    # Explicit enable with invalid config fails at startup rather than unsafe defaults.
-    relay = Relay(os.environ, app.state.db_path)
+    # Invalid relay config must not disrupt the core service.
+    try:
+        relay = Relay(os.environ, app.state.db_path)
+    except (ValueError, KeyError, OSError, sqlite3.Error):
+        logging.getLogger(__name__).warning("Telegram relay unavailable: invalid configuration or state")
+        return
 
     @app.post(PREFIX+"/pair")
     def pair(item: Pair, authorization: str | None = Header(None)):
@@ -321,6 +327,7 @@ def main():
     approve = sub.add_parser("approve"); approve.add_argument("account",type=int); approve.add_argument("chat")
     notice = sub.add_parser("approve-notice"); notice.add_argument("notice_id",type=int)
     status = sub.add_parser("status")
+    sub.add_parser("pending")
     args = parser.parse_args()
     relay = Relay(os.environ,args.core_db)
     if args.command == "issue":
@@ -329,6 +336,12 @@ def main():
         relay.approve(args.account,args.chat)
     elif args.command == "approve-notice":
         relay.approve_notice(args.notice_id)
+    elif args.command == "pending":
+        if not sys.stdout.isatty():
+            raise SystemExit("pending identifiers only displayed in private terminal")
+        with relay.db() as db:
+            for row in db.execute("SELECT account,chat FROM recipients WHERE status=\'pending\' AND expires>?",(int(time.time()),)):
+                print(row[0],row[1])
     elif args.command == "status":
         with relay.db() as db:
             # Do not print codes, Telegram IDs or message bodies.
