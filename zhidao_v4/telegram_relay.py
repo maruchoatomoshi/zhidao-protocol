@@ -19,7 +19,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 PREFIX = "/api/v4/telegram-relay"
 CLOCK = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
-NOTICE = re.compile(rf"#орг ((?:Сбор в холле|Выезд|Завтрак|Обед|Ужин|Отбой) в {CLOCK}[.!]?)")
+NOTICE = re.compile(rf"#орг ((?:Сбор в холле|Сбор|Выезд|Завтрак|Обед|Ужин|Отбой) в {CLOCK}[.!]?)")
+MAX_CLOCK = r"(?:[01]?[0-9]|2[0-3]):[0-5][0-9]"
+MAX_NOTICE = re.compile(rf"(?:#орг[ \t]+)?(?:Ребята,[ \t]+)?(Сбор в холле|Сбор|Выезд|Завтрак|Обед|Ужин|Отбой)[ \t]+в[ \t]+({MAX_CLOCK})([.!]?)", re.IGNORECASE)
 SECRET = r"[A-Za-z0-9_-]{32,128}"
 TOKEN = r"[A-Za-z0-9_-]{16,64}"
 CHAT = r"[1-9][0-9]{0,18}"
@@ -59,9 +61,11 @@ def max_notice(update, group, authors, now):
             and type(event_stamp) is int and abs(now-event_stamp) <= 300000
             and isinstance(body.get("text"), str)):
         return None
-    match = NOTICE.fullmatch(body["text"])
+    match = MAX_NOTICE.fullmatch(body["text"].strip())
     if match:
-        return {"event": digest(mid), "text": match.group(1), "stamp":stamp}
+        kind, clock, punctuation = match.groups()
+        text = f"{kind.capitalize()} в {clock.zfill(5)}{punctuation}"
+        return {"event": digest(mid), "text": text, "stamp":stamp}
 
 
 class Strict(BaseModel):
