@@ -910,7 +910,7 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=68a76730e4'
+      script.src='signed.js?v=86e4982cf1'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1158,10 +1158,13 @@ window.account19 = (() => {
     // Частые кнопки профиля: пропуск показывает их сразу, не заставляя искать в «Аккаунте».
     actions(){
       return [['staff','Панель вожатого',launcher],['console','Панель Марка Альбертовича',el('admin19')],
-        ['daily','Китайский на сегодня',dailyLink],['avatar','Моя аватарка',avatarLink],['medals','Медали',medalLink]].filter(x=>!x[2].hidden&&!(closed()&&['daily','avatar','medals'].includes(x[0]))).map(x=>[x[0],x[1]])
+        ['daily','Китайский на сегодня',dailyLink],['avatar','Моя аватарка',avatarLink],['medals','Медали',medalLink],
+        ['dossier','Досье · что я успел',el('dossierbtn19')],['shelf','Моя полка · Хайнань',el('shelf19')],
+        ['logout','Выйти из аккаунта',el('logout19')]].filter(x=>!x[2].hidden&&!(closed()&&['daily','avatar','medals','dossier','shelf'].includes(x[0]))).map(x=>[x[0],x[1]])
     },
     run(code){
-      ({staff:launcher,console:el('admin19'),daily:dailyLink,medals:medalLink,avatar:avatarLink})[code]?.click()
+      ({staff:launcher,console:el('admin19'),daily:dailyLink,medals:medalLink,avatar:avatarLink,
+        dossier:el('dossierbtn19'),shelf:el('shelf19'),logout:el('logout19')})[code]?.click()
     },
     show(){if(user){pass.showModal();window.Sound19?.play('identity');refresh()}},
     shortcuts(all){

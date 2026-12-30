@@ -298,6 +298,20 @@ const shopLive=(()=>{
         const st=mk19(doc,'span','st19');st.append(b);row.append(st)
         d.append(row)
       }
+      // Фоны карточки пропуска: витрина меняется по дням, купленные остаются здесь же.
+      const cards=new Set([...state.vitrine.filter(v=>catalog[v.code]?.slot==='card').map(v=>v.code),...state.cosmetics.filter(c=>c.slot==='card').map(c=>c.code)])
+      for(const code of cards){
+        const it=catalog[code],v=state.vitrine.find(x=>x.code===code),have=state.cosmetics.some(c=>c.code===code),worn=state.equipped.card===code
+        if(!it)continue
+        const row=mk19(doc,'div','row19 solo19'),art=mk19(doc,'canvas','n19 cardArt19'),st=mk19(doc,'span','st19')
+        art.width=320;art.height=500;window.PassCards.art(art,code.slice(5))
+        const b=mk19(doc,'button',null,worn?'Надето ✓':have?'Надеть':v.remaining>0?'Купить · '+v.price+'★':'Завтра')
+        b.type='button';b.disabled=worn||!have&&v.remaining<=0;b.dataset.card=code
+        b.onclick=()=>{b.disabled=true;this.solo(code,have,v?.price)}
+        st.append(b)
+        row.append(art,mk19(doc,'span','nm19',it.name_ru),mk19(doc,'span','dt19','Фон твоего пропуска'),st)
+        d.append(row)
+      }
     },
     async solo(code,have,price){
       try{
@@ -518,6 +532,12 @@ function reverse(delta=0){
 function quick(){
  const box=$('quick19')
  box.textContent=''
+ const seasons=$('season19')   // выбор сезона нужен, только когда их несколько
+ if(!seasons.hidden){
+  const pick=seasons.cloneNode(true);pick.removeAttribute('id');pick.value=seasons.value;pick.className='wide19'
+  pick.onchange=()=>{seasons.value=pick.value;seasons.dispatchEvent(new Event('change'))}
+  box.append(pick)
+ }
  for(const [code,label] of account19.actions()){
   const b=add(box,'button',label);b.dataset.quick=code;b.onclick=()=>account19.run(code)
  }
@@ -595,8 +615,7 @@ async function loadPass(){
  $('covers').hidden=true;$('looks').textContent='Мои обложки'
  front();reverse()
  $('openDiary').onclick=()=>account19.book(info)
- $('myAccount').onclick=()=>account19.show()
- account19.paintRoom()
+  account19.paintRoom()
  $('looks').onclick=()=>{
  if(busy)return
  trial=null;if(flipped)flip()
@@ -605,7 +624,7 @@ async function loadPass(){
  $('passNote').textContent='';front();showGallery()
  }
  const note=$('passNote')
- if(!account19.identity().season){note.textContent='Выбери активный сезон в аккаунте.';return}
+ if(!account19.identity().season){note.textContent='Выбери активный сезон.';return}
  note.textContent='Обновляем пропуск…'
  try{
  const model=await account19.snapshot(rules)
@@ -635,7 +654,7 @@ function passView(){
  '<div class="passButtons"><button id="openDiary">旅行 Мой паспорт</button><button id="looks">Мои обложки</button></div><div id="quick19"></div><div id="passNote" role="status"></div><section id="covers" hidden></section>'+pinned16()+'<section class="personal">'+cn('徽章　 /　 МОЯ ЭМБЛЕМА')+
  '<div class="selection">'+insignia.map((it,n)=>'<button class="choose" aria-label="'+it[2]+'" data-symbol="'+n+'" aria-pressed="'+(n===symbol)+'">'+badge(n)+'</button>').join('')+'</div>'+
  '<div id="description"><span lang="zh-Hans">'+item[0]+'</span> '+item[1]+'　·　'+item[2]+'</div></section>'+
- '<button class="line bezel" data-open="stock"><img alt="" src="icons19/shop.webp">Мои рамки<span>'+(catalog[equip().frame]?.name_ru||'Инвентарь')+' ›</span></button>'+action('prefs','Оформление и звук')+'<button id="myAccount">Аккаунт и смена сезона</button>'
+ '<button class="line bezel" data-open="stock"><img alt="" src="icons19/shop.webp">Мои рамки<span>'+(catalog[equip().frame]?.name_ru||'Инвентарь')+' ›</span></button>'+action('prefs','Оформление и звук')+''
 
 }
 function flip(){
