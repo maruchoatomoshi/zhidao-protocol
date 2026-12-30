@@ -425,13 +425,31 @@ const expressions=[
  ['В магазине','这个多少钱？','Zhège duōshao qián?','Сколько это стоит?'],
  ['В дороге','我们在哪儿集合？','Wǒmen zài nǎr jíhé?','Где мы собираемся?'],
  ['В разговоре','请再说一遍。','Qǐng zài shuō yí biàn.','Повторите, пожалуйста.'],
- ['Знакомство','很高兴认识你！','Hěn gāoxìng rènshi nǐ!','Рад знакомству!']
+ ['Знакомство','很高兴认识你！','Hěn gāoxìng rènshi nǐ!','Рад знакомству!'],
+ ['Приветствие','老师，早上好！','Lǎoshī, zǎoshang hǎo!','Доброе утро, учитель!'],
+ ['Вежливость','谢谢！不客气。','Xièxie! Bú kèqi.','Спасибо! — Не за что.'],
+ ['Вежливость','对不起。没关系。','Duìbuqǐ. Méi guānxi.','Извините. — Ничего страшного.'],
+ ['Знакомство','我叫安娜。','Wǒ jiào Ānnà.','Меня зовут Анна.'],
+ ['Знакомство','我是俄罗斯人。','Wǒ shì Éluósī rén.','Я из России.'],
+ ['В разговоре','我听不懂。','Wǒ tīng bu dǒng.','Я не понимаю.'],
+ ['В разговоре','请说慢一点。','Qǐng shuō màn yìdiǎn.','Говорите помедленнее, пожалуйста.'],
+ ['Помощь','请帮帮我！','Qǐng bāngbang wǒ!','Помогите мне, пожалуйста!'],
+ ['Помощь','我迷路了。','Wǒ mílù le.','Я заблудился (заблудилась).'],
+ ['Помощь','请给我的老师打电话。','Qǐng gěi wǒ de lǎoshī dǎ diànhuà.','Позвоните моему учителю.'],
+ ['Помощь','我不舒服。','Wǒ bù shūfu.','Мне нехорошо.'],
+ ['В дороге','厕所在哪儿？','Cèsuǒ zài nǎr?','Где туалет?'],
+ ['В столовой','不要辣的。','Bú yào là de.','Не острое, пожалуйста.'],
+ ['В столовой','很好吃！','Hěn hǎochī!','Очень вкусно!'],
+ ['В столовой','我对花生过敏。','Wǒ duì huāshēng guòmǐn.','У меня аллергия на арахис.'],
+ ['В магазине','我要这个。','Wǒ yào zhège.','Мне вот это.'],
+ ['В магазине','太贵了。','Tài guì le.','Слишком дорого.'],
+ ['В магазине','可以用现金吗？','Kěyǐ yòng xiànjīn ma?','Можно наличными?']
 ]
 let flipped=false,word=0,symbol=Number(load('symbol',0)),offsets={},animating=false,moveFocus
 if(!insignia[symbol])symbol=0
 const arc='<svg class="weave" viewBox="0 0 360 225" preserveAspectRatio="none" aria-hidden="true">'+Array.from({length:34},(_,i)=>'<path d="M-15 '+(124+i*3)+' Q105 '+(243-i*4)+',207 '+(171+i*1.7)+' T390 '+(52+i*4)+'"/>').join('')+'</svg>'
 const badge=(num=symbol)=>'<span class="crest crest'+num+'"><img alt="" src="'+insignia[num][3]+'"></span>'
-function phrase(){let [place,han,pinyin,ru]=expressions[word];return '<div class="phrase"><div class="place"><span>随身汉语</span>'+place+'　0'+(word+1)+'/06</div><strong lang="zh-Hans">'+han+'</strong><b>'+pinyin+'</b><div>'+ru+'</div></div>'}
+function phrase(){let [place,han,pinyin,ru]=expressions[word];return '<div class="phrase"><div class="place"><span>随身汉语</span>'+place+'　'+String(word+1).padStart(2,'0')+'/'+expressions.length+'</div><strong lang="zh-Hans">'+han+'</strong><b>'+pinyin+'</b><div>'+ru+'</div></div>'}
 const turnIcon='<svg viewBox="0 0 24 24"><path d="M7 8H4l3-4M4 8c4-4 16-3 16 4s-12 8-16 3M16 16h4l-2 4"/></svg>'
 const passportUI=(()=>{
 const rules=[["level", 1], ["arrival", 1], ["level", 5], ["level", 3], ["talk", 1], ["level", 10], ["visit", 1], ["daily", 4], ["medals", 8], ["level", 2], ["cases", 1], ["secret", 1], ["daily", 1], ["level", 4], ["daily", 12], ["medals", 1], ["level", 7], ["daily", 14], ["level", 1], ["buy", 1], ["medals", 6], ["buys", 1], ["level", 6], ["medals", 10], ["daily", 3], ["level", 8], ["events", 4], ["daily", 6], ["level", 9], ["secret", 3], ["operator", 1], ["architect", 1], ["alpha", 1], ["tianhao", 1], ["asya", 1]]
@@ -485,7 +503,7 @@ let n=0,info={},trial=null,side=0,group=0,busy=false
 const add=(el,tag,t,c)=>{const a=document.createElement(tag);a.textContent=t||'';a.className=c||'';el.append(a);return a}
 const level=()=>info.cards?.count!=null?Math.min(10,1+Math.floor(info.cards.count*2/3)):0
 function reverse(delta=0){
- side=(side+delta+7)%7
+ side=(side+delta+expressions.length+1)%(expressions.length+1)
  const root=$('phraseArea')
  q('.reverseFoot').hidden=!side
  if(side){word=side-1;if(flipped)readPhrase16(word);root.innerHTML=phrase();return}
@@ -1833,7 +1851,7 @@ const self16=players16.findIndex(a=>a[0]===7)
 const cups16=[
  ['Нефритовый компас','翡翠罗盘','Открой рейтинг сезона на Хайнане.',''],
  ['Свой стиль','个人风格','Смени эмблему на пропуске или примени покупку из магазина.','К пропуску'],
- ['Шесть фраз','六句话','Переверни пропуск и посмотри все шесть фраз разговорника.','К разговорнику'],
+ ['Шесть фраз','六句话','Переверни пропуск и посмотри любые шесть фраз разговорника.','К разговорнику'],
  ['Орбита','星轨','Открой первую капсулу. Подойдёт любой результат сканирования.','Открыть капсулы'],
  ['Чистая серия','全对','Дай шесть верных ответов подряд в тренировке «Протокол 60».','Начать тренировку'],
  ['Кубок Хайнаня','海南杯','Займи первое место по REP в финале сезона.','Церемония'],
@@ -2101,7 +2119,7 @@ function syncCups(){
 }
 function readPhrase16(i){
  if(!collection16.read.includes(i)){collection16.read.push(i);save('collection16',collection16)}
- if(collection16.read.length===6)grant16(2)
+ if(collection16.read.length>=6)grant16(2)
 }
 window.winSix=()=>{if(game==='royale')grant16(4)}
 const medalImage=i=>`<img class="cupImg16" alt="" src="${cupPictures[i]}">`
@@ -2178,7 +2196,7 @@ function shelf16(){
  }).join('')}</div></div>`
 }
 function prizeView16(){
- let [name,han,desc,action]=cups16[cupId],ok=owns16(cupId),why=ok?'Получено':cupId===2?'Просмотрено '+collection16.read.length+' / 6':cupId===5?'Приз за 1-е место':'Ещё не получено'
+ let [name,han,desc,action]=cups16[cupId],ok=owns16(cupId),why=ok?'Получено':cupId===2?'Просмотрено '+Math.min(6,collection16.read.length)+' / 6':cupId===5?'Приз за 1-е место':'Ещё не получено'
  const dragon=DRAGONS19.indexOf(cupId)
  if(dragon>=0&&!ok)why='Собрано '+collection16.won.filter(i=>i<cups16.length&&!DRAGONS19.includes(i)).length+' из '+(dragon+1)*10
  if(hidden19(cupId))[name,han,desc]=['Секретная награда','？？？','Что за неё нужно сделать, станет известно, когда она тебе достанется.']
