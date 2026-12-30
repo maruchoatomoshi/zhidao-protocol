@@ -123,11 +123,11 @@ window.Street19=(()=>{
  function draw(){
   release?.();release=null
   root.dataset.view=page
-  if(by('home'))by('home').textContent=page==='street'?'‹ Домой':page==='shop'?'‹ Улица':'‹ Назад'
+  if(by('home'))by('home').textContent=page==='street'||page==='shop'?'‹ Домой':'‹ Назад'
   light()
   const m=current()
   if(page==='shop'&&!fallback&&window.StreetCounter19)return counter()
-  const header='<div class="vtNav">'+button('street','Улица',page==='street'?'on':'')+button('shelf','Полка',page==='shelf'?'on':'')+button('mail','Почта'+(state.mail.length?' · '+state.mail.length:''),page==='mail'?'on':'')+'<b>'+state.stars+' ★</b></div>'
+  const header='<div class="vtNav">'+button('street','Автомат')+button('shelf','Полка',page==='shelf'?'on':'')+button('mail','Почта'+(state.mail.length?' · '+state.mail.length:''),page==='mail'?'on':'')+'<b>'+state.stars+' ★</b></div>'
   let html=''
   if(page==='street'){
    const [,name,info]=types[m]
@@ -291,14 +291,42 @@ window.Street19=(()=>{
    root.querySelector('.vtError').append(button('reload','Обновить'))
   }finally{if(v===version){busy=false;root.removeAttribute('aria-busy')}}
  }
- function go(where){page=where;draw()}
- function step(i){index=(i+list.length)%list.length;go('street')}
+ // Магазин показывает один автомат; соседние листаются стрелками в заголовке. Отдельной «улицы» нет:
+ // всё, что раньше вело на неё, открывает текущий автомат.
+ function go(where){if(where==='street')return show();page=where;draw()}
+ function step(i){index=(i+list.length)%list.length;show()}
+ function show(){
+  clearView();selected=null
+  if(current()==='original'){
+   page='street'
+   const gl=document.createElement('canvas').getContext('webgl2')
+   if(!gl)return classic()
+   gl.getExtension('WEBGL_lose_context')?.loseContext()
+   return original()
+  }
+  if(!root.isConnected){host.replaceChildren(root);entered?.()}
+  page='shop';draw();bar()
+ }
+ // ‹ автомат › вместо слова «Магазин» в заголовке окна.
+ function bar(){
+  const title=by('title')
+  if(!title||list.length<2)return
+  const arrow=(d,sign,label)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=sign;b.setAttribute('aria-label',label)
+   b.onclick=e=>{e.stopPropagation();if(!busy)step(index+d)}
+   return b
+  }
+  const name=document.createElement('b');name.textContent=types[current()][0]
+  const box=document.createElement('div');box.className='mach19'
+  box.append(arrow(-1,'‹','Предыдущий автомат'),name,arrow(1,'›','Следующий автомат'))
+  title.replaceChildren(box)
+ }
  function back(){
   if(busy)return true
   if(root?.querySelector('dialog[open]')){root.querySelector('dialog').close();return true}
   if(release?.back?.())return true
-  if(page==='street'){clearView();return false}
-  go(page==='detail'?from:page==='legacy'&&legacyData.media?'shop':'street');return true
+  if(page==='street'||page==='shop'){clearView();return false}
+  go(page==='detail'?from:'shop');return true
  }
  function click(e){
   const b=e.target.closest('[data-vend]')
@@ -337,18 +365,13 @@ window.Street19=(()=>{
   if(['buy','wear','use'].includes(action))return check(action==='buy')
   go(action)
  }
- async function open(host,a,time,shelf,legacy){
+ let host,entered
+ async function open(into,a,time,shelf,legacy,onEnter){
+  host=into;entered=onEnter
   fallback=false;clearView();list=[];const v=++version
   api=a;clock=time;original=legacy;busy=false;page='street'
   root=document.createElement('div');root.id='vtStreet';root.textContent='Загружаем улицу…'
   host.replaceChildren(root);root.onclick=click
-  let x=null
-  root.addEventListener('touchstart',e=>{x=e.touches[0].clientX},{passive:true})
-  root.addEventListener('touchend',e=>{
-   const dx=e.changedTouches[0].clientX-x
-   if(x!==null&&page==='street'&&!busy&&Math.abs(dx)>45)step(index+(dx<0?1:-1))
-   x=null
-  })
   try{
    // Цены «Автомата дня» нужны только для ценников на его корпусе: без них улица тоже открывается.
    const [s,today]=await Promise.all([a.street(),Promise.resolve(a.state?.()).catch(()=>null)])
@@ -356,10 +379,10 @@ window.Street19=(()=>{
    prices=(today?.vitrine||[]).slice(0,6).map(i=>({price:i.price}))
    state=s;apply();a.setStars(s.stars)
    list=Object.keys(types).filter(k=>s.mode==='blackout'?k==='zero':k!=='zero'||s.mode==='unlocked')
-   index=0;go(shelf?'shelf':'street')
+   index=0;shelf?go('shelf'):show()
   }catch(e){
    if(v===version)root.innerHTML='<article>Улица недоступна.'+button('reload','Повторить')+button('original','Автомат дня')+'</article>'
   }
  }
- return {open,back,restore,reset}
+ return {open,back,restore,reset,bar,at:()=>current()}
 })()

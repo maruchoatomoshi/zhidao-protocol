@@ -243,14 +243,9 @@ class ShopTests(unittest.TestCase):
         finally:
             conn.close()
 
-    def test_pass_card_is_bought_once_and_worn_in_its_own_slot(self):
-        state = self.state()
-        self.assertIsNone(state["equipped"]["card"])
-        self.assertEqual(self.equip("card", "card_orbit").status_code, 409)     # не куплена
-        self.assertEqual(self.buy("card_orbit").status_code, 200)
-        self.assertEqual(self.equip("card", "card_orbit").json()["equipped"]["card"], "card_orbit")
-        self.assertEqual(self.equip("frame", "card_orbit").status_code, 400)    # не в чужой слот
-        self.assertIsNone(self.equip("card", None).json()["equipped"]["card"])   # вернулся «Нефритовый»
+    def test_pass_cards_are_no_longer_sold(self):
+        self.assertFalse([i for i in shop.catalogue()["items"] if i["slot"] == "card"])
+        self.assertNotEqual(self.buy("card_orbit").status_code, 200)
 
     def test_living_wallpapers_are_sold_every_day_and_drawn_by_the_app(self):
         walls = [c for c in shop.catalogue()["standing"] if c.startswith("wp_live_")]

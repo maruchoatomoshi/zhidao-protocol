@@ -298,20 +298,6 @@ const shopLive=(()=>{
         const st=mk19(doc,'span','st19');st.append(b);row.append(st)
         d.append(row)
       }
-      // Фоны карточки пропуска: витрина меняется по дням, купленные остаются здесь же.
-      const cards=new Set([...state.vitrine.filter(v=>catalog[v.code]?.slot==='card').map(v=>v.code),...state.cosmetics.filter(c=>c.slot==='card').map(c=>c.code)])
-      for(const code of cards){
-        const it=catalog[code],v=state.vitrine.find(x=>x.code===code),have=state.cosmetics.some(c=>c.code===code),worn=state.equipped.card===code
-        if(!it)continue
-        const row=mk19(doc,'div','row19 solo19'),art=mk19(doc,'canvas','n19 cardArt19'),st=mk19(doc,'span','st19')
-        art.width=320;art.height=500;window.PassCards.art(art,code.slice(5))
-        const b=mk19(doc,'button',null,worn?'Надето ✓':have?'Надеть':v.remaining>0?'Купить · '+v.price+'★':'Завтра')
-        b.type='button';b.disabled=worn||!have&&v.remaining<=0;b.dataset.card=code
-        b.onclick=()=>{b.disabled=true;this.solo(code,have,v?.price)}
-        st.append(b)
-        row.append(art,mk19(doc,'span','nm19',it.name_ru),mk19(doc,'span','dt19','Фон твоего пропуска'),st)
-        d.append(row)
-      }
     },
     async solo(code,have,price){
       try{
@@ -550,16 +536,11 @@ function front(){
  q('#pass .holder span').textContent=i===32&&user.personal===32?'Альфабосс':user.title
  q('#pass .idNum').textContent=user.id
  q('#pass .serial span').textContent=user.season
- q('#pass .brand small').textContent=trial!=null&&(i!==info.cards?.active||info.cards?.shopCover)?'Примерка':level()?'LV '+String(level()).padStart(2,'0'):'ZH'
+ q('#pass .brand small').textContent=trial!=null&&i!==info.cards?.active?'Примерка':level()?'LV '+String(level()).padStart(2,'0'):'ZH'
  const el=q('#pass .passArt')
  el.className='passArt'
- if(trial==null&&info.cards?.shopCover){
-  el.replaceChildren()
-  const canvas=add(el,'canvas')
-  canvas.width=320;canvas.height=500
-  window.PassCards.art(canvas,info.cards.shopCover)
- }else el.innerHTML=i==null?'':illustration(i)
- if(i!=null&&!el.querySelector("canvas"))sparkle(el,i)
+ el.innerHTML=i==null?'':illustration(i)
+ if(i!=null)sparkle(el,i)
  quick()
  $('openDiary').disabled=!user.member||!info.cards
  $('looks').disabled=!info.cards
@@ -569,18 +550,10 @@ function showGallery(){
  if(!state||box.hidden)return
  const i=trial??state.active
  box.textContent=''
- if(state.shopId&&!state.shopCover){
-   const restore=add(box,'button','Вернуть оформление магазина','applyLook')
-   restore.disabled=busy||!state.editable
-   restore.onclick=()=>{
-     try{account19.restoreCover(state);loadPass()}
-     catch{$('passNote').textContent='Не удалось вернуть оформление'}
-   }
- }
  add(box,'strong',titles[i]+' · '+rare[rarity[i]])
  add(box,'p',sets[Math.min(10,Math.floor(i/3))]+' · '+reason(i))
- const use=add(box,'button',busy?'Сохраняем…':i===state.active&&!state.shopCover?'Выбрано':!state.unlocked.includes(i)?'Закрыто':!state.editable?'Сезон завершён':'Применить обложку','applyLook')
- use.disabled=busy||(i===state.active&&!state.shopCover)||!state.editable||!state.unlocked.includes(i)
+ const use=add(box,'button',busy?'Сохраняем…':i===state.active?'Выбрано':!state.unlocked.includes(i)?'Закрыто':!state.editable?'Сезон завершён':'Применить обложку','applyLook')
+ use.disabled=busy||i===state.active||!state.editable||!state.unlocked.includes(i)
  use.onclick=async()=>{
  const token=n;busy=true;showGallery()
  try{const result=await account19.wear(i,state)
@@ -601,7 +574,7 @@ function showGallery(){
  if(group===1&&!mine||group===2&&k<30)return
  const tile=add(grid,'button')
  tile.innerHTML=illustration(k)
- add(tile,'span',title);add(tile,'small',state.active===k&&!state.shopCover?'✓ Активна':mine?'Доступна':'Закрыта')
+ add(tile,'span',title);add(tile,'small',state.active===k?'✓ Активна':mine?'Доступна':'Закрыта')
  tile.setAttribute('aria-pressed',k===i)
  tile.onclick=()=>{if(busy)return;trial=k;if(flipped)flip();front();showGallery();$('content').scrollTop=0}
  })
@@ -3225,12 +3198,12 @@ function openStreet19(shelf=false){
  $('home').textContent='‹ Домой'
  window.Street19.open($('inner'),api,minute17,shelf,()=>{
    shopLive.sync().then(()=>{
-     if(game!=='street')return
+     if(game!=='street'&&game!=='mart'||window.Street19.at()!=='original')return
      if(shopLive.offline())return toast(OFF19)
      launchNow('mart')
-     $('home').textContent='‹ Улица'
+     window.Street19.bar()
    },()=>toast('Автомат недоступен. Проверь связь'))
- })
+ },()=>{game='street';$('home').textContent='‹ Домой'})
 }
 $('shelf19').onclick=()=>{$('shelf19').closest('dialog').close();openStreet19(true)}
 function launch(k){
@@ -3282,7 +3255,6 @@ function launchNow(k){
 }
 function home(){
  if(game==='street'&&window.Street19.back())return
- if(game==='mart'&&!fromFiles&&$('home').textContent==='‹ Улица')return openStreet19()
  leaveTogether19?.();leaveTogether19=null;$('ribbon').classList.remove('game19');const old=scene;syncCups();mix19?.scene();game='';$('inner').replaceChildren();$('app').hidden=true;update();if(awardReturn){awardReturn=false;arenaMode='prize';openPanel('rating')}else if(fromFiles){fromFiles=false;purchaseCode='';openPanel('files')}else if(fromRoom){fromRoom=false;openPanel('lounge')}else if(prevScreen){prevScreen=false;openPanel($('home').textContent==='‹ Вместе'?'together':'events')}if(scene&&scene!==old)toast(catalog[scene]?.name_ru||'Обои применены')}
 $('home').onclick=home
 document.addEventListener('click',e=>{

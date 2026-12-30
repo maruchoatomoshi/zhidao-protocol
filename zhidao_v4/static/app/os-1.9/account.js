@@ -910,7 +910,7 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=86e4982cf1'
+      script.src='signed.js?v=04ccf97c5b'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1081,24 +1081,18 @@ window.account19 = (() => {
       const unlocked=[]
       rules.forEach(([key,goal],i)=>{if(stats[key]>=goal)unlocked.push(i)})
       const fallback=who.personal??(who.architect?31:who.operator?30:0)
-      const shopId=shop?.equipped.card||null
       let saved
       try{saved=JSON.parse(localStorage.getItem(who.key))}catch{}
-      const valid=saved&&unlocked.includes(saved.index)&&saved.shopId===shopId
+      const valid=saved&&unlocked.includes(saved.index)
       const active=valid?saved.index:fallback
-      const shopCover=!valid&&shopId&&['card_wave','card_lantern','card_orbit'].includes(shopId)?shopId.slice(5):null
       return {daily,medals,balance,events,name:who.name,season:who.season,
         note:who.member&&(!daily||!medals||!balance)?'Часть данных сезона недоступна. Открой пропуск позже.':'',
-        cards:{active,count,unlocked,key:who.key,shopId,shopCover,editable:season.status==='active'}}
-    },
-    restoreCover(state){
-      if(!state.editable||this.identity().key!==state.key)throw Error('Недоступно')
-      localStorage.removeItem(state.key)
+        cards:{active,count,unlocked,key:who.key,editable:season.status==='active'}}
     },
     wear(index,state){
       if(!state.editable||this.identity().key!==state.key||!state.unlocked.includes(index))throw Error('Недоступно')
-      localStorage.setItem(state.key,JSON.stringify({index,shopId:state.shopId}))
-      return {...state,active:index,shopCover:null}
+      localStorage.setItem(state.key,JSON.stringify({index}))
+      return {...state,active:index}
     },
     book(model){
       const dialog=document.createElement('dialog'),frame=document.createElement('iframe')

@@ -356,3 +356,8 @@ body.vtMachine[data-light=blackout]{background-image:linear-gradient(#08031599,#
 .vtMachine .rv19.calm *,.vtMachine .rv19.calm *::before{animation:none!important}
 .vtMachine .rv19.calm .card19::before{display:none}
 .vtMachine #stage canvas.vtWide{width:100%;height:100%;max-width:none;filter:none;-webkit-mask-image:linear-gradient(#0000,#000 9%,#000 92%,#0000);mask-image:linear-gradient(#0000,#000 9%,#000 92%,#0000)}
+
+/* Заголовок магазина: стрелки листают автоматы. */
+.mach19{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.mach19 b{min-width:8.5em;text-align:center;font-size:14px}
+.mach19 button{width:40px;height:36px;border-radius:12px;border:1px solid #8cdfff88;background:#0a2a63cc;color:#fff;font:700 24px/1 Arial;padding:0 0 3px}
