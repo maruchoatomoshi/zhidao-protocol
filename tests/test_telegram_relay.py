@@ -117,6 +117,31 @@ class RelayTests(unittest.TestCase):
         with self.relay.db() as db:
             self.assertEqual(tuple(db.execute("SELECT state,text FROM jobs").fetchone()),("unknown",""))
 
+    def test_invalid_config_and_expired_pending(self):
+        app=FastAPI()
+        app.state.db_path=self.core
+        with patch.dict(os.environ,dict(self.env,RELAY_SECRET="bad")):
+            register_relay(app)
+        self.assertEqual(TestClient(app).post(PREFIX+"/claim").status_code,404)
+        self.bind(21,"101")
+        with self.relay.db() as db:
+            db.execute("UPDATE recipients SET expires=0 WHERE account=21")
+        code=self.relay.issue(21)
+        self.assertEqual(self.post("pair",{"code":code,"chat_id":"102"}).json(),{"accepted":True})
+        with self.assertRaises(ValueError): self.relay.approve(21,"101")
+        self.relay.approve(21,"102")
+
+    def test_reviewed_notice_marker(self):
+        self.bind(21,"101"); self.relay.approve(21,"101"); time.sleep(.01)
+        self.notice(1,title="#орг План",body="Увидимся после обеда.")
+        self.notice(2,title="#орг План",body="https://example.com")
+        self.notice(3,title="План",body="Увидимся после обеда.")
+        self.assertIsNone(self.claim())
+        self.relay.approve_notice(1)
+        for nid in (2,3):
+            with self.assertRaises(ValueError): self.relay.approve_notice(nid)
+        self.assertEqual(self.claim()["text"],"План\n\nУвидимся после обеда.")
+
     def test_max_filter(self):
         t=int(time.time()*1000)
         u={"update_type":"message_created","timestamp":t,"message":{
