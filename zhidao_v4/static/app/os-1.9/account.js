@@ -345,9 +345,16 @@ window.account19 = (() => {
   const departure=document.createElement('dialog')
   departure.id='departure19'
   departure.setAttribute('aria-label','До поездки')
-  departure.innerHTML='<button type="button" class="x19" aria-label="Закрыть">×</button><div class="departure19" data-countdown><section data-counting><small>出发　·　ДО ПОЕЗДКИ НА ХАЙНАНЬ</small><div class="cells19">'+
-    [['days','дней'],['hours','часов'],['minutes','минут'],['seconds','секунд']].map(([k,w])=>'<span><b data-left="'+k+'">00</b><small'+(k==='days'?' data-left="dayWord"':'')+'>'+w+'</small></span>').join('')+
-    '</div></section><section data-arrived hidden><strong>Летим на Хайнань!</strong></section><p><b></b><span></span></p><button type="button" class="more19" data-trip-notices hidden></button><button type="button" class="more19" data-welcome="quiz">Квиз о Хайнане</button><button type="button" class="more19" data-welcome="novel">Знакомство с вожатыми</button><button type="button" class="ok19">Понятно</button></div>'
+  // Отсчёт: стеклянный иллюминатор с морем, дни внутри, кольцо секунд и часы под ним.
+  const wave='<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22Q50 4 100 22T200 22T300 22T400 22V60H0Z"/></svg>'
+  const countdown=title=>'<section data-counting><small>'+title+'</small><div class="orb19"><div class="glass19" aria-hidden="true"><i class="sun19"></i>'+
+    '<svg class="isle19" viewBox="0 0 200 60"><path d="M0 60C30 34 52 30 78 44C96 26 122 22 146 40C164 34 184 42 200 60Z"/><path d="M122 33q2-14 9-21q-9 0-13 5q3-8 13-6q-1-7-9-9q9-2 12 7q4-7 13-5q-7 2-9 7q9-2 13 6q-8-4-14-1q-4 7-4 19Z"/></svg>'+
+    '<div class="wave19">'+wave+'</div><div class="wave19 near">'+wave+'</div></div>'+
+    '<svg class="ring19" viewBox="0 0 200 200" aria-hidden="true"><circle class="ticks" cx="100" cy="100" r="95" pathLength="60"/><circle class="track" cx="100" cy="100" r="88"/><circle class="arc" data-arc cx="100" cy="100" r="88" pathLength="100"/><g data-bubble><circle class="bubble" cx="100" cy="12" r="6.5"/><circle class="shine" cx="98" cy="10" r="2"/></g></svg>'+
+    '<div class="days19"><b data-left="days">0</b><small data-left="dayWord">дней</small></div></div>'+
+    '<div class="clock19">'+[['hours','часов'],['minutes','минут'],['seconds','секунд']].map(([k,w])=>'<span><b data-left="'+k+'">00</b><small>'+w+'</small></span>').join('<i aria-hidden="true">:</i>')+'</div></section>'
+  departure.innerHTML='<button type="button" class="x19" aria-label="Закрыть">×</button><div class="departure19" data-countdown>'+countdown('出发　·　ДО ПОЕЗДКИ НА ХАЙНАНЬ')+
+    '<section data-arrived hidden><strong>Летим на Хайнань!</strong></section><p><b></b><span></span></p><button type="button" class="more19" data-trip-notices hidden></button><button type="button" class="more19" data-welcome="quiz">Квиз о Хайнане</button><button type="button" class="more19" data-welcome="novel">Знакомство с вожатыми</button><button type="button" class="ok19">Понятно</button></div>'
   document.body.append(departure)
   departure.addEventListener('click',e=>{
     e.stopPropagation()
@@ -470,6 +477,8 @@ window.account19 = (() => {
     const text={days,dayWord:plural(days,'день','дня','дней'),hours:two(Math.floor(left/3600)%24),
       minutes:two(Math.floor(left/60)%60),seconds:two(left%60)}
     for(const node of document.querySelectorAll('[data-left]'))node.textContent=text[node.dataset.left]
+    for(const node of document.querySelectorAll('[data-arc]'))node.setAttribute('stroke-dashoffset',100-(left%60)/.6)
+    for(const node of document.querySelectorAll('[data-bubble]'))node.setAttribute('transform','rotate('+(left%60)*6+' 100 100)')
     for(const box of document.querySelectorAll('[data-countdown]')){
       box.querySelector('[data-counting]').hidden=!left
       box.querySelector('[data-arrived]').hidden=Boolean(left)
@@ -889,7 +898,7 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=a6e2cdc48c'
+      script.src='signed.js?v=71f6cae856'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1096,6 +1105,7 @@ window.account19 = (() => {
     today:{itinerary:()=>api('itinerary/'+shopApi.sid()),snapshot:()=>api('today'),seasons:()=>api('seasons')},
     get season(){return current},
     // Пока сезон не запущен, «Сегодня» и входящие не показывают демо.
+    countdown,
     get departure(){return trip?.status==='draft'?trip:null},
     get over(){return over()},
     paintDeparture,

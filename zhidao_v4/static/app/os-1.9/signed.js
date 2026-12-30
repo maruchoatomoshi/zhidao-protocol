@@ -1033,8 +1033,8 @@ function navTabs(inbox){
  return `<div class="tabs14"><button data-plan="today" aria-pressed="${!inbox}"><img src="${icons.day[1]}" alt="">Мой день</button><button data-plan="mail" aria-pressed="${inbox}">${envelope} Входящие ${read?'':'<i>'+Object.keys(notes()).filter(k=>!seen.has(k)).length+'</i>'}</button></div>`
 }
 function departureView(){
- const from=window.account19.departure.from, cell=(key,word)=>`<span><b data-left="${key}">00</b><small ${key==='days'?'data-left="dayWord"':''}>${word}</small></span>`
- return `<div class="departure19" data-countdown><section data-counting><small>出发　·　ДО ПОЕЗДКИ НА ХАЙНАНЬ</small><div class="cells19">${cell('days','дней')}${cell('hours','часов')}${cell('minutes','минут')}${cell('seconds','секунд')}</div></section>
+ const from=window.account19.departure.from
+ return `<div class="departure19" data-countdown>${window.account19.countdown('出发　·　ДО ПОЕЗДКИ НА ХАЙНАНЬ')}
  <section data-arrived hidden><strong>Летим на Хайнань!</strong></section>
  <p><b>${+from.slice(8,10)} ${monthRU[+from.slice(5,7)-1]}</b><br>Когда поездка начнётся, здесь появится расписание на каждый день.</p></div>`
 }
