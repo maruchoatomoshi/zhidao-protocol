@@ -339,8 +339,9 @@ window.account19 = (() => {
   // раздел (как «запретный вход» первого сезона). Считаем до полуночи первого
   // дня поездки по часам самого телефона — дети ещё дома.
   let trip=null, greeted=false
-  // Участнику до запуска открыто только это; новые разделы закрыты по умолчанию.
-  const OPEN19=['menu','profile','stereo','prefs','windows','info','sound','motion','boot','fold']
+  // Участнику до начала сезона открыто только это; новые разделы закрыты по умолчанию.
+  // Плеер и всё оформление закрыты вместе с играми.
+  const OPEN19=['menu','profile','prefs','windows','info','sound','motion','boot','fold']
   const departure=document.createElement('dialog')
   departure.id='departure19'
   departure.setAttribute('aria-label','До поездки')
@@ -437,7 +438,7 @@ window.account19 = (() => {
       if(busyScreen())return
       if(now.gift&&!now.gift.claimed&&once('zhidao.gift19.'+uid,now.gift.id))window.Gift19.ask(giftContext(sid),now.gift)
       else if(now.curfew&&once('zhidao.curfew19.'+uid,now.curfew))window.Gift19.curfew()
-      else if(now.capsules_full&&document.getElementById('sheet')?.hidden&&once('zhidao.full19.'+uid,now.capsules_full))window.Gift19.full()
+      else if(now.capsules_full&&!held()&&document.getElementById('sheet')?.hidden&&once('zhidao.full19.'+uid,now.capsules_full))window.Gift19.full()
       else if(now.recap&&once('zhidao.recap19.'+uid,sid))openRecap()
     }catch{}finally{beating=false}
   }
@@ -452,12 +453,14 @@ window.account19 = (() => {
       load:()=>api(path),
       send:async answers=>{const done=await api(path,{answers},csrfHeaders());refresh();return done}},back)
   }
-  const closed=()=>trip?.status==='draft'&&!(trip.manage&&!asParticipant())
   // Сезон завершён: магазин и игры закрыты, остаются рейтинг, пропуск и итоги.
   const over=()=>!trip&&['closed','archived'].includes(current?.status)
   function sayOver(name){
     window.Gift19.over(name,current.is_member?openRecap:null)
   }
+  // Сезон запущен раньше своего первого дня: замки те же, что до запуска, и открываются сами.
+  const held=()=>Boolean(trip?.hold)&&!(trip.manage&&!asParticipant())
+  const closed=()=>held()||(trip?.status==='draft'&&!(trip.manage&&!asParticipant()))
   const markClosed=()=>document.body.classList.toggle('locked19',closed())
   const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>1&&n%10<5&&(n%100<10||n%100>20)?few:many
   function paintDeparture(){
@@ -510,8 +513,10 @@ window.account19 = (() => {
     if(!trip)return
     const [,month,day]=trip.from.split('-')
     departure.querySelector('p b').textContent=+day+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][+month-1]
-    departure.querySelector('p span').textContent=section?'Раздел «'+section+'» откроется, когда '+(trip.at>Date.now()?'начнётся поездка.':'Марк Альбертович запустит поездку.'):
-      closed()?'Объявления, пропуск, музыка и обои уже открыты. Остальное — когда начнётся поездка.':
+    departure.querySelector('[data-counting] small').textContent=trip.hold?'开始　·　ДО СТАРТА СЕЗОНА':'出发　·　ДО ПОЕЗДКИ НА ХАЙНАНЬ'
+    departure.querySelector('p span').textContent=section?'Раздел «'+section+'» откроется'+(trip.hold?' в этот день.':', когда '+(trip.at>Date.now()?'начнётся поездка.':'Марк Альбертович запустит поездку.')):
+      held()?'Пропуск, комната и объявления уже открыты. Остальное — с этого дня.':
+      closed()?'Объявления и пропуск уже открыты. Остальное — когда начнётся поездка.':
       trip.status==='draft'?'Так отсчёт видят дети. Вам все разделы открыты.':''
     paintDeparture()
     if(!departure.open)departure.showModal()
@@ -548,10 +553,13 @@ window.account19 = (() => {
     try{
       const mine=new Map(seasons.map(s=>[s.id,s]))
       // черновик — ждём запуска хоть весь сезон; запущенный раньше срока — только до первого дня
+      // запущенный заранее сезон ждём не до первого дня поездки, а до дня начала сезона
+      const until=(await api('availability').catch(()=>null))?.until
       found=(await api('seasons')).items
         .filter(s=>mine.has(s.id)&&s.starts_on&&s.ends_on&&['draft','active'].includes(s.status))
         .map(s=>({id:s.id,status:s.status,member:Boolean(mine.get(s.id).is_member),manage:Boolean(mine.get(s.id).can_manage),from:s.starts_on,
           at:new Date(s.starts_on+'T00:00:00').getTime(),until:new Date(s.ends_on+'T23:59:59').getTime()}))
+        .map(t=>t.status==='active'&&until?{...t,hold:true,from:until,at:new Date(until+'T00:00:00').getTime()}:t)
         .filter(t=>Date.now()<(t.status==='draft'?t.until:t.at))
         .sort((a,b)=>(b.member-a.member)||a.at-b.at)[0]||null
     }catch{}
@@ -881,7 +889,7 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=4a5e99b9c3'
+      script.src='signed.js?v=a6e2cdc48c'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1096,7 +1104,7 @@ window.account19 = (() => {
     locked(key,name){
       if(OPEN19.includes(key)||/^base[0-3]$/.test(key))return false
       if(over()&&key!=='rating'){sayOver(name);return true}
-      if(!closed())return false
+      if(!closed()||(held()&&key==='inbox'))return false
       showDeparture(name)
       refresh()
       return true
@@ -1106,7 +1114,7 @@ window.account19 = (() => {
     // Частые кнопки профиля: пропуск показывает их сразу, не заставляя искать в «Аккаунте».
     actions(){
       return [['staff','Панель вожатого',launcher],['console','Панель Марка Альбертовича',el('admin19')],
-        ['daily','Китайский на сегодня',dailyLink],['avatar','Моя аватарка',avatarLink],['medals','Медали',medalLink]].filter(x=>!x[2].hidden).map(x=>[x[0],x[1]])
+        ['daily','Китайский на сегодня',dailyLink],['avatar','Моя аватарка',avatarLink],['medals','Медали',medalLink]].filter(x=>!x[2].hidden&&!(closed()&&['avatar','medals'].includes(x[0]))).map(x=>[x[0],x[1]])
     },
     run(code){
       ({staff:launcher,console:el('admin19'),daily:dailyLink,medals:medalLink,avatar:avatarLink})[code]?.click()

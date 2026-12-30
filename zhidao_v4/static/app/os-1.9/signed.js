@@ -1917,7 +1917,7 @@ window.addEventListener('social19:cure',()=>{if(!game&&!page)openTogether('antiv
 let leaveTogether19
 function openTogether(k){
  const x=TOGETHER19.find(y=>y[0]===k);if(!x)return
- if(window.account19?.locked?.('together',x[1]))return
+ if(window.account19?.locked?.(x[0],x[1]))return
  if(k!=='campus-map'){
   const fromTogether=page==='together'                    // «Штаб» открывают и прямо с рабочего стола
   $('home').textContent=fromTogether?'‹ Вместе':'‹ Домой'
@@ -2716,7 +2716,7 @@ function climateClick17(e){
  let k=e.target.closest('[data-climate]')?.dataset.climate
  if(!k)return !!draft17
  tone()
- if(k==='open')open17()
+ if(k==='open'){if(!window.account19?.locked?.('climate','Обои'))open17()}
  else if(k==='zoom')zoom17()
  else if(k==='film')run17()
  else if(k==='apply'||k==='cancel')exit17(k==='apply')

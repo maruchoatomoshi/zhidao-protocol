@@ -75,11 +75,17 @@ def check_date(season, value: str) -> str:
     if day > season_today(season):
         # Бумажный дневник за завтра ещё не написан.
         raise CaseError("Нельзя оценить дневник за день, который ещё не наступил.")
-    if season["starts_on"] and value < season["starts_on"]:
+    if first_day(season) and value < first_day(season):
         raise CaseError("Эта дата раньше начала сезона.")
     if season["ends_on"] and value > season["ends_on"]:
         raise CaseError("Эта дата позже конца сезона.")
     return value
+
+
+def first_day(season):
+    """С какого дня идёт сезон для ребят: выбранный при запуске день или первый день поездки."""
+    meta = json.loads(season["metadata_json"] or "{}") if "metadata_json" in season.keys() else {}
+    return meta.get("opens_on") or season["starts_on"]
 
 
 def full_wallet(conn, account_id: int, season_id: int) -> dict:
@@ -103,8 +109,8 @@ def day(conn, actor: int, season_id: int, entry_date: str | None) -> dict:
     season = authorize(conn, actor, season_id, manage=True)
     today = season_today(season).isoformat()
     latest = min(today, season["ends_on"] or today)
-    if entry_date is None and season["starts_on"] and latest < season["starts_on"]:
-        raise CaseError("Проверка откроется с начала поездки — " + season["starts_on"])
+    if entry_date is None and first_day(season) and latest < first_day(season):
+        raise CaseError("Проверка откроется с начала сезона — " + first_day(season))
     entry_date = check_date(season, entry_date if entry_date is not None else latest)
     rows = conn.execute(
         """SELECT a.id AS account_id, a.display_name, g.name AS group_name,
@@ -129,7 +135,7 @@ def day(conn, actor: int, season_id: int, entry_date: str | None) -> dict:
         "season_status": season["status"],
         "entry_date": entry_date,
         "today": today,
-        "earliest": season["starts_on"],
+        "earliest": first_day(season),
         "latest": latest,
         "timezone": season["timezone"] or "Asia/Shanghai",
         "scan_cap": SCAN_CAP,

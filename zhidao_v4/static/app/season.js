@@ -203,12 +203,21 @@
     const box=$("actions");
     box.replaceChildren();
     const left=action==="start"&&season.starts_on?(Date.parse(season.starts_on)-Date.parse(cal.today))/86400000:0;
-    add(box,"p",actionText[action]+" сезон «"+season.name+"»? "+actionAsk[action]+(left>0?" До начала поездки ещё "+left+" дн.":""));
+    add(box,"p",actionText[action]+" сезон «"+season.name+"»? "+actionAsk[action]+(left>0?" До начала поездки ещё "+left+" дн. До начала сезона игры, магазин, капсулы, плеер, оформление, дневник, расписание и переклички закрыты и откроются сами.":""));
+    // Сезон для ребят можно начать позже поездки: по умолчанию — на третий день, когда все заехали.
+    let opens=null;
+    if((action==="start"||action==="resume")&&season.starts_on&&season.ends_on){
+      const label=add(box,"label","Сезон для ребят начинается ");
+      opens=add(label,"input");
+      opens.type="date";opens.min=season.starts_on;opens.max=season.ends_on;
+      const third=new Date(Date.parse(season.starts_on)+2*86400000).toISOString().slice(0,10);
+      opens.value=action==="start"?(third<season.ends_on?third:season.ends_on):cal.opens_on||season.starts_on;
+    }
     const yes=add(box,"button","Да, "+actionText[action].toLowerCase(),"primary"),no=add(box,"button","Отмена");
     yes.type=no.type="button";
     no.onclick=drawSeason;
     yes.scrollIntoView({block:"center"});
-    yes.onclick=()=>run(()=>api("/api/v4/admin/calendar/"+season.id,{method:"POST",body:{action,revision:cal.revision}}),actionDone[action]);
+    yes.onclick=()=>run(()=>api("/api/v4/admin/calendar/"+season.id,{method:"POST",body:{action,revision:cal.revision,...(opens&&opens.value?{opens_on:opens.value}:{})}}),actionDone[action]);
   }
   function removeEvent(e,button){
     if(button.dataset.sure===undefined){button.dataset.sure="";button.textContent="Точно удалить?";return;}

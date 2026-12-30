@@ -120,7 +120,7 @@ def register_rollcall(app, database, current, csrf):
                 """SELECT DISTINCT entity_id FROM v4_audit_log WHERE season_id=? AND entity_type='rollcall'
                    AND action='rollcall.start' ORDER BY entity_id DESC""", (season_id,))]
             active = season["status"] == "active"
-            in_range = (not season["starts_on"] or today >= season["starts_on"]) and (
+            in_range = (not diary.first_day(season) or today >= diary.first_day(season)) and (
                 not season["ends_on"] or today <= season["ends_on"])
             day = day or (today if active and in_range or not dates else dates[0])
             if day != today and day not in dates:

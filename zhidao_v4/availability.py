@@ -119,9 +119,39 @@ def protected(route):
     return ()
 
 
+# Сезон, запущенный раньше своего первого дня: сезонное закрыто до этой даты и открывается само.
+# Закрыты игры, покупки, капсулы, надевание украшений, обмен и «Сигнал 00».
+HELD_SEASON = ("shop/buy", "shop/equip", "shop/street", "cases/open", "trade", "workshop", "virus", "meet", "puzzles")
+
+
+def held_route(route, method):
+    prefix = "/api/v4/seasons/{season_id}/"
+    if route.startswith(prefix):
+        part = route[len(prefix):]
+        if part == "shop/street" and method == "GET":
+            return False
+        return any(part == name or part.startswith(name + "/") for name in HELD_SEASON)
+    path = route[8:] if route.startswith("/api/v4/") else ""
+    return "games" in protected(route) or path == "zero" or path.startswith("zero/")
+
+
+def opens_on(row, meta):
+    """Дата, до которой развлечения закрыты, или None."""
+    day = meta.get("opens_on")
+    if row["status"] != "active" or not day:
+        return None
+    return day if datetime.now(ZoneInfo(row["timezone"])).date().isoformat() < day else None
+
+
+def held_message(day):
+    return f"Откроется {day[8:10]}.{day[5:7]}"
+
+
 def enforce(request, user):
-    keys = protected(getattr(request.scope.get("route"), "path", ""))
-    if not keys:
+    route = getattr(request.scope.get("route"), "path", "")
+    keys = protected(route)
+    held = held_route(route, request.method)
+    if not keys and not held:
         return
     with closing(connect_database(request.app.state.db_path)) as db:
         raw = request.path_params.get("season_id")
@@ -139,8 +169,12 @@ def enforce(request, user):
             games_admin.require_entry(games_admin.config(db, sid), game)
         if sid is None or staff(user, sid):
             return
-        row = db.execute("""SELECT timezone, json_extract(metadata_json,'$.availability') AS rules
+        row = db.execute("""SELECT status, timezone, json_extract(metadata_json,'$.availability') AS rules,
+                            json_extract(metadata_json,'$.opens_on') AS opens_on
                             FROM v4_seasons WHERE id=?""", (sid,)).fetchone()
+        day = held and row and opens_on(row, {"opens_on": row["opens_on"]})
+        if day:
+            raise HTTPException(403, held_message(day))
         if row and row["rules"]:
             blocked = summary(row, Settings.model_validate_json(row["rules"]))["denied"]
             for key in keys:
@@ -178,10 +212,16 @@ def register_availability(app, reader, writer, current):
     def availability(user=Depends(current)):
         with closing(connect_database(app.state.db_path)) as db:
             sid = campus.active_season_id(db, user.account_id)
-            if sid is None or staff(user, sid):
+            if sid is None:
                 return {"denied": {}}
             row, meta = load(db, sid)
-            return summary(row, Settings.model_validate(meta.get("availability", {})))
+            day = opens_on(row, meta)
+            if staff(user, sid):
+                return {"denied": {}, "until": day}
+            data = summary(row, Settings.model_validate(meta.get("availability", {})))
+            if day:
+                data["denied"].update({key: held_message(day) for key in ("shop", "cases", "games")})
+            return dict(data, until=day)
 
     @app.get("/api/v4/seasons/{season_id}/balance")
     def balance(season_id: int, user=Depends(current)):

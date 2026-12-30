@@ -30,6 +30,7 @@ class Change(BaseModel):
     action: Literal["start", "pause", "resume", "close", "archive", "save", "remove"]
     event_id: str | None = Field(default=None, pattern="^[0-9a-f]{32}$")
     event: Activity | None = None
+    opens_on: date | None = None    # с какого дня начинается сезон для ребят
 
 
 def check(ok, text, status=409):
@@ -105,6 +106,14 @@ def change(db, sid, cmd, actor):
             market.close_season(db, season, moment)
             finale.close_season(db, actor, season, moment)
         meta["trip_paused"] = action == "pause"
+        if action in ("start", "resume"):
+            # Сезон для ребят начинается в выбранный день: до него всё сезонное закрыто (availability.py).
+            # Без выбора — в прежний день после паузы, иначе в первый день поездки.
+            day = cmd.opens_on.isoformat() if cmd.opens_on else meta.get("opens_on") or row["starts_on"]
+            check(not cmd.opens_on or row["starts_on"] <= day <= row["ends_on"], "Дата начала сезона вне поездки", 400)
+            meta.pop("opens_on", None)
+            if local(row)["today"] < day or day > row["starts_on"]:
+                meta["opens_on"] = day
     db.execute("""UPDATE v4_seasons SET status=?, metadata_json=?, revision=revision+1, updated_at=?,
         activated_at=CASE WHEN ?='start' THEN ? ELSE activated_at END,
         closed_at=CASE WHEN ?='close' THEN ? ELSE closed_at END,
@@ -124,7 +133,7 @@ def register_calendar(app, reader, writer, principal):
             groups = [dict(g) for g in db.execute(
                 "SELECT id,name FROM v4_groups WHERE season_id=? AND status='active' ORDER BY name", (sid,))]
             return dict(local(row), revision=row["revision"], phase=phase(row, meta),
-                        groups=groups, events=meta.get("trip_events", []))
+                        groups=groups, events=meta.get("trip_events", []), opens_on=meta.get("opens_on"))
 
     @app.post("/api/v4/admin/calendar/{sid}")
     def save(sid: int, cmd: Change, user=Depends(writer)):
@@ -144,5 +153,7 @@ def register_calendar(app, reader, writer, principal):
                 JOIN v4_groups g ON g.id=m.group_id WHERE m.season_membership_id=?
                 AND m.left_at IS NULL AND g.status='active'""",(member["id"],))}
             events = [e for e in meta.get("trip_events", []) if e["group"] is None or e["group"] in groups]
+            # расписание ребят начинается с того же дня, что и сезон (availability.py)
+            events = [e for e in events if e["day"] >= meta.get("opens_on", "")]
             return dict(local(row), phase=phase(row, meta), name=row["name"],
                         events=events if row["status"] == "active" else [])
