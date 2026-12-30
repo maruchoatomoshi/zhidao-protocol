@@ -19,6 +19,7 @@ from .admin import architect_overview
 from .calendar_api import register_calendar
 from .availability import enforce, register_availability
 from .notices import register_notices
+from .telegram_relay import register_relay
 from .awards import register_awards
 from .cups_api import register_cups
 from .music import register_music
@@ -857,6 +858,7 @@ def create_app(
     register_roster(app, _architect_reader, _architect_writer)
     register_availability(app, _architect_reader, _architect_writer, _current_principal)
     register_notices(app, _architect_reader, _architect_writer, _current_principal, _csrf_principal)
+    register_relay(app)
     register_awards(app, _architect_reader, _architect_writer)
     register_cups(app, _current_principal, _csrf_principal)
     register_music(app, _architect_reader, _architect_writer, _current_principal)
