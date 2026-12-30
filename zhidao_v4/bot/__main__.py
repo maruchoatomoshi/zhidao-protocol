@@ -43,6 +43,7 @@ import sys
 import time
 
 from .backend import BackendError, V4Backend
+from .telegram_handoff import launch as launch_telegram_handoff
 from .commands import MENU_COMMANDS, UPDATE_TYPES, Bot, parse_update
 from .max_api import DEFAULT_BASE_URL, MaxApiError, MaxBotApi
 
@@ -156,6 +157,7 @@ def run_check(api: MaxBotApi, backend: V4Backend) -> int:
 
 def run_loop(api: MaxBotApi, backend: V4Backend, bot: Bot, *, dump: bool = False) -> int:
     backend.login()
+    handoff = launch_telegram_handoff() if not dump else None
     marker: int | None = None
     # Пауза после сбоя растёт, чтобы при недоступном MAX не долбить его
     # раз в секунду и не заполнять журнал одинаковыми строками.
@@ -175,6 +177,8 @@ def run_loop(api: MaxBotApi, backend: V4Backend, bot: Bot, *, dump: bool = False
             if dump:
                 print(json.dumps(update, ensure_ascii=False, indent=2))
                 continue
+            if handoff:
+                handoff.offer(update)
             incoming = parse_update(update)
             if incoming is None:
                 continue
