@@ -59,3 +59,6 @@
 .camp-fold .camp-card{padding:0;margin:0;border:0;background:none !important;box-shadow:none}
 .camp-fold .camp-card>.eyebrow:first-child,.camp-fold .camp-card>h3:nth-child(2){display:none}
 .camp-fold:has(>.camp-card[hidden]){display:none}
+#firstLoginPanel input { display:block;box-sizing:border-box;width:100%;margin-top:6px;min-height:46px;padding:10px 12px;border-radius:14px;font-size:16px; }
+#firstLoginPanel > button { display:block;width:100%;min-height:46px;margin-top:12px; }
+#firstLoginPanel > button[hidden] { display:none; }

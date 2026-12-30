@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="./games.css?v=1">
   <link rel="stylesheet" href="./odds.css?v=1">
   <link rel="stylesheet" href="./treasury.css?v=20261213g">
-  <link rel="stylesheet" href="./console.css?v=2bd988c2">
+  <link rel="stylesheet" href="./console.css?v=7b64eae31e">
   <link rel="stylesheet" href="./architect-os.css?v=8458f6a4">
 </head>
 <body>
@@ -217,6 +217,14 @@
         </div>
         <h2 class="group-title">Каждый день</h2>
         <button type="button" class="glass-panel row-button" id="openCalls">Переклички</button>
+        <details class="glass-panel sec" id="firstLoginPanel">
+          <summary>Первый вход детей</summary>
+          <p>Ребёнок нажимает «Я здесь впервые», пишет имя, фамилию и кодовое слово и один раз получает логин и пароль. Список детей заранее вносится в «Аккаунты» → «Импорт списка».</p>
+          <p id="firstState" role="status"></p>
+          <label>Кодовое слово<input id="firstWord" maxlength="40" autocomplete="off" placeholder="придумается само"></label>
+          <button type="button" class="primary-button" id="firstOpen" hidden>Открыть выдачу</button>
+          <button type="button" class="ghost-button" id="firstClose" hidden>Закрыть выдачу</button>
+        </details>
         <details class="glass-panel sec" id="calendarPanel">
           <summary>Календарь поездки</summary>
         <article class="tripAgenda">
@@ -672,7 +680,8 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script src="./architect.js?v=d1bdfd41" defer></script>
   <script src="./enrollment.js?v=180d0aeb9" defer></script>
-  <script src="./calendar.js?v=86f8db0a5" defer></script>
+  <script src="./first-login.js?v=1" defer></script>
+  <script src="./calendar.js?v=e1092892e" defer></script>
   <script src="./availability.js?v=c92701b0b" defer></script>
   <script src="/app/cosmetics.js?v=e5de4e1575" defer></script>
   <script src="./promotions.js?v=1" defer></script>

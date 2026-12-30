@@ -46,6 +46,7 @@ const tripCalendar = (() => {
     }
   }
   async function update(){
+    window.firstLoginPanel?.update();
     clear();
     const id=seq,s=state.selectedSeason;
     el("tripSelect").replaceChildren(...state.seasons.map(t=>new Option(t.name+" · "+labels[t.status],t.id,false,t.id===s?.id)));
