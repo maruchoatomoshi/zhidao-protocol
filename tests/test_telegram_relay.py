@@ -185,4 +185,28 @@ class RelayTests(unittest.TestCase):
         u["message"]["body"]["attachments"]=[{"type":"image"}]
         self.assertIsNone(max_notice(u,-123,(11,12,13,14),t))
 
+    def test_max_untagged_safe_templates(self):
+        t=int(time.time()*1000)
+        body={"mid":"id","text":""}
+        u={"update_type":"message_created","timestamp":t,"message":{
+            "sender":{"user_id":11,"is_bot":False},"recipient":{"chat_id":-123,"chat_type":"chat"},
+            "timestamp":t,"body":body}}
+        for raw,expected in (
+            ("Сбор в холле в 08:00","Сбор в холле в 08:00"),
+            ("Ребята, сбор в 8:05!","Сбор в 08:05!"),
+            ("завтрак в 07:30","Завтрак в 07:30"),
+            ("#орг Выезд в 09:30.","Выезд в 09:30."),
+        ):
+            body["text"]=raw
+            self.assertEqual(max_notice(u,-123,(11,12,13,14),t)["text"],expected)
+        for raw in ("Обед в 12:00 для Пети","Завтра обед в 12:00","А обед в 12:00?",
+                    "Сбор в 31:20","Обед в 12:00\nЗвоните маме","Ребята, привет"):
+            body["text"]=raw
+            self.assertIsNone(max_notice(u,-123,(11,12,13,14),t))
+        body["text"]="Ужин в 18:00"
+        self.assertIsNone(max_notice(u,-123,(12,13,14,15),t))
+        self.assertIsNone(max_notice(u,-124,(11,12,13,14),t))
+        body["attachments"]=[{"type":"image"}]
+        self.assertIsNone(max_notice(u,-123,(11,12,13,14),t))
+
 if __name__ == "__main__": unittest.main()
