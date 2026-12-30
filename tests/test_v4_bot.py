@@ -197,7 +197,7 @@ class BotCommandTests(unittest.TestCase):
     def test_invite_is_posted_into_the_chat_by_staff_only(self):
         sent = self.send("/приглашение кокос", chat_type="chat")
         self.assertIsNone(sent["user_id"])
-        self.assertIn("Кодовое слово: кокос", sent["text"])
+        self.assertIn("кодовое слово: кокос", sent["text"])
         self.assertIn("скриншот", sent["text"])
         self.assertEqual(sent["buttons"][0][0]["type"], "open_app")
         self.assertIn("после команды", self.send("/приглашение", chat_type="chat")["text"])
