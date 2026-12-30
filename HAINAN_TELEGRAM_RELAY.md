@@ -38,15 +38,17 @@ The participant can send /stop privately; this invalidates their binding, cancel
 
 ## What can be relayed
 
-MAX message must be exact, no formatting, attachment, forward, edit, link or other text, from one of the four allowlisted non-bot senders in the designated group. The message must be recent (up to five minutes). Examples:
-- #орг Сбор в холле в 08:00
-- #орг Выезд в 09:30
-- #орг Завтрак в 07:30
+MAX message must be exact, no formatting, attachment, forward, edit, link or other text, from one of the four allowlisted non-bot senders in the designated group. The message must be recent (up to five minutes). The #орг prefix is optional in MAX for exact logistics templates. Case, a leading “Ребята,” and single-digit hours are accepted and normalized. Examples:
+- Сбор в холле в 08:00
+- Сбор в 08:00
+- Выезд в 09:30
+- Завтрак в 07:30
+- Обед в 12:00
+- Ужин в 18:00
+- Отбой в 22:00
 - #орг Обед в 12:00
-- #орг Ужин в 18:00
-- #орг Отбой в 22:00
 
-Optional final . or ! only. The Worker receives no MAX profile, raw update or message ID; source dedup uses hashed event ID. For official ZHIDAO whole-trip notices from the four verified app IDs, publish title exactly #орг and body e.g. «Обед в 12:00» (without quotation marks); all-group recipients snapshot and current active membership must include the opted-in child. In draft and active season supported, no activation required. Other official notices only if titled "#орг <title>" and manually approved via approve-notice after reviewing FULL title/body and actual audience. Link/phone/email-like patterns are rejected, but that alone does not detect names or other personal data; operator must review. Unmarked, person/group-specific, and staff-unverified notices never flow. No silent relay of arbitrary conversations, files or photos.
+Optional final . or ! only. The Worker receives no MAX profile, raw update or message ID; source dedup uses hashed event ID. For official ZHIDAO whole-trip notices from the four verified app IDs, publish title exactly #орг and body e.g. «Обед в 12:00» (without quotation marks); all-group recipients snapshot and current active membership must include the opted-in child. In draft and active season supported, no activation required. Other official notices only if titled "#орг <title>" and manually approved via approve-notice after reviewing FULL title/body and actual audience. Link/phone/email-like patterns are rejected, but that alone does not detect names or other personal data; operator must review. Unmarked official app notices, person/group-specific notices, arbitrary MAX text, and staff-unverified notices never flow. No silent relay of arbitrary conversations, files or photos.
 
 ## Disable and rollback
 
