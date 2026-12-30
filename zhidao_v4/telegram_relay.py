@@ -141,7 +141,7 @@ class Relay:
         secret = self.ingest_secret if ingest else self.secret
         if time.time() >= self.end:
             raise HTTPException(404)
-        if not hmac.compare_digest(bearer or "", "Bearer "+secret):
+        if not hmac.compare_digest((bearer or "").encode(), ("Bearer "+secret).encode()):
             raise HTTPException(403)
 
     def live_accounts(self):
