@@ -27,7 +27,8 @@ CHAT = r"[1-9][0-9]{0,18}"
 
 def ids(env, key, count):
     values = tuple(int(x) for x in env[key].split(","))
-    if len(values) != count or len(set(values)) != count or min(values) <= 0:
+    allowed_counts = (count,) if isinstance(count, int) else count
+    if len(values) not in allowed_counts or len(set(values)) != len(values) or min(values) <= 0:
         raise ValueError(key)
     return values
 
@@ -96,7 +97,7 @@ class Relay:
         self.ingest_secret = env["RELAY_INGEST_SECRET"]
         self.season = int(env["RELAY_SEASON_ID"])
         self.staff = ids(env, "RELAY_STAFF_IDS", 4)
-        self.recipients = ids(env, "RELAY_RECIPIENT_IDS", 2)
+        self.recipients = ids(env, "RELAY_RECIPIENT_IDS", (2, 3))
         self.path = Path(env["RELAY_DB_PATH"])
         self.core = Path(core_path)
         if (env.get("RELAY_ENABLED") != "yes" or env.get("RELAY_STAFF_INFORMED") != "yes"
