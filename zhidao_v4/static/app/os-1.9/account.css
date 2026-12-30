@@ -123,3 +123,12 @@ body.scans19:not(.locked19) :is(#icons,#content) .short[data-open="cases"]::afte
 body.locked19 :is(#looks,#covers,.personal),body.locked19 .mix19 label:has(select) { display:none !important; }
 body.locked19 #discKey,body.locked19 #weather17 { filter:grayscale(.85) brightness(.75); }
 body.locked19 [data-arena="profilecup"],body.locked19 #content :is([data-open="stock"],.line[data-open="prefs"]),body.locked19 #sheet[data-window="prefs"] :is(.open17,.swatch,.kicker) { display:none !important; }
+/* «Я здесь впервые»: вход, выданный один раз */
+#ticket19 { text-align:center;color:white; }
+#ticket19 p { margin:8px 0;padding:10px;border-radius:14px;background:#00234cd9;font:400 14px/1.45 Arial,sans-serif; }
+#ticket19 p:first-child { color:#4a2500;background:linear-gradient(#ffe680,#ffad1f);font-size:15px; }
+#ticket19 b { display:block;margin:10px 0 2px;font:700 20px/1.3 Arial,sans-serif; }
+#ticket19 code { display:block;font:700 28px/1.35 monospace;letter-spacing:.08em;color:#ffdc76;user-select:all;overflow-wrap:anywhere; }
+#ticket19[hidden],#first19[hidden],#new19[hidden] { display:none!important; }
+#login19 #new19 { margin-top:12px;border-radius:22px;border:1px solid #98f6ff;background:linear-gradient(#0d5f8a,#062a55);color:white;font-weight:700; }
+#ticket19 p:first-child { text-shadow:none; }

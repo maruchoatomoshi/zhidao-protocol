@@ -12,6 +12,8 @@ from zhidao_v4.migrations import apply_migrations
 PUBLIC = {
     ("GET", "/api/v4/health"), ("POST", "/api/v4/auth/login"), ("POST", "/api/v4/auth/max"),
     ("GET", "/api/v4/cases/rules"), ("GET", "/api/v4/diary/rules"), ("GET", "/api/v4/shop/catalogue"),
+    # «Я здесь впервые»: кодовое слово, выдача открывается персоналом и один раз на человека (first_login.py)
+    ("GET", "/api/v4/first-login"), ("POST", "/api/v4/first-login"),
 }
 
 

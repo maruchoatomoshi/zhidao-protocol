@@ -166,10 +166,27 @@
   $("introNow").onclick=()=>scheduleIntro(0);
   $("introOff").onclick=()=>scheduleIntro(null);
 
+  // «Я здесь впервые»: открыть и закрыть выдачу входа по имени и кодовому слову.
+  const firstPath=()=>"/api/v4/seasons/"+season.id+"/first-login";
+  function drawFirst(gate){
+    $("firstLogin").hidden=!gate||!["draft","active"].includes(season.status);
+    if($("firstLogin").hidden)return;
+    $("firstWord").value=gate.word;
+    put("firstState",(gate.open?"Открыта. Кодовое слово: "+gate.word+".":"Закрыта.")+
+      " Получили вход: "+gate.got+", ещё нет: "+gate.waiting+".");
+    $("firstOpen").hidden=gate.open;$("firstClose").hidden=!gate.open;
+  }
+  const loadFirst=()=>api(firstPath()).catch(()=>null);
+  const setFirst=open=>run(()=>api(firstPath(),{method:"POST",body:{open,word:$("firstWord").value}}),
+    open?"Выдача открыта. Дети нажимают «Я здесь впервые».":"Выдача закрыта.");
+  $("firstOpen").onclick=()=>setFirst(true);
+  $("firstClose").onclick=()=>setFirst(false);
+
   async function load(id){
     const token=++serial;
     $("desk").hidden=true;
     $("intro").hidden=true;
+    $("firstLogin").hidden=true;
     try{
       const result=await api("/api/v4/seasons");
       if(token!==serial)return;
@@ -182,6 +199,7 @@
       $("desk").hidden=false;
       drawSeason();drawCalendar();
       loadIntro().then(intro=>{if(token===serial)drawIntro(intro);});
+      loadFirst().then(gate=>{if(token===serial)drawFirst(gate);});
       try{cal=await api("/api/v4/admin/calendar/"+season.id);}
       catch(e){season.denied=e.status===403;season.calendarError=e.status===403?"Расписание видит только Марк Альбертович или системный администратор.":"Не удалось загрузить расписание.";}
       if(token!==serial)return;

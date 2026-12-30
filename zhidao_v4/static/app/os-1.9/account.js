@@ -302,12 +302,24 @@ window.account19 = (() => {
     el(id).textContent = text
     el(id).hidden = !text
   }
+  // «Я здесь впервые»: кнопка есть, только пока персонал открыл выдачу.
+  let firstOpen=false
+  async function offerFirst(mode){
+    const here=()=>el('new19').hidden=!(firstOpen&&(!local.hidden||!pair.hidden))
+    here()
+    if(mode!=='local'&&mode!=='pair')return
+    try{firstOpen=(await api('first-login')).open}catch{return}
+    here()
+  }
   function screen(mode, error=''){
     local.hidden = mode !== 'local'
+    el('first19').hidden = mode !== 'first'
+    el('ticket19').hidden = mode !== 'ticket'
+    offerFirst(mode)
     pair.hidden = mode !== 'pair'
     el('max19').hidden = !launchData() || local.hidden
-    el('other19').hidden = pair.hidden
-    message('status19', mode==='pair'?'Подтверди привязку MAX один раз.':mode==='local'?'Используй учётную запись поездки.':'Проверяем сессию…')
+    el('other19').hidden = pair.hidden && el('first19').hidden
+    message('status19', mode==='pair'?'Подтверди привязку MAX один раз.':mode==='local'?'Используй учётную запись поездки.':mode==='first'?'Напиши своё имя и кодовое слово.':mode==='ticket'?'Это твой вход.':'Проверяем сессию…')
     message('error19',error)
   }
   async function api(path, data, headers={}, method){
@@ -949,6 +961,28 @@ window.account19 = (() => {
     login('max',code)
   }
   el('max19').onclick=()=>login('max')
+  el('new19').onclick=()=>screen('first')
+  const ticket=el('ticket19'), first=el('first19')
+  first.onsubmit=async e=>{
+    e.preventDefault()
+    if(busy)return
+    busy=true
+    const button=first.querySelector('button')
+    button.disabled=true
+    message('error19','')
+    try{
+      const got=await api('first-login',{name:first.elements.who.value,word:first.elements.word.value})
+      for(const key of ['name','login','password'])ticket.querySelector('[data-'+key+']').textContent=got[key]
+      first.reset()
+      screen('ticket')
+    }catch(err){
+      message('error19',typeof err.detail==='string'?err.detail:'Не получилось. Проверь связь и подойди к вожатому.')
+    }finally{busy=false;button.disabled=false}
+  }
+  ticket.querySelector('button').onclick=()=>{
+    for(const node of ticket.querySelectorAll('[data-name],[data-login],[data-password]'))node.textContent=''
+    screen('local')
+  }
   el('other19').onclick=()=>screen('local')
   el('close19').onclick=()=>pass.close()
   el('refresh19').onclick=()=>{window.Sound19?.play('update');return refresh()}
