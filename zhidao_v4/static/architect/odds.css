@@ -1,0 +1,13 @@
+#odds { padding:clamp(14px,2vw,28px); border-radius:24px; margin-bottom:20px; }
+#odds summary { cursor:pointer; font-size:clamp(18px,2vw,24px); font-weight:750; }
+#odds fieldset { border:none; margin:0; padding:0; min-width:0; }
+#odds .ecoLine { margin:14px 0; }
+#odds small { color:#345871; display:block; font-size:13px; line-height:1.55; }
+#oddsEstimate { padding:16px; border-radius:18px; margin:14px 0 6px; background:linear-gradient(115deg,#103158,#036668); color:white; line-height:1.6; font-weight:650; }
+#oddsTiers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:14px; margin:16px 0; }
+#odds article { align-self:start; background:#ffffffc9; border-radius:18px; padding:12px; border-top:5px solid #ecb23c; }
+#odds article:nth-child(2) { border-color:#9757cd; }
+#odds article:nth-child(3) { border-color:#123758; }
+#odds label { display:grid; grid-template-columns:minmax(0,1fr) 76px; gap:8px; align-items:center; padding:9px 0; border-bottom:1px solid #b2d8e6; overflow-wrap:anywhere; }
+#odds label:first-child { font-weight:750; font-size:18px; }
+#odds input { min-width:0; min-height:44px; padding:6px; border:1px solid #9dbccd; border-radius:12px; background:white; color:#123758; font-size:16px; }

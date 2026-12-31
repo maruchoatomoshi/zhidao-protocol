@@ -75,6 +75,65 @@ class CaseTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def case_settings(self):
+        self.sql("UPDATE v4_role_assignments SET role_code='architect' WHERE account_id=?", (self.ids['staff'],))
+        url = '/api/v4/admin/case-rules/1'
+        result = self.clients['staff'].get(url).json()
+        return url, dict(weights=result['weights'], revision=result['revision'])
+
+    def test_architect_rules_permissions_validation_and_audit(self):
+        url = '/api/v4/admin/case-rules/1'
+        staff = self.clients['staff']
+        self.assertEqual(staff.get(url).status_code, 403)
+        self.assertEqual(self.clients['alice'].get(url).status_code, 403)
+        url, cmd = self.case_settings()
+        self.assertEqual(staff.put(url, json=cmd).status_code, 403)
+        def save():
+            return staff.put(url, json=cmd, headers=self.headers('staff'))
+        for invalid in [True, -1, 1001, 0]:
+            cmd['weights']['gold'] = invalid
+            self.assertEqual(save().status_code, 422)
+        cmd['weights']['gold'] = 80
+        for key in ('small', 'medium', 'fate_guard', 'walk', 'jackpot'):
+            cmd['weights'][key] = 0
+        self.assertEqual(save().status_code, 422)
+        cmd['weights']['small'] = 10
+        cmd['weights']['unknown'] = 1
+        self.assertEqual(save().status_code, 409)
+        del cmd['weights']['unknown']
+        self.assertEqual(save().status_code, 200)
+        self.assertEqual(save().status_code, 409)
+        self.assertEqual(len(self.sql("SELECT * FROM v4_audit_log WHERE action='case.rules'")), 1)
+
+    def test_live_rules_and_replay_across_seasons(self):
+        url, cmd = self.case_settings()
+        self.grant(3)
+        original = self.state()['rules_version']
+        cmd['weights'].update(empty=0, small=0, medium=0, fate_guard=0, walk=0, scan=0)
+        def save():
+            return self.clients['staff'].put(url, json=cmd, headers=self.headers('staff'))
+        self.assertEqual(save().status_code, 200)
+        live = self.state()
+        self.assertNotEqual(live['rules_version'], original)
+        self.assertEqual(self.state(season=2)['rules_version'], original)
+        self.assertEqual([p['code'] for p in live['rules']['tiers'][0]['prizes']], ['jackpot'])
+        self.assertEqual(self.open().status_code, 409)
+        self.assertEqual(self.state()['scans'], 3)
+        headers = self.headers('alice')
+        headers['X-Case-Version'] = live['rules_version']
+        def roll():
+            return self.clients['alice'].post('/api/v4/seasons/1/cases/open', headers=headers)
+        with patch('zhidao_v4.cases.secrets.randbelow', return_value=0):
+            first = roll().json()
+        self.assertEqual(first['stars'], 100)
+        self.assertEqual(first['rules_version'], live['rules_version'])
+        cmd.update(revision=1, weights=cases.weights(cases.rules()))
+        self.assertEqual(save().status_code, 200)
+        self.assertEqual(roll().json(), first)
+        headers['X-Idempotency-Key'] = uuid.uuid4().hex
+        self.assertEqual(roll().status_code, 409)
+        self.assertEqual(self.state()['scans'], 2)
+
     def test_empty_and_authentication_and_csrf(self):
         self.assertEqual(self.state()['stars'], 0)
         self.assertEqual(self.state()['scans'], 0)
