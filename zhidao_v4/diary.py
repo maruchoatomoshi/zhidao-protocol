@@ -101,10 +101,14 @@ def _rating(conn, season_id: int, account_id: int, entry_date: str):
 
 def day(conn, actor: int, season_id: int, entry_date: str | None) -> dict:
     season = authorize(conn, actor, season_id, manage=True)
-    entry_date = check_date(season, entry_date or season_today(season).isoformat())
+    today = season_today(season).isoformat()
+    latest = min(today, season["ends_on"] or today)
+    if entry_date is None and season["starts_on"] and latest < season["starts_on"]:
+        raise CaseError("Проверка откроется с начала поездки — " + season["starts_on"])
+    entry_date = check_date(season, entry_date if entry_date is not None else latest)
     rows = conn.execute(
         """SELECT a.id AS account_id, a.display_name, g.name AS group_name,
-                  r.stars, r.bonus, r.revision, r.rated_at, rater.display_name AS rated_by_name
+                  r.stars, r.bonus, r.revision, r.rated_at, r.scan_granted, rater.display_name AS rated_by_name
            FROM v4_season_memberships m
            JOIN v4_accounts a ON a.id = m.account_id
            LEFT JOIN v4_group_memberships gm ON gm.season_membership_id = m.id AND gm.left_at IS NULL
@@ -114,6 +118,9 @@ def day(conn, actor: int, season_id: int, entry_date: str | None) -> dict:
                 AND r.entry_date = ?
            LEFT JOIN v4_accounts rater ON rater.id = r.rated_by_account_id
            WHERE m.season_id = ? AND m.status = 'active' AND a.status = 'active'
+             AND NOT EXISTS (SELECT 1 FROM v4_role_assignments ra WHERE ra.account_id = a.id
+                             AND ra.role_code IN ('operator','architect','system_admin')
+                             AND ra.revoked_at IS NULL AND (ra.season_id IS NULL OR ra.season_id=m.season_id))
            ORDER BY g.name IS NULL, g.name, a.display_name, a.id""",
         (entry_date, season_id),
     ).fetchall()
@@ -121,7 +128,11 @@ def day(conn, actor: int, season_id: int, entry_date: str | None) -> dict:
         "season_id": season_id,
         "season_status": season["status"],
         "entry_date": entry_date,
-        "today": season_today(season).isoformat(),
+        "today": today,
+        "earliest": season["starts_on"],
+        "latest": latest,
+        "timezone": season["timezone"] or "Asia/Shanghai",
+        "scan_cap": SCAN_CAP,
         "members": [
             {
                 "account_id": row["account_id"],
@@ -132,6 +143,7 @@ def day(conn, actor: int, season_id: int, entry_date: str | None) -> dict:
                 "revision": row["revision"] or 0,
                 "rated_at": row["rated_at"],
                 "rated_by": row["rated_by_name"],
+                "scan_granted": bool(row["scan_granted"]),
             }
             for row in rows
         ],
