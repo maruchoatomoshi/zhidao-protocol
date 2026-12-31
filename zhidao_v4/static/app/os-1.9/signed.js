@@ -674,7 +674,7 @@ function playerArt(){
  $('device').style.setProperty('--color', $('pilot').style.getPropertyValue('--rim'))
 }
 function windowList(){
- const labels={stereo:stereo18.title(),lounge:'Протокол 60',day:'Сегодня',prefs:'Оформление и звук',rating:'7-е место　·　845 REP',profile:'Личный пропуск',events:'Каталог игр',files:'Обои, рамки и коллекция',inbox:'Сообщения системы',menu:'Программы',info:'ZHIDAO OS　1.9'}
+ const labels={radio:'Хайнань · 2027',stereo:stereo18.title(),lounge:'Протокол 60',day:'Сегодня',prefs:'Оформление и звук',rating:'7-е место　·　845 REP',profile:'Личный пропуск',events:'Каталог игр',files:'Обои, рамки и коллекция',inbox:'Сообщения системы',menu:'Программы',info:'ZHIDAO OS　1.9'}
  const all=fold?['fold',...minimized]:minimized
  return cn('窗口　 /　 СВЁРНУТО　'+all.length)+(all.length?all.map(k=>{
   let [title,img]=k==='fold'?['Сегодня',icons.day[1]]:icons[k]
@@ -2776,6 +2776,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&cycle17!==
 
 // One transport survives re-rendering and minimization. A user pause clears intent,
 // a game, the event shelf, ceremony or hidden document only suspends playback.
+icons.radio=['Радио ZHIDAO','radio19.svg']
 icons.stereo=['Музыка','icons19/music.webp']
 const stereo18=(()=>{
  const discs=[
@@ -2824,7 +2825,7 @@ const stereo18=(()=>{
  const at=()=>take||a.currentTime||0
  const clock=n=>pad(Math.floor(n/60))+':'+pad(Math.floor(n)%60)
  let hushed=false
- const pausedByOS=()=>hushed||document.hidden||game||!cfg.sound||page==='events'||page==='rating'&&arenaMode==='show'
+ const pausedByOS=()=>page==='radio'||hushed||document.hidden||game||!cfg.sound||page==='events'||page==='rating'&&arenaMode==='show'
  const store=()=>{
   if(albumKey)save(albumKey,[...likes].filter(n=>n>=builtIn).map(n=>discs[n][3]))
   save('player18',{aero:2,id:id<builtIn?id:0,at:id<builtIn?at():0,vol,mode,likes:[...likes].filter(n=>n<builtIn),gains,style})
@@ -3027,7 +3028,7 @@ const stereo18=(()=>{
   return `<div id="unit18">
    <div id="upper18">
     <div id="deck18">
-     <div class="brand18"><b>ZHIDAO <i>音</i></b><small>H A I N A N　/　04</small></div>
+     <div class="brand18"><b>ZHIDAO <i>音</i></b><button class="fmLink" data-open="radio">Радио ZHIDAO</button></div>
      <div class="port18"><div class="tray18"><button id="disc18" data-mu="library"></button></div><i class="pin18"></i><i class="pin18"></i></div>
     </div>
     <div id="library18" hidden><div class="filters18">${key('all','Все диски · '+discs.length)}${key('favs','Избранное')}</div><div id="stack18"></div></div>
@@ -3116,6 +3117,7 @@ function render(k){
  const eq=equip()
  switch(k){
  case 'menu':return cn('海南　 /　 ZHIDAO OS　1.9')+'<div class="grid">'+account19.shortcuts(true)+'</div>'+line('info')
+ case 'radio':return Radio19.view()
  case 'stereo':return stereo18.view()
  case 'events':return eventView()
  case 'together':return togetherView()
@@ -3138,7 +3140,7 @@ function update(){$('device').classList.toggle('still19',!cfg.move);stereo18.syn
  $('scape').style.backgroundPosition=!wp&&cfg.base===2?'63% center':'53% top'
  paint()
 }
-function hide(){if(page){mix19?.scene();play19(minimized.includes(page)?'minimize':'close')}if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
+function hide(){if(page==='radio')Radio19.close();if(page){mix19?.scene();play19(minimized.includes(page)?'minimize':'close')}if(page==='stereo'&&!minimized.includes('stereo'))stereo18.close();if(page==='rating')leaveArena(minimized.includes(page));if(page==='files'&&!fromFiles){if(minimized.includes('files'))fileScroll15=$('workspace15').scrollTop;else clearFolders();}if(page==='inbox'&&!minimized.includes('inbox'))chat='';if(page==='day'&&!minimized.includes('day')){sheetDay=0;detail=-1}if(page==='events')leaveShelf();page='';$('sheet').hidden=true;stereo18.sync();paint()}
 function openPanel(k){
  if(window.account19?.locked?.(k,icons[k]?.[0]))return play19('denied')
  if(k==='profile'){paintCup19();flipped=false;word=0}
@@ -3162,7 +3164,7 @@ function openPanel(k){
   Promise.all([repLive.sync(),cupsLive.sync()]).then(()=>openPanel(k),()=>toast('Рейтинг не открылся: нет связи'))
   return
  }
- if(!['profile','menu','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files','events','together'].includes(k)&&!/^base[0-3]$/.test(k))return
+ if(!['profile','menu','radio','stereo','prefs','windows','motion','sound','boot','info','mart','stock','cases','album','day','inbox','rating','files','events','together'].includes(k)&&!/^base[0-3]$/.test(k))return
  if(animating)return
  if(k==='sound'){cfg.sound=!cfg.sound;stereo18.sync();save('prefs',cfg);if(cfg.sound)tone(true);k='prefs'}
  if(k==='motion'){if(reduced.matches){toast('На устройстве включено уменьшение движения');return}cfg.move=!cfg.move;save('prefs',cfg);update();k='prefs'}
@@ -3173,15 +3175,17 @@ function openPanel(k){
  if(page===k){hide();return}
  if(k==='day'||k==='inbox'||k==='lounge')dismissPop()
  if(!icons[k])return
+ if(page==='radio')Radio19.close()
  if(page==='stereo')stereo18.close()
  if(page==='events')leaveShelf()
  if(page==='rating')leaveArena(false)
  if(page==='files'&&k!=='files')clearFolders()
  if(page==='inbox')chat=''
  if(page==='day'){sheetDay=0;detail=-1}
- mix19?.scene();if(k!=='stereo')mix19?.background(mix19.landscape());play19(k==='profile'?'pass':'open')
+ mix19?.scene();if(k!=='stereo'&&k!=='radio')mix19?.background(mix19.landscape());play19(k==='profile'?'pass':'open')
  minimized=minimized.filter(id=>id!==k);page=k
  $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;for(const c of $('content').querySelectorAll('[data-card19]'))liveWall(c,equip().wallpaper,6);$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
+ if(k==='radio')Radio19.mount(q('.fm19'),account19.radioKey())
  if(k==='prefs')$('content').querySelectorAll('.swatch canvas').forEach(presetThumb17)
  if(k==='profile')passportUI.loadPass()
  if(k==='day')window.account19?.paintDeparture?.()
@@ -3292,7 +3296,7 @@ function paint(t=0,tile=null){
  if(!tile){
  cancelAnimationFrame(raf)
  if(document.hidden||game)return
- if(!draft17&&page&&['files','rating','events','inbox','lounge','day','stereo'].includes(page)&&!$('sheet').hidden)return
+ if(!draft17&&page&&['files','rating','events','inbox','lounge','day','stereo','radio'].includes(page)&&!$('sheet').hidden)return
  let motion=(draft17?draft17.move:cfg.move)&&!reduced.matches
  if(motion)raf=requestAnimationFrame(paint)
  if(t&&t-last<49)return

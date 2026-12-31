@@ -1,0 +1,32 @@
+#sheet[data-window=radio] #content{padding:10px;background:linear-gradient(#104675,#041e40)}
+.fm19{max-width:520px;margin:auto;color:white;font:700 15px/1.2 pt,Arial,sans-serif}
+.fm19 button,.brand18 .fmLink{color:white;cursor:pointer}
+.fm19 .receiver{border-radius:21px;background:linear-gradient(#ecffff,#7ea4bd 7%,#d9edfa 66%,#879fb8 70%,#daeefd 73%,#6588a8 96%,#334962);padding:6px 7px 9px;border:1px solid white;box-shadow:inset 0 -3px 3px #22415e,0 5px 9px #00152c}
+.fm19 .dial{padding:10px 13px 6px;border-radius:15px 15px 0 0;background:linear-gradient(#05529638,#001a3c49 44%,#00234ce8),url(coast0.jpg) center 55%/cover;text-shadow:0 1px 4px #002142;box-shadow:inset 0 2px 5px #012335}
+.fm19 .dial div,.fm19 .fmCaption{display:flex;align-items:center;justify-content:space-between}
+.fm19 .dial b{font:italic 900 22px Arial;letter-spacing:-1px}
+.fm19 .dial i,.fm19 .scale strong{color:#fff29c}
+.fm19 .dial span[lang]{font:16px cn,sans-serif}
+.fm19 .scale{margin-top:7px;padding-top:10px;display:flex;align-items:center;justify-content:space-between;font:700 12px Arial;background:repeating-linear-gradient(90deg,#fff9 0 1px,transparent 1px 2.5%) left top/100% 7px no-repeat}
+.fm19 .scale strong{position:relative;font-size:16px}
+.fm19 .scale strong:before{content:"";position:absolute;left:50%;top:-15px;height:14px;width:3px;background:#ffbc39;box-shadow:0 0 6px orange}
+.fm19 .lcd{background:repeating-linear-gradient(#01324255 0 1px,transparent 1px 3px),linear-gradient(#003755,#04233b 55%,#074361);padding:7px 9px 2px;text-align:center;border-radius:0 0 10px 10px;box-shadow:inset 0 -1px #fff8}
+.fm19 small{display:block;color:#a3e7ff;font:700 12px/1.4 pt,Arial,sans-serif}
+.fm19.on [role=status]{color:#a4ffbb}
+.fm19 .fmTitle{display:block;margin-top:3px;font-size:17px}
+.fm19 label,.fm19 .transport{display:flex;align-items:center;justify-content:center;gap:9px}
+.fm19 time{font:700 12px Arial;font-variant-numeric:tabular-nums}
+.fm19 input{width:100%;min-width:0;flex:1;height:34px;accent-color:#52f0ff;margin:0}
+.fm19 .transport{margin-top:5px}
+.fm19 .transport button,.brand18 .fmLink{display:grid;place-items:center;border-radius:24px;border:1px solid #15395c;box-shadow:0 1px 2px #fff,inset 0 1px 2px #fff;background:var(--glass);font:700 15px Arial;text-shadow:0 1px #05264d;min-width:62px;height:44px}
+.fm19 [data-fm=play]{background:linear-gradient(#caffff,#2fc5ff 48%,#006bb4 50%,#00c4e5);height:49px;min-width:76px}
+.fm19 button:active{filter:brightness(1.2)}
+.fm19 .fmCaption{margin:14px 5px 6px;font-size:17px}
+.fm19 .fmRow{display:flex;align-items:center;text-align:left;width:100%;gap:8px;padding:8px;border-radius:12px;border:1px solid #82cdff50;box-shadow:inset 0 1px #fff2;background:linear-gradient(#174676,#092853);margin-top:5px;min-height:59px;font:inherit}
+.fm19 .fmRow[aria-current=true]{border-color:#8ff5ff;background:linear-gradient(#2188b6,#075080 53%,#096594)}
+.fm19 .fmRow span{flex:1;min-width:0;overflow-wrap:anywhere}
+.fm19 .fmRow b{background:var(--glass);border:1px solid #7ddaff;border-radius:50%;width:33px;height:33px;display:grid;place-items:center;font:700 14px Arial}
+.fm19 .fmRow i{display:flex;color:#acf7ff}
+.brand18 .fmLink{height:30px;padding:0 10px;font-size:13px}
+.grid .short[data-open=radio] span{font-size:13px}
+@media(max-width:360px){.fm19 .fmRow{gap:5px;font-size:14px;padding:6px}.fm19 .fmRow small{font-size:11px}.fm19 .fmTitle{font-size:15px}}
