@@ -172,6 +172,11 @@
     $("firstLogin").hidden=!gate||!["draft","active"].includes(season.status);
     if($("firstLogin").hidden)return;
     $("firstWord").value=gate.word;
+    $("firstWho").replaceChildren(...[["entered","Вошли в приложение"],["issued","Получили пароль, но не вошли"],["none","Ещё нет"]].filter(([key])=>gate.who[key].length).flatMap(([key,title])=>{
+      const head=document.createElement("b"),line=document.createElement("p");
+      head.textContent=title+" ("+gate.who[key].length+")";line.textContent=gate.who[key].join(", ");
+      return [head,line];
+    }));
     put("firstState",(gate.open?"Открыта. Кодовое слово: "+gate.word+".":"Закрыта.")+
       " Получили вход: "+gate.got+", ещё нет: "+gate.waiting+".");
     $("firstOpen").hidden=gate.open;$("firstClose").hidden=!gate.open;

@@ -140,8 +140,16 @@ def register_first_login(app, current, csrf, consume_slot):
         gate = _gate(row["metadata_json"])
         people = [r["id"] for r in db.execute(PARTICIPANTS, (season_id,))]
         got = sum(_used(db, account) for account in people)
+        # Кто есть кто: уже заходил в приложение, только получил пароль, ещё ничего не получал.
+        who = {"entered": [], "issued": [], "none": []}
+        for account in people:
+            name = db.execute("SELECT display_name FROM v4_accounts WHERE id=?", (account,)).fetchone()[0]
+            entered = db.execute("SELECT 1 FROM v4_sessions WHERE account_id=? LIMIT 1", (account,)).fetchone()
+            who["entered" if entered else "issued" if _used(db, account) else "none"].append(name)
+        for names in who.values():
+            names.sort(key=str.casefold)
         return {"open": bool(gate.get("open")), "word": gate.get("word") or "",
-                "got": got, "waiting": len(people) - got}
+                "got": got, "waiting": len(people) - got, "who": who}
 
     @app.get("/api/v4/seasons/{sid}/first-login")
     def gate_state(sid: int, user=Depends(current)):

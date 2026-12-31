@@ -69,3 +69,4 @@ class FirstLogin(unittest.TestCase):
         self.assertEqual(self.clients["alice"].post(GATE, json={"open": True}, headers=self.headers("alice")).status_code, 403)
         state = self.open_gate()
         self.assertEqual(state["got"] + state["waiting"], 2)
+        self.assertEqual(sum(len(names) for names in state["who"].values()), 2)
