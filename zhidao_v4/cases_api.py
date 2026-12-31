@@ -1,5 +1,9 @@
 """Routes reuse the app's session/CSRF dependencies; staff rights are seasonal."""
+import json
 from contextlib import contextmanager
+from typing import Annotated
+
+from .auth import utc_text
 
 from fastapi import Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
@@ -8,6 +12,12 @@ from pydantic import BaseModel, Field, ConfigDict
 from . import cases
 from .db import connect_database, immediate_transaction
 from .seasons import SeasonValidationError
+
+
+class OddsPayload(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    revision: int
+    weights: dict[str, Annotated[int, Field(ge=0, le=1000)]]
 
 
 class GrantPayload(BaseModel):
@@ -66,7 +76,8 @@ def register_cases(app, current_principal, csrf_principal):
         with database() as conn:
             with immediate_transaction(conn):
                 result, replayed = cases.open_case(conn, principal.account_id, season_id,
-                    request.headers.get('x-idempotency-key', ''), request.state.request_id)
+                    request.headers.get('x-idempotency-key', ''), request.state.request_id,
+                    request.headers.get('x-case-version'))
         return JSONResponse(result, headers={'X-Idempotent-Replayed': str(replayed).lower()})
 
     @app.get('/api/v4/seasons/{season_id}/cases/admin/roster')
@@ -94,3 +105,37 @@ def register_cases(app, current_principal, csrf_principal):
                     request.headers.get('x-idempotency-key', ''), payload.account_ids,
                     payload.group_id, payload.amount, payload.reason, request.state.request_id)
         return JSONResponse(result, headers={'X-Idempotent-Replayed': str(replayed).lower()})
+
+    def settings(conn, user, sid):
+        if not (user.has_global_role('architect') or user.has_global_role('system_admin')):
+            raise HTTPException(403, 'Требуются права Архитектора')
+        season = cases.authorize(conn, user.account_id, sid, manage=True)
+        meta = json.loads(season['metadata_json'] or '{}')
+        return season, meta
+
+    def snapshot(season, meta):
+        return dict(catalogue=cases.rules(), weights=meta.get('case_weights') or cases.weights(cases.rules()),
+                    revision=meta.get('case_revision', 0), status=season['status'])
+
+    @app.get('/api/v4/admin/case-rules/{sid}')
+    def inspect(sid: int, user=Depends(current_principal)):
+        with database() as conn:
+            return snapshot(*settings(conn, user, sid))
+
+    @app.put('/api/v4/admin/case-rules/{sid}')
+    def update(sid: int, payload: OddsPayload, user=Depends(csrf_principal)):
+        with database() as conn, immediate_transaction(conn):
+            season, meta = settings(conn, user, sid)
+            before = snapshot(season, meta)
+            if season['status'] not in ('draft', 'active') or payload.revision != before['revision']:
+                raise HTTPException(409, 'Настройки устарели или сезон закрыт. Обновите панель.')
+            if not payload.weights:
+                raise HTTPException(422, 'Нет весов')
+            cases.apply_weights(payload.weights)
+            meta.update(case_weights=payload.weights, case_revision=payload.revision+1)
+            conn.execute('UPDATE v4_seasons SET metadata_json=?, updated_at=? WHERE id=?',
+                         (json.dumps(meta, ensure_ascii=False), utc_text(), sid))
+            conn.execute('''INSERT INTO v4_audit_log(actor_account_id,season_id,action,entity_type,entity_id,
+                         before_json,after_json) VALUES (?,?,'case.rules','season',?,?,?)''',
+                         (user.account_id, sid, str(sid), json.dumps(before['weights']), json.dumps(payload.weights)))
+            return snapshot(season, meta)

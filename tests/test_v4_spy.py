@@ -341,6 +341,65 @@ class SpyGameTests(unittest.TestCase):
         self.assertEqual(seated, [self.ids["kid5"]])
         self.assertEqual(count, 1)
 
+    def test_table_cap_and_independent_season_pause(self):
+        path = "/api/v4/admin/games/1"
+        client, token = self.session("architect")
+        settings = self.ok(client.get(path))["settings"]
+        settings["seats"]["spy"] = 4
+        for key in ("capture", "duel", "market", "agent", "zombie", "sabotage", "royale"):
+            settings["enabled"][key] = False
+        self.ok(client.put(path, json=settings, headers={"X-CSRF-Token": token}))
+        code = self.seat()
+        self.assertEqual(self.post("kid5", "/api/v4/games/rooms/join", {"code":code}).status_code, 409)
+        for route in ("capture/points/example/challenge", "capture/duels/offer", "market/offer",
+                      "agent/join", "zombie/create", "sabotage/create", "royale/create"):
+            response = self.post("kid5", "/api/v4/"+route)
+            self.assertEqual(response.status_code, 409, (route, response.text))
+            self.assertIn("временно закрыты", response.text)
+        conn = connect_database(self.db_path)
+        try:
+            with immediate_transaction(conn):
+                conn.execute("INSERT INTO v4_seasons(id, code, name, status) VALUES(2, 'second', 'Second', 'draft')")
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM v4_audit_log WHERE action='games.settings'").fetchone()[0], 1)
+        finally:
+            conn.close()
+        other = self.ok(client.get("/api/v4/admin/games/2"))["settings"]
+        self.assertTrue(all(other["enabled"].values()))
+        self.assertEqual(other["seats"]["spy"], 8)
+
+    def test_season_controls(self):
+        path = "/api/v4/admin/games/1"
+        client, token = self.session("architect")
+        self.assertEqual(self.get("kid1", path).status_code, 403)
+        values = self.ok(client.get(path))["settings"]
+        self.assertEqual(len(values["enabled"]), 11)
+        def save():
+            return client.put(path, json=values, headers={"X-CSRF-Token": token})
+        self.assertEqual(client.put(path, json=values).status_code, 403)
+        values["seats"]["spy"] = 3
+        self.assertEqual(save().status_code, 422)
+        values["seats"]["spy"] = 4
+        values["stars"] = 51
+        self.assertEqual(save().status_code, 422)
+        values["stars"] = 20
+        values["enabled"]["royale"] = False
+        saved = self.ok(save())
+        self.assertEqual(save().status_code, 409)
+        self.assertEqual(self.post("architect", "/api/v4/royale/create").status_code, 409)
+        code = self.start()
+        self.assertEqual(self.ok(client.get(path))["rooms"]["spy"], 1)
+        self.assertEqual(self.ok(self.get("kid1", f"/api/v4/games/rooms/{code}"))["room"]["max_players"], 4)
+        values = saved["settings"]
+        values["enabled"]["spy"] = False
+        self.ok(save())
+        self.assertFalse(self.ok(self.get("kid1", "/api/v4/games/switches"))["switches"]["spy"])
+        self.assertEqual(self.post("kid1", "/api/v4/games/rooms", {"game":"spy"}).status_code, 409)
+        state, spy_name, agents = self.roles(code)
+        self.ok(self.post(spy_name, f"/api/v4/games/rooms/{code}/spy/guess", {"location_id":state["location"]}))
+        self.assertEqual(self.post("kid1", f"/api/v4/games/rooms/{code}/spy/start").status_code, 409)
+        self.ok(self.post("kid1", f"/api/v4/games/rooms/{code}/leave"))
+        self.assertEqual(self.post("kid1", "/api/v4/games/rooms/join", {"code":code}).status_code, 409)
+
     def test_organisers_can_switch_the_game_off(self):
         code = self.seat()
         self.assertEqual(self.post("kid1", "/api/v4/games/switches/spy", {"enabled": False}).status_code, 403)

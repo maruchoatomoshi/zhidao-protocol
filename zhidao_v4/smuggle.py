@@ -446,8 +446,8 @@ def act(action: str, state: dict, actor: int, body: dict | None, *,
 
 # --- приз ------------------------------------------------------------------------------------
 
-def award(conn, state: dict, now: datetime) -> None:
-    """10★ победителю партии от четырёх игроков — не чаще раза в сезон-день.
+def award(conn, state: dict, now: datetime, season_id: int) -> None:
+    """Приз победителю партии от четырёх игроков — не чаще раза в сезон-день.
 
     Вызывается маршрутом комнаты внутри той же транзакции, что и последний ход:
     модуль правил базы не знает, а приз — это журнал экономики."""
@@ -456,13 +456,15 @@ def award(conn, state: dict, now: datetime) -> None:
         return
     result["prized"] = True
     rules = content()["prize"]
-    if state.get("starters", 0) < rules["min_players"]:
+    stars = state.get("prize_stars", rules["stars"])
+    result["stars"] = stars
+    if not stars or state.get("starters", 0) < rules["min_players"]:
         return
     for pid in result["winners"]:
         season = conn.execute(
             """SELECT s.* FROM v4_seasons s JOIN v4_season_memberships m ON m.season_id = s.id
-               WHERE s.status='active' AND m.account_id=? AND m.status='active' ORDER BY s.id DESC LIMIT 1""",
-            (int(pid),)).fetchone()
+               WHERE s.status='active' AND m.account_id=? AND m.status='active' AND s.id=?""",
+            (int(pid), season_id)).fetchone()
         if season is None:
             result["prizes"][pid] = "no_season"
             continue
@@ -475,7 +477,7 @@ def award(conn, state: dict, now: datetime) -> None:
         ensure_wallet(conn, int(pid), season["id"])
         before = full_wallet(conn, int(pid), season["id"])
         conn.execute("UPDATE v4_case_wallets SET stars = stars + ? WHERE season_id=? AND account_id=?",
-                     (rules["stars"], season["id"], int(pid)))
+                     (stars, season["id"], int(pid)))
         after = full_wallet(conn, int(pid), season["id"])
         conn.execute(
             """INSERT INTO v4_economy_operations(season_id, account_id, actor_account_id, operation,
@@ -560,5 +562,5 @@ def view(state: dict, viewer: int, settings: dict, seated: set[int], now: dateti
     result = state.get("result")
     if result:
         out["result"] = {"reason": result["reason"], "winners": [int(pid) for pid in result["winners"]],
-                         "scores": result["scores"], "prizes": result.get("prizes", {})}
+                         "scores": result["scores"], "stars": result.get("stars", 10), "prizes": result.get("prizes", {})}
     return out

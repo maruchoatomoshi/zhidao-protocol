@@ -1,0 +1,192 @@
+{
+  "sets": [
+    {
+      "name": "Бухта рассвета",
+      "cn": "晨曦湾",
+      "codes": [
+        "wp_bubbles",
+        "wp_sunrise",
+        "fr_aqua",
+        "fr_shell",
+        "snd_crystal"
+      ]
+    },
+    {
+      "name": "Нефритовый лес",
+      "cn": "翠林",
+      "codes": [
+        "wp_bamboo",
+        "wp_terrace",
+        "fr_jade",
+        "fr_fern",
+        "snd_flute"
+      ]
+    },
+    {
+      "name": "Пиксельный закат",
+      "cn": "像素晚霞",
+      "codes": [
+        "wp_pixel_sea",
+        "wp_reef",
+        "fr_pixel",
+        "fr_sunset",
+        "snd_arcade"
+      ]
+    },
+    {
+      "name": "Орбитальная станция",
+      "cn": "空间站",
+      "codes": [
+        "wp_grid",
+        "wp_orbit",
+        "fr_chrome",
+        "fr_saturn",
+        "snd_modem"
+      ]
+    },
+    {
+      "name": "Ночной рынок",
+      "cn": "夜市",
+      "codes": [
+        "wp_night_market",
+        "wp_lantern",
+        "fr_neon",
+        "fr_lantern",
+        "snd_chime"
+      ]
+    },
+    {
+      "name": "Золотой финал",
+      "cn": "金色终章",
+      "codes": [
+        "wp_luna",
+        "wp_fireworks",
+        "fr_gold",
+        "fr_sun",
+        "snd_finale"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "code": "wp_sunrise",
+      "kind": "cosmetic",
+      "slot": "wallpaper",
+      "price": 40,
+      "name_ru": "Первый паром",
+      "note_ru": "Солнце над бирюзовым проливом."
+    },
+    {
+      "code": "fr_shell",
+      "kind": "cosmetic",
+      "slot": "frame",
+      "price": 20,
+      "name_ru": "Перламутр",
+      "note_ru": "Розовая кромка морской раковины."
+    },
+    {
+      "code": "wp_terrace",
+      "kind": "cosmetic",
+      "slot": "wallpaper",
+      "price": 30,
+      "name_ru": "Рисовые террасы",
+      "note_ru": "Изумрудные ступени в тумане."
+    },
+    {
+      "code": "fr_fern",
+      "kind": "cosmetic",
+      "slot": "frame",
+      "price": 30,
+      "name_ru": "Папоротник",
+      "note_ru": "Ажурная кайма из молодых листьев."
+    },
+    {
+      "code": "wp_reef",
+      "kind": "cosmetic",
+      "slot": "wallpaper",
+      "price": 40,
+      "name_ru": "Коралловый риф",
+      "note_ru": "Мозаика кораллов под водой."
+    },
+    {
+      "code": "fr_sunset",
+      "kind": "cosmetic",
+      "slot": "frame",
+      "price": 40,
+      "name_ru": "Последний луч",
+      "note_ru": "Оранжевый свет с лиловым ореолом."
+    },
+    {
+      "code": "wp_orbit",
+      "kind": "cosmetic",
+      "slot": "wallpaper",
+      "price": 50,
+      "name_ru": "За орбитой",
+      "note_ru": "Синяя планета и ледяные кольца."
+    },
+    {
+      "code": "fr_saturn",
+      "kind": "cosmetic",
+      "slot": "frame",
+      "price": 40,
+      "name_ru": "Спутник",
+      "note_ru": "Серебряная орбита с синими маяками."
+    },
+    {
+      "code": "wp_lantern",
+      "kind": "cosmetic",
+      "slot": "wallpaper",
+      "price": 40,
+      "name_ru": "Праздник фонарей",
+      "note_ru": "Красные фонари на сумеречной улице."
+    },
+    {
+      "code": "fr_lantern",
+      "kind": "cosmetic",
+      "slot": "frame",
+      "price": 50,
+      "name_ru": "Алый шёлк",
+      "note_ru": "Красная нить с золотым кантом."
+    },
+    {
+      "code": "wp_fireworks",
+      "kind": "cosmetic",
+      "slot": "wallpaper",
+      "price": 60,
+      "name_ru": "Салют над Саньей",
+      "note_ru": "Золотые вспышки в полночном небе."
+    },
+    {
+      "code": "fr_sun",
+      "kind": "cosmetic",
+      "slot": "frame",
+      "price": 50,
+      "name_ru": "Солнечный венец",
+      "note_ru": "Золотые лучи вокруг портрета."
+    },
+    {
+      "code": "snd_flute",
+      "kind": "cosmetic",
+      "slot": "sounds",
+      "price": 50,
+      "name_ru": "Бамбуковая флейта",
+      "note_ru": "Мягкие переливы дицзы."
+    },
+    {
+      "code": "snd_chime",
+      "kind": "cosmetic",
+      "slot": "sounds",
+      "price": 50,
+      "name_ru": "Музыка ветра",
+      "note_ru": "Звон колокольчиков у чайной."
+    },
+    {
+      "code": "snd_finale",
+      "kind": "cosmetic",
+      "slot": "sounds",
+      "price": 50,
+      "name_ru": "Фанфары",
+      "note_ru": "Победная мелодия финала."
+    }
+  ]
+}

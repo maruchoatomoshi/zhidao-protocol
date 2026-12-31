@@ -6,6 +6,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import diary
+from .rollcall import register_rollcall
+from .counselor import register_counselor
 from .cases import CaseError
 from .db import connect_database, immediate_transaction
 from .seasons import SeasonValidationError
@@ -35,6 +37,9 @@ def register_diary(app, current_principal, csrf_principal):
             raise HTTPException(400, str(exc)) from exc
         finally:
             conn.close()
+
+    register_rollcall(app, database, current_principal, csrf_principal)
+    register_counselor(app, database, current_principal)
 
     @app.get("/api/v4/diary/rules")
     def diary_rules():

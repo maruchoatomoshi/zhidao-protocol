@@ -1,0 +1,195 @@
+"""Season enrollment. Recheck the reviewed plan inside a single write transaction."""
+import csv
+import hashlib
+import io
+import json
+import secrets
+from contextlib import closing
+from typing import Literal
+
+from fastapi import Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from .auth import provision_local_account, utc_text
+from .db import connect_database, immediate_transaction
+from .security import normalize_local_username
+
+
+class Enrollment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    season: int = Field(gt=0)
+    mode: Literal["create", "import", "assign"]
+    name: str = Field(default="", max_length=100)
+    login: str = Field(default="", max_length=64)
+    group: str = Field(default="", max_length=64)
+    account: int | None = Field(default=None, gt=0)
+    staff: bool = False
+    sheet: str = Field(default="", max_length=32000)
+    review: str | None = Field(default=None, min_length=64, max_length=64)
+
+
+def require(condition, message, status=400):
+    if not condition:
+        raise HTTPException(status, message)
+
+
+def rows(data):
+    if data.mode != "import":
+        return [(data.name, data.login, data.group)]
+    require(not data.staff, "Через таблицу можно добавить только учеников.")
+    text = data.sheet.lstrip("\ufeff").strip()
+    require(text, "Вставьте список или выберите файл.")
+    first = text.splitlines()[0]
+    delim = "\t" if "\t" in first else ";" if ";" in first else ","
+    try:
+        items = [r for r in csv.reader(io.StringIO(text), delimiter=delim, strict=True)
+                 if any(x.strip() for x in r)]
+    except csv.Error:
+        raise HTTPException(400, "Проверьте кавычки в таблице.") from None
+    if items and [s.strip().lower() for s in items[0]] in (
+            ["имя", "логин", "отряд"], ["name", "login", "group"]):
+        items.pop(0)
+    require(1 <= len(items) <= 50, "За раз можно добавить от 1 до 50 учеников.")
+    return items
+
+
+def clean(value):
+    return " ".join(value.split())
+
+
+def snapshot(db, season):
+    groups = {}
+    for g in db.execute("""SELECT g.id, g.name, g.status, g.capacity, count(m.id) AS size
+            FROM v4_groups g LEFT JOIN v4_group_memberships m
+              ON m.group_id=g.id AND m.left_at IS NULL
+            WHERE g.season_id=? GROUP BY g.id ORDER BY g.name""", (season,)):
+        key = clean(g["name"]).casefold()
+        require(key not in groups, "Есть отряды с одинаковыми названиями. Уточните их названия.", 409)
+        groups[key] = dict(g)
+    accounts = db.execute("""SELECT a.id, a.display_name AS name, e.provider_subject AS login,
+        s.status AS membership, m.group_id, m.membership_role, g.name AS squad,
+        EXISTS (SELECT 1 FROM v4_role_assignments r WHERE r.account_id=a.id
+          AND r.role_code='operator' AND r.revoked_at IS NULL
+          AND (r.season_id IS NULL OR r.season_id=?)) AS operator
+        FROM v4_accounts a LEFT JOIN v4_external_identities e
+          ON e.account_id=a.id AND e.provider_code='local'
+        LEFT JOIN v4_season_memberships s ON s.account_id=a.id AND s.season_id=?
+        LEFT JOIN v4_group_memberships m ON m.season_membership_id=s.id AND m.left_at IS NULL
+        LEFT JOIN v4_groups g ON g.id=m.group_id
+        WHERE a.status='active' ORDER BY a.display_name, a.id""", (season, season))
+    return groups, [dict(a) for a in accounts]
+
+
+def prepare(db, data, actor):
+    # A request may have waited for another writer which revoked a grant.
+    roles = {r[0] for r in db.execute("""SELECT role_code FROM v4_role_assignments r
+        JOIN v4_accounts a ON a.id=r.account_id WHERE a.id=? AND a.status='active'
+        AND r.season_id IS NULL AND r.revoked_at IS NULL""", (actor.account_id,))}
+    require(roles & {"architect", "system_admin"}, "Нет доступа к составу сезона.", 403)
+    season = db.execute("SELECT id,name,status FROM v4_seasons WHERE id=?", (data.season,)).fetchone()
+    require(season and season["status"] in ("draft", "active"), "Сезон недоступен.", 409)
+    groups, accounts = snapshot(db, data.season)
+    taken = {r[0] for r in db.execute(
+        "SELECT provider_subject FROM v4_external_identities WHERE provider_code='local'")}
+    plan = []
+    for n, row in enumerate(rows(data), 1):
+        prefix = f"Запись {n}. "
+        require(len(row) == 3, prefix + "Нужны имя, логин и отряд.")
+        name, login, group = map(clean, row)
+        require(1 <= len(group) <= 64, prefix + "Укажите отряд до 64 символов.")
+        key = group.casefold()
+        g = groups.setdefault(key, dict(id=None, name=group, status="active", capacity=None, size=0))
+        require(g["status"] == "active", prefix + "Отряд в архиве.")
+        old = None
+        if data.mode == "assign":
+            found = [a for a in accounts if a["id"] == data.account]
+            require(len(found) == 1, "Аккаунт недоступен или состоит в нескольких отрядах.", 409)
+            old = found[0]
+            name, login = old["name"], old["login"]
+            require(old["membership"] in (None, "invited", "active"), "Участие в сезоне завершено.")
+            require(old["membership_role"] != "leader", "Старосту нельзя перевести этой формой.")
+            require(data.staff or not (old["operator"] or old["membership_role"] == "operator"),
+                    "Вожатого нельзя перевести в ученики этой формой.")
+            require(not (g["id"] and old["group_id"] == g["id"] and
+                         old["membership_role"] == ("operator" if data.staff else "member")
+                         and old["membership"] == "active" and (not data.staff or old["operator"])),
+                    "Назначение уже действует.", 409)
+        else:
+            require(1 <= len(name) <= 100, prefix + "Укажите имя до 100 символов.")
+            try:
+                login = normalize_local_username(login)
+            except ValueError:
+                raise HTTPException(400, prefix + "Логин от 3 до 64 знаков. Начните с латинской буквы или цифры, допустимы . _ -") from None
+            require(login not in taken, prefix + "Логин занят или повторяется. Для существующего аккаунта выберите «Распределить».", 409)
+            taken.add(login)
+        grant = data.staff and not (old and old["operator"])
+        require(not grant or "system_admin" in roles,
+                "Выдать права вожатого может системный администратор.", 403)
+        if not old or not g["id"] or old["group_id"] != g["id"]:
+            g["size"] += 1
+        require(not g["capacity"] or g["size"] <= g["capacity"], prefix + "В отряде нет свободных мест.", 409)
+        plan.append(dict(name=name, login=login, group=g["name"], group_id=g["id"],
+                         old=old, staff=data.staff, grant=grant))
+    body = json.dumps([actor.account_id, dict(season), plan], sort_keys=True).encode()
+    return plan, hashlib.sha256(body).hexdigest()
+
+
+def apply_plan(db, season, actor, plan):
+    created = {}
+    passwords = []
+    now = utc_text()
+    for item in plan:
+        old, group = item["old"], item["group"]
+        gid = item["group_id"] or created.get(group)
+        if not gid:
+            gid = db.execute("""INSERT INTO v4_groups(season_id,code,name,created_by_account_id)
+                VALUES (?,?,?,?)""", (season, "team-"+secrets.token_hex(8), group, actor)).lastrowid
+            created[group] = gid
+        if not old:
+            password = secrets.token_urlsafe(15)
+            aid = provision_local_account(
+                db, username=item["login"], password=password, display_name=item["name"],
+                role_code="operator" if item["staff"] else "participant", season_id=season,
+                actor_account_id=actor)["id"]
+            passwords.append(dict(login=item["login"], password=password))
+        else:
+            aid = old["id"]
+            if item["grant"]:
+                db.execute("""INSERT INTO v4_role_assignments(account_id,role_code,season_id,
+                    granted_by_account_id,reason) VALUES (?,'operator',?,?,'season roster')""",
+                           (aid, season, actor))
+        db.execute("""INSERT INTO v4_season_memberships(season_id,account_id,status,joined_at)
+            VALUES (?,?,'active',?) ON CONFLICT(season_id,account_id) DO UPDATE
+            SET status='active',joined_at=coalesce(joined_at,excluded.joined_at)""", (season, aid, now))
+        mid = db.execute("SELECT id FROM v4_season_memberships WHERE season_id=? AND account_id=?",
+                         (season, aid)).fetchone()[0]
+        if old and old["group_id"]:
+            db.execute("""UPDATE v4_group_memberships SET left_at=?
+                WHERE season_membership_id=? AND group_id=? AND left_at IS NULL""", (now, mid, old["group_id"]))
+        role = "operator" if item["staff"] else "member"
+        db.execute("""INSERT INTO v4_group_memberships(season_id,group_id,season_membership_id,membership_role)
+                   VALUES (?,?,?,?)""", (season, gid, mid, role))
+        db.execute("""INSERT INTO v4_audit_log(actor_account_id,season_id,action,entity_type,entity_id,after_json)
+            VALUES (?,?,'season.enrolled','account',?,?)""",
+                   (actor, season, str(aid), json.dumps(dict(group_id=gid, role=role,
+                    granted_operator=item["grant"], previous_group=old and old["group_id"]))))
+    return passwords
+
+
+def register_roster(app, reader, writer):
+    @app.get("/api/v4/admin/roster/{season}")
+    def roster(season: int, principal=Depends(reader)):
+        with closing(connect_database(app.state.db_path)) as db:
+            groups, accounts = snapshot(db, season)
+            return {"groups": [g for g in groups.values() if g["status"] == "active"],
+                    "accounts": accounts}
+
+    @app.post("/api/v4/admin/roster")
+    def enroll(data: Enrollment, principal=Depends(writer)):
+        with closing(connect_database(app.state.db_path)) as db, immediate_transaction(db):
+            plan, review = prepare(db, data, principal)
+            if data.review is None:
+                return {"plan": plan, "review": review}
+            require(data.review == review, "Данные изменились. Проверьте список ещё раз.", 409)
+            passwords = apply_plan(db, data.season, principal.account_id, plan)
+            return {"count": len(plan), "passwords": passwords}

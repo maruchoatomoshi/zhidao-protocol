@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Вожатый · ZHIDAO</title>
+  <link rel="stylesheet" href="./diaries.css">
+  <link rel="stylesheet" href="./counselor.css">
+  <script defer src="./counselor.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <nav><a href="./os-1.9/">‹ В приложение</a><span>海南　/　ZHIDAO</span></nav>
+  <h1>Панель вожатого</h1>
+  <div class="line" id="picker" hidden>
+    <select id="season" aria-label="Поездка"></select>
+    <button id="refresh">Обновить</button>
+  </div>
+  <div id="stamp"></div>
+</header>
+<section class="paper">
+  <p id="notice" role="status">Загружаю поездки…</p>
+  <div id="desk" hidden>
+    <div class="tiles">
+      <a data-tool="rollcall" id="calls"><img src="./os-1.9/desktop-shield.svg" alt=""><b>Переклички</b><span id="attendance"></span></a>
+      <a data-tool="diaries" id="diaries"><img src="./os-1.9/nav-schedule.png" alt=""><b>Дневники</b><span id="graded"></span></a>
+    </div>
+    <div id="reports"></div>
+    <div class="line"><h2>Участники</h2><strong id="size"></strong></div>
+    <div class="filters">
+      <select id="squad" aria-label="Отряд"></select>
+      <input id="query" type="search" placeholder="Имя или №" aria-label="Найти участника">
+    </div>
+    <div id="tabs">
+      <button value="all" aria-pressed="true">Все</button>
+      <button value="unread" aria-pressed="false">Без оценки</button>
+      <button value="coupon" aria-pressed="false">С купоном</button>
+    </div>
+    <small>Выберите участника, чтобы посмотреть историю и выдать награду.</small>
+    <div id="members"></div>
+  </div>
+</section>
+</main>
+<dialog id="card" aria-labelledby="student">
+  <div class="line"><small id="meta"></small><button id="close" aria-label="Закрыть карточку">×</button></div>
+  <h2 id="student"></h2>
+  <div id="wallet"></div>
+  <p id="grade"></p>
+  <p id="status" role="status"></p>
+  <form id="grant">
+    <fieldset id="fields">
+      <label>Действие<select id="kind">
+        <option value="points">Награда</option>
+        <option value="scans">Попытки кейса</option>
+        <option value="redeem">Погасить купон +30 минут</option>
+      </select></label>
+      <div class="filters" id="points">
+        <label>Звёзды ★<input type="number" inputmode="numeric" id="stars" required min="0" value="0"></label>
+        <label>Репутация<input type="number" inputmode="numeric" id="rep" required min="0" value="0"></label>
+      </div>
+      <label id="scans">Попытки<input type="number" inputmode="numeric" min="1" value="1" required id="amount"></label>
+      <label id="reason">За что<textarea id="why" maxlength="300" minlength="3" required placeholder="Например, помог отряду с переводом"></textarea></label>
+    </fieldset>
+    <output id="result"></output>
+    <div class="line">
+      <button type="button" id="edit" hidden>Изменить</button>
+      <button id="submit" class="primary">Проверить</button>
+    </div>
+  </form>
+  <h3>Последние изменения ★ и REP</h3>
+  <div id="history"></div>
+</dialog>
+</body></html>
