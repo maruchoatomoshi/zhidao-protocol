@@ -1,8 +1,8 @@
 {
   "reviewed": false,
   "draft_note": "Правила — V4_CAMPAIGN.md. Награды утверждены пользователем 2026-12-10 (+5★ за три приказа, попытка кейса за серию 3 дня, рамка за 7 дней). Календарь вечерних игр — предложение, правит пользователь.",
-  "days_total": 16,
-  "finale_day": 15,
+  "days_total": 14,
+  "finale_day": 12,
   "acts": [
     {
       "code": "landing",
@@ -29,28 +29,28 @@
       "number": "III",
       "name_ru": "Сбой",
       "first_day": 9,
-      "last_day": 12,
+      "last_day": 11,
       "theme_ru": "вирус и Тайный агент",
       "ending_ru": "вспышка вируса — лечим вместе",
-      "goal": 180
+      "goal": 135
     },
     {
       "code": "protocol",
       "number": "IV",
       "name_ru": "Протокол",
-      "first_day": 13,
-      "last_day": 16,
+      "first_day": 12,
+      "last_day": 14,
       "theme_ru": "война №2 и финал",
-      "ending_ru": "17 января: аукцион и Кубок поездки",
-      "goal": 150
+      "ending_ru": "14 января: аукцион и Кубок поездки",
+      "goal": 110
     }
   ],
   "evenings": {
     "2": "Протокол 60",
     "5": "Саботаж",
     "9": "Тайный агент: смена",
-    "14": "Протокол 60",
-    "15": "Финал: аукцион и Кубок поездки"
+    "11": "Протокол 60",
+    "12": "Финал: аукцион и Кубок поездки"
   },
   "house_daily_cap": 10,
   "normalize_houses": true,
@@ -156,7 +156,7 @@
     "market": "сделок на Рынке"
   },
   "finale": {
-    "bidding_opens_day": 12,
+    "bidding_opens_day": 9,
     "close_hours_after_day_start": 13,
     "bid_cap": 300,
     "min_bid": 10,

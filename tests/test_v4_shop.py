@@ -209,23 +209,23 @@ class ShopTests(unittest.TestCase):
         self.assertIsNone(self.equip(item["slot"], None).json()["equipped"][item["slot"]])
 
     def test_collections_fit_the_trip_and_the_finale_is_not_left_for_one_day(self):
-        # Поездка 3–18 января: шесть коллекций по 3-3-3-3-2-2 дня, финал 17–18.
-        self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-18' WHERE id=1")
+        # Поездка 3–16 января: шесть коллекций по 3-3-2-2-2-2 дня, финал 15–16.
+        self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-16' WHERE id=1")
         conn = connect_database(self.path)
         try:
             season = conn.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()
             groups, _ = shop.rotation(conn, season, "2027-01-03")
             self.assertEqual([(g["starts_on"], g["ends_on"]) for g in groups], [
-                ("2027-01-03", "2027-01-05"), ("2027-01-06", "2027-01-08"), ("2027-01-09", "2027-01-11"),
-                ("2027-01-12", "2027-01-14"), ("2027-01-15", "2027-01-16"), ("2027-01-17", "2027-01-18")])
-            for day, number in (("2027-01-05", 1), ("2027-01-06", 2), ("2027-01-16", 5),
-                                ("2027-01-17", 6), ("2027-01-18", 6)):
+                ("2027-01-03", "2027-01-05"), ("2027-01-06", "2027-01-08"), ("2027-01-09", "2027-01-10"),
+                ("2027-01-11", "2027-01-12"), ("2027-01-13", "2027-01-14"), ("2027-01-15", "2027-01-16")])
+            for day, number in (("2027-01-05", 1), ("2027-01-06", 2), ("2027-01-14", 5),
+                                ("2027-01-15", 6), ("2027-01-16", 6)):
                 self.assertEqual(shop.rotation(conn, season, day)[1]["number"], number, day)
         finally:
             conn.close()
 
     def test_next_collection_is_announced_only_a_day_before(self):
-        self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-18' WHERE id=1")
+        self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-16' WHERE id=1")
         conn = connect_database(self.path)
         try:
             season = conn.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()
@@ -238,7 +238,7 @@ class ShopTests(unittest.TestCase):
             self.assertEqual(note["number"], 2)
             self.assertEqual(note["name"], groups[1]["name"])
             self.assertEqual(note["hours"], 18)  # 05.01 05:00 UTC → смена в 23:00 UTC
-            groups, finale = shop.rotation(conn, season, "2027-01-17")
+            groups, finale = shop.rotation(conn, season, "2027-01-15")
             self.assertIsNone(shop.announcement(season, groups, finale, late))
         finally:
             conn.close()
@@ -260,7 +260,7 @@ class ShopTests(unittest.TestCase):
         self.assertIn('src="../live-walls.js?v=', (app / "os-1.9/index.html").read_text(encoding="utf-8"))
 
     def test_schedule_hides_future_names_and_marks_a_complete_collection(self):
-        self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-18' WHERE id=1")
+        self.sql("UPDATE v4_seasons SET starts_on='2027-01-03', ends_on='2027-01-16' WHERE id=1")
         conn = connect_database(self.path)
         try:
             season = conn.execute("SELECT * FROM v4_seasons WHERE id=1").fetchone()

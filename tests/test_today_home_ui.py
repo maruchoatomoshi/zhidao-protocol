@@ -40,7 +40,7 @@ class TodayHomeUiTests(unittest.TestCase):
 
     def test_trip_dates_and_release_hour(self):
         self.assertIn("Date.UTC(2027, 0, 3)", read("home-sky.js"))
-        self.assertIn("TRIP_DAYS = 16", read("home-sky.js"))
+        self.assertIn("TRIP_DAYS = 14", read("home-sky.js"))
         self.assertIn('hainanAt("07:00")', read("home-now.js"))
 
 
