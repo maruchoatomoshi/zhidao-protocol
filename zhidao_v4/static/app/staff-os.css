@@ -44,3 +44,6 @@ progress{background:#ffffff26}
 /* Тот же шрифт, что у детей, вместо системного. */
 body,input,select,textarea,button{font-family:Arial,sans-serif}
 select{text-overflow:ellipsis}
+
+/* Внутри MAX и Telegram статус-бар уже занят их шапкой: второй отступ сверху не нужен. */
+@media not (display-mode: standalone){body{padding-top:0}}
