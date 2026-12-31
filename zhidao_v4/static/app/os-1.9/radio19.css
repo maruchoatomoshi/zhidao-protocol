@@ -2,11 +2,11 @@
 .fm19{max-width:520px;margin:auto;color:white;font:700 15px/1.2 pt,Arial,sans-serif}
 .fm19 button,.brand18 .fmLink{color:white;cursor:pointer}
 .fm19 .receiver{border-radius:21px;background:linear-gradient(#ecffff,#7ea4bd 7%,#d9edfa 66%,#879fb8 70%,#daeefd 73%,#6588a8 96%,#334962);padding:6px 7px 9px;border:1px solid white;box-shadow:inset 0 -3px 3px #22415e,0 5px 9px #00152c}
-.fm19 .dial{padding:10px 13px 6px;border-radius:15px 15px 0 0;background:linear-gradient(#05529638,#001a3c49 44%,#00234ce8),url(coast0.jpg) center 55%/cover;text-shadow:0 1px 4px #002142;box-shadow:inset 0 2px 5px #012335}
-.fm19 .dial div,.fm19 .fmCaption{display:flex;align-items:center;justify-content:space-between}
-.fm19 .dial b{font:italic 900 22px Arial;letter-spacing:-1px}
-.fm19 .dial i,.fm19 .scale strong{color:#fff29c}
-.fm19 .dial span[lang]{font:16px cn,sans-serif}
+.fm19 .fmDial{padding:10px 13px 6px;border-radius:15px 15px 0 0;background:linear-gradient(#05529638,#001a3c49 44%,#00234ce8),url(coast0.jpg) center 55%/cover;text-shadow:0 1px 4px #002142;box-shadow:inset 0 2px 5px #012335}
+.fm19 .fmDial div,.fm19 .fmCaption{display:flex;align-items:center;justify-content:space-between}
+.fm19 .fmDial b{font:italic 900 22px Arial;letter-spacing:-1px}
+.fm19 .fmDial i,.fm19 .scale strong{color:#fff29c}
+.fm19 .fmDial span[lang]{font:16px cn,sans-serif}
 .fm19 .scale{margin-top:7px;padding-top:10px;display:flex;align-items:center;justify-content:space-between;font:700 12px Arial;background:repeating-linear-gradient(90deg,#fff9 0 1px,transparent 1px 2.5%) left top/100% 7px no-repeat}
 .fm19 .scale strong{position:relative;font-size:16px}
 .fm19 .scale strong:before{content:"";position:absolute;left:50%;top:-15px;height:14px;width:3px;background:#ffbc39;box-shadow:0 0 6px orange}

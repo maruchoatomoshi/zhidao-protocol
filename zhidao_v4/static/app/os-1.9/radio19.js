@@ -11,7 +11,7 @@ window.Radio19=(()=>{
   const play=svg('M6 3L21 12 6 21Z'), pause=svg('M5 4H10V20H5ZM14 4H19V20H14Z')
   const view=()=>`<section class="fm19" aria-label="Радиоприёмник">
     <div class="receiver">
-      <div class="dial"><div><b>ZHIDAO <i>FM</i></b><span lang="zh">知道电台</span></div>
+      <div class="fmDial"><div><b>ZHIDAO <i>FM</i></b><span lang="zh">知道电台</span></div>
         <div class="scale"><span>88</span><span>94</span><strong>98.6</strong><span>104</span><span>108</span></div>
       </div>
       <div class="lcd">
