@@ -912,7 +912,7 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=f900f05a33'
+      script.src='signed.js?v=71f208ee10'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1164,12 +1164,12 @@ window.account19 = (() => {
     },
     show(){if(user){pass.showModal();window.Sound19?.play('identity');refresh()}},
     radioKey:()=> 'zhidao.radio.'+user?.account.id+'.'+current?.id,
+    radioGated:()=>!current?.can_manage,   // вожатые слушают все выпуски заранее
     shortcuts(all){
       return [
         ['data-open="profile"','icons19/person.webp','Пропуск'],
         ['data-open="mart"','icons19/shop.webp','Магазин'],
         ['data-open="stereo"','icons19/music.webp','Музыка'],
-        ...(all?[['data-open="radio"','radio19.svg','Радио ZHIDAO']]:[]),
         ['data-open="cases"','nav-capsules.png?v=4f56986c69','Капсулы'],
         ['data-open="day"','icons19/schedule.webp','Сегодня'],
         ['data-climate="open"','icons19/weather.webp','Обои'],

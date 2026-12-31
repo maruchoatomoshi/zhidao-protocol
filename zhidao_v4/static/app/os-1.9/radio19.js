@@ -30,8 +30,13 @@ window.Radio19=(()=>{
       <time>${clock(seconds)}</time><i>${play}</i></button>`).join('')}
   </section>`
   let dispose
-  function mount(root,key){
+  // Дети слышат выпуск не раньше его даты (по Шанхаю). Дата берётся у сервера: часы телефона можно перевести.
+  const days=['2027-01-05','2027-01-06','2027-01-07','2027-01-09']
+  const shanghai=at=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(at)
+  function mount(root,key,gated){
     dispose?.()
+    let today=gated?shanghai(new Date()):null, live=true
+    const opened=i=>!today||days[i]<=today
     const get=s=>root.querySelector(s)
     const audio=new Audio(), seek=get('input'), main=get('[data-fm="play"]')
     audio.preload='none'
@@ -68,6 +73,15 @@ window.Radio19=(()=>{
       })
       progress()
     }
+    function lock(){
+      root.querySelectorAll('[data-ep]').forEach((row,i)=>{
+        const shut=!opened(i), ep=episodes[i]
+        row.disabled=shut
+        row.querySelector('span').innerHTML=shut?'Новый выпуск<small>Откроется '+ep[1]+'</small>':ep[2]+'<small>'+ep[1]+' · '+ep[3]+'</small>'
+      })
+      const main=root.querySelector('[data-fm="play"]')
+      main.disabled=!opened(index)
+    }
     function select(i){
       if(loaded){remember();audio.pause();audio.removeAttribute('src');audio.load()}
       token++;loaded=false;index=i;error=''
@@ -76,6 +90,7 @@ window.Radio19=(()=>{
       paint()
     }
     function toggle(){
+      if(!opened(index))return
       if(!audio.paused){audio.pause();return}
       if(system&&!system.volume('voice')){error='Включите голосовые в «Система → Звук»';paint();return}
       if(!loaded||audio.error){
@@ -119,14 +134,26 @@ window.Radio19=(()=>{
     const listeners=[[document,'visibilitychange',check],[window,'hush19',check],[window,'sound19change',check],[window,'pagehide',stop]]
     listeners.forEach(([node,name,fn])=>node.addEventListener(name,fn))
     dispose=()=>{
-      stop();token++;loaded=false
+      live=false;stop();token++;loaded=false
       listeners.forEach(([node,name,fn])=>node.removeEventListener(name,fn))
       release?.()
       audio.onpause=audio.onended=audio.ontimeupdate=audio.onerror=audio.onloadedmetadata=audio.onplaying=null
       audio.removeAttribute('src');audio.load()
       dispose=null
     }
-    select(index)
+    // Без сохранённого выпуска — самый свежий из открытых.
+    const pick=()=>{
+      const last=episodes.findIndex(e=>e[0]===state.last)
+      return last>=0&&opened(last)?last:Math.max(0,episodes.map((e,i)=>i).filter(opened).pop()??0)
+    }
+    if(gated){
+      select(pick());lock()
+      fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{
+        const at=Date.parse(r.headers.get('date'))
+        if(!live||!at||shanghai(at)===today)return
+        today=shanghai(at);if(!opened(index))stop();select(pick());lock()
+      }).catch(()=>{})
+    }else select(index)
   }
   return {view,mount,close:()=>dispose?.()}
 })()

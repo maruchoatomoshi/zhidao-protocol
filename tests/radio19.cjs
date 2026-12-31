@@ -51,4 +51,15 @@ vol=1;click({fm:'play'});document.hidden=true
 document.dispatchEvent(new Event('visibilitychange'))
 assert.equal(media.paused,true)
 radio.close();assert.equal(attached,0)
-console.log('Radio playback state OK')
+// до своей даты выпуск не запускается
+global.location={pathname:'/app/os-1.9/'}
+global.fetch=async()=>({headers:{get:()=>'Wed, 06 Jan 2027 04:00:00 GMT'}})
+media=null
+radio.mount(root,'carol',true)
+setTimeout(()=>{
+ assert.equal(rows[1].disabled,false);assert.equal(rows[2].disabled,true);assert.equal(rows[3].disabled,true)
+ click({ep:'2'});assert.equal(media.src,undefined)
+ click({ep:'1'});assert.equal(media.src,'radio/EP02.mp3')
+ radio.close()
+ console.log('Radio playback state OK')
+},20)

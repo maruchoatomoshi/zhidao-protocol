@@ -30,3 +30,16 @@
 .brand18 .fmLink{height:30px;padding:0 10px;font-size:13px}
 .grid .short[data-open=radio] span{font-size:13px}
 @media(max-width:360px){.fm19 .fmRow{gap:5px;font-size:14px;padding:6px}.fm19 .fmRow small{font-size:11px}.fm19 .fmTitle{font-size:15px}}
+
+/* «Музыка»: плеер и радио — две вкладки одного раздела. */
+.musTabs{display:flex;gap:6px;max-width:520px;margin:0 auto;padding:6px 6px 8px}
+.musTabs button{flex:1;min-height:40px;border-radius:13px;border:1px solid #8cdfff88;background:#0a2a63cc;color:#fff;font:700 15px pt,Arial,sans-serif}
+.musTabs button[aria-pressed=true]{background:linear-gradient(#caffff,#2fc5ff 48%,#0087d0 50%,#00c4e5);color:#032650}
+#sheet[data-window=radio] #bar b:after{content:'　音乐'}
+.fm19 .fmRow:disabled{opacity:.55;cursor:default}
+/* Радио открывается так же, как плеер: на весь экран, вкладки не прыгают. */
+#sheet[data-window=radio]{inset:0;max-height:none;padding:0;z-index:5;border:none;border-radius:0}
+#sheet[data-window=radio]>.glass{height:100%;border-radius:0;border:0;background:#011635}
+#sheet[data-window=radio] #bar{padding:var(--top) 8px 0 15px;min-height:calc(49px + var(--top))}
+#sheet[data-window=radio] #content{flex:1;min-height:0;overflow-y:auto}
+.musTabs{width:100%;box-sizing:border-box;flex:none}

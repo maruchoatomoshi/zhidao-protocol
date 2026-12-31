@@ -2776,7 +2776,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&cycle17!==
 
 // One transport survives re-rendering and minimization. A user pause clears intent,
 // a game, the event shelf, ceremony or hidden document only suspends playback.
-icons.radio=['Радио ZHIDAO','radio19.svg']
+icons.radio=['Музыка','icons19/music.webp']
+const soundTabs19=on=>'<div class="musTabs">'+[['stereo','Плеер'],['radio','Радио']].map(([k,t])=>'<button data-open="'+k+'" aria-pressed="'+(k===on)+'">'+t+'</button>').join('')+'</div>'
 icons.stereo=['Музыка','icons19/music.webp']
 const stereo18=(()=>{
  const discs=[
@@ -3028,7 +3029,7 @@ const stereo18=(()=>{
   return `<div id="unit18">
    <div id="upper18">
     <div id="deck18">
-     <div class="brand18"><b>ZHIDAO <i>音</i></b><button class="fmLink" data-open="radio">Радио ZHIDAO</button></div>
+     <div class="brand18"><b>ZHIDAO <i>音</i></b></div>
      <div class="port18"><div class="tray18"><button id="disc18" data-mu="library"></button></div><i class="pin18"></i><i class="pin18"></i></div>
     </div>
     <div id="library18" hidden><div class="filters18">${key('all','Все диски · '+discs.length)}${key('favs','Избранное')}</div><div id="stack18"></div></div>
@@ -3117,8 +3118,8 @@ function render(k){
  const eq=equip()
  switch(k){
  case 'menu':return cn('海南　 /　 ZHIDAO OS　1.9')+'<div class="grid">'+account19.shortcuts(true)+'</div>'+line('info')
- case 'radio':return Radio19.view()
- case 'stereo':return stereo18.view()
+ case 'radio':return soundTabs19('radio')+Radio19.view()
+ case 'stereo':return soundTabs19('stereo')+stereo18.view()
  case 'events':return eventView()
  case 'together':return togetherView()
  case 'day':return organizer()
@@ -3185,7 +3186,7 @@ function openPanel(k){
  mix19?.scene();if(k!=='stereo'&&k!=='radio')mix19?.background(mix19.landscape());play19(k==='profile'?'pass':'open')
  minimized=minimized.filter(id=>id!==k);page=k
  $('sheet').dataset.window=k;q('#bar b').textContent=icons[k][0];$('content').innerHTML=render(k);$('sheet').hidden=false;for(const c of $('content').querySelectorAll('[data-card19]'))liveWall(c,equip().wallpaper,6);$('content').scrollTop=offsets[k]||0;delete offsets[k];update();if(k==='files'){drawTiles();bindSlides();$('workspace15').scrollTop=fileScroll15;fileScroll15=0};if(k==='rating')mountArena();if(k==='events')initShelf();if(k==='day')tickDay();if(k==='stereo')stereo18.mount()
- if(k==='radio')Radio19.mount(q('.fm19'),account19.radioKey())
+ if(k==='radio')Radio19.mount(q('.fm19'),account19.radioKey(),account19.radioGated())
  if(k==='prefs')$('content').querySelectorAll('.swatch canvas').forEach(presetThumb17)
  if(k==='profile')passportUI.loadPass()
  if(k==='day')window.account19?.paintDeparture?.()
