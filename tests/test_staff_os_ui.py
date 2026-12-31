@@ -70,8 +70,8 @@ class ZeroStaffPageTests(unittest.TestCase):
         data = json.loads((APP / "zero-staff.json").read_text(encoding="utf-8"))
         dates = [row["date"] for row in data["days"]]
         self.assertEqual(dates[0], "2027-01-03")
-        self.assertEqual(dates[-1], "2027-01-18")
-        self.assertEqual(len(dates), 16)
+        self.assertEqual(dates[-1], "2027-01-16")      # вылет
+        self.assertEqual(len(dates), 14)
         for row in data["days"]:
             self.assertTrue(row["came"] and row["question"] and row["ask"], row["date"])
         self.assertEqual(len(data["rules"]), 4)

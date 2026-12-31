@@ -369,7 +369,7 @@ class ZeroCampaignTests(ZeroCoreTests):
         return {e["code"]: e for e in self.get(who).json()["events"]}
 
     def test_merged_dates_keep_both_days_open_until_the_date_ends(self):
-        self.now = JAN(16, 4)                  # 16 января, 12:00 по Хайнаню: дни 16 и 17
+        self.now = JAN(14, 4)                  # 14 января, 12:00 по Хайнаню: дни 15 и 16
         events = self.events("kid1")
         self.assertFalse(events["d16_advice"]["closed"])
         self.assertEqual(self.post("kid1", "/answer", {"event": "d16_advice", "option": "publish"}).status_code, 200)
@@ -379,14 +379,14 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(self.post("kid1", "/answer", {"event": "d2_reply", "option": "see"}).status_code, 200)
         self.now = JAN(6)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d2_reply", "option": "who"}).status_code, 409)
-        self.now = JAN(13)                     # день 12: файл ещё можно решить
+        self.now = JAN(12)                     # день 12: файл ещё можно решить
         self.assertEqual(self.post("kid1", "/answer", {"event": "d4_file", "option": "kept"}).status_code, 200)
-        self.now = JAN(13, 4)                  # 12:00 по Хайнаню: письма МЮ ещё нет
+        self.now = JAN(12, 4)                  # 12:00 по Хайнаню: письма МЮ ещё нет
         self.assertNotIn("d13_mu_compare", self.events("kid1"))
         self.assertEqual(self.post("kid1", "/answer", {"event": "d13_mu_compare", "option": "match"}).status_code, 409)
-        self.now = JAN(13, 12)                 # 20:00: после БЛЭКАУТА
+        self.now = JAN(12, 12)                 # 20:00: после БЛЭКАУТА
         self.assertEqual(self.events("kid1")["d13_mu_compare"]["code"], "d13_mu_compare")   # открыт файлом
-        self.now = JAN(14)
+        self.now = JAN(13)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d4_file", "option": "deleted"}).status_code, 409)
 
     def test_a_neutral_result_is_told_as_neutral_not_as_a_winner(self):
@@ -423,9 +423,9 @@ class ZeroCampaignTests(ZeroCoreTests):
 
         def badge(who):
             return self.get(who, "/api/v4/zero/passport").json()["badge"]
-        self.now = JAN(16, 12)
+        self.now = JAN(14, 12)
         self.assertIsNone(badge("kid1"))                       # финал ещё не открыт
-        self.now = JAN(17, 12)
+        self.now = JAN(15, 12)
         found = badge("kid1")
         self.assertEqual((found["faction"], found["title_ru"]), ("agent", "ZERO · Агент"))
         self.assertNotIn("reviewed", found)
@@ -445,7 +445,7 @@ class ZeroCampaignTests(ZeroCoreTests):
     def test_agent_and_engineer_have_their_own_tasks(self):
         self.set_faction("kid1", "agent")
         self.set_faction("kid2", "engineer")
-        self.now = JAN(11)          # 11 января по Хайнаню: дни 9 и 10
+        self.now = JAN(10)          # 10 января по Хайнаню: дни 9 и 10
         self.assertEqual(self.post("kid1", "/answer", {"event": "d9_agent_log", "option": "out"}).status_code, 200)
         self.assertNotIn("agent_sharp", self.traces("kid1"))
         self.post("kid1", "/answer", {"event": "d9_agent_log", "option": "door"})
@@ -453,7 +453,7 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(self.post("kid2", "/answer", {"event": "d9_agent_log", "option": "door"}).status_code, 404)
         self.post("kid2", "/answer", {"event": "d10_power", "option": "extra"})
         self.assertIn("engineer_found", self.traces("kid2"))
-        self.now = JAN(16)
+        self.now = JAN(14)
         self.assertIn("Ты нашёл лишний источник питания", self.get("kid2").json()["echoes"][0]["text_ru"])
         self.assertIn("Ты заметил запись", self.get("kid1").json()["echoes"][0]["text_ru"])
 
@@ -480,7 +480,7 @@ class ZeroCampaignTests(ZeroCoreTests):
             self.assertFalse({s for s in zero.traces_of(conn, 1, self.kids["kid1"])} - {"voted_d3"})
         finally:
             conn.close()
-        self.now = JAN(16)
+        self.now = JAN(14)
         cond = ("blackout_", "asya_re", "asya_hid", "tianhao_pub", "tianhao_kept")
         codes = [m["code"] for m in self.get("kid1").json()["memories"]]
         self.assertEqual(len([c for c in codes if not c.startswith(cond)]), 8)     # 8 общих сцен
@@ -495,7 +495,7 @@ class ZeroCampaignTests(ZeroCoreTests):
 
     def test_faction_switch_happens_once(self):
         self.set_faction("kid1", "agent")
-        self.now = JAN(8)
+        self.now = JAN(7)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "stay"}).status_code, 200)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "liaison"}).status_code, 200)
         self.assertEqual(self.get("kid1").json()["faction"]["code"], "liaison")
@@ -513,15 +513,15 @@ class ZeroCampaignTests(ZeroCoreTests):
     def test_events_with_requirements_and_faction_only_events_stay_hidden(self):
         self.set_faction("kid1", "engineer")
         self.set_faction("kid2", "netrunner")
-        self.now = JAN(10)
+        self.now = JAN(9)
         self.post("kid1", "/answer", {"event": "d8_copy", "option": "false_report"})
         self.post("kid2", "/answer", {"event": "d8_copy", "option": "note"})
-        self.now = JAN(11)
+        self.now = JAN(10)
         self.assertNotIn("d9_second_key", self.events("kid1"))
         self.assertIn("d9_second_key", self.events("kid2"))
         self.assertNotIn("d10_share", self.events("kid2"))
         self.assertEqual(self.post("kid1", "/answer", {"event": "d9_second_key", "option": "open"}).status_code, 404)
-        self.now = JAN(16)
+        self.now = JAN(14)
         self.assertIn("d16_confess", self.events("kid1"))
         self.assertNotIn("d16_confess", self.events("kid2"))
         self.assertEqual(self.post("kid1", "/answer", {"event": "d16_confess", "option": "confess"}).status_code, 200)
@@ -529,7 +529,7 @@ class ZeroCampaignTests(ZeroCoreTests):
     def test_own_path_is_marked_only_against_the_faction_line(self):
         self.set_faction("kid1", "agent")
         self.set_faction("kid2", "observer")
-        self.now = JAN(15)
+        self.now = JAN(14)
         self.post("kid1", "/answer", {"event": "d15_stand", "option": "zero"})
         self.post("kid2", "/answer", {"event": "d15_stand", "option": "zero"})
         self.assertIn("own_path", self.traces("kid1"))
@@ -563,10 +563,10 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertNotIn("friend_phrase_ru", self.get("kid1").json())
 
     def test_hero_decision_is_staff_only_and_irreversible(self):
-        self.now = JAN(10)
+        self.now = JAN(9)
         self.assertEqual(self.post("architect", "/director/decide",
                                    {"decision": "asya_anchor", "value": "restore"}).status_code, 409)   # рано
-        self.now = JAN(14, 10)               # 18:00 по Хайнаню
+        self.now = JAN(13, 10)               # 18:00 по Хайнаню
         self.assertEqual(self.post("kid1", "/director/decide",
                                    {"decision": "asya_anchor", "value": "hide"}).status_code, 403)
         self.assertEqual(self.post("architect", "/director/decide",
@@ -584,10 +584,10 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(self.get("kid1").json()["decisions"], {"asya_anchor": "restore"})
 
     def test_hero_button_opens_only_in_the_evening_and_future_votes_cannot_be_resolved(self):
-        self.now = JAN(14, 2)                # 10:00: рано, совет смены ещё собирает голоса
+        self.now = JAN(13, 2)                # 10:00: рано, совет смены ещё собирает голоса
         self.assertEqual(self.post("architect", "/director/decide",
                                    {"decision": "asya_anchor", "value": "restore"}).status_code, 409)
-        self.now = JAN(10)
+        self.now = JAN(9)
         self.assertEqual(self.post("architect", "/director/resolve", {"event": "d15_stand"}).status_code, 409)
         self.assertEqual(self.sql("SELECT 1 FROM v4_zero_results WHERE event_code='d15_stand'"), [])
 
@@ -600,7 +600,7 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertIn("prelude", d4)
         self.assertIn(d4["prelude"]["sender"], ("zero", "xiaozhi"))     # три «ответить»: голос ZERO, а при нейтральном итоге Сяочжи
         self.result("asya_anchor", "hide")
-        self.now = JAN(14)
+        self.now = JAN(13)
         cards = self.get("kid1").json()["decision_cards"]
         self.assertEqual(cards[0]["sender"], "asya")
         self.assertIn("спрятала", cards[0]["ru"])
@@ -618,50 +618,50 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.assertEqual(self.sql("SELECT 1 FROM v4_zero_answers"), [])
 
     def test_without_a_press_the_decision_follows_the_advice_at_21(self):
-        self.now = JAN(16, 12)               # 20:00 — ещё ждём
+        self.now = JAN(14, 12)               # 20:00 — ещё ждём
         self.get("kid1")
         self.assertEqual(self.sql("SELECT 1 FROM v4_zero_results WHERE event_code='tianhao_archive'"), [])
         self.result("d16_advice", "publish")
-        self.now = JAN(16, 13)               # 21:00 — срок
+        self.now = JAN(14, 13)               # 21:00 — срок
         self.assertEqual(self.get("kid1").json()["decisions"]["tianhao_archive"], "publish")
 
     def test_neutral_advice_falls_back_to_the_default(self):
-        self.now = JAN(14, 13)
+        self.now = JAN(13, 13)
         self.post("kid1", "/answer", {"event": "d14_advice", "option": "restore"})      # один голос — нейтрально
         self.assertEqual(self.get("kid1").json()["decisions"]["asya_anchor"], "hide")
-        self.now = JAN(17, 2)                # ночь после 16-го: срок Тяньхао тоже прошёл
+        self.now = JAN(15, 2)                # ночь после 14-го: срок Тяньхао тоже прошёл
         self.assertEqual(self.get("kid1").json()["decisions"]["tianhao_archive"], "keep")
 
     def test_documents_colours_and_reveal(self):
-        self.now = JAN(8)
+        self.now = JAN(7)
         documents = self.get("kid1").json()["documents"]["d5"]
         self.assertEqual(list(documents["items"]), [documents["mine"]])
         self.post("kid1", "/answer", {"event": "d5_compare", "option": "mismatch"})
         self.assertEqual(set(self.get("kid1").json()["documents"]["d5"]["items"]), {"red", "blue"})
-        self.now = JAN(9)
+        self.now = JAN(8)
         self.assertEqual(set(self.get("kid2").json()["documents"]["d5"]["items"]), {"red", "blue"})
 
     def test_ghosts_only_on_their_day(self):
-        self.now = JAN(8)
+        self.now = JAN(7)
         self.assertEqual(self.post("kid1", "/ghosts", {"tab": "rep"}).status_code, 409)
-        self.now = JAN(9)
+        self.now = JAN(8)
         self.assertEqual(self.post("kid1", "/ghosts", {"tab": "rep"}).json(), {"tab": "rep", "word": "не"})
         self.assertEqual(self.post("kid1", "/ghosts", {"tab": "nowhere"}).status_code, 404)
         ghosts = self.get("kid1").json()["ghosts"]
         self.assertEqual((ghosts["found"], len(ghosts["pending"]), ghosts["active"]), ({"rep": "не"}, 4, True))
         self.assertNotIn("complete_count", ghosts)
-        self.now = JAN(10)
+        self.now = JAN(9)
         self.assertEqual(self.get("kid1").json()["ghosts"]["pending"], [])
 
     def test_voices_echoes_and_experiment(self):
-        self.now = JAN(12)
+        self.now = JAN(11)
         voices = self.get("kid1").json()["voices"]
         self.assertEqual(len({v["code"] for v in voices}), 2)
-        self.now = JAN(16)
-        body = self.get("kid1").json()
-        self.assertEqual(body["echoes"][0]["speaker_ru"], "Сяочжи")
-        self.assertFalse(body["experiment04"])
-        self.result("tianhao_archive", "publish")
+        self.now = JAN(14)                      # дни 15 и 16: отголоски
+        self.assertEqual(self.get("kid1").json()["echoes"][0]["speaker_ru"], "Сяочжи")
+        self.now = JAN(15)                      # дни 17 и 18: без нажатия архив остался закрытым
+        self.assertFalse(self.get("kid1").json()["experiment04"])
+        self.run_sql("UPDATE v4_zero_results SET result='publish' WHERE event_code='tianhao_archive'")
         self.assertTrue(self.get("kid1").json()["experiment04"])
 
     def test_day2_reply_comes_with_the_message_and_earns_stamps(self):
@@ -699,12 +699,12 @@ class ZeroCampaignTests(ZeroCoreTests):
 
     def test_blackout_opens_at_19_on_day_12_and_carries_the_cause(self):
         self.result("d11_key", "mu")
-        self.now = JAN(13, 4)                # 12:00 по Хайнаню
+        self.now = JAN(12, 4)                # 12:00 по Хайнаню
         blackout = self.get("kid1").json()["blackout"]
         self.assertEqual((blackout["open"], blackout["cause"], blackout["texts"]["cause"]["tone"]), (False, "c2_purge", "gold"))
-        self.now = JAN(13, 11)               # 19:00
+        self.now = JAN(12, 11)               # 19:00
         self.assertTrue(self.get("kid1").json()["blackout"]["open"])
-        self.now = JAN(12, 11)
+        self.now = JAN(11, 11)
         self.assertNotIn("blackout", self.get("kid1").json())
 
     def test_a_hero_answers_next_day_and_writes_the_farewell(self):
@@ -735,21 +735,21 @@ class ZeroCampaignTests(ZeroCoreTests):
                 self.assertTrue(reaction["next_ru"], memory["code"])
                 self.assertIn(reaction["code"], data["farewell"]["heroes"][memory["hero"]]["quotes"])
 
-    def test_finale_opens_on_the_evening_of_january_17(self):
+    def test_finale_opens_on_the_evening_of_january_15(self):
         self.result("d11_key", "zero")
         self.result("d8_copy", "saved")
         self.result("asya_anchor", "hide")
         self.result("tianhao_archive", "keep")
         self.result("d15_stand", "zero")
-        self.now = JAN(17, 4)                # 12:00 — финала ещё нет
+        self.now = JAN(15, 4)                # 12:00 — финала ещё нет
         self.assertNotIn("finale", self.get("kid1").json())
-        self.now = JAN(17, 11)               # 19:00
+        self.now = JAN(15, 11)               # 19:00
         finale = self.get("kid1").json()["finale"]
         self.assertEqual((finale["ending"], finale["modifiers"]), ("freedom", ["butterfly"]))
         self.assertEqual(finale["after_credits"], {"version": "A", "teaser": True, "genesis": False})
         self.assertEqual(finale["epilogue"]["row"], 3)
         self.assertEqual(finale["counts"], {})           # меньше пяти — числа прячутся
-        self.now = JAN(18, 3)                # день вылета: финал остаётся
+        self.now = JAN(16, 3)                # день вылета: финал остаётся
         self.assertIn("finale", self.get("kid1").json())
 
     def test_switch_is_closed_after_its_date_even_if_the_director_rewinds_the_day(self):
@@ -772,7 +772,7 @@ class ZeroCampaignTests(ZeroCoreTests):
         self.set_faction("kid1", "agent")
         for i in range(8):
             self.run_sql("INSERT INTO v4_zero_players VALUES (1, ?, 'observer', 1, 0, ?)", (9000 + i, JAN(6).isoformat()))
-        self.now = JAN(8)
+        self.now = JAN(7)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "observer"}).status_code, 409)
         self.assertEqual(self.post("kid1", "/answer", {"event": "d6_switch", "option": "liaison"}).status_code, 200)
 
