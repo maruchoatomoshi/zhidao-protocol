@@ -209,6 +209,25 @@ class DiaryTests(unittest.TestCase):
         self.assertEqual((rows["Boris"]["stars"], rows["Boris"]["revision"]), (0, 0))
         self.assertEqual(self.clients["alice"].get("/api/v4/seasons/1/diary/day").status_code, 403)
 
+    def test_review_sheet_excludes_playing_staff_and_distinguishes_zero(self):
+        self.sql("INSERT INTO v4_season_memberships(season_id,account_id,status) VALUES (1,?,'active')",
+                 (self.ids["staff2"],))
+        self.ok(self.rate(3))
+        self.ok(self.rate(0))
+        data = self.ok(self.clients["staff2"].get("/api/v4/seasons/1/diary/day"))
+        self.assertEqual(len(data["members"]), 2)
+        alice, boris = data["members"]
+        self.assertEqual((alice["stars"], alice["revision"], alice["scan_granted"]), (0, 2, True))
+        self.assertEqual((boris["stars"], boris["revision"], boris["scan_granted"]), (0, 0, False))
+
+    def test_review_sheet_uses_last_trip_day_when_trip_has_ended(self):
+        self.sql("UPDATE v4_seasons SET starts_on='2024-01-03', ends_on='2024-01-07', status='closed' WHERE id=1")
+        url = "/api/v4/seasons/1/diary/day"
+        data = self.ok(self.clients["staff"].get(url))
+        self.assertEqual((data["earliest"], data["latest"], data["entry_date"]),
+                         ("2024-01-03", "2024-01-07", "2024-01-07"))
+        self.assertEqual(self.clients["staff"].get(url+"?date=2024-01-08").status_code, 400)
+
     def test_case_operations_keep_the_real_rep_after_a_diary_rating(self):
         self.ok(self.rate(2))
         grant = self.clients["staff"].post(

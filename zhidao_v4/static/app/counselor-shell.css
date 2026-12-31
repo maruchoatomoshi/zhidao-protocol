@@ -1,0 +1,10 @@
+#staff19{margin:auto;padding:0;width:min(820px,100vw);height:min(960px,100dvh);max-width:100%;max-height:100%;border:0;border-radius:22px;background:#063957;overflow:hidden;color:white;box-shadow:0 12px 64px #001c3aa6}
+#staff19[open]{display:flex;flex-direction:column}
+#staff19::backdrop{background:#031a36b8;backdrop-filter:blur(7px)}
+#staff19>div{display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) 8px 0;background:linear-gradient(#146e7b,#073b59);font:700 16px system-ui,sans-serif}
+#staff19 strong{flex:1;text-align:center}
+#staff19 button{position:static;color:white;font:600 16px system-ui,sans-serif;padding:0 8px;min-width:44px;min-height:48px;background:none;border:0}
+#staff19 button:last-child{font-size:28px}
+#staff19 iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#e1f4fc}
+#staffLaunch19[hidden],#staff19 button[hidden]{display:none}
+@media(max-width:820px),(max-height:960px){#staff19{border-radius:0;height:100vh;height:100dvh}}

@@ -3,7 +3,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -101,6 +101,57 @@ class ShopTests(unittest.TestCase):
                 self.assertTrue(20 <= item["price"] <= 60, item["code"])
         self.assertEqual(shop.items_by_code()["walk"]["price"], 120)
         self.assertEqual((data["stock_min"], data["stock_max"], data["refresh_hour"]), (3, 5, 7))
+
+    def test_six_collections_and_daily_stock(self):
+        self.sql("UPDATE v4_seasons SET starts_on='2026-09-11',ends_on='2026-10-10'")
+        seen = set()
+        for day in range(19):
+            with mock.patch.object(shop, "utcnow", return_value=MORNING+timedelta(days=day)):
+                state = self.state()
+                group = state["collection"]
+                self.assertEqual(group["number"], day % 18 // 3 + 1)
+                self.assertEqual({x["code"] for x in state["vitrine"]}, {"walk", *group["codes"]})
+                if day % 3 == 0 and day < 18:
+                    self.assertTrue(seen.isdisjoint(group["codes"]))
+                    seen.update(group["codes"])
+                if day == 0:
+                    self.assertEqual(group["changes_at"], "2026-09-14T07:00:00+08:00")
+                    self.assertEqual(self.buy("wp_sunrise").status_code, 200)
+                if day == 1:
+                    self.assertEqual(next(x for x in state["vitrine"] if x["code"]=="wp_sunrise")["remaining"], 5)
+                if day == 3:
+                    self.assertEqual(self.buy("wp_sunrise", day=state["shop_day"]).status_code, 409)
+                    self.assertEqual(self.equip("wallpaper", "wp_sunrise").status_code, 200)
+        self.assertEqual(len(seen), 30)
+
+    def test_store_edits_check_role_revision_price_and_sales(self):
+        url = "/api/v4/admin/shop/1"
+        client = self.clients["staff"]
+        self.assertEqual(client.get(url).status_code, 403)
+        self.sql("UPDATE v4_role_assignments SET role_code='architect' WHERE account_id=?", (self.ids["staff"],))
+        data = client.get(url).json()
+        self.assertEqual(len(data["groups"]), 6)
+        cmd = dict(code="wp_sunrise", price=25, stock=4, enabled=True, revision=data["revision"])
+        def save():
+            return client.put(url, json=cmd, headers={"X-CSRF-Token": self.tokens["staff"]})
+        self.assertEqual(client.put(url, json=cmd).status_code, 403)
+        self.assertEqual(save().status_code, 200)
+        self.assertEqual(save().status_code, 409)
+        self.assertEqual(self.buy(cmd["code"]).status_code, 409)
+        self.assertEqual(self.state()["stars"], 500)
+        response = self.clients["alice"].post("/api/v4/seasons/1/shop/buy",
+            headers={"X-CSRF-Token": self.tokens["alice"], "X-Idempotency-Key": uuid.uuid4().hex},
+            json=dict(item_code=cmd["code"], shop_day="2026-09-11", expected_price=25))
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(self.state()["stars"], 475)
+        cmd.update(revision=1, enabled=False)
+        self.assertEqual(save().status_code, 200)
+        self.assertNotIn(cmd["code"], [i["code"] for i in self.state()["vitrine"]])
+        cmd.update(revision=2, enabled=True)
+        self.assertEqual(save().json()["items"][cmd["code"]]["sold"], 1)
+        cmd.update(revision=3, price=61)
+        self.assertEqual(save().status_code, 422)
+        self.assertEqual(len(self.sql("SELECT * FROM v4_audit_log WHERE action='shop.edit'")), 3)
 
     def test_one_vitrine_per_day_for_everyone_and_it_survives_a_restart(self):
         first = self.state("alice")
