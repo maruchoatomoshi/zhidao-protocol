@@ -12,10 +12,34 @@
 
 (function () {
   const MUTE_KEY = "zhidao.v4.sounds.muted";
-  const NAMES = { snd_modem: "Модем", snd_arcade: "Аркада", snd_crystal: "Кристалл" };
+  const NAMES = { snd_flute: "Бамбуковая флейта", snd_chime: "Музыка ветра", snd_finale: "Фанфары", snd_modem: "Модем", snd_arcade: "Аркада", snd_crystal: "Кристалл" };
 
   // Каждое событие — короткая мелодия: [частота, длительность, форма волны].
   const PACKS = {
+    snd_flute: {
+      open: [[392, 0.09, "sine"], [440, 0.09, "sine"], [523, 0.18, "sine"]],
+      rare: [[392, 0.09, "sine"], [523, 0.09, "sine"], [587, 0.09, "sine"], [784, 0.18, "sine"]],
+      buy: [[523, 0.09, "sine"], [784, 0.18, "sine"]],
+      win: [[392, 0.09, "sine"], [440, 0.09, "sine"], [523, 0.09, "sine"], [784, 0.09, "sine"], [587, 0.18, "sine"]],
+      join: [[587, 0.09, "sine"], [440, 0.18, "sine"]],
+      tick: [[392, 0.04, "sine"]],
+    },
+    snd_chime: {
+      open: [[1175, 0.09, "sine"], [1760, 0.09, "sine"], [1319, 0.18, "sine"]],
+      rare: [[1175, 0.09, "sine"], [1319, 0.09, "sine"], [2349, 0.09, "sine"], [1976, 0.18, "sine"]],
+      buy: [[1319, 0.09, "sine"], [1976, 0.18, "sine"]],
+      win: [[1175, 0.09, "sine"], [1760, 0.09, "sine"], [1319, 0.09, "sine"], [1976, 0.09, "sine"], [2349, 0.18, "sine"]],
+      join: [[2349, 0.09, "sine"], [1760, 0.18, "sine"]],
+      tick: [[1175, 0.04, "sine"]],
+    },
+    snd_finale: {
+      open: [[523, 0.09, "triangle"], [659, 0.09, "triangle"], [784, 0.18, "triangle"]],
+      rare: [[523, 0.09, "triangle"], [784, 0.09, "triangle"], [1047, 0.09, "triangle"], [1319, 0.18, "triangle"]],
+      buy: [[784, 0.09, "triangle"], [1319, 0.18, "triangle"]],
+      win: [[523, 0.09, "triangle"], [659, 0.09, "triangle"], [784, 0.09, "triangle"], [1319, 0.09, "triangle"], [1047, 0.18, "triangle"]],
+      join: [[1047, 0.09, "triangle"], [659, 0.18, "triangle"]],
+      tick: [[523, 0.04, "triangle"]],
+    },
     snd_modem: {
       open: [[1180, 0.05, "square"], [1760, 0.05, "square"], [980, 0.09, "sawtooth"]],
       rare: [[880, 0.06, "square"], [1320, 0.06, "square"], [1760, 0.06, "square"], [2640, 0.14, "sawtooth"]],

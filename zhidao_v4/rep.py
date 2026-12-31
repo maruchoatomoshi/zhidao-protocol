@@ -22,22 +22,7 @@ def board(conn, actor: int, season_id: int) -> dict:
     is_member = bool(member and member["status"] in ("active", "completed"))
     # Участник смотрит как участник; организатор без участия — как организатор.
     authorize(conn, actor, season_id, manage=not is_member and can_manage(conn, actor, season_id))
-    rows = conn.execute(
-        """SELECT a.id AS account_id, a.display_name, COALESCE(w.rep, 0) AS rep
-           FROM v4_season_memberships m
-           JOIN v4_accounts a ON a.id = m.account_id
-           LEFT JOIN v4_case_wallets w ON w.season_id = m.season_id AND w.account_id = m.account_id
-           WHERE m.season_id = ? AND m.status IN ('active', 'completed') AND a.status = 'active'
-             -- Штат может играть наравне со всеми (участие выдаёт им
-             -- членство при первой же игре), но не соревнуется за REP.
-             AND NOT EXISTS (SELECT 1 FROM v4_role_assignments ra WHERE ra.account_id = a.id
-                              AND ra.role_code IN ('operator', 'architect', 'system_admin')
-                              AND ra.revoked_at IS NULL)
-           ORDER BY rep DESC, a.display_name, a.id""",
-        (season_id,),
-    ).fetchall()
-    ranked = [{"rank": index + 1, "account_id": row["account_id"], "display_name": row["display_name"],
-               "rep": row["rep"]} for index, row in enumerate(rows)]
+    ranked = standings(conn, season_id)
     mine = next((index for index, row in enumerate(ranked) if row["account_id"] == actor), None)
     leaders = ranked[:LEADERS]
     around = ranked[max(LEADERS, mine - NEIGHBOURS): mine + NEIGHBOURS + 1] if mine is not None else []
@@ -53,3 +38,22 @@ def board(conn, actor: int, season_id: int) -> dict:
         me = {"rank": ranked[mine]["rank"], "rep": ranked[mine]["rep"], "next_rep": ahead["rep"] if ahead else None}
     return {"season_id": season_id, "total": len(ranked), "me": me,
             "leaders": [public(row) for row in leaders], "around": [public(row) for row in around]}
+
+
+def standings(conn, season_id):
+    rows = conn.execute(
+        """SELECT a.id AS account_id, a.display_name, COALESCE(w.rep, 0) AS rep
+           FROM v4_season_memberships m
+           JOIN v4_accounts a ON a.id = m.account_id
+           LEFT JOIN v4_case_wallets w ON w.season_id = m.season_id AND w.account_id = m.account_id
+           WHERE m.season_id = ? AND m.status IN ('active', 'completed') AND a.status = 'active'
+             -- Штат может играть наравне со всеми (участие выдаёт им
+             -- членство при первой же игре), но не соревнуется за REP.
+             AND NOT EXISTS (SELECT 1 FROM v4_role_assignments ra WHERE ra.account_id = a.id
+                              AND ra.role_code IN ('operator', 'architect', 'system_admin')
+                              AND ra.revoked_at IS NULL)
+           ORDER BY rep DESC, a.display_name, a.id""",
+        (season_id,),
+    ).fetchall()
+    return [{"rank": index + 1, "account_id": row["account_id"], "display_name": row["display_name"],
+               "rep": row["rep"]} for index, row in enumerate(rows)]

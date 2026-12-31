@@ -1,0 +1,13 @@
+#awardPanel {overflow-wrap:anywhere}
+#awardPanel [hidden] {display:none!important}
+#awardPanel p {line-height:1.45}
+#awRows {max-height:17rem;overflow:auto}
+#awRows div,#awResult div {padding:.6rem;border-bottom:1px solid #85d9e355}
+#awFields {border:none;padding:0;margin:1rem 0;min-width:0;display:grid;gap:.55rem}
+#awFields label {display:grid;grid-template-columns:1fr 1.4fr 5rem;align-items:center;gap:.55rem;background:#49cdca19;border-radius:12px;padding:.7rem}
+#awFields :is(select,input) {width:100%;min-width:0;padding:.6rem;border-radius:9px;color:#073453;background:#f3ffff;border:1px solid #65cace;font-size:16px}
+#awResult:not(:empty) {margin:1rem 0;padding:1rem;background:linear-gradient(130deg,#ffca5533,#36dccc22);border-radius:16px}
+@media(max-width:680px){
+  #awFields label {grid-template-columns:minmax(0,1fr) 4.5rem}
+  #awFields strong {grid-column:1/-1}
+}

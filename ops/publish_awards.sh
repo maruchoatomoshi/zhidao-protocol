@@ -1,0 +1,297 @@
+#!/usr/bin/env bash
+# Hainan V4 + OS 1.9. Only replace recognized, tracked versions or our own release.
+set -Eeuo pipefail
+umask 022
+rev=${1:?Expected a full revision}
+cd /opt/zhidao-v4
+[[ $rev =~ ^[0-9a-f]{40}$ && $(git rev-parse --show-toplevel) == "$PWD" ]]
+[[ $(git rev-parse --verify "$rev^{commit}") == "$rev" ]]
+service=zhidao-v4
+systemctl is-active --quiet "$service"
+[[ $(systemctl show "$service" -p WorkingDirectory --value) == "$PWD" ]]
+origin=https://zhidao.marucho.icu
+api=http://127.0.0.1:8770/api/v4
+get() { curl -fsS --max-time 15 "$1"; }
+get "$api/health" >/dev/null
+get "$origin/app/os-1.9/" >/dev/null
+dir=zhidao_v4/static/architect
+os=zhidao_v4/static/app/os-1.9
+[[ -d $os && ! -L $os && -d $dir && ! -L $dir && -x .venv/bin/python ]]
+app=zhidao_v4/static/app
+base=25e7df0f92cd384bf699bf51561c5eec6c4fdb08
+migration=migrations/v4/0031_notices.sql
+for other in migrations/v4/0031_*.sql; do
+  [[ ! -e $other || $other == "$migration" ]] || { echo "Migration conflict. Nothing installed."; exit 1; }
+done
+files=("$migration" zhidao_v4/{awards,rep,notices,games_admin,games_api,smuggle,cases,cases_api,shop,shop_api,counselor,rollcall,diary_api,diary,availability,api,economy_api}.py
+       "$dir"/{awards.js,awards.css,notices.js,notices.css,games.js,games.css,odds.js,odds.css,store.js,treasury.css,treasury.js,availability.css,availability.js,architect.js,index.html}
+       "$app"/{inbox.js,inbox.css,games.js,game-smuggle.js,cases.js,case-play.js,drops.css,drops.json,guide.js,shop.js,cosmetics.js,counselor.html,counselor.js,counselor.css,counselor-shell.css,rollcall.html,rollcall.css,rollcall.js,diaries.html,diaries.js,diaries.css,availability.css,availability.js,diary.js,index.html} "$os/account.js")
+stage=$(mktemp -d "$PWD/.notices-release-XXXXXXXX")
+echo "Backup: $stage/previous"
+changed=()
+restart=0
+ready() {
+  for attempt in {1..20}; do
+    if get "$api/health" >/dev/null 2>&1; then return 0; fi
+    sleep 1
+  done
+  get "$api/health" >/dev/null
+}
+finish() {
+  rc=$?
+  trap - EXIT INT TERM
+  if ((rc && ${#changed[@]})); then
+    echo "Verification failed. Restoring previous files."
+    for f in "${changed[@]}"; do
+      if [[ -f $stage/previous/$f ]]; then
+        cp -p "$stage/previous/$f" "$stage/restore"
+        mv -fT "$stage/restore" "$f"
+      elif [[ -f $f ]]; then
+        mv -fT "$f" "$stage/rejected-${f//\//-}"
+      fi
+    done
+    if ((restart)); then systemctl restart "$service"; ready; fi
+  fi
+  exit "$rc"
+}
+trap finish EXIT
+trap 'exit 1' INT TERM
+for f in "${files[@]}"; do
+  mkdir -p "$stage/previous/$(dirname "$f")" "$stage/new/$(dirname "$f")"
+  [[ ! -L $f ]]
+  # The VPS may have local API changes. Preserve every byte except for
+  # inserting missing registrations. Never substitute the upstream api.py.
+  if [[ $f == zhidao_v4/api.py ]]; then
+    [[ -f $f ]]
+    cp -p "$f" "$stage/previous/$f"
+    .venv/bin/python - "$stage/previous/$f" "$stage/new/$f" <<'PY'
+import ast
+import hashlib
+import sys
+from pathlib import Path
+
+source, target = map(Path, sys.argv[1:])
+raw = source.read_bytes()
+nl = b"\r\n" if b"\r\n" in raw else b"\n"
+def sha(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+def require(ok, detail):
+    if not ok:
+        raise SystemExit(f"Unexpected API layout ({detail}, {sha(raw)}). Nothing installed.")
+
+calendar = b"from .calendar_api import register_calendar" + nl
+call = b"    register_calendar(app, _architect_reader, _architect_writer, _current_principal)" + nl
+imp = b"from .availability import enforce, register_availability" + nl
+hook = b"    enforce(request, principal)" + nl
+register = b"    register_availability(app, _architect_reader, _architect_writer, _current_principal)" + nl
+notice_import = b"from .notices import register_notices" + nl
+notice_call = b"    register_notices(app, _architect_reader, _architect_writer, _current_principal, _csrf_principal)" + nl
+award_import = b"from .awards import register_awards" + nl
+award_call = b"    register_awards(app, _architect_reader, _architect_writer)" + nl
+original = raw.replace(award_import,b"").replace(award_call,b"").replace(notice_import,b"").replace(notice_call,b"").replace(imp,b"").replace(hook,b"").replace(register,b"")
+require(original.count(calendar) == original.count(call) == 1, "calendar")
+prior = original.replace(calendar,b"").replace(call,b"")
+bare = prior.replace(b"from .roster_api import register_roster"+nl,b"").replace(
+    b"    register_roster(app, _architect_reader, _architect_writer)"+nl,b"")
+known = {"d9c0c7e21209e13ce865071714eb6272fe1a1c3a", "358e4c6ac5da975bdb88d15b39814352823b4b19",
+         "aa02deccc7ade01394f5be05b9bd6285d78f6590", "426faa165d1fb839c3eeb4a7ab404c3803e79b8c"}
+require(any(sha(b) in known for b in (original,prior,bare)), "source")
+lines = original.splitlines(keepends=True)
+fn = next(n for n in ast.parse(original).body if getattr(n, "name", "") == "_current_principal")
+i = fn.body[-1].lineno - 1
+require(lines[i] == b"    return principal"+nl, "authentication")
+lines.insert(i,hook)
+result = b"".join(lines).replace(calendar,calendar+imp).replace(call,register+call)
+previous = result
+result = result.replace(imp,imp+notice_import).replace(register,register+notice_call)
+prior_notice = result
+result = result.replace(notice_import,notice_import+award_import).replace(notice_call,notice_call+award_call)
+require(raw in (original,previous,prior_notice,result), "partial installation")
+compile(result, "api.py", "exec")
+target.write_bytes(result)
+PY
+    continue
+  fi
+  src=$f
+  if [[ $f == "$os/"* ]]; then src=design/zhidao-os/${f##*/}; fi
+  git show "$rev:$src" >"$stage/new/$f"
+  test -s "$stage/new/$f"
+  if [[ -e $f ]]; then
+    [[ -f $f ]]
+    if [[ $f == "$app/games.js" ]]; then
+      actual=$(git hash-object "$f")
+      target=522deda22f18118464be1e7279afcfb6168b4f65
+      if [[ $actual == "$target" ]]; then
+        cp "$f" "$stage/new/$f"
+        continue
+      fi
+      if [[ $actual == c766ef0cabb28fb9628f70d15c97c64ddb64f303 ]]; then
+        cp -p "$f" "$stage/previous/$f"
+        .venv/bin/python - "$f" "$stage/new/$f" <<'PYTHON'
+import sys
+from pathlib import Path
+source = Path(sys.argv[1]).read_bytes()
+source = source.replace('      rules: ["3–6 игроков. По очереди каждый — таможенник BlueJoy, остальные — купцы. Торгуйтесь голосом: в приложении только выбор карт, товар из списка и число юаней.", "Купец тайно кладёт в сумку до 5 товаров и заявляет один разрешённый: «3 манго». Число товаров всегда честное, тип — как решите. Можно приложить взятку в игровых юанях.", "Таможенник пропускает сумку — взятка его — или вскрывает. Честная сумка, вскрытая зря, стоит таможне штрафов. Иначе отмеченная запрещёнка конфискуется со штрафом, неотмеченная проскальзывает, а ложная отметка стоит таможне.", "В режиме «Иероглифы» во вскрытой сумке видны только знаки — их нужно прочитать. Роли дают трюк раз за партию, события рынка меняют правила раунда.", "Итог: юани + товары на прилавке + король и королева рынка + полные наборы. Юани сгорают с партией; победитель партии от 4 игроков получает 10★ раз в день. Эта тренировка ничего не начисляет."],'.encode(), '      rules: ["3–6 игроков. По очереди каждый — таможенник BlueJoy, остальные — купцы. Торгуйтесь голосом: в приложении только выбор карт, товар из списка и число юаней.", "Купец тайно кладёт в сумку до 5 товаров и заявляет один разрешённый: «3 манго». Число товаров всегда честное, тип — как решите. Можно приложить взятку в игровых юанях.", "Таможенник пропускает сумку — взятка его — или вскрывает. Честная сумка, вскрытая зря, стоит таможне штрафов. Иначе отмеченная запрещёнка конфискуется со штрафом, неотмеченная проскальзывает, а ложная отметка стоит таможне.", "В режиме «Иероглифы» во вскрытой сумке видны только знаки — их нужно прочитать. Роли дают трюк раз за партию, события рынка меняют правила раунда.", "Итог: юани + товары на прилавке + король и королева рынка + полные наборы. Юани сгорают с партией; размер приза указан за столом. Приз доступен от 4 игроков раз в день. Эта тренировка ничего не начисляет."],'.encode())
+Path(sys.argv[2]).write_bytes(source)
+PYTHON
+        [[ $(git hash-object "$stage/new/$f") == "$target" ]]
+        continue
+      fi
+    fi
+    if [[ $f == "$app/game-smuggle.js" ]]; then
+      actual=$(git hash-object "$f")
+      target=492f9d5aad37a3b69768d24eff28aad44b3a832d
+      if [[ $actual == "$target" ]]; then
+        cp "$f" "$stage/new/$f"
+        continue
+      fi
+      if [[ $actual == 4c8e64c41c348847d365c283a6a71166843990b0 ]]; then
+        cp -p "$f" "$stage/previous/$f"
+        .venv/bin/python - "$f" "$stage/new/$f" <<'PYTHON'
+import sys
+from pathlib import Path
+source = Path(sys.argv[1]).read_bytes()
+source = source.replace('      "Купцы тайно собирают сумки и заявляют разрешённый товар. Таможенник пропускает за взятку или вскрывает. Юани — только на эту партию; победитель партии от 4 игроков получает 10★ раз в день"));'.encode(), '      "Купцы тайно собирают сумки и заявляют разрешённый товар. Таможенник пропускает за взятку или вскрывает. Юани — только на эту партию; " + ((room.prize_stars ?? 10) ? "победитель партии от 4 игроков получает " + (room.prize_stars ?? 10) + "★ раз в день" : "партия без награды ★")));'.encode())
+source = source.replace('      if (result.prizes[pid] === "granted") item.append(node("span", "smuggle-prize", "+10★"));'.encode(), '      if (result.prizes[pid] === "granted") item.append(node("span", "smuggle-prize", "+" + (result.stars ?? 10) + "★"));'.encode())
+Path(sys.argv[2]).write_bytes(source)
+PYTHON
+        [[ $(git hash-object "$stage/new/$f") == "$target" ]]
+        continue
+      fi
+    fi
+    # Keep the deployed campaign, finale and game assets. Only change the
+    # availability and store references. Pin both sides for retries.
+    if [[ $f == "$app/index.html" ]]; then
+      actual=$(git hash-object "$f")
+      patched=bb30896277ba6235b07efd6d5e5c0371a0d99ffd
+      final=724f87a31707caca82ede81e59d6dd8aee2e6147
+      updated=8f95e6730018c0ce55d59333b9e979296298b009
+      newindex=ef523e5433981e289a7a6839b8bd8a645980370f
+      newsindex=4bd2089886d0c6121c2fe39b2c4b4759fb45473f
+      if [[ $actual == "$newsindex" ]]; then
+        cp "$f" "$stage/new/$f"
+        continue
+      fi
+      if [[ $actual == "$newindex" ]]; then
+        cp -p "$f" "$stage/previous/$f"
+        cp "$f" "$stage/new/$f"
+        sed -i '/^<\/body>$/i\  <script src="./inbox.js?v=2abeb15fd7" defer></script>' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$newsindex" ]]
+        continue
+      fi
+      if [[ $actual == "$updated" ]]; then
+        cp -p "$f" "$stage/previous/$f"
+        cp "$f" "$stage/new/$f"
+        sed -i -e 's|a2ef896b1c|9ec05ad487|g' -e 's|287de4c47f|e587107083|g' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$newindex" ]]
+        sed -i '/^<\/body>$/i\  <script src="./inbox.js?v=2abeb15fd7" defer></script>' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$newsindex" ]]
+        continue
+      fi
+      if [[ $actual == "$final" ]]; then
+        cp -p "$f" "$stage/previous/$f"
+        cp "$f" "$stage/new/$f"
+        sed -i -e 's|cases\.js?v=4344700dac|cases.js?v=2ba85d26fe|g' -e 's|case-play\.js?v=52e707ceae|case-play.js?v=9b8cf71d71|g' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$updated" ]]
+        sed -i -e 's|a2ef896b1c|9ec05ad487|g' -e 's|287de4c47f|e587107083|g' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$newindex" ]]
+        sed -i '/^<\/body>$/i\  <script src="./inbox.js?v=2abeb15fd7" defer></script>' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$newsindex" ]]
+        continue
+      fi
+      if [[ $actual == "$patched" || $actual == f017fb4e33ccb6164367203740683aab18899bc8 ]]; then
+        cp -p "$f" "$stage/previous/$f"
+        if [[ $actual == "$patched" ]]; then
+          cp "$stage/previous/$f" "$stage/new/$f"
+        else
+          sed -e '/motion-kit\.css?v=/i\  <link rel="stylesheet" href="./availability.css?v=b7953f24ea">' \
+              -e 's/diary\.js?v=eb60833406/diary.js?v=69fa36d52e/' \
+              -e '/^<\/body>$/i\  <script src="./availability.js?v=a1c8e4ff03" defer></script>' \
+              "$stage/previous/$f" >"$stage/new/$f"
+        fi
+        [[ $(git hash-object "$stage/new/$f") == "$patched" ]] ||
+          { echo "Unexpected patched index. Nothing installed."; exit 1; }
+        sed -i -e '/shop\.css?v=526e058a62/i\  <link rel="stylesheet" href="./drops.css?v=470ecab8d0">' \
+          -e 's|витрина дня · смена в 07:00|новая коллекция каждые 3 дня|g' \
+          -e 's|витрина дня|коллекции|g' \
+          -e 's|витрину дня|витрину|g' \
+          -e 's|shop\.js?v=2a634192a9|shop.js?v=6cf59270ca|g' \
+          -e 's|cosmetics\.js?v=67da2917b9|cosmetics.js?v=7afd6ed756|g' \
+          -e 's|guide\.js?v=2320488fbb|guide.js?v=6ad0c06aed|g' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$final" ]] ||
+          { echo "Unexpected store index. Nothing installed."; exit 1; }
+        sed -i -e 's|cases\.js?v=4344700dac|cases.js?v=2ba85d26fe|g' -e 's|case-play\.js?v=52e707ceae|case-play.js?v=9b8cf71d71|g' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$updated" ]]
+        sed -i -e 's|a2ef896b1c|9ec05ad487|g' -e 's|287de4c47f|e587107083|g' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$newindex" ]]
+        sed -i '/^<\/body>$/i\  <script src="./inbox.js?v=2abeb15fd7" defer></script>' "$stage/new/$f"
+        [[ $(git hash-object "$stage/new/$f") == "$newsindex" ]]
+        continue
+      fi
+    fi
+    if ! cmp -s "$f" "$stage/new/$f"; then
+      actual=$(git hash-object "$f")
+      [[ $f == "$os/account.js" && $actual == 7b8c3bdf4beaa995dc2c1dcb31ac2e3986ab70cd ]] ||
+        [[ $f == zhidao_v4/diary_api.py && $actual == 62e7c22ebb24f98f90b938e79160105fa594bee1 ]] ||
+        [[ $f == "$app/rollcall.js" && $actual == 925ee46431762a6327490efe5bef914c78481f60 ]] ||
+        [[ $f == "$os/account.js" && $actual == f4d4886ecd600338da18506c7760bfc4fcd762b6 ]] ||
+        [[ $f == "$dir/index.html" && $actual == f0a8f3e072fd1e4912db9162abbae937e9b0732b ]] ||
+        [[ $f == "$dir/architect.js" && $actual == 77a0b02c6db6aa6afe0685689297dbcc2f65cc5d ]] ||
+        [[ $f == "$app/index.html" && $actual == de2a406e7a4eb83a6ae49d2feae131eab343d25f ]] ||
+        [[ $f == "$app/diaries.css" && $actual == 94aefdac7f5281f9c60d5a95d674c331eb6e48b7 ]] ||
+        [[ $f == "$os/account.js" && $actual == 26b8fe0ac6df658a1cdad359190f371230cd4894 ]] ||
+        [[ $f == "$dir/index.html" && $actual == 0fafb854459c570e3791e47858011c695f466286 ]] ||
+        [[ $f == "$dir/architect.js" && $actual == 4d82cfd24e9375ac845b984571ae7a32cd0a518f ]] ||
+        [[ $f == "$app/index.html" && $actual == 669bc58d9f022e0ef24909d582e24a3ab116fc55 ]] ||
+        [[ $f == "$dir/index.html" && $actual == ed2c8fc9c8d3758246bb8181f533038e8d95f07a ]] ||
+        [[ $f == "$dir/architect.js" && $actual == d94676a8e9d39e9ce4f37a79d5e120fda5dbadee ]] ||
+        [[ $f == "$os/account.js" && $actual == de0609b04aad4d2e551d9d2eeba5dfbf53640259 ]] ||
+        [[ $f == "$app/index.html" && $actual == 81e3c0d9ed7872a495623649e8c43f813c201243 ]] ||
+        [[ $f == "$dir/index.html" && $actual == 369dcf6b213487b6f5533d99ffe707dff9918334 ]] ||
+        [[ $f == "$dir/architect.js" && $actual == ff701e533a5133ddae98f714a89c242ad62e5026 ]] ||
+        [[ $f == "$app/index.html" && $actual == 9a9a4fb3b6064f3f0b837af28060afc42fd4074a ]] ||
+        [[ $f == "$dir/index.html" && $actual == b93fe20c1ef68bf33ca06c13aa57f4dddfd1fdb1 ]] ||
+        [[ $f == "$dir/architect.js" && $actual == 6c237bef19732b0604e7a24dbc256d4cef5b688b ]] ||
+        [[ $f == "zhidao_v4/availability.py" && $actual == b7e997c6331e34a269f04d2ed29e20207cc81440 ]] ||
+        [[ $f == "$app/index.html" && $actual == 2fd6b33048338dbca00cdddb290dc987824a2c9e ]] ||
+        [[ $f == "$dir/index.html" && $actual == 33ad14ee4725949aa683f8d05b852ae0b5a16415 ]] ||
+        [[ $f == "$dir/architect.js" && $actual == 7a35662adbe0e15ce07e1a5f295ec046d2b2e4f4 ]] ||
+        [[ $f == "$os/account.js" && $actual == 526ae9cd0366fa242ce70fe6ac50ff86222d93d1 ]] ||
+        [[ $f == "$dir/index.html" && $actual == 427ab66f2fe9a6de402da4aa920ef1843019fad2 ]] ||
+        [[ $f == "$dir/architect.js" && $actual == 0fad58a6e2eb56adbf6fa037cdd5e5dc0d044cd9 ]] ||
+        [[ $f == "zhidao_v4/notices.py" && $actual == fe656c45817aeef10c11f162d3ec4fe9b73f3274 ]] ||
+        [[ $f == "zhidao_v4/rep.py" && $actual == e21aa5111f79c472abd8c1157362e6fe02bac51b ]] ||
+        [[ $actual == "$(git rev-parse --verify "$base:$src" 2>/dev/null || true)" ]] ||
+        { echo "Unexpected version: $f ($actual). Nothing installed."; exit 1; }
+    fi
+    cp -p "$f" "$stage/previous/$f"
+  elif [[ $f != "$migration" && $f != zhidao_v4/awards.py && $f != "$dir/awards.js" && $f != "$dir/awards.css" && $f != zhidao_v4/notices.py && $f != "$dir/notices.js" && $f != "$dir/notices.css" && $f != "$app/inbox.js" && $f != "$app/inbox.css" && $f != zhidao_v4/games_admin.py && $f != "$dir/games.js" && $f != "$dir/games.css" && $f != */odds.js && $f != */odds.css && $f != */store.js && $f != */drops.css && $f != */drops.json && $f != */counselor.* && $f != */counselor-shell.css && $f != */rollcall.* && $f != */diaries.* && $f != */availability.* && $f != */treasury.* ]]; then
+    echo "Missing $f. Nothing installed."; exit 1
+  fi
+done
+.venv/bin/python -m py_compile "$stage/new/zhidao_v4/"*.py
+for f in "${files[@]}"; do
+  if ! cmp -s "$f" "$stage/new/$f"; then
+    if [[ -f $stage/previous/$f ]]; then
+      cmp -s "$f" "$stage/previous/$f" || { echo "Changed during installation: $f"; exit 1; }
+    else
+      [[ ! -e $f && ! -L $f ]]
+    fi
+    changed+=("$f")
+    mv -fT "$stage/new/$f" "$f"
+    if [[ $f == *.py || $f == "$migration" ]]; then restart=1; fi
+  fi
+done
+if ((restart)); then systemctl restart "$service"; ready; fi
+get "$api/health" | .venv/bin/python -c 'import json,sys; assert json.load(sys.stdin)["schema_version"] >= 31'
+for endpoint in admin/awards/1 notices admin/notices/1 admin/games/1 admin/case-rules/1 admin/shop/1 admin/availability/1 availability seasons/1/balance seasons/1/economy/journal seasons/1/diary/day seasons/1/rollcalls seasons/1/counselor; do
+  [[ $(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$api/$endpoint") == 401 ]]
+done
+for f in "${files[@]}"; do
+  if [[ $f == *.py || $f == "$migration" ]]; then continue; fi
+  path=${f#zhidao_v4/static/}
+  get "$origin/${path%index.html}?v=$rev" | cmp - "$f"
+done
+get "$origin/api/v4/health" >/dev/null
+echo "Awards verified: $origin/architect/"
