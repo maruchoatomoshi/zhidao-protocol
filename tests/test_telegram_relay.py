@@ -106,6 +106,38 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(self.ack(retry,"sent").status_code,409)
         self.assertIsNone(self.claim())
 
+    def test_three_recipients_and_invalid_scope(self):
+        env = dict(self.env, RELAY_RECIPIENT_IDS="21,22,23",
+                   RELAY_DB_PATH=str(Path(self.temp.name)/"relay-three.db"))
+        relay = Relay(env, self.core)
+        app=FastAPI()
+        app.state.db_path=self.core
+        with patch.dict(os.environ,env):
+            register_relay(app)
+        self.relay, self.client = relay, TestClient(app)
+        with sqlite3.connect(self.core) as core:
+            core.execute("INSERT INTO v4_accounts VALUES(24,'active')")
+            core.execute("INSERT INTO v4_season_memberships VALUES(24,1,'active')")
+        with self.assertRaises(ValueError): relay.issue(24)
+        for numbers in ("21", "21,22,22", "21,22,23,24"):
+            with self.assertRaises(ValueError):
+                Relay(dict(env, RELAY_RECIPIENT_IDS=numbers),self.core)
+        for account,chat in ((21,"101"),(22,"102"),(23,"103")):
+            self.bind(account,chat)
+            relay.approve(account,chat)
+        time.sleep(.01)
+        item={"event":"b"*64,"text":"Сбор в холле в 08:00","stamp":int(time.time()*1000)}
+        self.assertEqual(self.post("ingest",item,self.ingest_header).status_code,200)
+        self.assertEqual(self.post("ingest",item,self.ingest_header).status_code,200)
+        received = set()
+        for _ in range(3):
+            job=self.claim()
+            received.add(job["chat_id"])
+            self.assertEqual(job["text"],item["text"])
+            self.assertEqual(self.ack(job,"sent").status_code,200)
+        self.assertEqual(received,{"101","102","103"})
+        self.assertIsNone(self.claim())
+
     def test_old_notice_and_ambiguous_claim(self):
         self.notice(stamp="2020-01-01T00:00:00Z")
         self.bind(21,"101"); self.relay.approve(21,"101"); time.sleep(.01)

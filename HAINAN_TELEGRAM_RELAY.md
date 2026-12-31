@@ -1,10 +1,10 @@
 # Hainan Telegram relay (staged, not deployed)
 
-This optional bridge is not a mirror of MAX. It is an expiring, opt-in outbox for exactly two approved ZHIDAO participants. It uses the existing MAX polling loop, a sidecar SQLite database, and a Worker polling the app. The VPS does not contact Telegram or Cloudflare. No schema migration, season activation, or core notices modification.
+This optional bridge is not a mirror of MAX. It is an expiring, opt-in outbox for exactly two or three approved ZHIDAO participants. It uses the existing MAX polling loop, a sidecar SQLite database, and a Worker polling the app. The VPS does not contact Telegram or Cloudflare. No schema migration, season activation, or core notices modification.
 
 ## Scope and setup prerequisites
 
-1. Confirm the intended two accounts, exactly four participating staff, correct draft/active season and the correct Hainan MAX chat with the organizer. Confirm both children (and appropriate guardians) opt in, and inform the four counselors what gets relayed. Do not add other recipients or allow the Worker to read raw chats. Verify each Telegram chat identity independently with the intended child during pairing.
+1. Confirm the intended two or three accounts, exactly four participating staff, correct draft/active season and the correct Hainan MAX chat with the organizer. Confirm all participating children (and appropriate guardians) opt in, and inform the four counselors what gets relayed. Do not add other recipients or allow the Worker to read raw chats. Verify each Telegram chat identity independently with the intended child during pairing.
 2. Read account IDs and season ID privately from the authenticated Architect panel; verify mappings individually, never export the roster. If the UI does not show IDs, a trusted local admin may use a parameterized, read-only query on the verified running core SQLite database, selecting only the necessary ID plus status for the exact known account. No passwords, phone numbers, names of unrelated children, or tokens should be copied to logs/chat. Verify each MAX sender's numeric ID from the already known verified counselor account in MAX; confirm the exact group identifier. Do not run --dump-updates on the live group.
 3. Production baseline for this branch: 3e9e602028daa22ce97a18c92cf2c0f324002d3f. Review only relay diff; verify actual production head and test on staged checkout with the production dependency versions. Use the existing backup/health-tested deployment workflow after review, not a bare git pull or a schema upgrade. Keep production disabled until confirmed. In particular test load on existing MAX bot, authentication, local port, reverse proxy, and Worker using synthetic private recipients before enabling real recipients.
 4. App service runs as zhidao-v4; existing MAX bot service runs as zhidao-v4-bot. Use a separate directory (e.g. /var/lib/zhidao-v4-relay), owned by the app service user, mode 0700. Create sidecar file mode 0600 with that same user or service umask 0077; no bot read/write access. Never point the sidecar at the core DB. Keep it out of shared backups; if backed up, encrypt and restrict. Root-only systemd environment files mode 0600. Do not put secrets on command line, in Git, messages or shell history. Sample variable names below are not real values; generate independent random URL-safe secrets in a private terminal.
@@ -16,7 +16,7 @@ This optional bridge is not a mirror of MAX. It is an expiring, opt-in outbox fo
    - RELAY_INGEST_SECRET=<different 32–128 URL-safe random chars, shared only with MAX bot>
    - RELAY_SEASON_ID=<positive season integer>
    - RELAY_STAFF_IDS=<four distinct positive ZHIDAO account IDs, comma-separated>
-   - RELAY_RECIPIENT_IDS=<two distinct positive ZHIDAO account IDs, comma-separated>
+   - RELAY_RECIPIENT_IDS=<two or three distinct positive ZHIDAO account IDs, comma-separated>
    - RELAY_DB_PATH=/var/lib/zhidao-v4-relay/outbox.sqlite3
 6. For the existing bot unit, use a separate EnvironmentFile with RELAY_ENABLED, RELAY_STAFF_INFORMED, RELAY_END_UNIX, RELAY_INGEST_SECRET and:
    - RELAY_MAX_GROUP=<negative exact MAX group ID>
