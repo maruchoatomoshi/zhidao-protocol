@@ -16,6 +16,7 @@ const elements = {};
 document.addEventListener("DOMContentLoaded", () => {
   collectElements();
   bindEvents();
+  bindDirectory();
   restoreSession();
 });
 
@@ -39,7 +40,7 @@ function bindEvents() {
   elements.loginForm.addEventListener("submit", handleLogin);
   elements.logoutButton.addEventListener("click", handleLogout);
   elements.systemLogoutButton.addEventListener("click", handleLogout);
-  elements.refreshButton.addEventListener("click", () => loadConsole(true));
+  elements.refreshButton.addEventListener("click", () => state.view === "accounts" ? loadPeople() : loadConsole(true));
   elements.editSeasonButton.addEventListener("click", () => switchView("season"));
   elements.seasonForm.addEventListener("submit", handleSeasonSave);
   elements.passwordToggle.addEventListener("click", togglePassword);
@@ -62,6 +63,7 @@ async function api(path, options = {}) {
   const response = await fetch(path, {
     method,
     headers,
+    cache: "no-store",
     credentials: "same-origin",
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
@@ -192,6 +194,8 @@ function renderConsole() {
 function renderOverview() {
   const season = state.selectedSeason;
   const counts = state.overview?.counts || {};
+  byId("accountCount").textContent = counts.accounts ?? "—";
+  byId("actualRole").textContent = roleLabel();
   elements.metricSeasons.textContent = counts.seasons ?? "—";
   elements.metricDrafts.textContent = counts.draft_seasons ?? "—";
   elements.metricSessions.textContent = counts.active_sessions ?? "—";
@@ -308,9 +312,12 @@ async function handleSeasonSave(event) {
 }
 
 function switchView(view) {
+  clearDirectory();
   state.view = view;
+  if (view === "accounts") loadPeople();
   const titles = {
-    overview: ["CONTROL SURFACE", "Обзор протокола"],
+    overview: ["ZHIDAO / HAINAN", "Панель Архитектора"],
+    accounts: ["ZHIDAO / ДОСТУП", "Аккаунты"],
     season: ["SEASON CONFIG", "Сезон Hainan"],
     system: ["SYSTEM STATUS", "Состояние системы"],
   };
@@ -319,7 +326,7 @@ function switchView(view) {
     panel.hidden = !active;
     panel.classList.toggle("active", active);
   });
-  document.querySelectorAll("[data-view]").forEach((button) => {
+  document.querySelectorAll("nav [data-view]").forEach((button) => {
     button.classList.toggle("active", button.dataset.view === view);
   });
   elements.viewKicker.textContent = titles[view][0];
@@ -328,6 +335,7 @@ function switchView(view) {
 }
 
 function showConsole() {
+  switchView("overview");
   document.body.dataset.surface = "console";
   elements.loginView.hidden = true;
   elements.consoleView.hidden = false;
@@ -341,6 +349,7 @@ function showLogin() {
 }
 
 function resetState() {
+  clearDirectory();
   state.csrf = "";
   state.account = null;
   state.roles = [];
@@ -396,6 +405,7 @@ function formatMoment(value) {
 function actionLabel(action) {
   const labels = {
     "account.created": "Создан локальный аккаунт",
+    "link_code.issued": "Выдан код привязки",
     "role.assigned": "Назначена роль",
     "auth.login_succeeded": "Вход в консоль",
     "auth.login_failed": "Неудачная попытка входа",
@@ -427,4 +437,138 @@ function showToast(message, error = false) {
   elements.toast.classList.toggle("error", error);
   elements.toast.hidden = false;
   state.toastTimer = setTimeout(() => { elements.toast.hidden = true; }, 3400);
+}
+
+const byId = id => document.getElementById(id);
+let people = [], selected = null, limit = 25, directoryVersion = 0, expiry, searchTimer;
+let truncated = false;
+function clearPair() {
+  clearTimeout(expiry);
+  selected = null;
+  byId("pairDialog").close();
+  for (const id of ["pairTitle", "pairLogin", "pairNotice", "pairCode"]) byId(id).textContent = "";
+  byId("pairCode").hidden = true;
+}
+function clearDirectory() {
+  directoryVersion++;
+  clearTimeout(searchTimer);
+  clearPair();
+  people = [];
+  truncated = false;
+  byId("lookup").reset();
+  byId("people").replaceChildren();
+  byId("resultCount").textContent = "";
+  byId("morePeople").hidden = true;
+}
+function bindDirectory() {
+  byId("lookup").onsubmit = event => event.preventDefault();
+  byId("lookup").onreset = () => queueMicrotask(() => {
+    if (state.view === "accounts" && state.account) { limit = 25; if (truncated) loadPeople(); else if (people.length) renderPeople(); }
+  });
+  byId("person").oninput = () => {
+    limit = 25;
+    if (!truncated) return renderPeople();
+    clearTimeout(searchTimer);
+    directoryVersion++;
+    byId("people").replaceChildren();
+    byId("resultCount").textContent = "Поиск…";
+    searchTimer = setTimeout(loadPeople, 300);
+  };
+  byId("filterMax").onchange = () => { limit = 25; renderPeople(); };
+  byId("morePeople").onclick = () => { limit += 25; renderPeople(); };
+  byId("closePair").onclick = clearPair;
+  byId("pairDialog").oncancel = clearPair;
+  byId("issueCode").onclick = issueCode;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && selected) clearPair();
+  });
+  window.addEventListener("pagehide", clearDirectory);
+  window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+}
+async function loadPeople() {
+  const version = ++directoryVersion;
+  const term = truncated ? byId("person").value.trim() : "";
+  people = [];
+  limit = 25;
+  byId("morePeople").hidden = true;
+  byId("people").replaceChildren();
+  byId("resultCount").textContent = "Загружаем аккаунты…";
+  try {
+    const data = await api("/api/v4/admin/accounts?limit=200&query=" + encodeURIComponent(term));
+    if (version !== directoryVersion) return;
+    people = data.items;
+    truncated = truncated || people.length === 200;
+    byId("person").placeholder = truncated ? "Имя с учётом регистра" : "Имя или логин";
+    renderPeople();
+  } catch (error) {
+    if (version !== directoryVersion) return;
+    if (error.status === 401) { resetState(); showLogin(); return; }
+    byId("resultCount").textContent = "Список недоступен. Нажмите ↻, чтобы повторить.";
+  }
+}
+function identity(person) {
+  return person.login || person.public_id;
+}
+function renderPeople() {
+  const term = byId("person").value.trim().toLowerCase();
+  const status = byId("filterMax").value;
+  const matches = people.filter(p => {
+    const group = p.status !== "active" ? "inactive" : p.max_linked ? "linked" : "free";
+    return (status === "any" || group === status) &&
+      (p.display_name + " " + identity(p)).toLowerCase().includes(term);
+  });
+  byId("resultCount").textContent = (matches.length ? "Найдено · " + matches.length : "Совпадений нет") +
+    (truncated ? " · Поиск по имени на сервере, до 200 результатов" : "");
+  byId("morePeople").hidden = limit >= matches.length;
+  byId("people").replaceChildren(...matches.slice(0, limit).map(person => {
+    const li = document.createElement("li");
+    function add(tag, value, parent = li) {
+      const node = document.createElement(tag);
+      node.textContent = value;
+      parent.append(node);
+      return node;
+    }
+    add("i", firstGrapheme(person.display_name));
+    const name = add("div", person.display_name);
+    add("small", identity(person), name);
+    const active = person.status === "active";
+    const badge = add("span", !active ? "Неактивен" : person.max_linked ? "MAX подключён" : "Без привязки");
+    if (active && person.max_linked) badge.className = "paired";
+    if (active && !person.max_linked) {
+      const button = add("button", "Код MAX");
+      button.type = "button";
+      button.className = "ghost-button";
+      button.onclick = () => {
+        selected = person;
+        byId("pairTitle").textContent = person.display_name;
+        byId("pairLogin").textContent = identity(person);
+        byId("pairNotice").textContent = "Новый код отменит предыдущий. Передайте его только владельцу аккаунта.";
+        byId("issueCode").hidden = false;
+        byId("issueCode").disabled = false;
+        byId("pairDialog").showModal();
+        byId("closePair").focus();
+      };
+    }
+    return li;
+  }));
+}
+async function issueCode() {
+  const person = selected;
+  if (!person || byId("issueCode").disabled) return;
+  byId("issueCode").disabled = true;
+  const version = ++directoryVersion;
+  byId("pairNotice").textContent = "Запрашиваем код…";
+  try {
+    const data = await api("/api/v4/admin/accounts/" + person.id + "/link-codes", {method:"POST"});
+    if (selected !== person || version !== directoryVersion) return;
+    byId("issueCode").hidden = true;
+    byId("pairCode").textContent = data.code.slice(0, 4) + " " + data.code.slice(4);
+    byId("pairCode").hidden = false;
+    byId("pairNotice").textContent = "Код для первого входа через MAX действует " + data.ttl_minutes + " мин. После закрытия код будет скрыт.";
+    expiry = setTimeout(clearPair, data.ttl_minutes * 60000);
+  } catch (error) {
+    if (selected !== person || version !== directoryVersion) return;
+    if (error.status === 401) { resetState(); showLogin(); return; }
+    byId("pairNotice").textContent = "Код не получен. Закройте окно и обновите список.";
+  }
 }
