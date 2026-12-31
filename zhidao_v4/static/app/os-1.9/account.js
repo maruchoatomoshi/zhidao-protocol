@@ -659,6 +659,7 @@ window.account19 = (() => {
     }
   }
   function reset(note){
+    window.Radio19?.close()
     window.Sound19?.scene()
     closeDaily()
     dailyLink.hidden=true
@@ -808,6 +809,7 @@ window.account19 = (() => {
   async function wallet(){
     const key=++revision
     const previous=current
+    if(previous&&String(previous.id)!==picker.value)window.Radio19?.close()
     current=seasons.find(s=>String(s.id)===picker.value)
     if(current?.id!==previous?.id)window.Street19?.restore(shopApi)
     if(current?.id!==previous?.id)window.dispatchEvent(new Event('zhidao:virus-check'))
@@ -910,7 +912,7 @@ window.account19 = (() => {
     loadFace()
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script')
-      script.src='signed.js?v=04ccf97c5b'
+      script.src='signed.js?v=f900f05a33'
       script.onload=resolve
       script.onerror=reject
       document.body.append(script)
@@ -1161,11 +1163,13 @@ window.account19 = (() => {
         dossier:el('dossierbtn19'),shelf:el('shelf19'),logout:el('logout19')})[code]?.click()
     },
     show(){if(user){pass.showModal();window.Sound19?.play('identity');refresh()}},
+    radioKey:()=> 'zhidao.radio.'+user?.account.id+'.'+current?.id,
     shortcuts(all){
       return [
         ['data-open="profile"','icons19/person.webp','Пропуск'],
         ['data-open="mart"','icons19/shop.webp','Магазин'],
         ['data-open="stereo"','icons19/music.webp','Музыка'],
+        ...(all?[['data-open="radio"','radio19.svg','Радио ZHIDAO']]:[]),
         ['data-open="cases"','nav-capsules.png?v=4f56986c69','Капсулы'],
         ['data-open="day"','icons19/schedule.webp','Сегодня'],
         ['data-climate="open"','icons19/weather.webp','Обои'],
