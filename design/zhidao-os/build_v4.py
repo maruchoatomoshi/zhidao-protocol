@@ -132,6 +132,30 @@ def externalize(out, key, html, loader=None):
     return "".join(parts)
 
 
+def add_original_intro(out, page):
+    """Use the V4 artwork and daily scene schedule, independent of MAX."""
+    source = ROOT.parents[1] / "zhidao_v4/static/app"
+    scripts = ("motion-kit.js", "intro-schedule.js", "intro-sound.js", "intro.js")
+    (out / "assets/intro").mkdir(parents=True)
+    for name in (*scripts, "intro.css", "assets/intro/logo.webp"):
+        shutil.copyfile(source / name, out / name)
+    # After the scene, the logo should fly to the OS menu orb.
+    intro = (source / "intro.js").read_text(encoding="utf-8")
+    intro = intro.replace(".app-header .brand-logo", "#hub img")
+    intro = intro.replace("zhidao.v4.intro-seen", "zhidao.os.intro-seen")
+    intro = intro.replace("if (!forced && sessionStorage", "if (!forced && !document.currentScript?.hasAttribute('data-replay') && sessionStorage")
+    write(out, "intro.js", intro)
+    head = '<link rel="stylesheet" href="intro.css">'
+    head += "".join(f'<script src="{name}"></script>' for name in scripts)
+    page = page.replace("</head>", head + "</head>")
+    page = page.replace("<body>", '<body><div id="appIntro" class="app-intro" aria-hidden="true"></div>')
+    page = page.replace('id="boot"', 'id="boot" hidden')
+    page = page.replace("viewport-fit=cover", "viewport-fit=contain")
+    css = (out / "desktop.css").read_text(encoding="utf-8")
+    write(out, "desktop.css", css + read("mobile-v4.css"))
+    return page
+
+
 def build_preview(out):
     out.mkdir()
     assets = set(ASSET.findall(compile_page()) + ASSET.findall(read(GAMES["royale"])))
@@ -152,10 +176,15 @@ def build_preview(out):
     page = read("index.html")
     page = page.replace("<title>ZHIDAO OS", "<title>Демо · ZHIDAO OS")
     page = page.replace("Игрок 07", "Демо · 07")
-    write(out, "index.html", externalize(out, "desktop", page, loader=boot))
+    page = externalize(out, "desktop", page, loader=boot)
+    write(out, "index.html", add_original_intro(out, page))
     code = re.sub(r"window\.trackUrls\[('[\w-]+\.mp3')\]", r"\1", read("runtime.js"))
     if "window.trackUrls" in code:
         raise ValueError("Unresolved audio path")
+    start = code.index("function finish(){clearTimeout(timeout)")
+    end = code.index("const canvas=$('water')", start)
+    code = code[:start] + read("replay-v4.js") + code[end:]
+    code = code.replace("resize();update();boot()", "resize();update()")
     write(out, "runtime.js", script_text(code, "desktop"))
 
 
