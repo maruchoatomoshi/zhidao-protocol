@@ -12,7 +12,7 @@ window.Recap19 = (() => {
   dialog.append(host);
   document.body.append(dialog);
   const root = host.attachShadow({ mode: "open" });
-  root.innerHTML = `<link rel="stylesheet" href="rewind19.css?v=2ec31ab3">
+  root.innerHTML = `<link rel="stylesheet" href="rewind19.css?v=a89b0179">
   <div class="stage"><canvas aria-hidden="true"></canvas>
   <header><b>ZHIDAO <span> / REWIND</span></b><button id="mute" type="button" aria-label="Музыка">♫</button><button id="full" type="button" aria-label="Во весь экран">⛶</button><button id="auto" type="button" aria-label="Автопоказ">▷</button><button id="exit" type="button" aria-label="Закрыть">×</button></header>
   <main aria-live="polite"></main><footer><button id="prev" type="button" aria-label="Назад">‹</button><nav></nav><button id="next" type="button" aria-label="Дальше">›</button></footer></div>`;

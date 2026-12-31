@@ -4,7 +4,7 @@ main,header,footer,button,nav{display:flex;align-items:center;justify-content:ce
 main{flex-direction:column;text-align:center}
 .stage>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:hue-rotate(calc((var(--h) - 200)*1deg));transition:filter .9s}
 header,footer{position:absolute;left:4%;right:4%;gap:8px;z-index:1}
-header{top:max(12px,env(safe-area-inset-top));font-size:12px;letter-spacing:.08em}
+header{top:max(12px,var(--top,env(safe-area-inset-top,0px)));font-size:12px;letter-spacing:.08em}
 header b{margin-right:auto;white-space:nowrap}header span{color:#b7d6ff}
 footer{bottom:max(16px,env(safe-area-inset-bottom))}
 nav{gap:4px;flex:1;max-width:270px}

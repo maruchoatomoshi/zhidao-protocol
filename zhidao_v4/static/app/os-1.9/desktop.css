@@ -1086,3 +1086,10 @@ header { padding: calc(var(--top) + 8px) 12px 3px; gap: 8px }
 /* Узкий экран: стрелка не отрывается от «Настроить», имена на пьедестале по центру. */
 .open17 i{flex:none;margin-left:8px;white-space:nowrap}
 .block16 strong,.block16 small{max-width:100%;padding:0 3px;text-align:center;text-wrap:balance}
+
+/* Пьедестал: имя в две строки не должно выталкивать REP за край тумбы — тумба растёт вместе с текстом. */
+.stand16 .block16{box-sizing:border-box;height:auto;min-height:44%;padding:4px 0 7px}
+.stand16.step16-1 .block16{min-height:40%}
+.stand16.step16-2 .block16{min-height:35%}
+.stand16 .block16 b,.stand16 .block16 strong,.stand16 .block16 small{flex-shrink:0;line-height:1.08}
+.mySpot16 b{white-space:nowrap}

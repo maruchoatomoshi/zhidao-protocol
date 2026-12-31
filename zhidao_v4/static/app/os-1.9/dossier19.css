@@ -1,7 +1,7 @@
 /* «Досье»: четыре крупных числа о смене (dossier19.js). */
 #dossier19{width:100%;max-width:520px;height:100dvh;max-height:100dvh;margin:auto;padding:0;border:0;color:#fff;background:linear-gradient(165deg,#0b5f98,#062a55 52%,#020f24);font-family:deskPT,Arial,sans-serif;overflow-y:auto}
 #dossier19::backdrop{background:#000b}
-#dossier19 header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid #9bd6ff66;background:linear-gradient(#1173b1,#06467a)}
+#dossier19 header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + var(--top,env(safe-area-inset-top,0px))) 16px 12px;border-bottom:1px solid #9bd6ff66;background:linear-gradient(#1173b1,#06467a)}
 #dossier19 header small{display:block;color:#ffe992;font:700 13px/1.3 deskPT,Arial;letter-spacing:.12em}
 #dossier19 h2{margin:2px 0 0;font:600 24px/1.15 deskCond,Arial;overflow-wrap:anywhere}
 #dossier19 .d19-close{flex:none;width:44px;height:44px;border:1px solid #c6ecff;border-radius:50%;background:linear-gradient(#7fd0ff,#0a66ae);color:#fff;font:700 24px/1 Arial;cursor:pointer}
