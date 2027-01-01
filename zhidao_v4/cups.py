@@ -163,7 +163,8 @@ def view(conn, account_id: int, season_id: int) -> dict:
     others = len(stored() - {code for code, _ in DRAGONS})
     _store(conn, account_id, season_id, [code for code, need in DRAGONS if others >= need])
     have = stored()
-    return {"season_id": season_id, "account_id": account_id, "total": len(CODES) - (1 if market.hidden() else 0),
+    # «Хранитель архива» не в счёт: раздел скрытых файлов убран из приложения.
+    return {"season_id": season_id, "account_id": account_id, "total": len(CODES) - 1 - (1 if market.hidden() else 0),
             "earned": [c for c in CODES if c in have]}
 
 

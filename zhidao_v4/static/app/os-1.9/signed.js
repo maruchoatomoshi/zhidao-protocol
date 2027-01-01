@@ -518,12 +518,6 @@ function reverse(delta=0){
 function quick(){
  const box=$('quick19')
  box.textContent=''
- const seasons=$('season19')   // выбор сезона нужен, только когда их несколько
- if(!seasons.hidden){
-  const pick=seasons.cloneNode(true);pick.removeAttribute('id');pick.value=seasons.value;pick.className='wide19'
-  pick.onchange=()=>{seasons.value=pick.value;seasons.dispatchEvent(new Event('change'))}
-  box.append(pick)
- }
  for(const [code,label] of account19.actions()){
   const b=add(box,'button',label);b.dataset.quick=code;b.onclick=()=>account19.run(code)
  }
@@ -535,7 +529,7 @@ function front(){
  q('#pass .holder b').textContent=user.name||'Участник'
  q('#pass .holder span').textContent=i===32&&user.personal===32?'Альфабосс':user.title
  q('#pass .idNum').textContent=user.id
- q('#pass .serial span').textContent=user.season
+ q('#pass .serial span').textContent=''   // название сезона в пропуске не показываем (решение 2027-01-01)
  q('#pass .brand small').textContent=trial!=null&&i!==info.cards?.active?'Примерка':level()?'LV '+String(level()).padStart(2,'0'):'ZH'
  const el=q('#pass .passArt')
  el.className='passArt'
@@ -1920,7 +1914,6 @@ const TOGETHER19=[
  ['antivirus','Антивирус','杀毒','icons19/shield.webp','Лечение и защита'],
  ['workshop','Мастерская','工坊','icons19/forge.webp','4 одинаковых → новый'],
  ['campus-map','Карта','地图','icons19/map.webp','Туман и метки'],
- ['story','Архив','档案','icons19/archive.webp','Скрытые файлы'],
  ['diary','Дневник','','icons19/diary.webp','Оценки и рейтинг']]
 function togetherView(){return cn('一起　 /　 ВМЕСТЕ')+'<div class="together19">'+TOGETHER19.map(x=>'<button type="button" data-together="'+x[0]+'"><img alt="" src="'+x[3]+'"><b>'+x[1]+'</b><small>'+(x[2]?'<span lang="zh">'+x[2]+'</span> · ':'')+x[4]+'</small></button>').join('')+'</div>'}
 window.addEventListener('social19:cure',()=>{if(!game&&!page)openTogether('antivirus')})
@@ -2123,7 +2116,7 @@ function pinned16(){
 const rep16=n=>n.toString().replace(/(\d)(\d{3})$/,'$1 $2')
 const crest16=i=>badge(i===self16?symbol:players16[i][2])
 const player16=i=>'Игрок '+pad(players16[i][0])
-const shown19=i=>i!==20   // 20 -- «Торговец»: Рынок в эту смену скрыт
+const shown19=i=>i!==20&&i!==29   // 20 -- «Торговец»: Рынок скрыт; 29 -- «Хранитель архива»: раздел убран
 const cupAwarded=()=>collection16.won.filter(i=>i<cups16.length&&shown19(i)).length
 function arenaTabs(){
  return `<div class="aTabs16">${btn16('table','Рейтинг',arenaMode==='table'?'chosen16':'')}${btn16('shelf','Награды　'+cupAwarded()+'/'+cups16.filter((c,i)=>shown19(i)).length,arenaMode!=='table'?'chosen16':'')}</div>`

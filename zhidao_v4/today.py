@@ -96,12 +96,4 @@ def snapshot(conn, actor: int, season_id: int) -> dict:
         items.append({"key": "capture", "state": "open" if window["open"] else "waiting",
                       "until": window.get("closes_at") if window["open"] else window.get("opens_at")})
 
-    # Без даты старта первый заход в историю сам записывает день начала. Главная
-    # только читает: до этого первого захода ей объявлять нечего, а попытка
-    # записи посреди чтения ловила «database is locked» рядом с экраном истории.
-    started = season["starts_on"] or conn.execute(
-        "SELECT 1 FROM v4_story_state WHERE season_id=?", (season_id,)).fetchone()
-    if started and any(state == "open" for _, _, state in story.progress(conn, season)["states"]):
-        items.append({"key": "story", "state": "open"})
-
     return {"season_id": season_id, "items": items, "feed": feed(conn, actor, season_id, now)}

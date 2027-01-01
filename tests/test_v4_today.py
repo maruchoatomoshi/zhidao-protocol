@@ -107,9 +107,9 @@ class TodayTests(unittest.TestCase):
         self.assertTrue(items["market"]["joined"])
         self.assertFalse(self.items("kid2")["market"]["joined"])
 
-    def test_an_open_story_file_is_announced(self):
+    def test_the_removed_archive_is_not_announced(self):
         self.sql("UPDATE v4_seasons SET starts_on='2026-09-12' WHERE id=1")
-        self.assertEqual(self.items()["story"], {"key": "story", "state": "open"})
+        self.assertNotIn("story", self.items())
 
     def test_nobody_is_named_and_outsiders_and_guests_get_nothing(self):
         self.post("architect", "/api/v4/royale/create")

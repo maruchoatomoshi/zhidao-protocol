@@ -205,15 +205,6 @@ window.mountTogether19 = (() => {
     if(document.getElementById('device').classList.contains('infected19')){
       grid.querySelector('[data-together=antivirus] small').textContent='Обнаружен вирус'
     }
-    try{
-      const data=await window.account19.meet.request(sid,'story')
-      if(!grid.isConnected||data.season_id!==sid)return
-      const f=data.fragments.find(x=>x.state==='open'||x.state==='locked_place')
-      if(!f)return
-      const tile=grid.querySelector('[data-together=story]')
-      tile.classList.add('unreadFile19')
-      tile.querySelector('small').textContent=f.state==='open'?surface(f):'Сигнал на карте'
-    }catch{} // A failed hint must not block opening the actual screen.
   }
 
   return function mount(host,[kind,name,,icon,subtitle],account,tone,openMap) {
