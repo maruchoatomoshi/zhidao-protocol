@@ -1,35 +1,35 @@
 {
   "reviewed": false,
   "draft_note": "Правила — V4_CAMPAIGN.md. Награды утверждены пользователем 2026-12-10 (+5★ за три приказа, попытка кейса за серию 3 дня, рамка за 7 дней). Календарь вечерних игр — предложение, правит пользователь.",
-  "days_total": 14,
-  "finale_day": 12,
+  "days_total": 12,
+  "finale_day": 10,
   "acts": [
     {
       "code": "landing",
       "number": "I",
       "name_ru": "Высадка",
       "first_day": 1,
-      "last_day": 4,
+      "last_day": 3,
       "theme_ru": "знакомство, Дома, обучение",
       "ending_ru": "первая сводка Домов",
-      "goal": 120
+      "goal": 90
     },
     {
       "code": "front",
       "number": "II",
       "name_ru": "Фронт",
-      "first_day": 5,
-      "last_day": 8,
+      "first_day": 4,
+      "last_day": 6,
       "theme_ru": "война за кампус №1",
       "ending_ru": "итоги войны, кубок Дому",
-      "goal": 180
+      "goal": 135
     },
     {
       "code": "glitch",
       "number": "III",
       "name_ru": "Сбой",
-      "first_day": 9,
-      "last_day": 11,
+      "first_day": 7,
+      "last_day": 9,
       "theme_ru": "вирус и Тайный агент",
       "ending_ru": "вспышка вируса — лечим вместе",
       "goal": 135
@@ -38,8 +38,8 @@
       "code": "protocol",
       "number": "IV",
       "name_ru": "Протокол",
-      "first_day": 12,
-      "last_day": 14,
+      "first_day": 10,
+      "last_day": 12,
       "theme_ru": "война №2 и финал",
       "ending_ru": "14 января: аукцион и Кубок поездки",
       "goal": 110
@@ -47,10 +47,10 @@
   ],
   "evenings": {
     "2": "Протокол 60",
-    "5": "Саботаж",
-    "9": "Тайный агент: смена",
-    "11": "Протокол 60",
-    "12": "Финал: аукцион и Кубок поездки"
+    "3": "Саботаж",
+    "7": "Тайный агент: смена",
+    "9": "Протокол 60",
+    "10": "Финал: аукцион и Кубок поездки"
   },
   "house_daily_cap": 10,
   "normalize_houses": true,
@@ -156,7 +156,7 @@
     "market": "сделок на Рынке"
   },
   "finale": {
-    "bidding_opens_day": 9,
+    "bidding_opens_day": 7,
     "close_hours_after_day_start": 13,
     "bid_cap": 300,
     "min_bid": 10,

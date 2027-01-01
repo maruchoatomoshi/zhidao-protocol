@@ -8,9 +8,9 @@ from tests.test_v4_campaign import CampaignTests as _Base
 from tests.test_v4_campaign import KIDS
 from zhidao_v4 import finale
 
-BEFORE = datetime(2026, 9, 18, 2, 0, tzinfo=timezone.utc)      # день 8: ставок ещё нет
-OPEN = datetime(2026, 9, 21, 2, 0, tzinfo=timezone.utc)        # день 11: ставки идут
-CLOSED = datetime(2026, 9, 22, 13, 0, tzinfo=timezone.utc)     # 21:00 по Шанхаю в день финала
+BEFORE = datetime(2026, 9, 16, 2, 0, tzinfo=timezone.utc)      # день 6: ставок ещё нет
+OPEN = datetime(2026, 9, 19, 2, 0, tzinfo=timezone.utc)        # день 9: ставки идут
+CLOSED = datetime(2026, 9, 20, 13, 0, tzinfo=timezone.utc)     # 21:00 по Шанхаю в день финала
 
 
 class FinaleTests(unittest.TestCase):

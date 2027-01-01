@@ -280,7 +280,7 @@ class CampaignTests(unittest.TestCase):
 
     def test_config_is_valid(self):
         data = campaign.config()
-        self.assertEqual(data["days_total"], 14)
+        self.assertEqual(data["days_total"], 12)
         self.assertTrue(json.dumps(data, ensure_ascii=False))
 
 

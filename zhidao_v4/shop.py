@@ -109,9 +109,9 @@ def refresh_at(season, day: str) -> str:
     return (start + timedelta(days=1, hours=catalogue()["refresh_hour"])).isoformat()
 
 
-# Сколько дней живёт каждая из шести коллекций. Сумма — 14 дней, как поездка
-# 3–16 января: финал идёт 15–16-го, а не после отъезда.
-DURATIONS = (3, 3, 2, 2, 2, 2)
+# Сколько дней живёт каждая из шести коллекций. Сумма — 12 дней, как сезон
+# 5–16 января (вылет 16-го): финал идёт 15–16-го, а не после отъезда.
+DURATIONS = (2, 2, 2, 2, 2, 2)
 CYCLE_DAYS = sum(DURATIONS)
 ANNOUNCE_HOURS = 24
 
