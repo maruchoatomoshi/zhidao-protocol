@@ -1,7 +1,13 @@
 {
   "version": 1,
-  "note_ru": "Пазлы встреч, собираются по порядку. Решение пользователя 2026-09-11: 3×3; новые арты пришлёт пользователь — пока первый пазл на пейзаже Хайнаня из фона приложения.",
+  "note_ru": "Пазлы встреч, собираются по порядку. Сетка 3×3 (решение пользователя 2026-09-11). Шесть артов пользователя добавлены 2027-01-02: обрезано пустое небо, ширина 1080.",
   "puzzles": [
-    {"code": "hainan", "title_ru": "Обещанное завтра", "image": "/app/assets/home/hainan-window.jpg", "grid": 3, "aspect": "1280 / 720"}
+   {"code": "hainan", "title_ru": "Обещанное завтра", "image": "/app/assets/home/hainan-window.jpg", "grid": 3, "aspect": "1280 / 720"},
+   {"code": "sanya-night", "title_ru": "Ночная Санья", "image": "/app/assets/puzzles/sanya-night.jpg", "grid": 3, "aspect": "1080 / 1350"},
+   {"code": "guanyin", "title_ru": "Гуаньинь Южного моря", "image": "/app/assets/puzzles/guanyin.jpg", "grid": 3, "aspect": "1080 / 1440"},
+   {"code": "jungle", "title_ru": "Над джунглями", "image": "/app/assets/puzzles/jungle.jpg", "grid": 3, "aspect": "1080 / 1440"},
+   {"code": "bay-park", "title_ru": "Парк у залива", "image": "/app/assets/puzzles/bay-park.jpg", "grid": 3, "aspect": "1080 / 1440"},
+   {"code": "stadium", "title_ru": "Синий стадион", "image": "/app/assets/puzzles/stadium.jpg", "grid": 3, "aspect": "1080 / 1350"},
+   {"code": "evening-yard", "title_ru": "Вечерний двор", "image": "/app/assets/puzzles/evening-yard.jpg", "grid": 3, "aspect": "1080 / 1440"}
   ]
 }
