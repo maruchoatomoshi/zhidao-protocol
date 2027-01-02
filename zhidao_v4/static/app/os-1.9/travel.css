@@ -12,7 +12,6 @@ header,footer,.row,nav{display:flex;align-items:center;justify-content:space-bet
 .cover:after{border:3px double #e8bf7488;left:20px;right:12px;bottom:12px;top:12px}
 .cover .top{letter-spacing:.27em;font-weight:700;font-size:13px}.cover h1{font:normal clamp(31px,9vw,44px)/1.1 Georgia,'Times New Roman',serif;letter-spacing:.105em;margin:6px 0}.cover .sub{letter-spacing:.21em;font-size:11px;text-transform:uppercase}.cover .zh{font:600 19px 'Noto Serif CJK SC',serif;letter-spacing:.35em;padding-left:.35em}
 .crest{width:86%;max-height:29vh;min-height:188px;max-width:251px;display:block;margin:7px auto;color:#f9d692;filter:drop-shadow(0 2px 1px #011d24)}
-.cover .season{font:normal 19px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;overflow-wrap:anywhere;max-width:100%}
 .cover .edition{font-size:10px;letter-spacing:.2em;margin-top:5px}
 .folio{font:700 10px Arial;letter-spacing:.16em;color:#7a6340;text-transform:uppercase;border-bottom:1px solid #9c875c7a;padding-bottom:9px}
 h2{font:normal 30px/1.12 Georgia,'Times New Roman',serif;margin:15px 0 13px;letter-spacing:-.02em}h2 em{font:500 15px Arial;color:#648280;white-space:nowrap}

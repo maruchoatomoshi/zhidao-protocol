@@ -49,11 +49,9 @@ window.account19 = (() => {
   avatarLink.type='button'
   avatarLink.hidden=true
   medalLink.before(avatarLink)
-  avatarLink.onclick=()=>{
-    if(!user)return
-    window.Avatar19.open({save:image=>api('me/avatar',{image},csrfHeaders(),'POST'),
-      remove:()=>api('me/avatar/remove',{},csrfHeaders(),'POST')})
-  }
+  const avatarApi={save:image=>api('me/avatar',{image},csrfHeaders(),'POST'),
+    remove:()=>api('me/avatar/remove',{},csrfHeaders(),'POST')}
+  avatarLink.onclick=()=>{if(user)window.Avatar19.open(avatarApi)}
   async function loadFace(){
     const uid=user?.account.id
     avatarLink.hidden=!uid
@@ -1100,8 +1098,10 @@ window.account19 = (() => {
       const dialog=document.createElement('dialog'),frame=document.createElement('iframe')
       dialog.id='travel19'
       frame.title='Паспорт путешественника'
-      frame.onload=()=>{if(dialog.open)frame.contentWindow.render(model)}
-      frame.src='travel.html?v=14ce5a37'
+      const face={url:()=>window.Avatar19.link(),save:file=>window.Avatar19.put(avatarApi,file),
+        remove:()=>window.Avatar19.drop(avatarApi)}
+      frame.onload=()=>{if(dialog.open)frame.contentWindow.render({...model,face})}
+      frame.src='travel.html?v=686d7486'
       dialog.onclose=()=>dialog.remove()
       dialog.append(frame)
       document.body.append(dialog)

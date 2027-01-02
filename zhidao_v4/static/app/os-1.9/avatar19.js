@@ -112,5 +112,9 @@ window.Avatar19 = (() => {
     if (dialog.open) dialog.close();
     apply(null);
   }
-  return { apply, open, face, dress, reset };
+  // Тем же фото пользуется паспорт путешественника (travel.js).
+  const link = () => url;
+  async function put(given, file) { apply(await given.save(await square(file))); }
+  async function drop(given) { apply(await given.remove()); }
+  return { apply, open, face, dress, reset, link, put, drop };
 })();

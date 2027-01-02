@@ -7,7 +7,7 @@ function add(parent,tag,text,cls){
  parent.append(n);return n
 }
 const pages=[],names=['Обложка','Профиль','Уроки','События','Медали'],tabs=[],sections=[]
-let active=0,lastFocus,photoURL,portrait,started=false
+let active=0,lastFocus,face,portrait,started=false
 function closeSheet(){
  $('scrim').hidden=true;$('app').removeAttribute('inert');$('sheet').textContent=''
  if(lastFocus)lastFocus.focus()
@@ -21,23 +21,30 @@ function sheet(title,info,extra){
  $('app').setAttribute('inert','');$('scrim').hidden=false;done.focus()
 }
 $('scrim').onclick=e=>{if(e.target===$('scrim'))closeSheet()}
+// Фото в паспорте -- та же аватарка, что на главной и в пропуске: она хранится на сервере.
+function showPhoto(){
+ portrait.querySelector('img')?.remove()
+ const url=face?.url()
+ if(!url)return
+ const img=new Image();img.alt='Моё фото';img.src=url;portrait.insertBefore(img,portrait.lastChild)
+}
 function selectPhoto(){
- sheet('Фото на память','Фото останется на этом устройстве до закрытия паспорта. Оно попадёт в PDF, если сохранить его сейчас.',box=>{
+ sheet('Моё фото','Фото сохранится и станет твоей аватаркой: на главной и в пропуске. Вожатый может убрать неподходящее.',box=>{
   const input=add(box,'input');input.type='file';input.accept='image/jpeg,image/png,image/webp';input.setAttribute('aria-label','Выбрать фото')
   const note=add(box,'p','JPG, PNG или WebP до 8 МБ.')
+  const run=async work=>{
+   input.disabled=true;note.textContent='Сохраняю…'
+   try{await work();showPhoto();if(input.isConnected)closeSheet()}
+   catch(e){input.disabled=false;note.textContent=typeof e?.detail==='string'?e.detail:'Не получилось сохранить. Проверь связь и выбери фото ещё раз.'}
+  }
   input.onchange=()=>{
    const f=input.files[0];if(!f)return
    if(f.size>8388608||!['image/png','image/jpeg','image/webp'].includes(f.type)){note.textContent='Выбери JPG, PNG или WebP до 8 МБ.';return}
-   const reader=new FileReader(),img=new Image()
-   img.onload=()=>{if(!input.isConnected){return}clearPhoto();photoURL=true;img.alt='Моё фото';portrait.insertBefore(img,portrait.lastChild);closeSheet()}
-   img.onerror=()=>{note.textContent='Не удалось открыть изображение.'}
-   reader.onload=()=>{img.src=reader.result};reader.onerror=img.onerror;reader.readAsDataURL(f)
+   run(()=>face.save(f))
   }
-  if(photoURL)add(box,'button','Вернуть панду').onclick=()=>{clearPhoto();closeSheet()}
+  if(face?.url())add(box,'button','Убрать фото').onclick=()=>run(face.remove)
  })
 }
-function clearPhoto(){if(photoURL){portrait.querySelector('img').remove();photoURL=null}}
-window.addEventListener('pagehide',clearPhoto)
 function page(section,title,cn){
  const n=add($('pages'),section?'section':'button',null,'page'+(section?'':' cover'))
  if(sections[section]===undefined)sections[section]=pages.length
@@ -76,19 +83,20 @@ const trips=[
 function render(model){
  if(started)return
  started=true
- const {name,season,daily,medals}=model
+ const {name,daily,medals}=model   // название сезона в паспорте не показываем (решение 2027-01-01)
+ face=model.face
  const stamps=daily?daily.stamps.slice().sort((a,b)=>a.day.localeCompare(b.day)):[]
  const book=page(0)
  add(book,'div','ZHIDAO  PROTOCOL','top')
  book.append(seal())
  const title=add(book,'div');add(title,'div','旅行护照','zh');add(title,'h1','ПАСПОРТ');add(title,'div','ПУТЕШЕСТВЕННИКА','sub')
- const bottom=add(book,'div');add(bottom,'div',season,'season');add(bottom,'div','◆   知道   ◆','edition')
+ const bottom=add(book,'div');add(bottom,'div','◆   知道   ◆','edition')
  book.onclick=()=>go(1)
  const profile=page(1,'Путешественник','旅行者')
  const id=add(profile,'div',null,'identity')
- portrait=add(id,'button',null,'photo');portrait.append($('avatar').content.cloneNode(true));add(portrait,'span','Сменить фото');portrait.onclick=selectPhoto
+ portrait=add(id,'button',null,'photo');portrait.append($('avatar').content.cloneNode(true));add(portrait,'span','Сменить фото');portrait.onclick=selectPhoto;showPhoto()
  const fields=add(id,'div')
- for(const [key,val] of [['Имя · 姓名',name],['Сезон · 旅程',season]]){add(fields,'span',key,'key');add(fields,'strong',val)}
+ add(fields,'span','Имя · 姓名','key');add(fields,'strong',name)
  const stats=add(profile,'div',null,'stats')
  for(const [key,val] of [['Дней с печатью',daily?stamps.length:'—'],['Медалей',medals?medals.earned:'—'],['Рекорд, дней',daily?daily.best:'—']]){
   const col=add(stats,'div');add(col,'b',val);add(col,'small',key)
