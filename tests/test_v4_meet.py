@@ -169,7 +169,7 @@ class MeetTests(unittest.TestCase):
         hainan = next(p for p in state["puzzles"] if p["code"] == "hainan")
         self.assertTrue(hainan["complete"])
         self.assertEqual(hainan["pieces"], list(range(9)))
-        self.assertIsNone(state["current"])
+        self.assertEqual(state["current"], state["puzzles"][1]["code"])   # дальше — следующая картинка
 
 
 if __name__ == "__main__":
